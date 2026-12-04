@@ -86,9 +86,9 @@ class DymPageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (status) {
     DymPageReady() => child,
-    DymPageLoading(:final rows, :final label) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DymPageMetrics.gutter),
-      child: DymSkeleton(rows: rows, label: label),
+    DymPageLoading(:final rows, :final label) => DymSkeleton(
+      rows: rows,
+      label: label,
     ),
     DymPageEmpty(
       :final title,

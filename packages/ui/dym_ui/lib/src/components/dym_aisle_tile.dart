@@ -56,9 +56,12 @@ class DymAisleTile extends StatelessWidget {
                     children: [
                       Positioned.fill(
                         child: DecoratedBox(
+                          // Design « Raffiné » : carré aux coins doux.
                           decoration: BoxDecoration(
-                            color: c.tintVertTendre,
-                            shape: BoxShape.circle,
+                            color: tint,
+                            borderRadius: BorderRadius.circular(
+                              DymTokenRadius.image,
+                            ),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(DymTokenSpace.s2),
@@ -84,8 +87,8 @@ class DymAisleTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: context.dym.text.label.copyWith(
-                  fontSize: 13,
                   height: 1.2,
+                  fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
               ),

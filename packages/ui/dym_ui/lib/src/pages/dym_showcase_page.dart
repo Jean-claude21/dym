@@ -1,5 +1,6 @@
 import 'package:dym_ui/src/pages/dym_page_frame.dart';
 import 'package:dym_ui/src/theme/dym_theme.dart';
+import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
 import 'package:flutter/material.dart';
 
 /// Modèle « Vitrine » (Accueil, Marché, Aujourd'hui) : une ligne de contexte,
@@ -75,9 +76,13 @@ class DymShowcasePage extends StatelessWidget {
       ),
       ?header,
     ];
-    Widget list = ListView(
-      padding: EdgeInsets.only(
-        bottom: floating == null
+    // Tablette et bureau : le contenu reste centré, borné à `contentMax`.
+    Widget list(double side) => ListView(
+      padding: EdgeInsets.fromLTRB(
+        side,
+        0,
+        side,
+        floating == null
             ? DymPageMetrics.sectionGap
             : DymPageMetrics.floatingClearance,
       ),
@@ -95,9 +100,15 @@ class DymShowcasePage extends StatelessWidget {
           ),
       ],
     );
-    if (onRefresh != null) {
-      list = RefreshIndicator(onRefresh: onRefresh!, child: list);
+    Widget scroll(double width) {
+      final side = width > DymTokenLayout.contentMax
+          ? (width - DymTokenLayout.contentMax) / 2
+          : 0.0;
+      return onRefresh == null
+          ? list(side)
+          : RefreshIndicator(onRefresh: onRefresh!, child: list(side));
     }
+
     return ColoredBox(
       color: c.card,
       child: SafeArea(
@@ -109,7 +120,7 @@ class DymShowcasePage extends StatelessWidget {
             Expanded(
               child: Stack(
                 children: [
-                  list,
+                  LayoutBuilder(builder: (_, box) => scroll(box.maxWidth)),
                   if (floating != null)
                     Positioned(left: 0, right: 0, bottom: 0, child: floating!),
                 ],

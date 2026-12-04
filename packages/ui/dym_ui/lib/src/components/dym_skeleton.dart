@@ -63,7 +63,9 @@ class _DymSkeletonState extends State<DymSkeleton>
       child: ExcludeSemantics(
         child: FadeTransition(
           opacity: Tween<double>(begin: 1, end: 0.55).animate(_pulse),
+          // Ajusté à son contenu : se pose aussi dans une page qui défile.
           child: ListView(
+            shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.all(DymTokenSpace.s4),
             children: [

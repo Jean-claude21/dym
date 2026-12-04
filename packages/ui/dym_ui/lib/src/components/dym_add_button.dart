@@ -29,6 +29,7 @@ class DymAddButton extends StatelessWidget {
     final enabled = onPressed != null;
     final fg = !enabled ? c.textSecondary : (filled ? c.onBrand : c.brand);
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: semanticLabel,

@@ -1,4 +1,5 @@
 import 'package:dym_core/dym_core.dart';
+import 'package:dym_ui/src/foundation/money_text.dart';
 import 'package:dym_ui/src/theme/dym_motion.dart';
 import 'package:dym_ui/src/theme/dym_theme.dart';
 import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
@@ -82,6 +83,7 @@ class _DymMiniCartBarState extends State<DymMiniCartBar>
 
   Widget _bar(BuildContext context, bool visible, Duration duration) {
     final c = context.dym.colors;
+    final t = context.dym.text;
     return AnimatedSlide(
       offset: visible ? Offset.zero : const Offset(0, 1.4),
       duration: duration,
@@ -100,119 +102,76 @@ class _DymMiniCartBarState extends State<DymMiniCartBar>
             child: Material(
               color: c.brand,
               borderRadius: BorderRadius.circular(DymTokenRadius.button),
-              elevation: 3,
-              shadowColor: DymTokenShadows.floating.color,
               child: InkWell(
                 onTap: widget.onTap,
                 borderRadius: BorderRadius.circular(DymTokenRadius.button),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-                  child: Row(
-                    children: [
-                      _Thumb(
-                        animation: _bump,
-                        count: widget.itemCount,
-                        image: widget.thumbnail,
-                      ),
-                      const SizedBox(width: DymTokenSpace.s3),
-                      Expanded(
-                        child: Text(
-                          widget.summary,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.dym.text.label.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: c.onBrand,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: DymTokenSpace.s2),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.actionLabel,
-                            style: context.dym.text.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: c.onBrand,
+                // Design « Raffiné » : une barre plate de 52, le résumé à
+                // gauche, l'action et le total à droite.
+                child: SizedBox(
+                  height: 52,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ScaleTransition(
+                            // Rebond : 1 → 1,06 → 1, en un seul aller.
+                            scale: TweenSequence<double>([
+                              TweenSequenceItem(
+                                tween: Tween(begin: 1, end: 1.06),
+                                weight: 1,
+                              ),
+                              TweenSequenceItem(
+                                tween: Tween(begin: 1.06, end: 1),
+                                weight: 1,
+                              ),
+                            ]).animate(_bump),
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              widget.summary,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.label.copyWith(
+                                color: c.onBrand.withValues(alpha: 0.85),
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            color: c.onBrand,
-                            size: 20,
+                        ),
+                        const SizedBox(width: DymTokenSpace.s2),
+                        // Écran étroit ou gros total : l'action se réduit
+                        // plutôt que de déborder.
+                        Flexible(
+                          flex: 2,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  widget.actionLabel,
+                                  style: t.body.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: c.onBrand,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                MoneyText(
+                                  widget.total,
+                                  size: 15,
+                                  color: c.onBrand,
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(width: DymTokenSpace.s2),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Thumb extends StatelessWidget {
-  const new({required this.animation, required this.count, this.image});
-
-  final Animation<double> animation;
-  final int count;
-  final ImageProvider? image;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        // Rebond : 1 → 1,25 → 1.
-        final t = animation.value;
-        final scale = 1 + 0.25 * (t < 0.5 ? t * 2 : (1 - t) * 2);
-        return Transform.scale(scale: scale, child: child);
-      },
-      child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            if (image != null)
-              Positioned.fill(
-                child: Image(image: image!, fit: BoxFit.contain),
-              )
-            else
-              Icon(Icons.shopping_basket_rounded, color: c.onBrand, size: 40),
-            Positioned(
-              right: -2,
-              top: -6,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 22),
-                height: 22,
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                alignment: Alignment.center,
-                // Badge du panier : jaune soleil (moment fort).
-                decoration: BoxDecoration(
-                  color: c.plantain,
-                  borderRadius: BorderRadius.circular(DymTokenRadius.chip),
-                  border: Border.all(color: c.onBrand, width: 1.5),
-                ),
-                child: Text(
-                  '$count',
-                  style: context.dym.text.label.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: c.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

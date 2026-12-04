@@ -1,5 +1,6 @@
 import 'package:dym_ui/src/pages/dym_page_frame.dart';
 import 'package:dym_ui/src/theme/dym_theme.dart';
+import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
 import 'package:flutter/material.dart';
 
 /// Groupe titré de [DymSettingsPage].
@@ -50,68 +51,79 @@ class DymSettingsPage extends StatelessWidget {
       color: c.card,
       child: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                onBack == null ? DymPageMetrics.gutter : 4,
-                12,
-                DymPageMetrics.gutter,
-                12,
-              ),
-              child: Row(
-                children: [
-                  if (onBack != null)
-                    IconButton(
-                      onPressed: onBack,
-                      tooltip: backLabel,
-                      icon: const Icon(Icons.arrow_back_rounded),
+        // Tablette et bureau : une colonne centrée, bornée à `formMax`.
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final side = box.maxWidth > DymTokenLayout.formMax
+                ? (box.maxWidth - DymTokenLayout.formMax) / 2
+                : 0.0;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(side, 0, side, 32),
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    onBack == null ? DymPageMetrics.gutter : 4,
+                    12,
+                    DymPageMetrics.gutter,
+                    12,
+                  ),
+                  child: Row(
+                    children: [
+                      if (onBack != null)
+                        IconButton(
+                          onPressed: onBack,
+                          tooltip: backLabel,
+                          icon: const Icon(Icons.arrow_back_rounded),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: t.display),
+                      ),
+                    ],
+                  ),
+                ),
+                if (header != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DymPageMetrics.gutter,
                     ),
-                  Semantics(header: true, child: Text(title, style: t.display)),
+                    child: header,
+                  ),
+                for (final g in shown) ...[
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DymPageMetrics.gutter,
+                      0,
+                      DymPageMetrics.gutter,
+                      4,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        g.title,
+                        style: t.label.copyWith(
+                          color: c.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final (i, row) in g.rows.nonNulls.indexed) ...[
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        indent: DymPageMetrics.gutter + 38,
+                        endIndent: DymPageMetrics.gutter,
+                        color: c.hairline,
+                      ),
+                    row,
+                  ],
                 ],
-              ),
-            ),
-            if (header != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DymPageMetrics.gutter,
-                ),
-                child: header,
-              ),
-            for (final g in shown) ...[
-              const SizedBox(height: 24),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DymPageMetrics.gutter,
-                  0,
-                  DymPageMetrics.gutter,
-                  4,
-                ),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    g.title,
-                    style: t.label.copyWith(
-                      color: c.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              for (final (i, row) in g.rows.nonNulls.indexed) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    indent: DymPageMetrics.gutter + 38,
-                    endIndent: DymPageMetrics.gutter,
-                    color: c.hairline,
-                  ),
-                row,
+                if (footer != null) ...[const SizedBox(height: 24), footer!],
               ],
-            ],
-            if (footer != null) ...[const SizedBox(height: 24), footer!],
-          ],
+            );
+          },
         ),
       ),
     );

@@ -44,10 +44,10 @@ class DymFreeDeliveryGauge extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: c.tintVertTendre,
+              color: c.muted,
               borderRadius: BorderRadius.circular(DymTokenRadius.field),
             ),
-            child: Icon(Icons.redeem_outlined, color: c.brandDeep, size: 22),
+            child: Icon(Icons.redeem_outlined, color: c.brand, size: 22),
           ),
           const SizedBox(width: DymTokenSpace.s3),
           Expanded(

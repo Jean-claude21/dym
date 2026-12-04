@@ -1,4 +1,5 @@
 import 'package:dym_core/dym_core.dart';
+import 'package:dym_ui/src/components/dym_add_button.dart';
 import 'package:dym_ui/src/components/dym_quantity_stepper.dart';
 import 'package:dym_ui/src/foundation/dym_sized_image.dart';
 import 'package:dym_ui/src/foundation/money_text.dart';
@@ -105,33 +106,15 @@ class DymProductCard extends StatelessWidget {
     DymProductCardLayout.compact => _buildCompact(context),
   };
 
-  Widget _addOrStepper(BuildContext context, {required bool compact}) {
-    final c = context.dym.colors;
+  Widget _addOrStepper(BuildContext context) {
     final change = onQuantityChanged;
     if (change == null) return const SizedBox(height: DymTokenSize.touchMin);
-    final add = Semantics(
-      onTap: () => change(1),
+    // « + » carré à contour vert, aligné sur le prix (décision 0024).
+    final add = KeyedSubtree(
       key: const ValueKey('add'),
-      container: true,
-      button: true,
-      label: '$addLabel $name',
-      excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: DymTokenSize.touchMin,
-        child: Center(
-          child: Material(
-            color: c.brand,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => change(1),
-              child: SizedBox.square(
-                dimension: compact ? 32 : DymTokenSize.addButton,
-                child: Icon(Icons.add_rounded, color: c.onBrand, size: 22),
-              ),
-            ),
-          ),
-        ),
+      child: DymAddButton(
+        onPressed: () => change(1),
+        semanticLabel: '$addLabel $name',
       ),
     );
     return AnimatedSwitcher(
@@ -161,8 +144,8 @@ class DymProductCard extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: c.tintVertTendre,
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+        color: tint ?? c.muted,
+        borderRadius: BorderRadius.circular(DymTokenRadius.image),
       ),
       padding: const EdgeInsets.all(DymTokenSpace.s2 + 2),
       child: Stack(
@@ -214,20 +197,13 @@ class DymProductCard extends StatelessWidget {
               else
                 AspectRatio(aspectRatio: 1.1, child: _image(context, null)),
               const SizedBox(height: DymTokenSpace.s2),
-              // Deux lignes toujours réservées : toutes les cartes d'une
-              // rangée gardent la même photo (REVUE_CAPTURES §2 et §3).
-              SizedBox(
-                height:
-                    MediaQuery.textScalerOf(context).scale(15) * 1.25 * 2 + 1,
-                child: Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
-                  ),
-                ),
+              // Une ligne : toutes les cartes d'une rangée gardent la même
+              // photo, sans trou sous les noms courts (design « Raffiné »).
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.body.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 2),
               Text(
@@ -248,7 +224,7 @@ class DymProductCard extends StatelessWidget {
                       child: MoneyText(price, color: c.textPrimary, size: 16),
                     ),
                   ),
-                  _addOrStepper(context, compact: false),
+                  _addOrStepper(context),
                 ],
               ),
             ],

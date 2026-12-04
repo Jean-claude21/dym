@@ -211,11 +211,19 @@ abstract final class DymTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: c.card,
-        selectedColor: c.brand,
+        // Design « Raffiné » : le filtre choisi est noir, texte blanc.
+        selectedColor: c.textPrimary,
         disabledColor: c.muted,
-        checkmarkColor: c.onBrand,
-        labelStyle: t.label.copyWith(color: c.textPrimary),
-        secondaryLabelStyle: t.label.copyWith(color: c.onBrand),
+        checkmarkColor: c.card,
+        // La puce résout la couleur du libellé selon son état.
+        labelStyle: t.label.copyWith(
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? c.card : c.textPrimary,
+          ),
+        ),
+        secondaryLabelStyle: t.label.copyWith(color: c.card),
         side: BorderSide(color: c.lineStrong),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(DymTokenRadius.chip)),
