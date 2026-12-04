@@ -31,6 +31,7 @@ import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_client/features/haggle/haggle_sheet.dart';
 import 'package:dym_client/features/inbox/inbox_view.dart';
+import 'package:dym_client/features/orders/active_order_banner.dart';
 import 'package:dym_client/features/orders/adjustments_view.dart';
 import 'package:dym_client/features/orders/disputes_views.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
@@ -416,6 +417,9 @@ class StackedAppNavigator implements AppNavigator {
   Widget cartPage({required VoidCallback onBrowse, VoidCallback? onBack}) =>
       CartPageView(
         service: _cart,
+        wallet: locator.isRegistered<WalletService>()
+            ? locator<WalletService>().wallet
+            : null,
         onBack: onBack,
         onDelivery: _toDelivery,
         onBrowse: onBrowse,
@@ -813,8 +817,25 @@ class StackedAppNavigator implements AppNavigator {
       onOpenCart: toCart,
       onOpenShoppingList: (id) => unawaited(toShoppingList(id)),
       onOpenSpace: (id) => unawaited(toSpace(id)),
+      onRetryPayment: (id) => unawaited(_toPayment(id)),
+      onReview: (order, store) => unawaited(_toReview(order, store)),
     ),
   );
+
+  /// Paiement refusé (notification) : l'écran de paiement de l'achat, pour
+  /// réessayer ou payer à la livraison.
+  Future<void> _toPayment(String purchaseId) async {
+    if (await _cart.purchase(purchaseId) case Ok(:final value)) {
+      _push(
+        PaymentView(
+          service: _cart,
+          purchase: value,
+          onBack: _back,
+          onSettled: _toOrderSent,
+        ),
+      );
+    }
+  }
 
   @override
   void toMessages() => _push(
@@ -864,6 +885,17 @@ class StackedAppNavigator implements AppNavigator {
       onOpenOrder: toOrder,
       onOpenStore: toStore,
       pickProducts: _pickStoreProducts,
+      // Fil de commande : même carte que l'accueil (code, appel du livreur).
+      orderHeader: (orderId) => ActiveOrderBanner(
+        service: _orders,
+        orderId: orderId,
+        onOpen: toOrder,
+        onCall: (phone) => unawaited(
+          const PluginExternalPageOpener().open(
+            Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
+          ),
+        ),
+      ),
       onAddToCart: (item) async {
         final variant = item.defaultVariantId;
         if (item.variantCount > 1 || variant == null) {

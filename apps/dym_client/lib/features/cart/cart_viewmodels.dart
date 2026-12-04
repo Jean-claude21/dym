@@ -86,10 +86,38 @@ OrderError orderErrorOf(Failure failure) => switch (failure) {
 
 /// Panier (écran 05) : sous-paniers, quantités, paiement, total, commande.
 class CartViewModel extends _CartLoadingViewModel {
-  new({required CartService service, required this.onOrdered, this.onSuccess})
-    : super(service) {
+  new({
+    required CartService service,
+    required this.onOrdered,
+    this.onSuccess,
+    this.walletLoader,
+  }) : super(service) {
     service.cart.addListener(notifyListeners);
   }
+
+  /// Wallet de la cliente (spec 025) : solde montré au choix « Wallet ».
+  final Future<Result<Wallet>> Function()? walletLoader;
+
+  /// Solde du wallet dans la devise du panier ; nul : inconnu.
+  int? get walletBalanceMinor => _walletBalanceMinor;
+  int? _walletBalanceMinor;
+
+  /// Lit le solde une fois ; un échec laisse le choix sans solde.
+  Future<void> loadWallet() async {
+    final loader = walletLoader;
+    if (loader == null) return;
+    if (await loader() case Ok(:final value)) {
+      final currency = cart.currency?.code;
+      if (currency == null || value.currencyCode == currency) {
+        _walletBalanceMinor = value.balanceMinor;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Le solde ne couvre pas le total : le wallet n'est pas proposé.
+  bool get walletShort =>
+      _walletBalanceMinor != null && _walletBalanceMinor! < cart.totalMinor;
 
   /// Commande créée : écran 37.
   final void Function(Purchase purchase) onOrdered;

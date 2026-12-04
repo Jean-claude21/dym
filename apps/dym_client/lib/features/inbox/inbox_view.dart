@@ -52,6 +52,8 @@ class InboxView extends StatelessWidget {
     this.onOpenCart,
     this.onOpenShoppingList,
     this.onOpenSpace,
+    this.onRetryPayment,
+    this.onReview,
     this.initialTab = 0,
     this.clock = DateTime.now,
     this.refreshEvery = const Duration(seconds: 60),
@@ -65,6 +67,8 @@ class InboxView extends StatelessWidget {
   final VoidCallback? onOpenCart;
   final ValueChanged<String>? onOpenShoppingList;
   final ValueChanged<String>? onOpenSpace;
+  final ValueChanged<String>? onRetryPayment;
+  final void Function(String orderId, String storeName)? onReview;
 
   /// 0 : messages, 1 : notifications.
   final int initialTab;
@@ -153,6 +157,8 @@ class InboxView extends StatelessWidget {
                       onOpenConversation: onOpenConversation,
                       onOpenShoppingList: onOpenShoppingList,
                       onOpenSpace: onOpenSpace,
+                      onRetryPayment: onRetryPayment,
+                      onReview: onReview,
                       clock: clock,
                       embedded: true,
                     ),

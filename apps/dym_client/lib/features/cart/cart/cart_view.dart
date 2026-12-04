@@ -4,6 +4,8 @@ import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/cart/cart_viewmodels.dart';
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
+import 'package:dym_client/features/orders/order_texts.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
@@ -23,7 +25,11 @@ class CartPageView extends StackedView<CartViewModel> {
     this.onBack,
     this.onSave,
     this.onSendToSpace,
+    this.wallet,
   });
+
+  /// Wallet (spec 025) : solde affiché au choix de paiement ; nul : rien.
+  final Future<Result<Wallet>> Function()? wallet;
 
   final CartService service;
 
@@ -48,11 +54,15 @@ class CartPageView extends StackedView<CartViewModel> {
     service: service,
     onOrdered: onOrdered,
     onSuccess: () => unawaited(HapticFeedback.mediumImpact()),
+    walletLoader: wallet,
   );
 
   @override
   void onViewModelReady(CartViewModel viewModel) =>
-      viewModel.load().then((_) => viewModel.loadSlots());
+      viewModel.load().then((_) async {
+        await viewModel.loadSlots();
+        await viewModel.loadWallet();
+      });
 
   @override
   Widget builder(BuildContext context, CartViewModel viewModel, Widget? child) {
@@ -291,6 +301,10 @@ class _CartContent extends StatelessWidget {
     ];
 
     final address = vm.deliveryAddress;
+    final feeDetail =
+        cart.stores.where((s) => s.deliveryFeeMinor > 0).length > 1 &&
+        cart.stores.fold(0, (sum, s) => sum + s.deliveryFeeMinor) ==
+            cart.deliveryFeeMinor;
     final summary = <Widget>[
       DymFormSection(
         title: l10n.cartDelivery,
@@ -303,9 +317,18 @@ class _CartContent extends StatelessWidget {
               : address == null
               ? l10n.cartAddAddress
               : l10n.cartDeliveryTo(address.zoneName, address.landmark),
-          detail: cart.hasDelivery
-              ? l10n.cartDeliveryMeta(cart.pickupCount, cart.deliveryMinutes)
-              : null,
+          // Dès que possible : l'heure d'arrivée estimée plutôt qu'un délai.
+          detail: !cart.hasDelivery
+              ? null
+              : vm.slot == null
+              ? l10n.cartDeliveryEta(
+                  cart.pickupCount,
+                  shortTime(
+                    context,
+                    DateTime.now().add(Duration(minutes: cart.deliveryMinutes)),
+                  ),
+                )
+              : l10n.cartDeliveryMeta(cart.pickupCount, cart.deliveryMinutes),
           warn: cart.hasDelivery && address == null,
           action: l10n.cartChange,
           onTap: onDelivery,
@@ -328,14 +351,7 @@ class _CartContent extends StatelessWidget {
                   for (final m in cart.paymentMethods)
                     SizedBox(
                       width: width,
-                      child: DymPaymentOption(
-                        title: m.label.resolve(locale),
-                        icon: m.isCash
-                            ? Icons.payments_outlined
-                            : Icons.phone_android_outlined,
-                        selected: m.id == cart.paymentMethodId,
-                        onTap: () => vm.selectPayment(m.id),
-                      ),
+                      child: _paymentOptionFor(context, vm, m, locale),
                     ),
                 ],
               );
@@ -344,6 +360,17 @@ class _CartContent extends StatelessWidget {
         ),
       SumRow(label: l10n.cartSubtotal, amount: vm.money(cart.subtotalMinor)),
       SumRow(label: l10n.cartDelivery, amount: vm.money(cart.deliveryFeeMinor)),
+      // Plusieurs boutiques : les frais de chacune, quand la base les détaille
+      // exactement.
+      if (feeDetail)
+        for (final store in cart.stores.where((s) => s.deliveryFeeMinor > 0))
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: SumRow(
+              label: store.name,
+              amount: vm.money(store.deliveryFeeMinor),
+            ),
+          ),
       const SizedBox(height: 8),
       Divider(height: 1, color: c.hairline),
       const SizedBox(height: 8),
@@ -425,6 +452,39 @@ class _CartContent extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Moyen de paiement ; le wallet montre son solde et se grise s'il ne
+/// couvre pas le total.
+Widget _paymentOptionFor(
+  BuildContext context,
+  CartViewModel vm,
+  PaymentMethod m,
+  String locale,
+) {
+  final l10n = DymLocalizations.of(context);
+  final cart = vm.cart;
+  final wallet = m.providerCode == 'wallet';
+  final balance = wallet ? vm.money(vm.walletBalanceMinor) : null;
+  final short = wallet && vm.walletShort;
+  return Opacity(
+    opacity: short ? 0.55 : 1,
+    child: DymPaymentOption(
+      title: m.label.resolve(locale),
+      subtitle: balance == null
+          ? null
+          : short
+          ? l10n.cartWalletShort(balance.format())
+          : l10n.cartWalletBalance(balance.format()),
+      icon: m.isCash
+          ? Icons.payments_outlined
+          : wallet
+          ? Icons.account_balance_wallet_outlined
+          : Icons.phone_android_outlined,
+      selected: m.id == cart.paymentMethodId,
+      onTap: short ? () {} : () => vm.selectPayment(m.id),
+    ),
+  );
 }
 
 /// Choix d'une section (livraison) : icône, titre, précision, « Changer ».
@@ -613,6 +673,7 @@ class _Line extends StatelessWidget {
       ?line.unitLabel?.resolve(locale),
     ].join(' · ');
     final amount = vm.money(line.amountMinor);
+    final unitPrice = vm.money(line.unitPriceMinor);
     final meta = [
       if (unit.isNotEmpty) unit,
       if (amount != null) amount.format(),
@@ -645,6 +706,13 @@ class _Line extends StatelessWidget {
                     if (meta.isNotEmpty)
                       Text(
                         meta,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                    // Plus d'une unité : le calcul, pour vérifier d'un coup
+                    // d'œil.
+                    if (line.quantity > 1 && unitPrice != null)
+                      Text(
+                        l10n.cartLineTimes(line.quantity, unitPrice.format()),
                         style: t.label.copyWith(color: c.textSecondary),
                       ),
                     if (line.haggled || line.groupPriced)

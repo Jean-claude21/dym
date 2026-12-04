@@ -68,13 +68,18 @@ void main() {
           onOpenStore: (_) {},
           onOpenProduct: (_) {},
           onReorder: reordered.add,
+          favorites: () async => Ok(
+            Favorites(products: [fullFeed().popular.first]),
+          ),
         ),
       );
       expect(find.text('Racheter'), findsOneWidget);
       expect(find.text('Étal de Kodjo'), findsWidgets);
       expect(find.text('3 articles'), findsOneWidget);
       expect(find.text('Les plus demandés près de toi'), findsOneWidget);
-      expect(find.text('Nouveautés'), findsOneWidget);
+      // Les nouveautés sont dans Marché ; l'accueil montre les favoris.
+      expect(find.text('Nouveautés'), findsNothing);
+      expect(find.text('Tes favoris'), findsOneWidget);
       await tester.tap(find.text('Recommander'));
       expect(reordered, ['order-1']);
     });

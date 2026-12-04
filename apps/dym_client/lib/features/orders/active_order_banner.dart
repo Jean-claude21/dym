@@ -19,7 +19,11 @@ class ActiveOrderBanner extends StatefulWidget {
     required this.onOpen,
     super.key,
     this.onCall,
+    this.orderId,
   });
+
+  /// Commande précise (fil d'une commande) ; nulle : la plus récente active.
+  final String? orderId;
 
   final OrdersService service;
   final ValueChanged<String> onOpen;
@@ -45,8 +49,15 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
     final result = await widget.service.orders();
     if (!mounted) return;
     if (result case Ok(:final value)) {
-      final active = value.where((o) => o.status.isActive).toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final active =
+          value
+              .where(
+                (o) =>
+                    o.status.isActive &&
+                    (widget.orderId == null || o.id == widget.orderId),
+              )
+              .toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       final order = active.firstOrNull;
       // Code de remise (spec 042) : livraison seulement.
       final code = order != null && order.fulfillment == Fulfillment.delivery
@@ -104,7 +115,12 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
       fulfillment: order.fulfillment,
     );
     // Maquette m1 de la galerie : le statut en titre, puis boutique et heure.
-    final title = status;
+    // En route avec un livreur connu : « Kossi arrive ».
+    final title =
+        order.status == OrderStatus.outForDelivery &&
+            (order.courier?.name.isNotEmpty ?? false)
+        ? l10n.homeCourierComing(order.courier!.name)
+        : status;
     final meta = [
       order.store.name,
       if (eta != null) l10n.orderEtaAt(shortTime(context, eta)),

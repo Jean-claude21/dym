@@ -32,7 +32,15 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     this.inboxUnread,
     this.activeOrder,
     this.floating,
+    this.favorites,
+    this.onFavorites,
   });
+
+  /// Favoris de la cliente (spec 030) : rangée « Tes favoris » ; nul : rien.
+  final Future<Result<Favorites>> Function()? favorites;
+
+  /// Tous les favoris ; nul : pas de lien « Tout voir ».
+  final VoidCallback? onFavorites;
 
   /// Prénom de la cliente (« Bonjour Awa ») ; visiteuse : « Bonjour ».
   final String? firstName;
@@ -70,7 +78,7 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
 
   @override
   DiscoveryHomeViewModel viewModelBuilder(BuildContext context) =>
-      DiscoveryHomeViewModel(service: service);
+      DiscoveryHomeViewModel(service: service, favoritesLoader: favorites);
 
   @override
   void onViewModelReady(DiscoveryHomeViewModel viewModel) =>
@@ -123,9 +131,13 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     Widget shelf(
       String title,
       List<CatalogItem> items,
-      ValueChanged<String> go,
-    ) => DymShowcaseBlock(
+      ValueChanged<String> go, {
+      String? actionLabel,
+      VoidCallback? onAction,
+    }) => DymShowcaseBlock(
       title: title,
+      actionLabel: actionLabel,
+      onAction: onAction,
       bleed: true,
       child: DymShelf(
         height: 256 * scale,
@@ -191,10 +203,18 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
         else if (onShoppingLists case final lists?)
           DymShowcaseBlock(child: _ListsRow(onTap: lists)),
         if (onOpenProduct case final openProduct?) ...[
+          // Ce qu'elle achète d'habitude, avec le « + » (les nouveautés
+          // sont dans Marché).
+          if (vm.favorites.isNotEmpty)
+            shelf(
+              l10n.homeFavorites,
+              vm.favorites,
+              openProduct,
+              actionLabel: onFavorites == null ? null : l10n.marketSeeAll,
+              onAction: onFavorites,
+            ),
           if (vm.feed.popular.isNotEmpty)
             shelf(l10n.homePopular, vm.feed.popular, openProduct),
-          if (vm.feed.fresh.isNotEmpty)
-            shelf(l10n.homeFresh, vm.feed.fresh, openProduct),
         ],
         if (vm.result.sponsored.isNotEmpty)
           DymShowcaseBlock(

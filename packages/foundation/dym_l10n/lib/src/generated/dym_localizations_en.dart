@@ -8701,4 +8701,95 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get accountEdit => 'Edit';
+
+  @override
+  String get marketSeeAll => 'See all';
+
+  @override
+  String get marketOpenNow => 'Open now';
+
+  @override
+  String get homeFavorites => 'Your favourites';
+
+  @override
+  String get arrivesToday => 'Arrives today';
+
+  @override
+  String get arrivesTomorrow => 'Arrives tomorrow';
+
+  @override
+  String arrivesOn(String date) {
+    return 'Arrives $date';
+  }
+
+  @override
+  String homeCourierComing(String name) {
+    return '$name is on the way';
+  }
+
+  @override
+  String storeClosesIn(int minutes) {
+    return 'Closes in $minutes min';
+  }
+
+  @override
+  String cartDeliveryEta(int pickups, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pickups,
+      locale: localeName,
+      other: '$pickups shops',
+      one: '1 shop',
+      zero: 'Pickup in store',
+    );
+    return '$_temp0 · around $time';
+  }
+
+  @override
+  String cartWalletBalance(String amount) {
+    return 'Balance: $amount';
+  }
+
+  @override
+  String cartWalletShort(String amount) {
+    return 'Not enough balance: $amount';
+  }
+
+  @override
+  String cartLineTimes(int quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String accountBasketsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baskets',
+      one: '1 basket',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountSpacesCount(int count) {
+    return '$count spaces';
+  }
+
+  @override
+  String accountMemberUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get notifReviewAction => 'Rate';
+
+  @override
+  String chatWithCourier(String name) {
+    return 'with $name';
+  }
+
+  @override
+  String notifUpdates(int count) {
+    return '$count updates';
+  }
 }

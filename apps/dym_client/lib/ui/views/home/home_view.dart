@@ -12,9 +12,12 @@ import 'package:dym_client/features/content/stories.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/home/discovery_home_view.dart';
 import 'package:dym_client/features/discovery/market/market_view.dart';
+import 'package:dym_client/features/favorites/favorites_service.dart';
+import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/active_order_banner.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
+import 'package:dym_client/features/spaces/spaces_service.dart';
 import 'package:dym_client/features/wallet/wallet_service.dart';
 import 'package:dym_client/ui/navigation.dart';
 import 'package:dym_client/ui/views/home/visitor_gate.dart';
@@ -77,12 +80,26 @@ class _HomeViewState extends State<HomeView> {
       (locator.isRegistered<ContentService>()
           ? locator<ContentService>()
           : null);
+
+  /// Favoris et achats groupés (blocs de l'accueil et du Marché) ; absents
+  /// pour la visiteuse.
+  late final FavoritesService? _favorites =
+      !_visitor && locator.isRegistered<FavoritesService>()
+      ? locator<FavoritesService>()
+      : null;
+  late final GroupBuyService? _groupBuys =
+      locator.isRegistered<GroupBuyService>()
+      ? locator<GroupBuyService>()
+      : null;
   bool _cartLoaded = false;
   bool _cuisine = false;
 
   /// Valeurs des lignes de « Moi » : commandes en cours, solde du wallet.
   int _activeOrders = 0;
   String? _wallet;
+  int? _baskets;
+  List<String> _spaces = const [];
+  DateTime? _memberUntil;
 
   /// Non-lus de la boîte de réception (pastille de l'accueil).
   late final InboxUnread? _inbox = switch (_visitor ? null : _orders) {
@@ -184,6 +201,27 @@ class _HomeViewState extends State<HomeView> {
         if (mounted) setState(() => _activeOrders = active);
       }
     }
+    if (_favorites case final favorites?) {
+      if (await favorites.baskets() case Ok(:final value)) {
+        if (mounted) setState(() => _baskets = value.length);
+      }
+    }
+    if (locator.isRegistered<SpacesService>()) {
+      if (await locator<SpacesService>().spaces() case Ok(:final value)) {
+        if (mounted) setState(() => _spaces = [for (final s in value) s.name]);
+      }
+    }
+    if (locator.isRegistered<MembershipService>()) {
+      if (await locator<MembershipService>().offer() case Ok(:final value)) {
+        final now = DateTime.now();
+        final until = value.plans
+            .map((p) => p.activeUntil)
+            .whereType<DateTime>()
+            .where((d) => d.isAfter(now))
+            .firstOrNull;
+        if (mounted) setState(() => _memberUntil = until);
+      }
+    }
     if (!locator.isRegistered<WalletService>()) return;
     final wallets = locator<WalletService>();
     final (wallet, config) = (
@@ -241,6 +279,11 @@ class _HomeViewState extends State<HomeView> {
           onCopilot: _navigator.toCopilot,
           onOpenStore: _navigator.toStore,
           onOpenProduct: _navigator.toProduct,
+          favorites: switch (_favorites) {
+            final f? => f.favorites,
+            null => null,
+          },
+          onFavorites: _navigator.toFavorites,
           onReorder: _reorder,
           onShoppingLists: _navigator.toShoppingLists,
           onInbox: _visitor ? _signIn : _openInbox,
@@ -273,6 +316,11 @@ class _HomeViewState extends State<HomeView> {
           onOpenAisle: _navigator.toAisle,
           onOpenStore: _navigator.toStore,
           onGroupBuys: _navigator.toGroupBuys,
+          groupOffers: switch (_groupBuys) {
+            final g? => g.near,
+            null => null,
+          },
+          onOpenProduct: _navigator.toProduct,
           floating: miniCart,
         ),
         ClientTab.cuisine => switch (_content) {
@@ -301,6 +349,21 @@ class _HomeViewState extends State<HomeView> {
               ? l10n.accountOrdersActive(_activeOrders)
               : null,
           walletValue: _wallet,
+          basketsValue: switch (_baskets) {
+            final n? when n > 0 => l10n.accountBasketsCount(n),
+            _ => null,
+          },
+          spacesValue: switch (_spaces) {
+            [final one] => one,
+            [] => null,
+            final all => l10n.accountSpacesCount(all.length),
+          },
+          membershipValue: switch (_memberUntil) {
+            final until? => l10n.accountMemberUntil(
+              MaterialLocalizations.of(context).formatShortMonthDay(until),
+            ),
+            null => null,
+          },
           onOrders: _navigator.toMyOrders,
           onAddresses: hasCart ? _navigator.toAddresses : null,
           onNotifications: _navigator.toNotificationSettings,

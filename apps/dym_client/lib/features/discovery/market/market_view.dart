@@ -6,6 +6,7 @@ import 'package:dym_client/features/discovery/map/store_map_view.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
+import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
@@ -21,8 +22,16 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
     required this.onOpenStore,
     super.key,
     this.onGroupBuys,
+    this.groupOffers,
+    this.onOpenProduct,
     this.floating,
   });
+
+  /// Achats groupés ouverts (spec 051) : montrés en cartes ; nul : lien seul.
+  final Future<Result<List<GroupOffer>>> Function()? groupOffers;
+
+  /// Fiche produit (rangée « Nouveautés ») ; nul : rangée masquée.
+  final ValueChanged<String>? onOpenProduct;
 
   /// Élément flottant en bas (mini-panier).
   final Widget? floating;
@@ -37,7 +46,7 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
 
   @override
   DiscoveryHomeViewModel viewModelBuilder(BuildContext context) =>
-      DiscoveryHomeViewModel(service: service);
+      DiscoveryHomeViewModel(service: service, groupOffersLoader: groupOffers);
 
   @override
   void onViewModelReady(DiscoveryHomeViewModel viewModel) =>
@@ -116,8 +125,10 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
     final locale = Localizations.localeOf(context).languageCode;
     final stores = [
       ...vm.result.openStores,
-      ...vm.result.stores.where((s) => !s.openNow),
+      if (!vm.openOnly) ...vm.result.stores.where((s) => !s.openNow),
     ];
+    final fresh = vm.feed.fresh;
+    final openProduct = onOpenProduct;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return DymShowcasePage(
       title: l10n.navMarket,
@@ -170,28 +181,201 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
               },
             ),
           ),
-        if (onGroupBuys case final groups?)
+        // Achats groupés en cours : prix, voisins, clôture (spec 051).
+        if (onGroupBuys case final groups? when vm.groupOffers.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.groupBuyTitle,
+            subtitle: l10n.groupBuyHint,
+            actionLabel: l10n.marketSeeAll,
+            onAction: groups,
+            bleed: true,
+            child: DymShelf(
+              height: 268 * scale.clamp(1.0, 1.3),
+              itemCount: vm.groupOffers.length,
+              itemBuilder: (context, i) => SizedBox(
+                width: 232,
+                child: _GroupOfferCard(
+                  offer: vm.groupOffers[i],
+                  vm: vm,
+                  onTap: groups,
+                ),
+              ),
+            ),
+          )
+        else if (onGroupBuys case final groups?)
           DymShowcaseBlock(child: _GroupBuysRow(onTap: groups)),
+        if (openProduct != null && fresh.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.homeFresh,
+            bleed: true,
+            child: DymShelf(
+              height: 256 * scale.clamp(1.0, 1.3),
+              itemCount: fresh.length,
+              itemBuilder: (context, i) => SizedBox(
+                width: 148,
+                child: ProductTile(
+                  item: fresh[i],
+                  service: vm.service,
+                  config: vm.config,
+                  onTap: () => openProduct(fresh[i].id),
+                ),
+              ),
+            ),
+          ),
         DymShowcaseBlock(
           title: l10n.homeOpenStores,
-          child: stores.isEmpty
-              ? Text(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FilterChip(
+                label: Text(l10n.marketOpenNow),
+                selected: vm.openOnly,
+                showCheckmark: false,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (value) => vm.setOpenOnly(value: value),
+              ),
+              const SizedBox(height: 8),
+              if (stores.isEmpty)
+                Text(
                   l10n.homeNoOpenStore,
                   style: t.body.copyWith(color: c.textSecondary),
                 )
-              : Column(
-                  children: [
-                    for (final store in stores)
-                      StoreRow(
-                        store: store,
-                        service: vm.service,
-                        config: vm.config,
-                        onTap: () => onOpenStore(store.id),
-                      ),
-                  ],
-                ),
+              else
+                for (final store in stores)
+                  StoreRow(
+                    store: store,
+                    service: vm.service,
+                    config: vm.config,
+                    onTap: () => onOpenStore(store.id),
+                  ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// Offre groupée : photo, produit, prix de groupe et prix du jour barré,
+/// voisins engagés et clôture.
+class _GroupOfferCard extends StatelessWidget {
+  const new({required this.offer, required this.vm, required this.onTap});
+
+  final GroupOffer offer;
+  final DiscoveryHomeViewModel vm;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    String money(int minor) => vm.config?.money(minor).format() ?? '';
+    final date = MaterialLocalizations.of(context)
+        .formatShortDate(offer.closesAt.toLocal());
+    final progress = l10n.groupBuyProgress(
+      offer.committed,
+      offer.minQuantity,
+      offer.members,
+    );
+    final until = offer.reached
+        ? l10n.groupBuyUnlocked
+        : l10n.groupBuyUntil(date);
+    final price = l10n.groupBuyPrice(
+      money(offer.groupPriceMinor),
+      money(offer.priceMinor),
+    );
+    return Semantics(
+      button: true,
+      container: true,
+      label:
+          '${offer.productName}, ${offer.storeName}. '
+          '$price. '
+          '$progress. $until',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(DymTokenRadius.image),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: ColoredBox(
+                  color: c.muted,
+                  child: DymSizedImage(
+                    image: switch (offer.photoKey) {
+                      final key? => vm.service.photo(key),
+                      null => storeFallback(null),
+                    },
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              offer.productName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              offer.storeName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label.copyWith(color: c.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: money(offer.groupPriceMinor),
+                    style: t.price.copyWith(fontSize: 15, color: c.brand),
+                  ),
+                  const TextSpan(text: '  '),
+                  TextSpan(
+                    text: money(offer.priceMinor),
+                    style: t.label.copyWith(
+                      color: c.textSecondary,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: offer.progress,
+                minHeight: 4,
+                color: c.brand,
+                backgroundColor: c.hairline,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              progress,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label,
+            ),
+            Text(
+              until,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label.copyWith(
+                color: offer.reached ? c.brand : c.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

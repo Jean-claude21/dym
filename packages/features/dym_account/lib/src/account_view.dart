@@ -30,6 +30,9 @@ class AccountView extends StackedView<AccountViewModel> {
     this.banner,
     this.ordersValue,
     this.walletValue,
+    this.basketsValue,
+    this.spacesValue,
+    this.membershipValue,
   });
 
   final AuthService service;
@@ -80,6 +83,11 @@ class AccountView extends StackedView<AccountViewModel> {
   final String? ordersValue;
   final String? walletValue;
 
+  /// « 3 paniers », nom de l'espace, « Actif jusqu'au 12 janv. ».
+  final String? basketsValue;
+  final String? spacesValue;
+  final String? membershipValue;
+
   @override
   AccountViewModel viewModelBuilder(BuildContext context) =>
       AccountViewModel(service: service, onSignedOut: onSignedOut);
@@ -113,7 +121,12 @@ class AccountView extends StackedView<AccountViewModel> {
             onOrders,
             value: ordersValue,
           ),
-          row(Icons.shopping_basket_outlined, l10n.accountBaskets, onBaskets),
+          row(
+            Icons.shopping_basket_outlined,
+            l10n.accountBaskets,
+            onBaskets,
+            value: basketsValue,
+          ),
           row(
             Icons.favorite_border_rounded,
             l10n.accountFavorites,
@@ -135,13 +148,19 @@ class AccountView extends StackedView<AccountViewModel> {
             Icons.workspace_premium_outlined,
             l10n.accountMembership,
             onMembership,
+            value: membershipValue,
           ),
         ],
       ),
       DymSettingsGroup(
         title: l10n.accountGroupTogether,
         rows: [
-          row(Icons.groups_outlined, l10n.accountSpaces, onSpaces),
+          row(
+            Icons.groups_outlined,
+            l10n.accountSpaces,
+            onSpaces,
+            value: spacesValue,
+          ),
           row(Icons.diversity_3_outlined, l10n.accountGroupBuys, onGroupBuys),
           row(
             Icons.chat_bubble_outline_rounded,

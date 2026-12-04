@@ -400,8 +400,9 @@ void main() {
         clock: () => DateTime.utc(2026, 10, 5, 11),
       ),
     );
-    expect(find.text("Les jus d'Esi prépare ta commande."), findsOneWidget);
-    expect(find.text('il y a 10 min'), findsNWidgets(3));
+    // Même commande : une seule ligne, la plus récente, les autres repliées.
+    expect(find.text("Les jus d'Esi prépare ta commande."), findsNothing);
+    expect(find.text('il y a 10 min · 3 mises à jour'), findsOneWidget);
     await tester.tap(find.text('Tout lire'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

@@ -31,9 +31,23 @@ abstract class _LoadingViewModel extends BaseViewModel {
 
 /// Accueil (écran 02) : quartier, estimation, boutiques, rayons (US1).
 class DiscoveryHomeViewModel extends _LoadingViewModel {
-  new({required this._service});
+  new({required this._service, this.favoritesLoader, this.groupOffersLoader});
 
   final DiscoveryService _service;
+
+  /// Favoris de la cliente (spec 030) ; nul : pas de rangée « Tes favoris ».
+  final Future<Result<Favorites>> Function()? favoritesLoader;
+
+  /// Achats groupés ouverts près d'elle (spec 051) ; nul : pas de bloc.
+  final Future<Result<List<GroupOffer>>> Function()? groupOffersLoader;
+
+  /// Produits favoris, les disponibles d'abord ; vide si non chargés.
+  List<CatalogItem> get favorites => _favorites;
+  List<CatalogItem> _favorites = const [];
+
+  /// Achats groupés encore ouverts ; vide si non chargés.
+  List<GroupOffer> get groupOffers => _groupOffers;
+  List<GroupOffer> _groupOffers = const [];
 
   CountryConfig? _config;
   DiscoverResult _result = const DiscoverResult();
@@ -74,6 +88,16 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
   bool get showMap => _showMap;
   bool _showMap = false;
 
+  /// Marché : seulement les boutiques ouvertes maintenant.
+  bool get openOnly => _openOnly;
+  bool _openOnly = false;
+
+  void setOpenOnly({required bool value}) {
+    if (_openOnly == value) return;
+    _openOnly = value;
+    notifyListeners();
+  }
+
   void setShowMap({required bool value}) {
     if (_showMap == value) return;
     _showMap = value;
@@ -91,6 +115,20 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
     ).wait;
     // Fil personnel : un échec n'empêche pas d'afficher boutiques et rayons.
     _feed = feed.valueOrNull ?? const HomeFeed();
+    // Favoris et achats groupés : blocs facultatifs, absents en cas d'échec.
+    final (favorites, offers) = await (
+      favoritesLoader?.call() ?? Future.value(const Ok(Favorites())),
+      groupOffersLoader?.call() ?? Future.value(const Ok(<GroupOffer>[])),
+    ).wait;
+    if (favorites case Ok(:final value)) {
+      _favorites = [
+        ...value.products.where((p) => p.available),
+        ...value.products.where((p) => !p.available),
+      ];
+    }
+    if (offers case Ok(:final value)) {
+      _groupOffers = value.where((o) => o.status == 'open').toList();
+    }
     switch (result) {
       case Ok(:final value):
         _result = value;

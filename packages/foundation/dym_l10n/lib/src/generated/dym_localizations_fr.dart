@@ -8760,4 +8760,95 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get accountEdit => 'Modifier';
+
+  @override
+  String get marketSeeAll => 'Tout voir';
+
+  @override
+  String get marketOpenNow => 'Ouvert maintenant';
+
+  @override
+  String get homeFavorites => 'Tes favoris';
+
+  @override
+  String get arrivesToday => 'Arrive aujourd\'hui';
+
+  @override
+  String get arrivesTomorrow => 'Arrive demain';
+
+  @override
+  String arrivesOn(String date) {
+    return 'Arrive le $date';
+  }
+
+  @override
+  String homeCourierComing(String name) {
+    return '$name arrive';
+  }
+
+  @override
+  String storeClosesIn(int minutes) {
+    return 'Ferme dans $minutes min';
+  }
+
+  @override
+  String cartDeliveryEta(int pickups, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pickups,
+      locale: localeName,
+      other: '$pickups boutiques',
+      one: '1 boutique',
+      zero: 'Retrait sur place',
+    );
+    return '$_temp0 · vers $time';
+  }
+
+  @override
+  String cartWalletBalance(String amount) {
+    return 'Solde : $amount';
+  }
+
+  @override
+  String cartWalletShort(String amount) {
+    return 'Solde insuffisant : $amount';
+  }
+
+  @override
+  String cartLineTimes(int quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String accountBasketsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paniers',
+      one: '1 panier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountSpacesCount(int count) {
+    return '$count espaces';
+  }
+
+  @override
+  String accountMemberUntil(String date) {
+    return 'Actif jusqu\'au $date';
+  }
+
+  @override
+  String get notifReviewAction => 'Noter';
+
+  @override
+  String chatWithCourier(String name) {
+    return 'avec $name';
+  }
+
+  @override
+  String notifUpdates(int count) {
+    return '$count mises à jour';
+  }
 }

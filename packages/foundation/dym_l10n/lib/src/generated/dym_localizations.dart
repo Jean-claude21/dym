@@ -14538,6 +14538,114 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier'**
   String get accountEdit;
+
+  /// No description provided for @marketSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get marketSeeAll;
+
+  /// No description provided for @marketOpenNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert maintenant'**
+  String get marketOpenNow;
+
+  /// No description provided for @homeFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes favoris'**
+  String get homeFavorites;
+
+  /// No description provided for @arrivesToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive aujourd\'hui'**
+  String get arrivesToday;
+
+  /// No description provided for @arrivesTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive demain'**
+  String get arrivesTomorrow;
+
+  /// No description provided for @arrivesOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive le {date}'**
+  String arrivesOn(String date);
+
+  /// No description provided for @homeCourierComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} arrive'**
+  String homeCourierComing(String name);
+
+  /// No description provided for @storeClosesIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme dans {minutes} min'**
+  String storeClosesIn(int minutes);
+
+  /// No description provided for @cartDeliveryEta.
+  ///
+  /// In fr, this message translates to:
+  /// **'{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · vers {time}'**
+  String cartDeliveryEta(int pickups, String time);
+
+  /// No description provided for @cartWalletBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde : {amount}'**
+  String cartWalletBalance(String amount);
+
+  /// No description provided for @cartWalletShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde insuffisant : {amount}'**
+  String cartWalletShort(String amount);
+
+  /// No description provided for @cartLineTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{quantity} × {price}'**
+  String cartLineTimes(int quantity, String price);
+
+  /// No description provided for @accountBasketsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 panier} other{{count} paniers}}'**
+  String accountBasketsCount(int count);
+
+  /// No description provided for @accountSpacesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} espaces'**
+  String accountSpacesCount(int count);
+
+  /// No description provided for @accountMemberUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif jusqu\'au {date}'**
+  String accountMemberUntil(String date);
+
+  /// No description provided for @notifReviewAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter'**
+  String get notifReviewAction;
+
+  /// No description provided for @chatWithCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'avec {name}'**
+  String chatWithCourier(String name);
+
+  /// No description provided for @notifUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} mises à jour'**
+  String notifUpdates(int count);
 }
 
 class _DymLocalizationsDelegate

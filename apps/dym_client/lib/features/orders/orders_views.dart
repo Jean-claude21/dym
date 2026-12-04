@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_client/features/orders/adjustments_view.dart';
@@ -1066,6 +1068,8 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
     super.key,
     this.clock = DateTime.now,
     this.embedded = false,
+    this.onRetryPayment,
+    this.onReview,
   });
 
   final OrdersService service;
@@ -1087,6 +1091,12 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
   /// Panier commun validé : ouvrir l'espace (spec 031).
   final ValueChanged<String>? onOpenSpace;
   final DateTime Function() clock;
+
+  /// Paiement refusé : « Réessayer le paiement » (achat) ; nul : pas de bouton.
+  final ValueChanged<String>? onRetryPayment;
+
+  /// Commande livrée : « Noter » (commande, boutique) ; nul : pas de bouton.
+  final void Function(String orderId, String storeName)? onReview;
 
   @override
   NotificationsViewModel viewModelBuilder(BuildContext context) =>
@@ -1160,15 +1170,23 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
-                    for (final (i, n) in vm.items.indexed)
+                    for (final (i, (n, older)) in _grouped(vm.items).indexed)
                       DymContentWidth.form(
                         child: Padding(
                           padding: EdgeInsets.zero,
                           child: _NotificationRow(
                             first: i == 0,
                             notification: n,
-                            ago: timeAgo(l10n, n.createdAt, now),
+                            ago: older.isEmpty
+                                ? timeAgo(l10n, n.createdAt, now)
+                                : '${timeAgo(l10n, n.createdAt, now)} · '
+                                      '${l10n.notifUpdates(older.length + 1)}',
+                            unread: n.unread || older.any((o) => o.unread),
+                            action: _actionFor(l10n, vm, n),
                             onTap: () async {
+                              for (final o in older.where((o) => o.unread)) {
+                                await vm.open(o);
+                              }
                               await vm.open(n);
                               if (n.kind == 'cart_reminder') {
                                 onOpenCart?.call();
@@ -1198,6 +1216,62 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
       body: SafeArea(child: body),
     );
   }
+
+  /// Une ligne par commande : la notification la plus récente, et les
+  /// précédentes de la même commande repliées (le suivi les montre toutes).
+  /// Le paiement refusé reste seul : il attend un geste.
+  static List<(AppNotification, List<AppNotification>)> _grouped(
+    List<AppNotification> items,
+  ) {
+    final rows = <(AppNotification, List<AppNotification>)>[];
+    final byOrder = <String, int>{};
+    for (final n in items) {
+      final order = n.kind == 'payment_failed' ? null : n.orderId;
+      final at = order == null ? null : byOrder[order];
+      if (at != null) {
+        rows[at].$2.add(n);
+      } else {
+        if (order != null) byOrder[order] = rows.length;
+        rows.add((n, <AppNotification>[]));
+      }
+    }
+    return rows;
+  }
+
+  /// Bouton d'une notification qui attend un geste ; nul sinon.
+  (String, IconData, VoidCallback)? _actionFor(
+    DymLocalizations l10n,
+    NotificationsViewModel vm,
+    AppNotification n,
+  ) {
+    switch (n.kind) {
+      case 'payment_failed':
+        final retry = onRetryPayment;
+        final purchase = n.purchaseId;
+        if (retry == null || purchase == null) return null;
+        return (
+          l10n.paymentRetry,
+          Icons.refresh_rounded,
+          () {
+            unawaited(vm.open(n));
+            retry(purchase);
+          },
+        );
+      case 'order_delivered':
+        final review = onReview;
+        final order = n.orderId;
+        if (review == null || order == null) return null;
+        return (
+          l10n.notifReviewAction,
+          Icons.star_outline_rounded,
+          () {
+            unawaited(vm.open(n));
+            review(order, n.param('store_name') ?? '');
+          },
+        );
+    }
+    return null;
+  }
 }
 
 class _NotificationRow extends StatelessWidget {
@@ -1206,11 +1280,19 @@ class _NotificationRow extends StatelessWidget {
     required this.ago,
     required this.onTap,
     this.first = false,
+    this.action,
+    this.unread,
   });
+
+  /// Non lue (le groupe) ; nul : celle de la notification.
+  final bool? unread;
 
   final AppNotification notification;
   final String ago;
   final VoidCallback onTap;
+
+  /// Geste attendu (payer, noter) : bouton sous le texte.
+  final (String, IconData, VoidCallback)? action;
 
   /// Pas de filet au-dessus de la première ligne.
   final bool first;
@@ -1221,7 +1303,7 @@ class _NotificationRow extends StatelessWidget {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final (title, body) = notificationText(l10n, notification);
-    final unread = notification.unread;
+    final unread = this.unread ?? notification.unread;
     // Ligne à filet (design « Épuré ») ; non lue : titre plus marqué et point.
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1266,6 +1348,18 @@ class _NotificationRow extends StatelessWidget {
                           color: c.textSecondary,
                         ),
                       ),
+                    if (action case (final label, final icon, final go)) ...[
+                      const SizedBox(height: 8),
+                      DymButton(
+                        label: label,
+                        icon: icon,
+                        variant: DymButtonVariant.secondary,
+                        expanded: false,
+                        compact: true,
+                        onPressed: go,
+                      ),
+                      const SizedBox(height: 4),
+                    ],
                     const SizedBox(height: 2),
                     Text(
                       ago,

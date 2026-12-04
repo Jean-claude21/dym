@@ -497,11 +497,22 @@ class _ConversationTile extends StatelessWidget {
                               color: c.brandDeep,
                             ),
                             const SizedBox(width: 2),
-                            Text(
-                              l10n.chatPinnedOrder,
-                              style: t.label.copyWith(
-                                color: c.brandDeep,
-                                fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Text(
+                                // Livreur connu : « Commande en cours · avec
+                                // Kossi ».
+                                switch (conversation.courierName) {
+                                  final courier? when courier.isNotEmpty =>
+                                    '${l10n.chatPinnedOrder} · '
+                                        '${l10n.chatWithCourier(courier)}',
+                                  _ => l10n.chatPinnedOrder,
+                                },
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.label.copyWith(
+                                  color: c.brandDeep,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -596,6 +607,7 @@ class ChatView extends StackedView<ChatViewModel> {
     this.onOpenStore,
     this.pickProducts,
     this.initialProductId,
+    this.orderHeader,
     this.clock = DateTime.now,
     this.refreshEvery = const Duration(seconds: 30),
   });
@@ -621,6 +633,10 @@ class ChatView extends StackedView<ChatViewModel> {
 
   /// Produit à joindre (ouverte depuis une fiche produit).
   final String? initialProductId;
+
+  /// Fil d'une commande : carte fournie par l'app (étapes, code de remise,
+  /// appel) à la place du bandeau simple ; nulle : bandeau simple.
+  final Widget Function(String orderId)? orderHeader;
   final DateTime Function() clock;
   final Duration? refreshEvery;
 
@@ -889,7 +905,15 @@ class ChatView extends StackedView<ChatViewModel> {
                 children: [
                   header,
                   Divider(height: 1, color: c.hairline),
-                  if (order != null)
+                  if ((conv?.orderId, orderHeader) case (
+                    final id?,
+                    final build?,
+                  ))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: build(id),
+                    )
+                  else if (order != null)
                     _OrderBanner(
                       order: order,
                       total: vm.activeOrderTotal,
