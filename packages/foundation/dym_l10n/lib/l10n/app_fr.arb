@@ -10156,5 +10156,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeGreeting": "Bonjour {name}",
+  "@homeGreeting": {"placeholders": {"name": {"type": "String"}}},
+  "homeGreetingAnon": "Bonjour",
+  "homeMinutes": "{minutes} min",
+  "@homeMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "homeCopilotPitch": "Dis ce que tu veux cuisiner : DYM compose le panier chez tes boutiques.",
+  "homeRebuy": "Racheter",
+  "homeMyShopping": "Mes courses",
+  "inboxTitle": "Boîte de réception",
+  "inboxUnreadLabel": "Boîte de réception · {count, plural, =1{1 non lu} other{{count} non lus}}",
+  "@inboxUnreadLabel": {"placeholders": {"count": {"type": "int"}}},
+  "accountGroupShopping": "Mes courses",
+  "accountGroupMoney": "Argent",
+  "accountGroupTogether": "Ensemble",
+  "accountGroupCreate": "Créer",
+  "accountGroupSettings": "Réglages"
 }

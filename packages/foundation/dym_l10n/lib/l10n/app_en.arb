@@ -2511,5 +2511,18 @@
   "chatFamilyLabel": "Family group",
   "notifGroupMessageBody": "{name} wrote in the group.",
   "notifGroupAddedTitle": "New group",
-  "notifGroupAddedBody": "{name} added you to the group \"{group}\"."
+  "notifGroupAddedBody": "{name} added you to the group \"{group}\".",
+  "homeGreeting": "Hello {name}",
+  "homeGreetingAnon": "Hello",
+  "homeMinutes": "{minutes} min",
+  "homeCopilotPitch": "Say what you want to cook: DYM puts the basket together from your shops.",
+  "homeRebuy": "Buy again",
+  "homeMyShopping": "My shopping",
+  "inboxTitle": "Inbox",
+  "inboxUnreadLabel": "Inbox · {count} unread",
+  "accountGroupShopping": "My shopping",
+  "accountGroupMoney": "Money",
+  "accountGroupTogether": "Together",
+  "accountGroupCreate": "Create",
+  "accountGroupSettings": "Settings"
 }

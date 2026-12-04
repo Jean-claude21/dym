@@ -8644,4 +8644,50 @@ class DymLocalizationsEn extends DymLocalizations {
   String notifGroupAddedBody(String name, String group) {
     return '$name added you to the group \"$group\".';
   }
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hello $name';
+  }
+
+  @override
+  String get homeGreetingAnon => 'Hello';
+
+  @override
+  String homeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get homeCopilotPitch =>
+      'Say what you want to cook: DYM puts the basket together from your shops.';
+
+  @override
+  String get homeRebuy => 'Buy again';
+
+  @override
+  String get homeMyShopping => 'My shopping';
+
+  @override
+  String get inboxTitle => 'Inbox';
+
+  @override
+  String inboxUnreadLabel(int count) {
+    return 'Inbox · $count unread';
+  }
+
+  @override
+  String get accountGroupShopping => 'My shopping';
+
+  @override
+  String get accountGroupMoney => 'Money';
+
+  @override
+  String get accountGroupTogether => 'Together';
+
+  @override
+  String get accountGroupCreate => 'Create';
+
+  @override
+  String get accountGroupSettings => 'Settings';
 }

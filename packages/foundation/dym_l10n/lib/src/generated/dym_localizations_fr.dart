@@ -8697,4 +8697,56 @@ class DymLocalizationsFr extends DymLocalizations {
   String notifGroupAddedBody(String name, String group) {
     return '$name t\'a ajoutée au groupe « $group ».';
   }
+
+  @override
+  String homeGreeting(String name) {
+    return 'Bonjour $name';
+  }
+
+  @override
+  String get homeGreetingAnon => 'Bonjour';
+
+  @override
+  String homeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get homeCopilotPitch =>
+      'Dis ce que tu veux cuisiner : DYM compose le panier chez tes boutiques.';
+
+  @override
+  String get homeRebuy => 'Racheter';
+
+  @override
+  String get homeMyShopping => 'Mes courses';
+
+  @override
+  String get inboxTitle => 'Boîte de réception';
+
+  @override
+  String inboxUnreadLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non lus',
+      one: '1 non lu',
+    );
+    return 'Boîte de réception · $_temp0';
+  }
+
+  @override
+  String get accountGroupShopping => 'Mes courses';
+
+  @override
+  String get accountGroupMoney => 'Argent';
+
+  @override
+  String get accountGroupTogether => 'Ensemble';
+
+  @override
+  String get accountGroupCreate => 'Créer';
+
+  @override
+  String get accountGroupSettings => 'Réglages';
 }
