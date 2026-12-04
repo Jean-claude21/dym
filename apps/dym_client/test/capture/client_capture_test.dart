@@ -107,10 +107,12 @@ void main() {
           )
           // Fil réaliste : dernière commande, demandés, nouveautés.
           ..feed = HomeFeed(
-            lastOrder: const LastOrder(
+            // Racheter (spec 113) : produits encore disponibles.
+            lastOrder: LastOrder(
               orderId: 'o0',
               storeName: 'Étal de Kodjo',
               itemCount: 4,
+              items: [for (final p in products().take(4)) p.item],
             ),
             popular: [for (final p in products()) p.item],
             fresh: [for (final p in products().reversed) p.item],
