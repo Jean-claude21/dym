@@ -65,6 +65,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:24px 0;border-top:1px solid var(--line);align-items:start}
 .pair figure{margin:0}.pair img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;display:block}
 .pair figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.pair figure.empty{border:1px dashed var(--line);border-radius:12px;aspect-ratio:412/915;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
 .qa{font-size:14.5px}.qa dt{font-weight:700;margin-top:10px}.qa dt:first-child{margin-top:0}.qa dd{margin:2px 0 0}
 @media(max-width:800px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pair .qa{grid-column:1/3}}
 @media(max-width:700px){
@@ -79,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -151,6 +152,102 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  </div>
 </section>
 <hr>
+<section class="band" id="lot1">
+ <h2>Lot 1 · la vraie app cliente, avant / après</h2>
+ <p class="mute">Cette fois, les deux images viennent de la vraie app (<code>dym_client</code>), avec les données de test des captures : à gauche le code d’avant, à droite le code de la branche <code>feat/design-raffine</code>. Rien n’est dessiné à la main. Pour chaque page, les quatre questions et la note.</p>
+ <div class="pair">
+  <figure><img src="lot1/accueil-avant.webp" alt="Vitrine · Accueil · 6 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/accueil-apres.webp" alt="Vitrine · Accueil · 6 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Vitrine · Accueil · 6 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa, le matin : où en est ma commande, qu’est-ce que je cuisine, je rachète.</dd>
+   <dt>Vu en premier</dt><dd>« Bonjour Awa », le lieu de livraison sur une ligne, la boîte de réception en haut à droite, puis la recherche.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les rayons partent dans Marché. La cloche devient la boîte de réception (messages et notifications). Les deux tuiles côte à côte deviennent une carte « Qu’est-ce qu’on mange ? » et un bloc « Racheter ».</dd>
+   <dt>Action principale</dt><dd>Pas d’action unique : la page oriente. Le mini-panier flotte en bas, avec le total.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
+  <figure><img src="lot1/accueil-bas-apres.webp" alt="Accueil, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Accueil, bas de page</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Les plus demandés, les nouveautés (photo sur gris doux, nom sur une ligne, prix, « + » carré à contour vert), puis les boutiques près de toi.</dd>
+   <dt>Reste à faire</dt><dd>Le sous-titre d’un produit à plusieurs formats répète le prix (« dès 400 F CFA » puis « 400 F CFA ») : corrigé avec la fiche produit au lot 2.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/marche-avant.webp" alt="Vitrine · Marché · 6,5 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/marche-apres.webp" alt="Vitrine · Marché · 6,5 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Vitrine · Marché · 6,5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Quelqu’un qui sait ce qu’il cherche, ou qui flâne par rayon.</dd>
+   <dt>Vu en premier</dt><dd>La recherche, puis les rayons en carrés aux coins doux.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>La bascule Liste / Carte devient un seul bouton « Carte ». Les achats groupés gagnent une phrase qui dit ce que c’est.</dd>
+   <dt>Action principale</dt><dd>Ouvrir un rayon ou une boutique.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/panier-avant.webp" alt="Tunnel · Panier · 7 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/panier-apres.webp" alt="Tunnel · Panier · 7 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Tunnel · Panier · 7 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui a rempli son panier chez deux boutiques.</dd>
+   <dt>Vu en premier</dt><dd>Ce qui manque pour la livraison offerte, puis chaque boutique dans sa carte, avec ses lignes.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les cartes empilées disparaissent : livraison, créneau et paiement deviennent des sections titrées. La quantité passe à droite de chaque ligne, le prix sous le nom.</dd>
+   <dt>Action principale</dt><dd>« Commander · 4 100 F CFA », collé en bas, toujours visible.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/panier-bas-avant.webp" alt="Panier, bas de page, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/panier-bas-apres.webp" alt="Panier, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Panier, bas de page</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Livraison (adresse et « Changer »), paiement, sous-total, livraison, total.</dd>
+   <dt>Reste à faire</dt><dd>La livraison s’ouvre encore sur un écran à part ; la feuille du bas viendra avec le lot 4 (livraison et paiement).</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/moi-avant.webp" alt="Réglages · Moi · 5 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/moi-apres.webp" alt="Réglages · Moi · 5 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Réglages · Moi · 5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui cherche une commande passée, son wallet ou un réglage.</dd>
+   <dt>Vu en premier</dt><dd>Son profil, la commande en cours, puis « Mes courses ».</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les seize lignes sans titre deviennent cinq groupes titrés : Mes courses, Argent, Ensemble, Créer, Réglages. « Mes messages » part dans la boîte de réception, « Achats groupés » reste dans Marché.</dd>
+   <dt>Action principale</dt><dd>Aucune : chaque ligne mène à sa page.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
+  <figure><img src="lot1/moi-bas-apres.webp" alt="Moi, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Moi, bas de page</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Créer, Réglages (notifications, langue, aide), puis la déconnexion.</dd>
+   <dt>Reste à faire</dt><dd>« Mes paniers » et les listes de courses seront fusionnés en « Mes courses » au lot 5.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/messages-avant.webp" alt="Boîte de réception · Messages · 6 → 7,5, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/messages-apres.webp" alt="Boîte de réception · Messages · 6 → 7,5, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Boîte de réception · Messages · 6 → 7,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui a reçu une réponse d’une vendeuse.</dd>
+   <dt>Vu en premier</dt><dd>Le titre, deux onglets (Messages, Notifications), les filtres, les conversations.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les cartes à cadre deviennent des lignes simples. Le compteur « 1 non lu » en double disparaît ; « nouveau groupe » rejoint la ligne des filtres.</dd>
+   <dt>Action principale</dt><dd>Ouvrir une conversation.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/notifications-avant.webp" alt="Boîte de réception · Notifications · 6,5 → 7,5, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/notifications-apres.webp" alt="Boîte de réception · Notifications · 6,5 → 7,5, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Boîte de réception · Notifications · 6,5 → 7,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui suit sa commande ou un rappel.</dd>
+   <dt>Vu en premier</dt><dd>Les notifications non lues, avec un point vert.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Le fond vert pâle des icônes passe au gris doux : le vert reste pour ce qui est non lu.</dd>
+   <dt>Action principale</dt><dd>« Tout lire », ou ouvrir une notification.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/conversation-avant.webp" alt="Conversation · 7 → 7,5, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/conversation-apres.webp" alt="Conversation · 7 → 7,5, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Conversation · 7 → 7,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui demande si le gombo est frais.</dd>
+   <dt>Vu en premier</dt><dd>La boutique, la commande en cours, puis le fil.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>La bulle reçue passe sur gris doux sans contour ; le vert pâle disparaît des vignettes ; les réponses rapides sont en noir.</dd>
+   <dt>Action principale</dt><dd>Écrire, ou ajouter au panier le produit partagé.</dd></dl>
+ </div>
+ <h3>Ce que ce lot ne règle pas encore</h3>
+ <ol class="dec">
+  <li>L’onglet Cuisine n’apparaît que si les contenus sont activés : il devient toujours visible au lot 3 (décision 1).</li>
+  <li>La carte « Qu’est-ce qu’on mange ? » ne propose pas de plats : aucune donnée réelle ne les fournit aujourd’hui.</li>
+  <li>Les boutiques montrent leur photo de couverture : le portrait de la vendeuse n’existe pas dans les données.</li>
+  <li>La liste des conversations se recharge toutes les 60 secondes (comportement existant). C’est une interrogation régulière, à remplacer par une notification poussée.</li>
+ </ol>
+</section>
+
 <section class="band" id="decisions">
  <h2>Les décisions (acceptées le 4 décembre)</h2>
  <p class="mute">Une fois tranchées, elles deviennent la spec de refonte UX. Ensuite seulement : nouvelles fonctionnalités et bugs.</p>
