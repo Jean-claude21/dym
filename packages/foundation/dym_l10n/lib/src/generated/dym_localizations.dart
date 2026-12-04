@@ -14520,6 +14520,24 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Réglages'**
   String get accountGroupSettings;
+
+  /// No description provided for @accountOrdersActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} en cours'**
+  String accountOrdersActive(int count);
+
+  /// No description provided for @accountLanguageRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get accountLanguageRow;
+
+  /// No description provided for @accountEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get accountEdit;
 }
 
 class _DymLocalizationsDelegate

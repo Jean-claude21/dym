@@ -166,7 +166,7 @@ void main() {
         onOpenStore: _noop,
       ),
     );
-    expect(find.textContaining('35 min'), findsOneWidget);
+    expect(find.textContaining('Bè, Lomé · 35 min'), findsOneWidget);
     await _tap(tester, find.textContaining('Bè, Lomé'));
     expect(find.text('Tu es à Tokoin ?'), findsOneWidget);
     await _tap(tester, find.text("Oui, c'est ça"));

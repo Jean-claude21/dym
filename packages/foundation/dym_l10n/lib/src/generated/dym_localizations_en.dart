@@ -8690,4 +8690,15 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get accountGroupSettings => 'Settings';
+
+  @override
+  String accountOrdersActive(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String get accountLanguageRow => 'Language';
+
+  @override
+  String get accountEdit => 'Edit';
 }

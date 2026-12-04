@@ -8749,4 +8749,15 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get accountGroupSettings => 'Réglages';
+
+  @override
+  String accountOrdersActive(int count) {
+    return '$count en cours';
+  }
+
+  @override
+  String get accountLanguageRow => 'Langue';
+
+  @override
+  String get accountEdit => 'Modifier';
 }

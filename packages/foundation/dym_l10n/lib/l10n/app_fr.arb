@@ -10172,5 +10172,9 @@
   "accountGroupMoney": "Argent",
   "accountGroupTogether": "Ensemble",
   "accountGroupCreate": "Créer",
-  "accountGroupSettings": "Réglages"
+  "accountGroupSettings": "Réglages",
+  "accountOrdersActive": "{count} en cours",
+  "@accountOrdersActive": {"placeholders": {"count": {"type": "int"}}},
+  "accountLanguageRow": "Langue",
+  "accountEdit": "Modifier"
 }

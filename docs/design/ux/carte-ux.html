@@ -155,12 +155,13 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 <section class="band" id="lot1">
  <h2>Lot 1 · la vraie app cliente, avant / après</h2>
  <p class="mute">Cette fois, les deux images viennent de la vraie app (<code>dym_client</code>), avec les données de test des captures : à gauche le code d’avant, à droite le code de la branche <code>feat/design-raffine</code>. Rien n’est dessiné à la main. Pour chaque page, les quatre questions et la note.</p>
+ <p class="mute"><strong>Fidélité à la galerie.</strong> Les pages suivent maintenant les maquettes de la galerie (m1 Accueil, m4 Panier, m5 Moi) et non plus les anciens composants : commande en cours avec les étapes, le code de remise et « Appeler », stories en photos rondes, exemple réel du copilote, boutiques en grandes photos avec note et délai, panier avec la photo de chaque boutique et de chaque produit, « Moi » avec « Modifier » et les valeurs sur les lignes (« 1 en cours », solde du wallet, langue). Ce qui manque dans les données ne figure pas : « Arrivages du matin » (pas d’heure d’arrivée côté cliente), recherche par photo, portrait des vendeuses, produits de la dernière commande.</p>
  <div class="pair">
   <figure><img src="lot1/accueil-avant.webp" alt="Vitrine · Accueil · 6 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
   <figure><img src="lot1/accueil-apres.webp" alt="Vitrine · Accueil · 6 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
   <dl class="qa"><dt>Vitrine · Accueil · 6 → 8</dt><dd></dd>
    <dt>Qui arrive ici ?</dt><dd>Awa, le matin : où en est ma commande, qu’est-ce que je cuisine, je rachète.</dd>
-   <dt>Vu en premier</dt><dd>« Bonjour Awa », le lieu de livraison sur une ligne, la boîte de réception en haut à droite, puis la recherche.</dd>
+   <dt>Vu en premier</dt><dd>« Bonjour Awa », le lieu de livraison sur une ligne, la boîte de réception, la recherche, puis la commande en cours : statut, boutique et heure, barre des étapes, code de remise et bouton « Appeler » le livreur.</dd>
    <dt>Ce qui part ou se replie</dt><dd>Les rayons partent dans Marché. La cloche devient la boîte de réception (messages et notifications). Les deux tuiles côte à côte deviennent une carte « Qu’est-ce qu’on mange ? » et un bloc « Racheter ».</dd>
    <dt>Action principale</dt><dd>Pas d’action unique : la page oriente. Le mini-panier flotte en bas, avec le total.</dd></dl>
  </div>
@@ -168,8 +169,15 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
   <figure><img src="lot1/accueil-bas-apres.webp" alt="Accueil, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
   <dl class="qa"><dt>Accueil, bas de page</dt><dd></dd>
-   <dt>Ce qu’on voit</dt><dd>Les plus demandés, les nouveautés (photo sur gris doux, nom sur une ligne, prix, « + » carré à contour vert), puis les boutiques près de toi.</dd>
+   <dt>Ce qu’on voit</dt><dd>« Racheter » (dernière commande), les plus demandés, les nouveautés (photo sur gris doux, nom sur une ligne, prix, « + » carré à contour vert).</dd>
    <dt>Reste à faire</dt><dd>Le sous-titre d’un produit à plusieurs formats répète le prix (« dès 400 F CFA » puis « 400 F CFA ») : corrigé avec la fiche produit au lot 2.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
+  <figure><img src="lot1/accueil-boutiques-apres.webp" alt="Accueil, boutiques près de toi, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Accueil, boutiques près de toi</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Les boutiques ouvertes en grandes photos (nom, origine, quartier, horaire, note et délai à droite), les fermées en simples lignes dessous.</dd>
+   <dt>Reste à faire</dt><dd>Le portrait de la vendeuse sur la photo, comme dans la maquette, attend une photo de profil des boutiques.</dd></dl>
  </div>
  <div class="pair">
   <figure><img src="lot1/marche-avant.webp" alt="Vitrine · Marché · 6,5 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
@@ -201,7 +209,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <figure><img src="lot1/moi-apres.webp" alt="Réglages · Moi · 5 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
   <dl class="qa"><dt>Réglages · Moi · 5 → 8</dt><dd></dd>
    <dt>Qui arrive ici ?</dt><dd>Awa qui cherche une commande passée, son wallet ou un réglage.</dd>
-   <dt>Vu en premier</dt><dd>Son profil, la commande en cours, puis « Mes courses ».</dd>
+   <dt>Vu en premier</dt><dd>Son profil avec « Modifier », puis « Mes courses » : « Mes commandes · 1 en cours ». Le solde s’affiche sur « Mon wallet », la langue sur « Langue ».</dd>
    <dt>Ce qui part ou se replie</dt><dd>Les seize lignes sans titre deviennent cinq groupes titrés : Mes courses, Argent, Ensemble, Créer, Réglages. « Mes messages » part dans la boîte de réception, « Achats groupés » reste dans Marché.</dd>
    <dt>Action principale</dt><dd>Aucune : chaque ligne mène à sa page.</dd></dl>
  </div>

@@ -208,6 +208,7 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
                     store: store,
                     service: vm.service,
                     config: vm.config,
+                    sponsored: true,
                     onTap: () => onOpenStore(store.id),
                   ),
                 ],
@@ -225,7 +226,19 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
                 )
               : Column(
                   children: [
-                    for (final store in [...open, ...closed])
+                    // Ouvertes : grande photo, note et délai ; fermées : ligne.
+                    for (final (i, store) in open.indexed) ...[
+                      if (i > 0) const SizedBox(height: 20),
+                      _StoreCover(
+                        store: store,
+                        service: vm.service,
+                        config: vm.config,
+                        onTap: () => onOpenStore(store.id),
+                      ),
+                    ],
+                    if (open.isNotEmpty && closed.isNotEmpty)
+                      const SizedBox(height: 12),
+                    for (final store in closed)
                       StoreRow(
                         store: store,
                         service: vm.service,
@@ -300,6 +313,16 @@ class _WhatToEat extends StatelessWidget {
             l10n.homeCopilotPitch,
             style: t.body.copyWith(color: c.originMaisonFg),
           ),
+          const SizedBox(height: 14),
+          // Exemple réel de demande au copilote, sur une pastille blanche.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: c.card,
+              borderRadius: BorderRadius.circular(DymTokenRadius.chip),
+            ),
+            child: Text(l10n.copilotExample, style: t.label),
+          ),
           const SizedBox(height: 16),
           DymButton(
             label: l10n.homeCopilotShort,
@@ -370,12 +393,16 @@ class _StoreCover extends StatelessWidget {
     required this.service,
     required this.config,
     required this.onTap,
+    this.sponsored = false,
   });
 
   final PublicStore store;
   final DiscoveryService service;
   final CountryConfig? config;
   final VoidCallback onTap;
+
+  /// Étiquette « Sponsorisé » sur la photo.
+  final bool sponsored;
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +421,7 @@ class _StoreCover extends StatelessWidget {
     return Semantics(
       button: true,
       container: true,
-      label: '${store.name}. $meta',
+      label: '${store.name}. $meta. ${l10n.homeMinutes(store.deliveryMinutes)}',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -417,24 +444,25 @@ class _StoreCover extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 10,
-                  top: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.card,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      l10n.homeSponsoredLabel,
-                      style: t.label.copyWith(fontWeight: FontWeight.w600),
+                if (sponsored)
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        l10n.homeSponsoredLabel,
+                        style: t.label.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -464,10 +492,18 @@ class _StoreCover extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (store.rating case final rating?) ...[
-                  const SizedBox(width: 12),
-                  StoreRating(rating: rating),
-                ],
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (store.rating case final rating?)
+                      StoreRating(rating: rating),
+                    Text(
+                      l10n.homeMinutes(store.deliveryMinutes),
+                      style: t.label.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ),
               ],
             ),
           ],

@@ -2,6 +2,7 @@ import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/cart/testing.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:flutter/widgets.dart';
 
 import 'discovery_fixtures.dart';
 
@@ -43,7 +44,11 @@ MemoryCartService memoryCart({
   bool kodjoOpen = true,
   LocatedPlace? located,
   bool online = false,
+
+  /// Photos des produits (captures) ; nul : lignes sans photo.
+  ImageProvider Function(String key)? photos,
 }) => MemoryCartService(
+  photoResolver: photos,
   config: togoConfig(),
   stores: {
     'kodjo': MemoryCartStore(
@@ -63,9 +68,10 @@ MemoryCartService memoryCart({
       servedZoneIds: {'be', 'tokoin'},
     ),
   },
-  variants: const {
+  variants: {
     'tomates': MemoryCartVariant(
       id: 'tomates',
+      photoKey: photos == null ? null : 'tomates',
       productId: 'p-tomates',
       storeId: 'kodjo',
       name: 'Tomates fraîches',
@@ -74,6 +80,7 @@ MemoryCartService memoryCart({
     ),
     'gombo': MemoryCartVariant(
       id: 'gombo',
+      photoKey: photos == null ? null : 'gombo',
       productId: 'p-gombo',
       storeId: 'kodjo',
       name: 'Gombo frais',
@@ -82,6 +89,7 @@ MemoryCartService memoryCart({
     ),
     'bissap': MemoryCartVariant(
       id: 'bissap',
+      photoKey: photos == null ? null : 'bissap',
       productId: 'p-bissap',
       storeId: 'esi',
       name: 'Bissap',
@@ -91,6 +99,7 @@ MemoryCartService memoryCart({
     ),
     'gingembre': MemoryCartVariant(
       id: 'gingembre',
+      photoKey: photos == null ? null : 'sirop-gingembre',
       productId: 'p-gingembre',
       storeId: 'esi',
       name: 'Gingembre',

@@ -2524,5 +2524,8 @@
   "accountGroupMoney": "Money",
   "accountGroupTogether": "Together",
   "accountGroupCreate": "Create",
-  "accountGroupSettings": "Settings"
+  "accountGroupSettings": "Settings",
+  "accountOrdersActive": "{count} in progress",
+  "accountLanguageRow": "Language",
+  "accountEdit": "Edit"
 }

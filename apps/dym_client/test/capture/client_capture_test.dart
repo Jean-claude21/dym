@@ -3,6 +3,7 @@ library;
 
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_client/features/cart/cart/cart_view.dart';
+import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/orders/testing.dart';
 import 'package:dym_client/ui/navigation.dart';
 import 'package:dym_client/ui/views/home/home_view.dart';
@@ -44,37 +45,62 @@ class _Nav implements AppNavigator {
   Object? noSuchMethod(Invocation invocation) => null;
 }
 
-MemoryOrdersService _orders() => MemoryOrdersService(
-  config: togoConfig(),
-  orders: [
-    copyOrder(
-      CustomerOrder(
-        id: 'o1',
-        purchaseId: 'pu-o1',
-        status: OrderStatus.pending,
-        fulfillment: Fulfillment.delivery,
-        createdAt: DateTime.utc(2026, 11, 11, 10),
-        currencyCode: 'XOF',
-        totalMinor: 3450,
-        subtotalMinor: 2950,
-        deliveryFeeMinor: 500,
-        itemCount: 1,
-        etaAt: DateTime.utc(2026, 11, 11, 12, 40),
-        store: const OrderStoreRef(
-          id: 's1',
-          name: 'Chez Fatou',
-          origin: 'magasin',
+MemoryOrdersService _orders() =>
+    MemoryOrdersService(
+        config: togoConfig(),
+        orders: [
+          CustomerOrder(
+            id: 'o1',
+            purchaseId: 'pu-o1',
+            status: OrderStatus.preparing,
+            fulfillment: Fulfillment.delivery,
+            createdAt: DateTime.utc(2026, 11, 11, 10),
+            currencyCode: 'XOF',
+            totalMinor: 3450,
+            subtotalMinor: 2950,
+            deliveryFeeMinor: 500,
+            itemCount: 1,
+            etaAt: DateTime.utc(2026, 11, 11, 12, 40),
+            store: const OrderStoreRef(
+              id: 's1',
+              name: 'Chez Fatou',
+              origin: 'magasin',
+            ),
+            courier: const OrderCourier(
+              name: 'Kossi',
+              phone: '+228 90 11 22 33',
+            ),
+          ),
+        ],
+      )
+      // Code de remise au livreur (spec 042).
+      ..handoverCodes['o1'] = '4821';
+
+/// Stories du quartier : photo du jour de trois boutiques.
+List<StoryGroup> _stories() => [
+  for (final (i, (name, origin, key)) in const [
+    ("Étal d'Akossiwa", 'marche', 'tomates'),
+    ('Chez Fatou', 'magasin', 'gombo'),
+    ("Les jus d'Esi", 'maison', 'bissap'),
+    ('Étal de Kodjo', 'marche', 'cover'),
+  ].indexed)
+    StoryGroup(
+      store: ContentStore(id: 's$i', name: name, origin: origin),
+      stories: [
+        ContentItem(
+          id: 'st$i',
+          kind: ContentKind.story,
+          mediaKey: key,
+          isVideo: false,
+          createdAt: DateTime.utc(2026, 11, 11, 7),
         ),
-      ),
-      status: OrderStatus.preparing,
+      ],
     ),
-  ],
-);
+];
 
 void main() {
-  HomeView home(ClientTab tab) => HomeView(
-    service: _Auth(),
-    discovery:
+  HomeView home(ClientTab tab) {
+    final discovery =
         memoryDiscovery(
             photos: capturePhoto,
             flags: const [FeatureFlag(key: 'intent_copilot', isEnabled: true)],
@@ -88,16 +114,25 @@ void main() {
             ),
             popular: [for (final p in products()) p.item],
             fresh: [for (final p in products().reversed) p.item],
-          ),
-    navigator: _Nav(),
-    orders: _orders(),
-    initialTab: tab,
-  );
+          );
+    return HomeView(
+      service: _Auth(),
+      discovery: discovery,
+      content: MemoryContentService(discovery: discovery, groups: _stories()),
+      navigator: _Nav(),
+      orders: _orders(),
+      initialTab: tab,
+    );
+  }
 
   testWidgets('accueil', (t) => capture(t, 'accueil', home(ClientTab.home)));
   testWidgets(
     'accueil bas',
     (t) => capture(t, 'accueil_bas', home(ClientTab.home), scroll: 800),
+  );
+  testWidgets(
+    'accueil boutiques',
+    (t) => capture(t, 'accueil_boutiques', home(ClientTab.home), scroll: 4000),
   );
   testWidgets('marché', (t) => capture(t, 'marche', home(ClientTab.market)));
   testWidgets('moi', (t) => capture(t, 'moi', home(ClientTab.me)));
@@ -110,7 +145,7 @@ void main() {
       t,
       'panier_bas',
       CartPageView(
-        service: memoryCart(),
+        service: memoryCart(photos: capturePhoto),
         onDelivery: () {},
         onOrdered: (_) {},
         onBrowse: () {},
@@ -123,7 +158,7 @@ void main() {
       t,
       'panier',
       CartPageView(
-        service: memoryCart(),
+        service: memoryCart(photos: capturePhoto),
         onDelivery: () {},
         onOrdered: (_) {},
         onBrowse: () {},

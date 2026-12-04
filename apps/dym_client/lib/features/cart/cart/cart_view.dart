@@ -530,26 +530,49 @@ class _StoreGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Maquette « Raffiné » : photo ronde, nom, origine et quartier.
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            child: Wrap(
-              spacing: DymTokenSpace.s2,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            child: Row(
               children: [
-                Text(
-                  store.name,
-                  style: t.body.copyWith(fontWeight: FontWeight.w700),
-                ),
-                if (origin != null)
-                  DymOriginBadge(
-                    origin: origin,
-                    label: originLabel(vm.config, store.origin, locale),
-                    dense: true,
+                ClipOval(
+                  child: ColoredBox(
+                    color: c.muted,
+                    child: Image(
+                      image: DymSizedImage.sized(
+                        context,
+                        storeFallback(store.origin),
+                        36,
+                      ),
+                      width: 36,
+                      height: 36,
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                Text(
-                  store.zoneName,
-                  style: t.label.copyWith(color: c.textSecondary),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        store.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.body.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        [
+                          if (origin != null)
+                            originLabel(vm.config, store.origin, locale),
+                          store.zoneName,
+                        ].where((s) => s.isNotEmpty).join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

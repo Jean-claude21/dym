@@ -28,6 +28,8 @@ class AccountView extends StackedView<AccountViewModel> {
     this.onOrders,
     this.onDataSaver,
     this.banner,
+    this.ordersValue,
+    this.walletValue,
   });
 
   final AuthService service;
@@ -70,8 +72,13 @@ class AccountView extends StackedView<AccountViewModel> {
   /// Mes commandes (app cliente, design « Épuré ») ; absent : ligne masquée.
   final VoidCallback? onOrders;
 
-  /// Bandeau en tête (commande en cours) ; nul : rien.
+  /// Bandeau en tête ; nul : rien.
   final Widget? banner;
+
+  /// Valeurs à droite des lignes (maquette m5) : « 1 en cours », solde du
+  /// wallet. Nulles : rien d'affiché.
+  final String? ordersValue;
+  final String? walletValue;
 
   @override
   AccountViewModel viewModelBuilder(BuildContext context) =>
@@ -87,16 +94,25 @@ class AccountView extends StackedView<AccountViewModel> {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
 
-    DymSettingsRow? row(IconData icon, String label, VoidCallback? tap) =>
-        tap == null
+    DymSettingsRow? row(
+      IconData icon,
+      String label,
+      VoidCallback? tap, {
+      String? value,
+    }) => tap == null
         ? null
-        : DymSettingsRow(icon: icon, label: label, onTap: tap);
+        : DymSettingsRow(icon: icon, label: label, value: value, onTap: tap);
     // Groupes titrés (décision 0025) ; un groupe sans ligne disparaît.
     final groups = [
       DymSettingsGroup(
         title: l10n.accountGroupShopping,
         rows: [
-          row(Icons.receipt_long_outlined, l10n.ordersMineTitle, onOrders),
+          row(
+            Icons.receipt_long_outlined,
+            l10n.ordersMineTitle,
+            onOrders,
+            value: ordersValue,
+          ),
           row(Icons.shopping_basket_outlined, l10n.accountBaskets, onBaskets),
           row(
             Icons.favorite_border_rounded,
@@ -113,6 +129,7 @@ class AccountView extends StackedView<AccountViewModel> {
             Icons.account_balance_wallet_outlined,
             l10n.accountWallet,
             onWallet,
+            value: walletValue,
           ),
           row(
             Icons.workspace_premium_outlined,
@@ -147,8 +164,9 @@ class AccountView extends StackedView<AccountViewModel> {
           ),
           row(
             Icons.language_rounded,
-            l10n.accountLanguage(l10n.languageName),
+            l10n.accountLanguageRow,
             viewModel.isBusy ? null : () => _chooseLanguage(context, viewModel),
+            value: l10n.languageName,
           ),
           row(Icons.data_saver_on_outlined, l10n.accountDataSaver, onDataSaver),
           row(Icons.help_outline_rounded, l10n.accountHelp, onHelp),
@@ -190,7 +208,15 @@ class AccountView extends StackedView<AccountViewModel> {
                   ],
                 ),
               ),
-              Icon(Icons.edit_outlined, size: 20, color: c.textSecondary),
+              // « Modifier » en toutes lettres (maquette m5).
+              Text(
+                l10n.accountEdit,
+                style: t.body.copyWith(
+                  color: c.brand,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 4),
             ],
           ),
         ),

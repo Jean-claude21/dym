@@ -15,6 +15,7 @@ import 'package:dym_client/features/discovery/market/market_view.dart';
 import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/active_order_banner.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
+import 'package:dym_client/features/wallet/wallet_service.dart';
 import 'package:dym_client/ui/navigation.dart';
 import 'package:dym_client/ui/views/home/visitor_gate.dart';
 import 'package:dym_core/dym_core.dart';
@@ -79,6 +80,10 @@ class _HomeViewState extends State<HomeView> {
   bool _cartLoaded = false;
   bool _cuisine = false;
 
+  /// Valeurs des lignes de « Moi » : commandes en cours, solde du wallet.
+  int _activeOrders = 0;
+  String? _wallet;
+
   /// Non-lus de la boîte de réception (pastille de l'accueil).
   late final InboxUnread? _inbox = switch (_visitor ? null : _orders) {
     final orders? => InboxUnread(
@@ -114,6 +119,7 @@ class _HomeViewState extends State<HomeView> {
   void initState() {
     super.initState();
     unawaited(_inbox?.refresh());
+    if (!_visitor) unawaited(_loadMe());
     if (!_visitor && locator.isRegistered<PushNotifications>()) {
       unawaited(locator<PushNotifications>().start());
     }
@@ -165,7 +171,39 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
-  void _select(ClientTab tab) => setState(() => _tab = tab);
+  void _select(ClientTab tab) {
+    setState(() => _tab = tab);
+    if (tab == ClientTab.me && !_visitor) unawaited(_loadMe());
+  }
+
+  /// Relit les valeurs de « Moi » (une lecture à l'ouverture de l'onglet).
+  Future<void> _loadMe() async {
+    if (_orders case final orders?) {
+      if (await orders.orders() case Ok(:final value)) {
+        final active = value.where((o) => o.status.isActive).length;
+        if (mounted) setState(() => _activeOrders = active);
+      }
+    }
+    if (!locator.isRegistered<WalletService>()) return;
+    final wallets = locator<WalletService>();
+    final (wallet, config) = (
+      await wallets.wallet(),
+      await wallets.countryConfig(),
+    );
+    if (wallet case Ok(value: final w)) {
+      if (config case Ok(value: final cfg)) {
+        final label = cfg.money(w.balanceMinor).format();
+        if (mounted) setState(() => _wallet = label);
+      }
+    }
+  }
+
+  /// Appel du livreur depuis la commande en cours : composeur du téléphone.
+  void _call(String phone) => unawaited(
+    const PluginExternalPageOpener().open(
+      Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -217,6 +255,7 @@ class _HomeViewState extends State<HomeView> {
             final orders? => ActiveOrderBanner(
               service: orders,
               onOpen: _navigator.toOrder,
+              onCall: _call,
             ),
             null => null,
           },
@@ -258,13 +297,10 @@ class _HomeViewState extends State<HomeView> {
         ClientTab.me => AccountView(
           service: _service,
           onSignedOut: _navigator.toSignIn,
-          banner: switch (_orders) {
-            final orders? => ActiveOrderBanner(
-              service: orders,
-              onOpen: _navigator.toOrder,
-            ),
-            null => null,
-          },
+          ordersValue: _activeOrders > 0
+              ? l10n.accountOrdersActive(_activeOrders)
+              : null,
+          walletValue: _wallet,
           onOrders: _navigator.toMyOrders,
           onAddresses: hasCart ? _navigator.toAddresses : null,
           onNotifications: _navigator.toNotificationSettings,

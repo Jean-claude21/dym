@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/content/feed_view.dart';
 import 'package:dym_client/features/content/share_content.dart';
+import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
@@ -40,18 +41,18 @@ class _StoriesRowState extends State<StoriesRow> {
   @override
   Widget build(BuildContext context) {
     if (_groups.isEmpty) return const SizedBox.shrink();
-    final c = context.dym.colors;
-    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
+    // Design « Raffiné » : photo ronde à anneau vert, nom dessous.
     return Semantics(
       container: true,
       label: l10n.storiesTitle,
       child: SizedBox(
-        height: 104,
+        height: 108,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           itemCount: _groups.length,
-          separatorBuilder: (_, _) => const SizedBox(width: DymTokenSpace.s3),
+          separatorBuilder: (_, _) => const SizedBox(width: 4),
           itemBuilder: (context, i) {
             final g = _groups[i];
             final cover = g.stories.firstOrNull;
@@ -59,51 +60,12 @@ class _StoriesRowState extends State<StoriesRow> {
             final key = cover != null && !cover.isVideo && !cover.isText
                 ? cover.mediaKey
                 : g.store.coverKey;
-            final text = cover != null && cover.isText && key == null;
-            return InkWell(
+            return DymStoryAvatar(
+              image: key == null
+                  ? storeFallback(g.store.origin)
+                  : widget.service.photo(key),
+              label: g.store.name,
               onTap: () => widget.onOpen(_groups, i),
-              borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-              child: SizedBox(
-                width: 76,
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: c.brand, width: 3),
-                      ),
-                      child: CircleAvatar(
-                        radius: 30,
-                        backgroundColor: text
-                            ? storyBackground(cover.background)
-                            : c.tintVertTendre,
-                        backgroundImage: key == null
-                            ? null
-                            : widget.service.photo(key),
-                        child: switch ((cover, key)) {
-                          (_, null) when text => const Text(
-                            'Aa',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                          (_, null) => Icon(
-                            Icons.play_arrow_rounded,
-                            color: c.brandDeep,
-                          ),
-                          _ => null,
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      g.store.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.label,
-                    ),
-                  ],
-                ),
-              ),
             );
           },
         ),
