@@ -3,12 +3,12 @@ import 'package:dym_ui/src/theme/dym_text_styles.dart';
 import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
 import 'package:flutter/material.dart';
 
-/// Thème DYM « Épuré, formes tenues » (décision 0016). Clair uniquement ; le
+/// Thème DYM « Raffiné » (décision 0024, remplace 0016). Clair uniquement ; le
 /// mode vidéo plein écran est la seule surface sombre.
 ///
 /// Les thèmes de composants Material sont réglés ici pour que chaque page, y
 /// compris celles qui utilisent des widgets Material directement, suive le
-/// design : filets plutôt qu'ombres, rayons 10–12 px, Inter, un seul vert.
+/// design : filets plutôt qu'ombres, coins 6–8 px, Manrope, un seul vert.
 abstract final class DymTheme {
   /// Thème clair.
   static ThemeData light() {
@@ -73,7 +73,7 @@ abstract final class DymTheme {
       textTheme: TextTheme(
         displaySmall: t.display,
         headlineMedium: t.display,
-        headlineSmall: t.display.copyWith(fontSize: 24),
+        headlineSmall: t.display.copyWith(fontSize: 22),
         titleLarge: t.title,
         titleMedium: t.title.copyWith(fontSize: 16),
         titleSmall: t.body.copyWith(fontWeight: FontWeight.w600),
@@ -86,6 +86,7 @@ abstract final class DymTheme {
         labelLarge: t.label,
         labelMedium: t.label,
         labelSmall: t.label.copyWith(fontSize: 12),
+        // 12 px toléré seulement sous une icône de navigation.
       ),
       iconTheme: IconThemeData(color: c.textPrimary, size: 24),
       appBarTheme: AppBarTheme(
@@ -96,7 +97,7 @@ abstract final class DymTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         // Titre de page à gauche, marqué (planche 03 : « ← Wallet »).
-        titleTextStyle: t.display.copyWith(fontSize: 24),
+        titleTextStyle: t.title.copyWith(fontSize: 20),
         titleSpacing: 12,
         iconTheme: IconThemeData(color: c.textPrimary),
         shape: Border(bottom: BorderSide(color: c.background)),
@@ -152,11 +153,11 @@ abstract final class DymTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: c.textPrimary,
+          foregroundColor: c.brand,
           minimumSize: buttonSize,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: buttonShape,
-          side: BorderSide(color: c.lineStrong),
+          side: BorderSide(color: c.brand, width: DymTokenSize.borderControl),
           textStyle: buttonText,
         ),
       ),
@@ -310,7 +311,7 @@ abstract final class DymTheme {
         backgroundColor: c.card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: c.tintVertTendre,
+        indicatorColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => t.label.copyWith(
             fontSize: 12,

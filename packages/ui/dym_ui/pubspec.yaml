@@ -1,5 +1,5 @@
 name: dym_ui
-description: Design system DYM « Épuré » (thème, police Inter, composants).
+description: Design system DYM « Épuré » (thème, police Manrope, composants).
 version: 0.1.0
 publish_to: none
 resolution: workspace
@@ -29,6 +29,6 @@ flutter:
     - assets/origins/
     - assets/scenes/
   fonts:
-    - family: Inter
+    - family: Manrope
       fonts:
-        - asset: fonts/Inter[opsz,wght].ttf
+        - asset: fonts/Manrope[wght].ttf

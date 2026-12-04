@@ -1,5 +1,4 @@
 import 'package:dym_ui/src/components/dym_bottom_nav.dart';
-import 'package:dym_ui/src/theme/dym_motion.dart';
 import 'package:dym_ui/src/theme/dym_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -29,21 +28,23 @@ class DymNavTile extends StatelessWidget {
     final color = dark
         ? (active ? Colors.white : Colors.white70)
         : (active ? c.brand : c.textSecondary);
-    // Indicateur au-dessus de l'icône (design « Épuré »).
+    // Actif : simplement vert, sans trait ni pastille (décision 0024).
+    final badge = item.badge ?? 0;
+    final icon = Icon(item.icon, color: color, size: 24);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        AnimatedContainer(
-          duration: DymMotion.of(context, DymMotion.fast),
-          width: active ? 22 : 0,
-          height: 3,
-          decoration: BoxDecoration(
-            color: dark ? Colors.white : c.brand,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Icon(item.icon, color: color, size: 24),
+        const SizedBox(height: 4),
+        if (badge > 0)
+          Badge(
+            label: Text('$badge'),
+            backgroundColor: dark ? Colors.white : c.brand,
+            textColor: dark ? Colors.black : c.onBrand,
+            offset: const Offset(8, -6),
+            child: icon,
+          )
+        else
+          icon,
         const SizedBox(height: 3),
         Text(
           item.label,

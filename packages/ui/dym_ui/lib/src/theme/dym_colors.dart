@@ -34,7 +34,7 @@ class DymColors extends ThemeExtension<DymColors> {
     required this.muted,
   });
 
-  /// Thème clair « Épuré » (décision 0016).
+  /// Thème clair « Raffiné » (décision 0024).
   static const light = DymColors(
     brand: DymTokenColors.brandPrimary,
     brandDeep: DymTokenColors.brandPrimaryDeep,

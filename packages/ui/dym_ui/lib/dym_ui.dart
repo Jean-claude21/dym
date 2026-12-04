@@ -1,9 +1,10 @@
 /// Design system DYM « Le marché de ton quartier, livré chez toi ».
 ///
-/// Thème « Épuré » généré depuis `docs/design/tokens/dym.tokens.json`, police
-/// Inter embarquée, composants conformes aux planches de `docs/design/screens/epure/`.
+/// Thème « Raffiné » (décision 0024) généré depuis `docs/design/tokens/dym.tokens.json`, police
+/// Manrope embarquée, composants conformes aux planches de `docs/design/screens/epure/`.
 library;
 
+export 'src/components/dym_add_button.dart';
 export 'src/components/dym_aisle_tile.dart';
 export 'src/components/dym_avatar.dart';
 export 'src/components/dym_badges.dart';
@@ -29,6 +30,7 @@ export 'src/components/dym_selectable_card.dart';
 export 'src/components/dym_skeleton.dart';
 export 'src/components/dym_state_view.dart';
 export 'src/components/dym_store_card.dart';
+export 'src/components/dym_story_avatar.dart';
 export 'src/components/dym_switch_tile.dart';
 export 'src/components/dym_text_field.dart';
 export 'src/components/dym_timeline.dart';
