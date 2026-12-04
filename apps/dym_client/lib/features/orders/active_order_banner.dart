@@ -75,21 +75,21 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
         child: InkWell(
           onTap: () => widget.onOpen(order.id),
           child: Padding(
-            padding: const EdgeInsets.all(DymTokenSpace.s3),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: c.tintVertTendre,
-                    borderRadius: BorderRadius.circular(DymTokenRadius.field),
+                    color: c.muted,
+                    borderRadius: BorderRadius.circular(DymTokenRadius.image),
                   ),
                   child: Icon(
                     enRoute
                         ? Icons.two_wheeler_rounded
                         : Icons.schedule_rounded,
-                    color: c.brandDeep,
+                    color: c.brand,
                     size: 22,
                   ),
                 ),
@@ -100,7 +100,7 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
                     children: [
                       Text(
                         l10n.homeActiveOrder,
-                        style: t.body.copyWith(fontWeight: FontWeight.w600),
+                        style: t.body.copyWith(fontWeight: FontWeight.w700),
                       ),
                       Text(
                         meta,

@@ -66,14 +66,13 @@ void main() {
           service: memoryDiscovery()..feed = fullFeed(),
           onSearch: () {},
           onOpenStore: (_) {},
-          onOpenAisle: (_) {},
           onOpenProduct: (_) {},
           onReorder: reordered.add,
         ),
       );
-      expect(find.text("Qu'est-ce qu'on mange ?"), findsOneWidget);
-      expect(find.text('Recommander tes courses'), findsOneWidget);
-      expect(find.text('Étal de Kodjo · 3 articles'), findsOneWidget);
+      expect(find.text('Racheter'), findsOneWidget);
+      expect(find.text('Étal de Kodjo'), findsWidgets);
+      expect(find.text('3 articles'), findsOneWidget);
       expect(find.text('Les plus demandés près de toi'), findsOneWidget);
       expect(find.text('Nouveautés'), findsOneWidget);
       await tester.tap(find.text('Recommander'));
@@ -89,12 +88,11 @@ void main() {
           service: memoryDiscovery(),
           onSearch: () {},
           onOpenStore: (_) {},
-          onOpenAisle: (_) {},
           onOpenProduct: (_) {},
           onReorder: (_) {},
         ),
       );
-      expect(find.text('Recommander tes courses'), findsNothing);
+      expect(find.text('Racheter'), findsNothing);
       expect(find.text('Nouveautés'), findsNothing);
     });
   });

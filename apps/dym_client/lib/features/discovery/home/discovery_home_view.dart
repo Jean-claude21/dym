@@ -3,38 +3,50 @@ import 'dart:async';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/discovery_viewmodels.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
-/// Accueil de la cliente (design « Épuré », PARCOURS §4.1) : quartier,
-/// recherche avec micro, commande en cours, racheter, rayons, produits,
-/// « À la une » et boutiques en liste.
+/// Accueil de la cliente (design « Raffiné », décision 0025) : modèle
+/// « Vitrine ». Bonjour et lieu de livraison, boîte de réception, recherche ;
+/// puis commande en cours, stories, « Qu'est-ce qu'on mange ? », racheter,
+/// produits, « À la une » et boutiques près de toi. Les rayons vivent dans
+/// « Marché ».
 class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
   const new({
     required this.service,
     required this.onSearch,
     required this.onOpenStore,
-    required this.onOpenAisle,
     super.key,
+    this.firstName,
     this.onCopilot,
     this.stories,
     this.onReorder,
     this.onOpenProduct,
     this.onShoppingLists,
-    this.onNotifications,
+    this.onInbox,
+    this.inboxUnread,
     this.activeOrder,
+    this.floating,
   });
 
-  /// Centre de notifications (cloche de l'en-tête) ; absent : masquée.
-  final VoidCallback? onNotifications;
+  /// Prénom de la cliente (« Bonjour Awa ») ; visiteuse : « Bonjour ».
+  final String? firstName;
 
-  /// Bandeau « Commande en cours » (design « Épuré »).
+  /// Boîte de réception (messages et notifications) ; absente : masquée.
+  final VoidCallback? onInbox;
+
+  /// Non-lus de la boîte de réception (pastille).
+  final ValueListenable<int>? inboxUnread;
+
+  /// Bandeau « Commande en cours ».
   final Widget? activeOrder;
 
-  /// Mes courses (spec 029) ; absent : tuile masquée.
+  /// Mes courses (spec 029) ; absent : lien masqué.
   final VoidCallback? onShoppingLists;
 
   /// Recommander une commande livrée (spec 027) ; absent : carte masquée.
@@ -49,10 +61,12 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
   /// Copilote d'intention (spec 019), proposé si le flag est actif.
   final VoidCallback? onCopilot;
 
+  /// Élément flottant en bas (mini-panier).
+  final Widget? floating;
+
   final DiscoveryService service;
   final VoidCallback onSearch;
   final ValueChanged<String> onOpenStore;
-  final ValueChanged<String> onOpenAisle;
 
   @override
   DiscoveryHomeViewModel viewModelBuilder(BuildContext context) =>
@@ -69,226 +83,395 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     DiscoveryHomeViewModel viewModel,
     Widget? child,
   ) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final vm = viewModel;
-    final shortcuts = [
-      if (onCopilot case final copilot?
-          when vm.config?.isEnabled('intent_copilot') ?? false)
-        _Shortcut(
-          icon: Icons.auto_awesome_outlined,
-          label: l10n.homeCopilotShort,
-          hint: l10n.homeCopilotHint,
-          onTap: copilot,
-        ),
-      if (onShoppingLists case final lists?)
-        _Shortcut(
-          icon: Icons.checklist_rounded,
-          label: l10n.shoppingHomeTile,
-          hint: l10n.shoppingHomeTileHint,
-          onTap: lists,
-        ),
+    final name = firstName?.trim() ?? '';
+    final title = name.isEmpty
+        ? l10n.homeGreetingAnon
+        : l10n.homeGreeting(name);
+    final inbox = onInbox;
+    final actions = [
+      if (inbox != null) _InboxButton(onPressed: inbox, unread: inboxUnread),
     ];
     if (!vm.ready) {
-      return SafeArea(
-        child: DiscoveryState(
-          failure: vm.isBusy ? null : vm.failure,
-          onRetry: vm.load,
-        ),
+      return DymShowcasePage(
+        title: title,
+        actions: actions,
+        blocks: const [],
+        status: switch (vm.failure) {
+          final failure? when !vm.isBusy => DymPageError(
+            title: failure is NetworkFailure
+                ? l10n.errorOffline
+                : l10n.errorGeneric,
+            message: l10n.errorLoadMessage,
+            retryLabel: l10n.retry,
+            onRetry: () => unawaited(vm.load()),
+            offline: failure is NetworkFailure,
+          ),
+          _ => DymPageLoading(label: l10n.startupPreparing),
+        },
       );
     }
     final open = vm.result.openStores;
     final closed = vm.result.stores.where((s) => !s.openNow).toList();
-    Widget section(String title, {String? action, VoidCallback? onAction}) =>
-        Padding(
-          padding: const EdgeInsets.only(
-            top: DymTokenSpace.s5,
-            bottom: DymTokenSpace.s2,
-          ),
-          child: DymSectionHeader(
-            title: title,
-            actionLabel: action,
-            onAction: onAction,
-          ),
-        );
-    Widget productRow(List<CatalogItem> items, ValueChanged<String> open) {
-      final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
-      return SizedBox(
-        height: 236 * scale,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: items.length,
-          separatorBuilder: (_, _) => const SizedBox(width: DymTokenSpace.s3),
-          itemBuilder: (context, i) => SizedBox(
-            width: 152,
-            child: ProductTile(
-              item: items[i],
-              service: vm.service,
-              config: vm.config,
-              onTap: () => open(items[i].id),
-            ),
-          ),
-        ),
-      );
-    }
+    final copilot = onCopilot;
+    final copilotOn =
+        copilot != null && (vm.config?.isEnabled('intent_copilot') ?? false);
+    final last = onReorder == null ? null : vm.feed.lastOrder;
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
 
-    Widget storeList(List<PublicStore> stores) => Column(
-      children: [
-        for (final (i, store) in stores.indexed) ...[
-          if (i > 0) Divider(color: c.hairline),
-          StoreRow(
-            store: store,
+    Widget shelf(
+      String title,
+      List<CatalogItem> items,
+      ValueChanged<String> go,
+    ) => DymShowcaseBlock(
+      title: title,
+      bleed: true,
+      child: DymShelf(
+        height: 256 * scale,
+        itemCount: items.length,
+        itemBuilder: (context, i) => SizedBox(
+          width: 148,
+          child: ProductTile(
+            item: items[i],
             service: vm.service,
             config: vm.config,
-            onTap: () => onOpenStore(store.id),
+            onTap: () => go(items[i].id),
           ),
-        ],
-      ],
+        ),
+      ),
     );
-    return SafeArea(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final inset = DymLayout.sideInset(
-            box.maxWidth,
-            gutter: DymLayout.gutter(context),
-          );
-          final locale = Localizations.localeOf(context).languageCode;
-          final aisleSize =
-              84 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
-          return RefreshIndicator(
-            onRefresh: vm.load,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(inset, 8, inset, 96),
+
+    return DymShowcasePage(
+      eyebrow: _ZoneButton(viewModel: vm),
+      title: title,
+      actions: actions,
+      onRefresh: vm.load,
+      floating: floating,
+      header: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DymPageMetrics.gutter),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DymSearchBar(
+              hint: l10n.homeSearchHint,
+              onTap: onSearch,
+              onMic: onSearch,
+              micLabel: l10n.voiceSearchAction,
+            ),
+            // Ailleurs qu'ici (autre ville, autre pays) : y passer.
+            if (vm.suggestsElsewhere)
+              _ElsewhereBanner(
+                city: vm.suggestion!.cityName,
+                onMove: vm.moveToSuggestion,
+                onDismiss: vm.dismissSuggestion,
+              ),
+            if (vm.cartElsewhere != null)
+              _CartElsewhereBanner(
+                onClear: vm.clearCartElsewhere,
+                onKeep: vm.keepCartElsewhere,
+              ),
+          ],
+        ),
+      ),
+      blocks: [
+        if (activeOrder case final banner?) DymShowcaseBlock(child: banner),
+        if (stories case final row?) DymShowcaseBlock(bleed: true, child: row),
+        if (copilotOn) DymShowcaseBlock(child: _WhatToEat(onTap: copilot)),
+        if (last != null)
+          DymShowcaseBlock(
+            title: l10n.homeRebuy,
+            actionLabel: onShoppingLists == null ? null : l10n.homeMyShopping,
+            onAction: onShoppingLists,
+            child: _ReorderCard(
+              order: last,
+              onReorder: () => onReorder!(last.orderId),
+            ),
+          )
+        else if (onShoppingLists case final lists?)
+          DymShowcaseBlock(child: _ListsRow(onTap: lists)),
+        if (onOpenProduct case final openProduct?) ...[
+          if (vm.feed.popular.isNotEmpty)
+            shelf(l10n.homePopular, vm.feed.popular, openProduct),
+          if (vm.feed.fresh.isNotEmpty)
+            shelf(l10n.homeFresh, vm.feed.fresh, openProduct),
+        ],
+        if (vm.result.sponsored.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.homeSponsored,
+            subtitle: l10n.homeSponsoredLabel,
+            child: Column(
               children: [
-                Row(
+                for (final (i, store) in vm.result.sponsored.indexed) ...[
+                  if (i > 0) const SizedBox(height: 20),
+                  _StoreCover(
+                    store: store,
+                    service: vm.service,
+                    config: vm.config,
+                    onTap: () => onOpenStore(store.id),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        DymShowcaseBlock(
+          title: l10n.homeOpenStores,
+          child: open.isEmpty && closed.isEmpty
+              ? Text(
+                  l10n.homeNoOpenStore,
+                  style: context.dym.text.body.copyWith(
+                    color: context.dym.colors.textSecondary,
+                  ),
+                )
+              : Column(
                   children: [
-                    Expanded(child: _ZoneButton(viewModel: vm)),
-                    if (onNotifications case final bell?)
-                      IconButton(
-                        tooltip: l10n.notificationsTitle,
-                        onPressed: bell,
-                        icon: const Icon(Icons.notifications_none_rounded),
+                    for (final store in [...open, ...closed])
+                      StoreRow(
+                        store: store,
+                        service: vm.service,
+                        config: vm.config,
+                        onTap: () => onOpenStore(store.id),
                       ),
                   ],
                 ),
-                // Ailleurs qu'ici (autre ville, autre pays) : y passer.
-                if (vm.suggestsElsewhere)
-                  _ElsewhereBanner(
-                    city: vm.suggestion!.cityName,
-                    onMove: vm.moveToSuggestion,
-                    onDismiss: vm.dismissSuggestion,
-                  ),
-                if (vm.cartElsewhere != null)
-                  _CartElsewhereBanner(
-                    onClear: vm.clearCartElsewhere,
-                    onKeep: vm.keepCartElsewhere,
-                  ),
-                const SizedBox(height: DymTokenSpace.s3),
-                Semantics(
-                  header: true,
-                  child: Text(l10n.homeWhatToEat, style: t.display),
-                ),
-                const SizedBox(height: DymTokenSpace.s3),
-                DymSearchBar(
-                  hint: l10n.homeSearchHint,
-                  onTap: onSearch,
-                  onMic: onSearch,
-                  micLabel: l10n.voiceSearchAction,
-                ),
-                if (activeOrder case final banner?) ...[
-                  const SizedBox(height: DymTokenSpace.s3),
-                  banner,
-                ],
-                // Deux raccourcis côte à côte : moins de cartes empilées.
-                if (shortcuts case [final only]) ...[
-                  const SizedBox(height: DymTokenSpace.s3),
-                  only.asRow(),
-                ] else if (shortcuts.isNotEmpty) ...[
-                  const SizedBox(height: DymTokenSpace.s3),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, tile) in shortcuts.indexed) ...[
-                          if (i > 0) const SizedBox(width: DymTokenSpace.s2),
-                          Expanded(child: tile),
-                        ],
-                      ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Boîte de réception : icône et pastille des non-lus.
+class _InboxButton extends StatelessWidget {
+  const new({required this.onPressed, this.unread});
+
+  final VoidCallback onPressed;
+  final ValueListenable<int>? unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final l10n = DymLocalizations.of(context);
+    Widget button(int count) => IconButton(
+      onPressed: onPressed,
+      tooltip: count > 0 ? l10n.inboxUnreadLabel(count) : l10n.inboxTitle,
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text('$count'),
+        backgroundColor: c.brand,
+        textColor: c.onBrand,
+        child: const Icon(Icons.inbox_outlined),
+      ),
+    );
+    final listenable = unread;
+    if (listenable == null) return button(0);
+    return ValueListenableBuilder<int>(
+      valueListenable: listenable,
+      builder: (context, count, _) => button(count),
+    );
+  }
+}
+
+/// « Qu'est-ce qu'on mange ? » : carte pêche qui ouvre le copilote.
+class _WhatToEat extends StatelessWidget {
+  const new({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: c.tintPeche,
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(l10n.homeWhatToEat, style: t.title),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.homeCopilotPitch,
+            style: t.body.copyWith(color: c.originMaisonFg),
+          ),
+          const SizedBox(height: 16),
+          DymButton(
+            label: l10n.homeCopilotShort,
+            icon: Icons.auto_awesome_outlined,
+            onPressed: onTap,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mes listes de courses, quand il n'y a rien à racheter.
+class _ListsRow extends StatelessWidget {
+  const new({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    return Material(
+      color: c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        side: BorderSide(color: c.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.checklist_rounded, color: c.textPrimary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.shoppingHomeTile,
+                      style: t.body.copyWith(fontWeight: FontWeight.w600),
                     ),
-                  ),
-                ],
-                if (stories case final row?) ...[
-                  const SizedBox(height: DymTokenSpace.s4),
-                  row,
-                ],
-                if (vm.feed.lastOrder case final last? when onReorder != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: DymTokenSpace.s3),
-                    child: _ReorderCard(
-                      order: last,
-                      onReorder: () => onReorder!(last.orderId),
+                    Text(
+                      l10n.shoppingHomeTileHint,
+                      style: t.label.copyWith(color: c.textSecondary),
                     ),
-                  ),
-                if (vm.aisles.isNotEmpty) ...[
-                  section(l10n.homeAisles),
-                  SizedBox(
-                    height: aisleSize + 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: vm.aisles.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(width: DymTokenSpace.s2),
-                      itemBuilder: (context, i) {
-                        final aisle = vm.aisles[i];
-                        return SizedBox(
-                          width: aisleSize,
-                          child: DymAisleTile(
-                            image:
-                                DymIllustrations.aisle(aisle.icon) ??
-                                DymIllustrations.storeOpened,
-                            label: aisle.label.resolve(locale),
-                            tint: c.tintVertTendre,
-                            onTap: () => onOpenAisle(aisle.id),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-                if (onOpenProduct case final openProduct?) ...[
-                  if (vm.feed.popular.isNotEmpty) ...[
-                    section(l10n.homePopular),
-                    productRow(vm.feed.popular, openProduct),
                   ],
-                  if (vm.feed.fresh.isNotEmpty) ...[
-                    section(l10n.homeFresh),
-                    productRow(vm.feed.fresh, openProduct),
-                  ],
-                ],
-                if (vm.result.sponsored.isNotEmpty) ...[
-                  section(l10n.homeSponsored),
-                  Text(
-                    l10n.homeSponsoredLabel,
-                    style: t.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: c.textSecondary,
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: c.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Boutique à la une : grande photo, étiquette « Sponsorisé », nom, origine,
+/// note et délai.
+class _StoreCover extends StatelessWidget {
+  const new({
+    required this.store,
+    required this.service,
+    required this.config,
+    required this.onTap,
+  });
+
+  final PublicStore store;
+  final DiscoveryService service;
+  final CountryConfig? config;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final fallback = storeFallback(store.origin);
+    final cover = store.coverKey == null
+        ? fallback
+        : service.photo(store.coverKey!);
+    final origin = originLabel(config, store.origin, locale);
+    final meta = origin.isEmpty
+        ? storeMeta(context, store)
+        : l10n.placeAndMeta(origin, storeMeta(context, store));
+    return Semantics(
+      button: true,
+      container: true,
+      label: '${store.name}. $meta',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(DymTokenRadius.card),
+                  child: AspectRatio(
+                    aspectRatio: 2,
+                    child: ColoredBox(
+                      color: c.muted,
+                      child: DymSizedImage(
+                        image: cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
                     ),
                   ),
-                  storeList(vm.result.sponsored),
-                ],
-                section(l10n.homeOpenStores),
-                if (open.isEmpty && closed.isEmpty)
-                  Text(
-                    l10n.homeNoOpenStore,
-                    style: t.body.copyWith(color: c.textSecondary),
-                  )
-                else
-                  storeList([...open, ...closed]),
+                ),
+                Positioned(
+                  left: 10,
+                  top: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      l10n.homeSponsoredLabel,
+                      style: t.label.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
               ],
             ),
-          );
-        },
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        store.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        meta,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                if (store.rating case final rating?) ...[
+                  const SizedBox(width: 12),
+                  StoreRating(rating: rating),
+                ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -308,6 +491,7 @@ class _ZoneButton extends StatelessWidget {
     final city = viewModel.cityName;
     final label = city == null ? zone : '$zone, $city';
     final minutes = viewModel.result.estimateMinutes;
+    // Une ligne : « Livraison à Bè, Lomé · 35 min ⌄ ».
     return Semantics(
       button: true,
       label: l10n.homeChangeZone(label),
@@ -319,40 +503,35 @@ class _ZoneButton extends StatelessWidget {
           unawaited(showZonePicker(context, viewModel));
         },
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  minutes == null
-                      ? l10n.homeDeliverTo
-                      : [
-                          l10n.homeDeliverTo,
-                          l10n.homeDeliveredIn(minutes),
-                        ].join(' · '),
-                  style: t.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: c.textSecondary,
-                  ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.title.copyWith(fontSize: 17),
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.place_outlined, size: 16, color: c.brand),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '${l10n.homeDeliverTo} '),
+                      TextSpan(
+                        text: label,
+                        style: TextStyle(
+                          color: c.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const Icon(Icons.expand_more_rounded, size: 22),
-                  ],
+                      if (minutes != null)
+                        TextSpan(text: ' · ${l10n.homeMinutes(minutes)}'),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.label.copyWith(color: c.textSecondary),
                 ),
-              ],
-            ),
+              ),
+              Icon(Icons.expand_more_rounded, size: 18, color: c.textSecondary),
+            ],
           ),
         ),
       ),
@@ -468,93 +647,6 @@ Future<void> showZonePicker(
   ),
 );
 
-/// Ligne d'accès (assistant, listes de courses) : icône dans un carré menthe,
-/// libellé, chevron, carte à filet.
-/// Raccourci compact : icône sur menthe, libellé, précision.
-class _Shortcut extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.label,
-    required this.hint,
-    required this.onTap,
-    this.row = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final String hint;
-  final VoidCallback onTap;
-
-  /// Seul raccourci : une ligne (icône à gauche) plutôt qu'une tuile haute.
-  final bool row;
-
-  _Shortcut asRow() =>
-      _Shortcut(icon: icon, label: label, hint: hint, onTap: onTap, row: true);
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    return Material(
-      color: c.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DymTokenRadius.card),
-        side: BorderSide(color: c.hairline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(DymTokenSpace.s3),
-          child: Flex(
-            direction: row ? Axis.horizontal : Axis.vertical,
-            crossAxisAlignment: row
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: c.tintVertTendre,
-                  borderRadius: BorderRadius.circular(DymTokenRadius.field),
-                ),
-                child: Icon(icon, color: c.brandDeep, size: 20),
-              ),
-              const SizedBox(height: DymTokenSpace.s2, width: DymTokenSpace.s3),
-              Flexible(
-                fit: row ? FlexFit.tight : FlexFit.loose,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      maxLines: row ? 1 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.body.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (row) Icon(Icons.chevron_right, color: c.textSecondary),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Carte « Racheter tes dernières courses » (spec 027).
 class _ReorderCard extends StatelessWidget {
   const new({required this.order, required this.onReorder});
@@ -568,7 +660,7 @@ class _ReorderCard extends StatelessWidget {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.all(DymTokenSpace.s3),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: c.card,
         borderRadius: BorderRadius.circular(DymTokenRadius.card),
@@ -577,26 +669,29 @@ class _ReorderCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: c.tintVertTendre,
-              borderRadius: BorderRadius.circular(DymTokenRadius.field),
+              color: c.muted,
+              borderRadius: BorderRadius.circular(DymTokenRadius.image),
             ),
-            child: Icon(Icons.replay_rounded, color: c.brandDeep, size: 22),
+            child: Icon(Icons.replay_rounded, color: c.textPrimary, size: 22),
           ),
           const SizedBox(width: DymTokenSpace.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Le bloc s'appelle déjà « Racheter » : la boutique d'abord.
                 Text(
-                  l10n.homeReorderTitle,
+                  order.storeName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: t.body.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  l10n.homeReorderMeta(order.storeName, order.itemCount),
-                  maxLines: 2,
+                  l10n.orderItems(order.itemCount),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.label.copyWith(
                     fontWeight: FontWeight.w400,

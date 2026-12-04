@@ -1065,10 +1065,14 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
     this.onOpenCart,
     super.key,
     this.clock = DateTime.now,
+    this.embedded = false,
   });
 
   final OrdersService service;
   final VoidCallback onBack;
+
+  /// Dans la boîte de réception : ni retour ni titre, l'onglet les porte.
+  final bool embedded;
   final ValueChanged<String> onOpenOrder;
 
   /// Rappel de panier (spec 080) : ouvrir le panier.
@@ -1102,89 +1106,96 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
     final l10n = DymLocalizations.of(context);
     final vm = viewModel;
     final now = vm.clock();
-    return Scaffold(
-      backgroundColor: c.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            DymContentWidth(
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: l10n.authBack,
-                    onPressed: onBack,
-                    icon: Icon(Icons.arrow_back_rounded, color: c.textPrimary),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.notificationsTitle,
-                      style: t.display.copyWith(fontSize: 26),
-                    ),
-                  ),
-                  if (vm.hasUnread)
-                    TextButton(
-                      onPressed: vm.readAll,
-                      child: Text(
-                        l10n.notificationsReadAll,
-                        style: t.label.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: c.brandDeep,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: !vm.ready
-                  ? DiscoveryState(
-                      failure: vm.isBusy ? null : vm.failure,
-                      onRetry: vm.load,
-                    )
-                  : vm.items.isEmpty
-                  ? DymStateView(
-                      kind: DymStateKind.empty,
-                      icon: Icons.notifications_none_rounded,
-                      title: l10n.notificationsEmptyTitle,
-                      message: l10n.notificationsEmptyMessage,
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                      children: [
-                        for (final (i, n) in vm.items.indexed)
-                          DymContentWidth.form(
-                            child: Padding(
-                              padding: EdgeInsets.zero,
-                              child: _NotificationRow(
-                                first: i == 0,
-                                notification: n,
-                                ago: timeAgo(l10n, n.createdAt, now),
-                                onTap: () async {
-                                  await vm.open(n);
-                                  if (n.kind == 'cart_reminder') {
-                                    onOpenCart?.call();
-                                  } else if (n.orderId case final id?) {
-                                    onOpenOrder(id);
-                                  } else if (n.param('conversation_id')
-                                      case final conv?) {
-                                    onOpenConversation?.call(conv);
-                                  } else if (n.param('list_id')
-                                      case final list?) {
-                                    onOpenShoppingList?.call(list);
-                                  } else if (n.param('space_id')
-                                      case final space?) {
-                                    onOpenSpace?.call(space);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
-          ],
+    final readAll = TextButton(
+      onPressed: vm.readAll,
+      child: Text(
+        l10n.notificationsReadAll,
+        style: t.label.copyWith(
+          fontWeight: FontWeight.w700,
+          color: c.brandDeep,
         ),
       ),
+    );
+    final body = Column(
+      children: [
+        if (embedded)
+          if (vm.hasUnread)
+            DymContentWidth(
+              child: Align(alignment: Alignment.centerRight, child: readAll),
+            )
+          else
+            const SizedBox.shrink()
+        else
+          DymContentWidth(
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: l10n.authBack,
+                  onPressed: onBack,
+                  icon: Icon(Icons.arrow_back_rounded, color: c.textPrimary),
+                ),
+                Expanded(
+                  child: Text(
+                    l10n.notificationsTitle,
+                    style: t.display.copyWith(fontSize: 26),
+                  ),
+                ),
+                if (vm.hasUnread) readAll,
+              ],
+            ),
+          ),
+        Expanded(
+          child: !vm.ready
+              ? DiscoveryState(
+                  failure: vm.isBusy ? null : vm.failure,
+                  onRetry: vm.load,
+                )
+              : vm.items.isEmpty
+              ? DymStateView(
+                  kind: DymStateKind.empty,
+                  icon: Icons.notifications_none_rounded,
+                  title: l10n.notificationsEmptyTitle,
+                  message: l10n.notificationsEmptyMessage,
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    for (final (i, n) in vm.items.indexed)
+                      DymContentWidth.form(
+                        child: Padding(
+                          padding: EdgeInsets.zero,
+                          child: _NotificationRow(
+                            first: i == 0,
+                            notification: n,
+                            ago: timeAgo(l10n, n.createdAt, now),
+                            onTap: () async {
+                              await vm.open(n);
+                              if (n.kind == 'cart_reminder') {
+                                onOpenCart?.call();
+                              } else if (n.orderId case final id?) {
+                                onOpenOrder(id);
+                              } else if (n.param('conversation_id')
+                                  case final conv?) {
+                                onOpenConversation?.call(conv);
+                              } else if (n.param('list_id') case final list?) {
+                                onOpenShoppingList?.call(list);
+                              } else if (n.param('space_id')
+                                  case final space?) {
+                                onOpenSpace?.call(space);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+    if (embedded) return body;
+    return Scaffold(
+      backgroundColor: c.background,
+      body: SafeArea(child: body),
     );
   }
 }
@@ -1227,12 +1238,12 @@ class _NotificationRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: unread ? c.tintVertTendre : c.muted,
+                  color: c.muted,
                   borderRadius: BorderRadius.circular(DymTokenRadius.field),
                 ),
                 child: Icon(
                   notificationIcon(notification.kind),
-                  color: unread ? c.brandDeep : c.textSecondary,
+                  color: unread ? c.brand : c.textSecondary,
                   size: 22,
                 ),
               ),

@@ -117,6 +117,9 @@ class _Navigator implements AppNavigator {
   void toMessages() => routes.add('messages');
 
   @override
+  void toInbox() => routes.add('inbox');
+
+  @override
   Future<void> toStoreChat(String storeId, {String? productId}) async =>
       routes.add('chat-store:$storeId');
 

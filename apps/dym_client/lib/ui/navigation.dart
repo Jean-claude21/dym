@@ -30,6 +30,7 @@ import 'package:dym_client/features/favorites/favorites_service.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_client/features/haggle/haggle_sheet.dart';
+import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/adjustments_view.dart';
 import 'package:dym_client/features/orders/disputes_views.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
@@ -106,6 +107,9 @@ abstract interface class AppNavigator {
 
   /// Mes messages (spec 015).
   void toMessages();
+
+  /// Boîte de réception : messages et notifications (décision 0025).
+  void toInbox();
 
   /// Conversation avec une boutique (écran 60), produit à joindre facultatif.
   Future<void> toStoreChat(String storeId, {String? productId});
@@ -793,6 +797,20 @@ class StackedAppNavigator implements AppNavigator {
       onOpenOrder: toOrder,
       onOpenCart: toCart,
       onOpenConversation: toChat,
+      onOpenShoppingList: (id) => unawaited(toShoppingList(id)),
+      onOpenSpace: (id) => unawaited(toSpace(id)),
+    ),
+  );
+
+  @override
+  void toInbox() => _push(
+    InboxView(
+      orders: _orders,
+      chat: _chat,
+      onBack: _back,
+      onOpenConversation: toChat,
+      onOpenOrder: toOrder,
+      onOpenCart: toCart,
       onOpenShoppingList: (id) => unawaited(toShoppingList(id)),
       onOpenSpace: (id) => unawaited(toSpace(id)),
     ),

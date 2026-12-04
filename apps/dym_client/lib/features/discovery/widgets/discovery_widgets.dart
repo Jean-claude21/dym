@@ -106,8 +106,8 @@ class StoreTile extends StatelessWidget {
   }
 }
 
-/// Boutique en liste (design « Épuré ») : photo ronde, nom, origine,
-/// quartier et horaires, chevron. Posée sur le fond, séparée par des filets.
+/// Boutique en liste (design « Raffiné ») : photo carrée aux coins doux,
+/// nom, origine, quartier et horaires, note (ou chevron).
 class StoreRow extends StatelessWidget {
   const new({
     required this.store,
@@ -141,17 +141,21 @@ class StoreRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2 + 2),
           child: Row(
             children: [
-              ClipOval(
+              ClipRRect(
+                borderRadius: BorderRadius.circular(DymTokenRadius.image),
                 child: Image(
-                  image: DymSizedImage.sized(context, photo, 52),
-                  width: 52,
-                  height: 52,
+                  image: DymSizedImage.sized(context, photo, 56),
+                  width: 56,
+                  height: 56,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
-                    width: 52,
-                    height: 52,
-                    color: c.tintVertTendre,
-                    child: Icon(Icons.storefront_outlined, color: c.brandDeep),
+                    width: 56,
+                    height: 56,
+                    color: c.muted,
+                    child: Icon(
+                      Icons.storefront_outlined,
+                      color: c.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -191,11 +195,40 @@ class StoreRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: c.textSecondary),
+              if (store.rating case final rating?) ...[
+                const SizedBox(width: DymTokenSpace.s2),
+                StoreRating(rating: rating),
+              ] else
+                Icon(Icons.chevron_right_rounded, color: c.textSecondary),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Note d'une boutique : étoile et note, « 4,8 ».
+class StoreRating extends StatelessWidget {
+  const new({required this.rating, super.key});
+
+  final double rating;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final locale = Localizations.localeOf(context).toString();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.star_rounded, size: 16, color: c.textPrimary),
+        const SizedBox(width: 2),
+        Text(
+          NumberFormat('0.0', locale).format(rating),
+          style: t.label.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }
@@ -421,7 +454,7 @@ class ProductRow extends StatelessWidget {
   }
 }
 
-/// « + » vert de 32 px dans une zone tactile de 48 px.
+/// « + » carré à contour vert (décision 0024) dans une zone tactile de 48.
 class RoundAddButton extends StatelessWidget {
   const new({required this.tooltip, required this.onPressed, super.key});
 
@@ -429,39 +462,10 @@ class RoundAddButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        enabled: onPressed != null,
-        child: InkResponse(
-          onTap: onPressed,
-          radius: 24,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: onPressed == null ? c.muted : c.brand,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 22,
-                  color: onPressed == null ? c.textSecondary : c.onBrand,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: DymAddButton(onPressed: onPressed, semanticLabel: tooltip),
+  );
 }
 
 /// Liste de produits à filets.
@@ -520,8 +524,7 @@ class ProductGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final tints = tileTints(c);
+    // Photos sur gris doux, toutes pareilles (design « Raffiné »).
     return LayoutBuilder(
       builder: (context, box) {
         const spacing = DymTokenSpace.s3;
@@ -537,14 +540,13 @@ class ProductGrid extends StatelessWidget {
           spacing: spacing,
           runSpacing: spacing,
           children: [
-            for (final (i, item) in items.indexed)
+            for (final item in items)
               SizedBox(
                 width: width,
                 child: ProductTile(
                   item: item,
                   service: service,
                   config: config,
-                  tint: tints[i % tints.length],
                   showStore: showStore,
                   onTap: () => onOpen(item.id),
                 ),

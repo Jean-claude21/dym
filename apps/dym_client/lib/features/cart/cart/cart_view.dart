@@ -111,8 +111,9 @@ class CartPageView extends StackedView<CartViewModel> {
       body = _CartContent(vm: vm, onDelivery: onDelivery);
     }
     return Scaffold(
-      backgroundColor: c.background,
+      backgroundColor: c.card,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             header,
@@ -135,8 +136,6 @@ class _SlotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.dym.text;
-    final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     final material = MaterialLocalizations.of(context);
     final today = DateTime.now();
@@ -158,20 +157,14 @@ class _SlotCard extends StatelessWidget {
     final day =
         slots.days.where((d) => d.date == shown).firstOrNull ??
         slots.days.first;
-    return CartCard(
+    return DymFormSection(
+      title: l10n.slotTitle,
+      note: slots.required && slots.minDate != null
+          ? l10n.slotRequiredFrom(material.formatMediumDate(slots.minDate!))
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.slotTitle,
-            style: t.body.copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (slots.required && slots.minDate != null)
-            Text(
-              l10n.slotRequiredFrom(material.formatMediumDate(slots.minDate!)),
-              style: t.label.copyWith(color: c.brandDeep),
-            ),
-          const SizedBox(height: DymTokenSpace.s2),
           Wrap(
             spacing: DymTokenSpace.s2,
             runSpacing: DymTokenSpace.s2,
@@ -263,14 +256,17 @@ class _CartContent extends StatelessWidget {
     final items = <Widget>[
       if (progress != null && remaining != null) ...[
         if (cart.remainingForFreeMinor == 0)
-          CartCard(
-            child: Row(
-              children: [
-                Icon(Icons.redeem_rounded, color: c.brand, size: 28),
-                const SizedBox(width: DymTokenSpace.s3),
-                Expanded(child: Text(l10n.cartFreeReached, style: t.title)),
-              ],
-            ),
+          Row(
+            children: [
+              Icon(Icons.redeem_rounded, color: c.brand),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.cartFreeReached,
+                  style: t.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           )
         else
           DymFreeDeliveryGauge(
@@ -279,11 +275,11 @@ class _CartContent extends StatelessWidget {
             trail: l10n.cartFreeTrail,
             progress: progress,
           ),
-        const SizedBox(height: DymTokenSpace.s3),
+        const SizedBox(height: 20),
       ],
       for (final store in cart.stores) ...[
         _StoreGroup(vm: vm, store: store, locale: locale),
-        const SizedBox(height: DymTokenSpace.s3),
+        const SizedBox(height: 12),
       ],
       DymSwitchTile(
         title: l10n.cartSubstitutionTitle,
@@ -291,172 +287,89 @@ class _CartContent extends StatelessWidget {
         value: vm.substitutionAllowed,
         onChanged: (v) => vm.setSubstitution(allowed: v),
       ),
+      const SizedBox(height: 28),
     ];
 
+    final address = vm.deliveryAddress;
     final summary = <Widget>[
-      CartCard(
-        child: InkWell(
+      DymFormSection(
+        title: l10n.cartDelivery,
+        child: _Choice(
+          icon: cart.hasDelivery
+              ? Icons.place_outlined
+              : Icons.storefront_outlined,
+          title: !cart.hasDelivery
+              ? l10n.cartDeliveryMeta(cart.pickupCount, cart.deliveryMinutes)
+              : address == null
+              ? l10n.cartAddAddress
+              : l10n.cartDeliveryTo(address.zoneName, address.landmark),
+          detail: cart.hasDelivery
+              ? l10n.cartDeliveryMeta(cart.pickupCount, cart.deliveryMinutes)
+              : null,
+          warn: cart.hasDelivery && address == null,
+          action: l10n.cartChange,
           onTap: onDelivery,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: c.tintVertTendre,
-                    borderRadius: BorderRadius.circular(DymTokenRadius.field),
-                  ),
-                  child: Icon(
-                    Icons.delivery_dining_outlined,
-                    color: c.brandDeep,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: DymTokenSpace.s3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.cartDelivery,
-                        style: t.body.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        l10n.cartDeliveryMeta(
-                          cart.pickupCount,
-                          cart.deliveryMinutes,
-                        ),
-                        style: t.label.copyWith(color: c.textSecondary),
-                      ),
-                      if (cart.hasDelivery)
-                        switch (vm.deliveryAddress) {
-                          final a? => Text(
-                            l10n.cartDeliveryTo(a.zoneName, a.landmark),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.label.copyWith(
-                              color: c.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          null => Text(
-                            l10n.cartAddAddress,
-                            style: t.label.copyWith(
-                              color: c.pimentStrong,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        },
-                    ],
-                  ),
-                ),
-                Text(
-                  l10n.cartChange,
-                  style: t.label.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: c.brandDeep,
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: c.brandDeep),
-              ],
-            ),
-          ),
         ),
       ),
-      const SizedBox(height: DymTokenSpace.s3),
-      if (vm.slots case final slots? when slots.days.isNotEmpty) ...[
+      if (vm.slots case final slots? when slots.days.isNotEmpty)
         _SlotCard(vm: vm, slots: slots),
-        const SizedBox(height: DymTokenSpace.s3),
-      ],
-      if (cart.paymentMethods.isNotEmpty) ...[
-        CartCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.cartPayment,
-                style: t.body.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: DymTokenSpace.s2),
-              LayoutBuilder(
-                builder: (context, box) {
-                  const gap = DymTokenSpace.s2;
-                  final columns = box.maxWidth >= 320 ? 2 : 1;
-                  final width = (box.maxWidth - gap * (columns - 1)) / columns;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      for (final m in cart.paymentMethods)
-                        SizedBox(
-                          width: width,
-                          child: DymPaymentOption(
-                            title: m.label.resolve(locale),
-                            icon: m.isCash
-                                ? Icons.payments_outlined
-                                : Icons.phone_android_outlined,
-                            selected: m.id == cart.paymentMethodId,
-                            onTap: () => vm.selectPayment(m.id),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ],
+      if (cart.paymentMethods.isNotEmpty)
+        DymFormSection(
+          title: l10n.cartPayment,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              const gap = DymTokenSpace.s2;
+              final columns = box.maxWidth >= 320 ? 2 : 1;
+              final width = (box.maxWidth - gap * (columns - 1)) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final m in cart.paymentMethods)
+                    SizedBox(
+                      width: width,
+                      child: DymPaymentOption(
+                        title: m.label.resolve(locale),
+                        icon: m.isCash
+                            ? Icons.payments_outlined
+                            : Icons.phone_android_outlined,
+                        selected: m.id == cart.paymentMethodId,
+                        onTap: () => vm.selectPayment(m.id),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
-        const SizedBox(height: DymTokenSpace.s3),
-      ],
-      CartCard(
-        child: Column(
-          children: [
-            SumRow(
-              label: l10n.cartSubtotal,
-              amount: vm.money(cart.subtotalMinor),
-            ),
-            SumRow(
-              label: l10n.cartDelivery,
-              amount: vm.money(cart.deliveryFeeMinor),
-            ),
-            const Divider(height: 16),
-            SumRow(
-              label: l10n.cartTotal,
-              amount: vm.money(cart.totalMinor),
-              strong: true,
-            ),
-          ],
-        ),
+      SumRow(label: l10n.cartSubtotal, amount: vm.money(cart.subtotalMinor)),
+      SumRow(label: l10n.cartDelivery, amount: vm.money(cart.deliveryFeeMinor)),
+      const SizedBox(height: 8),
+      Divider(height: 1, color: c.hairline),
+      const SizedBox(height: 8),
+      SumRow(
+        label: l10n.cartTotal,
+        amount: vm.money(cart.totalMinor),
+        strong: true,
       ),
     ];
 
     final error = vm.orderError;
-    final order = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (error != null || cart.blocking || vm.missingAddress)
-          Padding(
-            padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
-            child: CartIssue(
-              label: error != null
-                  ? orderErrorLabel(l10n, error)
-                  : cart.blocking
-                  ? l10n.cartBlocked
-                  : l10n.orderErrorAddressRequired,
-            ),
-          ),
-        DymButton(
-          label: l10n.cartOrder(vm.money(cart.totalMinor)?.format() ?? ''),
-          icon: Icons.shopping_bag_outlined,
-          loading: vm.ordering,
-          onPressed: vm.canOrder ? vm.order : null,
-        ),
-      ],
+    final issue = error != null || cart.blocking || vm.missingAddress
+        ? CartIssue(
+            label: error != null
+                ? orderErrorLabel(l10n, error)
+                : cart.blocking
+                ? l10n.cartBlocked
+                : l10n.orderErrorAddressRequired,
+          )
+        : null;
+    final order = DymBottomAction(
+      label: l10n.cartOrder(vm.money(cart.totalMinor)?.format() ?? ''),
+      icon: Icons.shopping_bag_outlined,
+      loading: vm.ordering,
+      onPressed: vm.canOrder ? vm.order : null,
+      leading: issue,
     );
 
     // Étendue et au-delà : articles à gauche, récapitulatif à droite.
@@ -483,11 +396,7 @@ class _CartContent extends StatelessWidget {
                   width: 400,
                   child: ListView(
                     padding: const EdgeInsets.only(top: 8, bottom: 16),
-                    children: [
-                      ...summary,
-                      const SizedBox(height: DymTokenSpace.s3),
-                      order,
-                    ],
+                    children: [...summary, const SizedBox(height: 12), order],
                   ),
                 ),
               ],
@@ -500,24 +409,102 @@ class _CartContent extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(
+              DymPageMetrics.gutter,
+              12,
+              DymPageMetrics.gutter,
+              24,
+            ),
             children: [
-              for (final w in [
-                ...items,
-                const SizedBox(height: DymTokenSpace.s3),
-                ...summary,
-              ])
+              for (final w in [...items, ...summary])
                 DymContentWidth.form(child: w),
             ],
           ),
         ),
-        DymContentWidth.form(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: order,
+        order,
+      ],
+    );
+  }
+}
+
+/// Choix d'une section (livraison) : icône, titre, précision, « Changer ».
+class _Choice extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.action,
+    required this.onTap,
+    this.detail,
+    this.warn = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? detail;
+  final String action;
+  final VoidCallback onTap;
+
+  /// Il manque quelque chose (adresse) : titre en rouge.
+  final bool warn;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    return Material(
+      color: c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        side: BorderSide(color: c.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          child: Row(
+            children: [
+              Icon(icon, color: c.textPrimary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: warn ? c.pimentStrong : c.textPrimary,
+                      ),
+                    ),
+                    if (detail case final text?)
+                      Text(
+                        text,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: onTap,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: c.brand,
+                ),
+                child: Text(
+                  action,
+                  style: t.label.copyWith(
+                    color: c.brand,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -535,48 +522,51 @@ class _StoreGroup extends StatelessWidget {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final origin = originOf(store.origin);
-    return CartCard(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: c.hairline),
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: DymTokenSpace.s2,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                store.name,
-                style: t.body.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+            child: Wrap(
+              spacing: DymTokenSpace.s2,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  store.name,
+                  style: t.body.copyWith(fontWeight: FontWeight.w700),
                 ),
-              ),
-              if (origin != null)
-                DymOriginBadge(
-                  origin: origin,
-                  label: originLabel(vm.config, store.origin, locale),
-                  dense: true,
+                if (origin != null)
+                  DymOriginBadge(
+                    origin: origin,
+                    label: originLabel(vm.config, store.origin, locale),
+                    dense: true,
+                  ),
+                Text(
+                  store.zoneName,
+                  style: t.label.copyWith(color: c.textSecondary),
                 ),
-              Text(
-                store.zoneName,
-                style: t.label.copyWith(
-                  color: c.textSecondary,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           for (final issue in store.issues)
-            CartIssue(label: storeIssueLabel(l10n, issue)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              child: CartIssue(label: storeIssueLabel(l10n, issue)),
+            ),
           if (store.longDistance)
-            CartIssue(label: l10n.cartLongDistance, blocking: false),
-          for (final (i, line) in store.lines.indexed) ...[
-            if (i > 0)
-              Divider(height: 1, color: c.hairline)
-            else
-              const SizedBox(height: DymTokenSpace.s1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              child: CartIssue(label: l10n.cartLongDistance, blocking: false),
+            ),
+          Divider(height: 1, color: c.hairline),
+          for (final line in store.lines)
             _Line(vm: vm, line: line, locale: locale),
-          ],
         ],
       ),
     );
@@ -600,20 +590,25 @@ class _Line extends StatelessWidget {
       ?line.unitLabel?.resolve(locale),
     ].join(' · ');
     final amount = vm.money(line.amountMinor);
+    final meta = [
+      if (unit.isNotEmpty) unit,
+      if (amount != null) amount.format(),
+    ].join(' · ');
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2),
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               ProductThumb(
+                size: 52,
                 image: switch (line.photoKey) {
                   final key? => vm.service.photo(key),
                   null => null,
                 },
               ),
-              const SizedBox(width: DymTokenSpace.s3),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -624,13 +619,10 @@ class _Line extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: t.body.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    if (unit.isNotEmpty)
+                    if (meta.isNotEmpty)
                       Text(
-                        unit,
-                        style: t.label.copyWith(
-                          color: c.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
+                        meta,
+                        style: t.label.copyWith(color: c.textSecondary),
                       ),
                     if (line.haggled || line.groupPriced)
                       Row(
@@ -648,29 +640,22 @@ class _Line extends StatelessWidget {
                               line.groupPriced
                                   ? l10n.groupBuyCartBadge
                                   : l10n.haggleCartBadge,
-                              style: t.label.copyWith(color: c.brandDeep),
+                              style: t.label.copyWith(color: c.brand),
                             ),
                           ),
                         ],
                       ),
-                    const SizedBox(height: DymTokenSpace.s1),
-                    Row(
-                      children: [
-                        DymQuantityStepper(
-                          quantity: line.quantity,
-                          dense: true,
-                          max: line.stockQuantity ?? 99,
-                          decreaseLabel: l10n.productStockDecrease,
-                          increaseLabel: l10n.productStockIncrease,
-                          onChanged: (q) => vm.setQuantity(line.variantId, q),
-                        ),
-                        const Spacer(),
-                        if (amount != null)
-                          MoneyText(amount, size: 15, color: c.textPrimary),
-                      ],
-                    ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              DymQuantityStepper(
+                quantity: line.quantity,
+                dense: true,
+                max: line.stockQuantity ?? 99,
+                decreaseLabel: l10n.productStockDecrease,
+                increaseLabel: l10n.productStockIncrease,
+                onChanged: (q) => vm.setQuantity(line.variantId, q),
               ),
             ],
           ),

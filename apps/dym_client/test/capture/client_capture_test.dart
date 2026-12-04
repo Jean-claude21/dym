@@ -74,18 +74,37 @@ MemoryOrdersService _orders() => MemoryOrdersService(
 void main() {
   HomeView home(ClientTab tab) => HomeView(
     service: _Auth(),
-    discovery: memoryDiscovery(
-      photos: capturePhoto,
-      flags: const [FeatureFlag(key: 'intent_copilot', isEnabled: true)],
-    ),
+    discovery:
+        memoryDiscovery(
+            photos: capturePhoto,
+            flags: const [FeatureFlag(key: 'intent_copilot', isEnabled: true)],
+          )
+          // Fil réaliste : dernière commande, demandés, nouveautés.
+          ..feed = HomeFeed(
+            lastOrder: const LastOrder(
+              orderId: 'o0',
+              storeName: 'Étal de Kodjo',
+              itemCount: 4,
+            ),
+            popular: [for (final p in products()) p.item],
+            fresh: [for (final p in products().reversed) p.item],
+          ),
     navigator: _Nav(),
     orders: _orders(),
     initialTab: tab,
   );
 
   testWidgets('accueil', (t) => capture(t, 'accueil', home(ClientTab.home)));
+  testWidgets(
+    'accueil bas',
+    (t) => capture(t, 'accueil_bas', home(ClientTab.home), scroll: 800),
+  );
   testWidgets('marché', (t) => capture(t, 'marche', home(ClientTab.market)));
   testWidgets('moi', (t) => capture(t, 'moi', home(ClientTab.me)));
+  testWidgets(
+    'moi bas',
+    (t) => capture(t, 'moi_bas', home(ClientTab.me), scroll: 800),
+  );
   testWidgets('panier bas', (t) async {
     await capture(
       t,

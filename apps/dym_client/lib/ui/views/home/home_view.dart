@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_account/dym_account.dart';
 import 'package:dym_auth/dym_auth.dart';
+import 'package:dym_chat/dym_chat.dart';
 import 'package:dym_client/app/app.locator.dart';
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/content/content_service.dart';
@@ -11,6 +12,7 @@ import 'package:dym_client/features/content/stories.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/home/discovery_home_view.dart';
 import 'package:dym_client/features/discovery/market/market_view.dart';
+import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/active_order_banner.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
 import 'package:dym_client/ui/navigation.dart';
@@ -77,6 +79,15 @@ class _HomeViewState extends State<HomeView> {
   bool _cartLoaded = false;
   bool _cuisine = false;
 
+  /// Non-lus de la boîte de réception (pastille de l'accueil).
+  late final InboxUnread? _inbox = switch (_visitor ? null : _orders) {
+    final orders? => InboxUnread(
+      orders: orders,
+      chat: locator.isRegistered<ChatService>() ? locator<ChatService>() : null,
+    ),
+    null => null,
+  };
+
   /// Visiteuse sans compte (spec 093) : découverte libre, compte demandé
   /// pour le panier, le compte, les notifications.
   bool get _visitor => _service.me == null;
@@ -88,8 +99,21 @@ class _HomeViewState extends State<HomeView> {
   };
 
   @override
+  void dispose() {
+    _inbox?.dispose();
+    super.dispose();
+  }
+
+  /// Boîte de réception ; au retour, les non-lus sont relus.
+  void _openInbox() {
+    _navigator.toInbox();
+    unawaited(_inbox?.refresh());
+  }
+
+  @override
   void initState() {
     super.initState();
+    unawaited(_inbox?.refresh());
     if (!_visitor && locator.isRegistered<PushNotifications>()) {
       unawaited(locator<PushNotifications>().start());
     }
@@ -148,6 +172,12 @@ class _HomeViewState extends State<HomeView> {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     final hasCart = CartScope.maybeOf(context) != null;
+    final miniCart = hasCart
+        ? const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: MiniCart(),
+          )
+        : null;
     return DymAdaptiveScaffold(
       backgroundColor: c.background,
       // Barre sombre seulement pendant la vidéo (design « Épuré »).
@@ -166,41 +196,45 @@ class _HomeViewState extends State<HomeView> {
         ),
       ],
       body: switch (_tab) {
-        ClientTab.home => WithMiniCart(
-          child: DiscoveryHomeView(
-            service: _discovery,
-            onSearch: _navigator.toSearch,
-            onCopilot: _navigator.toCopilot,
-            onOpenStore: _navigator.toStore,
-            onOpenAisle: _navigator.toAisle,
-            onOpenProduct: _navigator.toProduct,
-            onReorder: _reorder,
-            onShoppingLists: _navigator.toShoppingLists,
-            onNotifications: _visitor ? _signIn : _navigator.toNotifications,
-            activeOrder: switch (_visitor ? null : _orders) {
-              final orders? => ActiveOrderBanner(
-                service: orders,
-                onOpen: _navigator.toOrder,
-              ),
-              null => null,
-            },
-            stories: switch (_content) {
-              final content? => StoriesRow(
-                service: content,
-                onOpen: _navigator.toStories,
-              ),
-              null => null,
-            },
-          ),
+        ClientTab.home => DiscoveryHomeView(
+          service: _discovery,
+          firstName: _service.me?.profile?.firstName,
+          onSearch: _navigator.toSearch,
+          onCopilot: _navigator.toCopilot,
+          onOpenStore: _navigator.toStore,
+          onOpenProduct: _navigator.toProduct,
+          onReorder: _reorder,
+          onShoppingLists: _navigator.toShoppingLists,
+          onInbox: _visitor ? _signIn : _openInbox,
+          inboxUnread: _inbox,
+          floating: hasCart
+              ? const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: MiniCart(),
+                )
+              : null,
+          activeOrder: switch (_visitor ? null : _orders) {
+            final orders? => ActiveOrderBanner(
+              service: orders,
+              onOpen: _navigator.toOrder,
+            ),
+            null => null,
+          },
+          stories: switch (_content) {
+            final content? => StoriesRow(
+              service: content,
+              onOpen: _navigator.toStories,
+            ),
+            null => null,
+          },
         ),
-        ClientTab.market => WithMiniCart(
-          child: MarketView(
-            service: _discovery,
-            onSearch: _navigator.toSearch,
-            onOpenAisle: _navigator.toAisle,
-            onOpenStore: _navigator.toStore,
-            onGroupBuys: _navigator.toGroupBuys,
-          ),
+        ClientTab.market => MarketView(
+          service: _discovery,
+          onSearch: _navigator.toSearch,
+          onOpenAisle: _navigator.toAisle,
+          onOpenStore: _navigator.toStore,
+          onGroupBuys: _navigator.toGroupBuys,
+          floating: miniCart,
         ),
         ClientTab.cuisine => switch (_content) {
           // Mini-panier par-dessus la vidéo (PARCOURS, Kossi).
@@ -239,13 +273,11 @@ class _HomeViewState extends State<HomeView> {
                   showDataSaverSheet(context, locator<DataSaverPreference>()),
                 )
               : null,
-          onMessages: _navigator.toMessages,
           onHelp: _navigator.toHelp,
           onWallet: _navigator.toWallet,
           onFavorites: _navigator.toFavorites,
           onBaskets: _navigator.toBaskets,
           onSpaces: _navigator.toSpaces,
-          onGroupBuys: _navigator.toGroupBuys,
           onMembership: _navigator.toMembership,
           onCreator: _navigator.toCreatorStudio,
         ),
