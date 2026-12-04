@@ -195,7 +195,7 @@ class CartHeader extends StatelessWidget {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 12),
+                    padding: const EdgeInsets.only(left: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -264,7 +264,7 @@ class ProductThumb extends StatelessWidget {
     final c = context.dym.colors;
     final placeholder = Icon(
       Icons.eco_outlined,
-      color: c.brandDeep,
+      color: c.textSecondary,
       size: size * 0.42,
     );
     return Container(
@@ -272,7 +272,7 @@ class ProductThumb extends StatelessWidget {
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: c.tintVertTendre,
+        color: c.muted,
         borderRadius: BorderRadius.circular(DymTokenRadius.image),
       ),
       child: switch (image) {
@@ -408,16 +408,12 @@ class SumRow extends StatelessWidget {
             child: Text(
               label,
               style: strong
-                  ? t.title.copyWith(fontSize: 20)
-                  : t.label.copyWith(fontSize: 15, color: c.textSecondary),
+                  ? t.body.copyWith(fontWeight: FontWeight.w700)
+                  : t.body.copyWith(color: c.textSecondary),
             ),
           ),
           if (amount != null)
-            MoneyText(
-              amount!,
-              size: strong ? 22 : 15,
-              color: strong ? c.brandDeep : c.textPrimary,
-            )
+            MoneyText(amount!, size: strong ? 18 : 15, color: c.textPrimary)
           else if (text case final value?)
             Text(
               value,

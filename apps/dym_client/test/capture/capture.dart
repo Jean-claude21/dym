@@ -72,7 +72,22 @@ Future<void> capture(
   }
   if (scroll > 0) {
     final list = find.byType(Scrollable).first;
-    await tester.drag(list, Offset(0, -scroll));
+    // Par pas : la longueur d'une liste paresseuse s'estime au fil du
+    // défilement, un seul grand geste s'arrêterait trop tôt.
+    for (var left = scroll; left > 0; left -= 600) {
+      await tester.drag(list, Offset(0, -(left < 600 ? left : 600.0)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    // Les éléments construits au défilement chargent aussi leurs photos.
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        await precacheImage(
+          (element.widget as Image).image,
+          element,
+          onError: (_, _) {},
+        );
+      }
+    });
   }
   await tester.pump(const Duration(milliseconds: 600));
   await expectLater(

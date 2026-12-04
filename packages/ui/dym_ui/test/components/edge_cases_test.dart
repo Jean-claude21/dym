@@ -30,13 +30,14 @@ void main() {
         ),
       );
 
-  testWidgets('nom de 80 caractères : tronqué sur 2 lignes, sans débordement', (
+  testWidgets('nom de 80 caractères : tronqué sur 1 ligne, sans débordement', (
     tester,
   ) async {
     await pumpDym(tester, card(image: testImage));
     expect(tester.takeException(), isNull);
     final name = tester.widget<Text>(find.text(longName));
-    expect(name.maxLines, 2);
+    // Design « Raffiné » : une ligne, photos alignées dans une rangée.
+    expect(name.maxLines, 1);
     expect(name.overflow, TextOverflow.ellipsis);
   });
 

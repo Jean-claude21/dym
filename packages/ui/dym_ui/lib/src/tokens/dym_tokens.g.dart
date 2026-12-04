@@ -8,54 +8,54 @@ import 'dart:ui' show Color, FontFeature, FontWeight, Offset;
 import 'package:flutter/painting.dart' show BoxShadow, TextStyle;
 
 abstract final class DymTokenColors {
-  /// Vert DYM : action principale unique, onglet actif, une carte forte au plus par écran. Blanc dessus : 7.69:1 ; sur fond : 7.36:1.
-  static const brandPrimary = Color(0xFF145C43);
+  /// Vert DYM, seule couleur de l'interface : action principale, onglet actif, liens, prix mis en avant. Rare. Blanc dessus : 10.6:1.
+  static const brandPrimary = Color(0xFF0E4632);
 
-  /// Vert très profond : texte vert sur fonds clairs et menthe. Blanc dessus : 10.6:1 ; sur menthe : 9.5:1.
-  static const brandPrimaryDeep = Color(0xFF0E4632);
+  /// Vert plus profond : texte vert sur les teintes pâles.
+  static const brandPrimaryDeep = Color(0xFF0A3826);
 
-  /// Soleil : cash à encaisser, notes, mises en avant ponctuelles. Texte encre dessus : 11.2:1.
+  /// Exception : argent à encaisser (app vendeuse) et notes. Jamais décoratif.
   static const accentPlantain = Color(0xFFF6C343);
 
-  /// Tomate : promo, rupture, erreur ; aplats et grands textes (blanc dessus : 4.5:1).
+  /// Exception : erreur, rupture. Jamais décoratif.
   static const accentPiment = Color(0xFFD93F33);
 
   /// Tomate foncée : petit texte blanc sur badge, texte d'erreur. Blanc dessus : 6.0:1.
   static const accentPimentStrong = Color(0xFFB83229);
 
-  /// Touche décorative. Pas de texte dessus.
+  /// Réservé aux illustrations. Pas dans l'interface.
   static const accentHuile = Color(0xFFE8892B);
 
-  /// Liens et badge « Boutique ».
-  static const accentIndigo = Color(0xFF2E3A8C);
+  /// Ancien indigo, aligné sur le vert : liens en vert (une seule couleur).
+  static const accentIndigo = Color(0xFF0E4632);
 
-  /// Fond blanc cassé, lisible en plein soleil.
-  static const surfaceBackground = Color(0xFFFAFAF7);
+  /// Fond blanc : le vide est la première matière du design.
+  static const surfaceBackground = Color(0xFFFFFFFF);
 
-  /// Carte et champ ; réservés aux éléments qui doivent ressortir.
+  /// Carte et champ : se distinguent par un filet, jamais par une ombre.
   static const surfaceCard = Color(0xFFFFFFFF);
 
-  /// Fond discret : squelettes de chargement, champs désactivés, étiquettes neutres.
-  static const surfaceMuted = Color(0xFFF1F2EE);
+  /// Fond discret : fonds de photos produits, squelettes, champs désactivés.
+  static const surfaceMuted = Color(0xFFF5F6F3);
 
   /// Filet de séparation et bordure de carte (1 px).
-  static const lineHairline = Color(0xFFE6E7E2);
+  static const lineHairline = Color(0xFFECEDEA);
 
-  /// Bordure des contrôles (champs, boutons secondaires, puces non choisies).
-  static const lineStrong = Color(0xFFC9CCC4);
+  /// Bordure des champs et puces non choisies.
+  static const lineStrong = Color(0xFFD5D8D2);
 
-  /// Encre. Sur fond : 16.3:1.
-  static const textPrimary = Color(0xFF16201B);
+  /// Gris très foncé, plus doux que le noir. Sur blanc : 14.4:1.
+  static const textPrimary = Color(0xFF2B2B2B);
 
-  /// Texte secondaire, jamais plus clair. Sur fond : 7.0:1 ; sur blanc : 7.3:1.
-  static const textSecondary = Color(0xFF4E5852);
+  /// Texte secondaire, 13 px minimum. Sur blanc : 5.1:1.
+  static const textSecondary = Color(0xFF6B6F6C);
   static const textOnBrand = Color(0xFFFFFFFF);
 
-  /// Pastille « Fait maison ».
-  static const tintPeche = Color(0xFFF8E3D3);
+  /// Seul aplat d'attention (bloc IA, commande à confirmer). Texte #674832 dessus.
+  static const tintPeche = Color(0xFFFFF1E6);
 
-  /// Menthe : fond des photos produits, cercles des rayons, pastille « Au marché ».
-  static const tintVertTendre = Color(0xFFE8F2EC);
+  /// Vert très pâle : pastille « Au marché », onglet actif discret.
+  static const tintVertTendre = Color(0xFFEEF4F0);
 
   /// Fond du cash à encaisser.
   static const tintPlantainClair = Color(0xFFFBF1D3);
@@ -63,20 +63,20 @@ abstract final class DymTokenColors {
   /// Fond des alertes et erreurs.
   static const tintPimentClair = Color(0xFFF8DEDA);
 
-  /// Pastille « Boutique ».
-  static const tintIndigoClair = Color(0xFFE3E6F4);
-  static const originMarcheBg = Color(0xFFE8F2EC);
+  /// Pastille « Boutique » : neutre.
+  static const tintIndigoClair = Color(0xFFF5F6F3);
+  static const originMarcheBg = Color(0xFFEEF4F0);
 
   /// 9.5:1
-  static const originMarcheFg = Color(0xFF0E4632);
-  static const originMaisonBg = Color(0xFFF8E3D3);
+  static const originMarcheFg = Color(0xFF0A3826);
+  static const originMaisonBg = Color(0xFFFFF1E6);
 
-  /// 5.69:1
-  static const originMaisonFg = Color(0xFF8C4513);
-  static const originBoutiqueBg = Color(0xFFE3E6F4);
+  /// 9.0:1 sur pêche
+  static const originMaisonFg = Color(0xFF674832);
+  static const originBoutiqueBg = Color(0xFFF5F6F3);
 
-  /// 8.1:1
-  static const originBoutiqueFg = Color(0xFF2E3A8C);
+  /// Neutre, 13.4:1
+  static const originBoutiqueFg = Color(0xFF2B2B2B);
 }
 
 abstract final class DymTokenSpace {
@@ -91,38 +91,41 @@ abstract final class DymTokenSpace {
 }
 
 abstract final class DymTokenRadius {
-  /// Puces et filtres : même rayon que les boutons.
-  static const double chip = 12.0;
+  /// Puces et filtres : même coin que les boutons.
+  static const double chip = 6.0;
 
-  /// Tuiles et photos produits dans une grille.
-  static const double tile = 12.0;
+  /// Tuiles et photos produits.
+  static const double tile = 8.0;
 
   /// Cartes et feuilles du bas.
-  static const double card = 12.0;
+  static const double card = 8.0;
 
-  /// Boutons, mini-panier, stepper.
-  static const double button = 12.0;
+  /// Boutons rectangulaires (forme validée le 2026-12-04), mini-panier, « + ».
+  static const double button = 6.0;
 
   /// Champs de saisie et recherche.
-  static const double field = 10.0;
+  static const double field = 6.0;
 
   /// Images dans une liste.
-  static const double image = 10.0;
+  static const double image = 8.0;
 }
 
 abstract final class DymTokenSize {
   /// Cible tactile minimale, même quand le visuel est plus petit.
   static const double touchMin = 48.0;
 
-  /// Petit bouton rond « + » (zone de toucher 48 px).
+  /// Bouton « + » carré, coins 6, contour vert 1,5 px, à droite aligné sur le prix (zone de toucher 48 px).
   static const double addButton = 36.0;
   static const double avatarBoutique = 48.0;
 
-  /// Hauteur des boutons principaux.
-  static const double buttonHeight = 52.0;
+  /// Hauteur des boutons.
+  static const double buttonHeight = 48.0;
 
   /// Hauteur des champs.
-  static const double fieldHeight = 52.0;
+  static const double fieldHeight = 48.0;
+
+  /// Contour des boutons secondaires et du « + ».
+  static const double borderControl = 1.5;
 }
 
 abstract final class DymTokenBreakpoints {
@@ -168,59 +171,59 @@ abstract final class DymTokenLayout {
 abstract final class DymTokenFonts {
   static const package = 'dym_ui';
 
-  /// Titres et prix : Inter SemiBold, chiffres tabulaires.
-  static const display = 'Inter';
+  /// Titres et prix : Manrope 700 (jamais 800), chiffres tabulaires.
+  static const display = 'Manrope';
 
-  /// Texte courant : Inter Regular.
-  static const body = 'Inter';
+  /// Texte courant : Manrope 500.
+  static const body = 'Manrope';
 }
 
 abstract final class DymTokenTypography {
   /// Titre d'écran.
   static const display = TextStyle(
-    fontFamily: 'Inter',
+    fontFamily: 'Manrope',
     package: 'dym_ui',
     fontWeight: FontWeight.w700,
-    fontSize: 28.0,
-    height: 1.18,
-    letterSpacing: -0.6,
+    fontSize: 26.0,
+    height: 1.2,
+    letterSpacing: -0.5,
   );
 
   /// Titre de section et de carte.
   static const title = TextStyle(
-    fontFamily: 'Inter',
+    fontFamily: 'Manrope',
     package: 'dym_ui',
-    fontWeight: FontWeight.w600,
-    fontSize: 19.0,
-    height: 1.25,
-    letterSpacing: -0.3,
+    fontWeight: FontWeight.w700,
+    fontSize: 18.0,
+    height: 1.3,
+    letterSpacing: -0.2,
   );
 
   /// Prix, chiffres tabulaires.
   static const price = TextStyle(
-    fontFamily: 'Inter',
+    fontFamily: 'Manrope',
     package: 'dym_ui',
-    fontWeight: FontWeight.w600,
-    fontSize: 17.0,
-    height: 1.2,
-    letterSpacing: -0.2,
+    fontWeight: FontWeight.w700,
+    fontSize: 16.0,
+    height: 1.25,
+    letterSpacing: -0.1,
     fontFeatures: [FontFeature.tabularFigures()],
   );
   static const body = TextStyle(
-    fontFamily: 'Inter',
+    fontFamily: 'Manrope',
     package: 'dym_ui',
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w500,
     fontSize: 15.0,
     height: 1.45,
   );
 
-  /// Pastilles, unités, boutique d'origine, libellés de navigation. 14 px minimum (12 px toléré sous une icône de navigation).
+  /// Unités, pastilles, texte secondaire. 13 px minimum.
   static const label = TextStyle(
-    fontFamily: 'Inter',
+    fontFamily: 'Manrope',
     package: 'dym_ui',
     fontWeight: FontWeight.w500,
-    fontSize: 14.0,
-    height: 1.3,
+    fontSize: 13.0,
+    height: 1.35,
   );
 }
 
@@ -235,7 +238,7 @@ abstract final class DymTokenShadows {
 
   /// Seule ombre permise : éléments flottants au-dessus du contenu (mini-panier, feuille du bas).
   static const floating = BoxShadow(
-    color: Color(0x1F16201B),
+    color: Color(0x142B2B2B),
     offset: Offset(0.0, 6.0),
     blurRadius: 20.0,
     spreadRadius: -6.0,

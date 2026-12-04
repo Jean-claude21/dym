@@ -8697,4 +8697,168 @@ class DymLocalizationsFr extends DymLocalizations {
   String notifGroupAddedBody(String name, String group) {
     return '$name t\'a ajoutée au groupe « $group ».';
   }
+
+  @override
+  String homeGreeting(String name) {
+    return 'Bonjour $name';
+  }
+
+  @override
+  String get homeGreetingAnon => 'Bonjour';
+
+  @override
+  String homeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get homeCopilotPitch =>
+      'Dis ce que tu veux cuisiner : DYM compose le panier chez tes boutiques.';
+
+  @override
+  String get homeRebuy => 'Racheter';
+
+  @override
+  String get homeMyShopping => 'Mes courses';
+
+  @override
+  String get inboxTitle => 'Boîte de réception';
+
+  @override
+  String inboxUnreadLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non lus',
+      one: '1 non lu',
+    );
+    return 'Boîte de réception · $_temp0';
+  }
+
+  @override
+  String get accountGroupShopping => 'Mes courses';
+
+  @override
+  String get accountGroupMoney => 'Argent';
+
+  @override
+  String get accountGroupTogether => 'Ensemble';
+
+  @override
+  String get accountGroupCreate => 'Créer';
+
+  @override
+  String get accountGroupSettings => 'Réglages';
+
+  @override
+  String accountOrdersActive(int count) {
+    return '$count en cours';
+  }
+
+  @override
+  String get accountLanguageRow => 'Langue';
+
+  @override
+  String get accountEdit => 'Modifier';
+
+  @override
+  String get marketSeeAll => 'Tout voir';
+
+  @override
+  String get marketOpenNow => 'Ouvert maintenant';
+
+  @override
+  String get homeFavorites => 'Tes favoris';
+
+  @override
+  String get arrivesToday => 'Arrive aujourd\'hui';
+
+  @override
+  String get arrivesTomorrow => 'Arrive demain';
+
+  @override
+  String arrivesOn(String date) {
+    return 'Arrive le $date';
+  }
+
+  @override
+  String homeCourierComing(String name) {
+    return '$name arrive';
+  }
+
+  @override
+  String storeClosesIn(int minutes) {
+    return 'Ferme dans $minutes min';
+  }
+
+  @override
+  String cartDeliveryEta(int pickups, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pickups,
+      locale: localeName,
+      other: '$pickups boutiques',
+      one: '1 boutique',
+      zero: 'Retrait sur place',
+    );
+    return '$_temp0 · vers $time';
+  }
+
+  @override
+  String cartWalletBalance(String amount) {
+    return 'Solde : $amount';
+  }
+
+  @override
+  String cartWalletShort(String amount) {
+    return 'Solde insuffisant : $amount';
+  }
+
+  @override
+  String cartLineTimes(int quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String accountBasketsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paniers',
+      one: '1 panier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountSpacesCount(int count) {
+    return '$count espaces';
+  }
+
+  @override
+  String accountMemberUntil(String date) {
+    return 'Actif jusqu\'au $date';
+  }
+
+  @override
+  String get notifReviewAction => 'Noter';
+
+  @override
+  String chatWithCourier(String name) {
+    return 'avec $name';
+  }
+
+  @override
+  String notifUpdates(int count) {
+    return '$count mises à jour';
+  }
+
+  @override
+  String get storePortraitHint =>
+      'Ton visage sur ta boutique et tes stories : les clientes savent chez qui elles achètent.';
+
+  @override
+  String get storePortraitAdd => 'Ajouter mon portrait';
+
+  @override
+  String get storePortraitChange => 'Changer mon portrait';
 }

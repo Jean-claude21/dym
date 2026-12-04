@@ -8,17 +8,20 @@ import 'package:flutter/material.dart';
 @immutable
 class DymNavItem {
   /// Crée un élément.
-  const new({required this.icon, required this.label});
+  const new({required this.icon, required this.label, this.badge});
 
   /// Icône.
   final IconData icon;
 
   /// Libellé.
   final String label;
+
+  /// Pastille chiffrée (ex. articles du panier) ; nulle ou 0 : aucune.
+  final int? badge;
 }
 
-/// Barre de navigation basse : icône + libellé, élément actif en vert profond
-/// avec un trait dessous.
+/// Barre de navigation basse fine : filet en haut, icône + libellé, élément
+/// actif en vert (décision 0024).
 class DymBottomNav extends StatelessWidget {
   /// Crée la barre.
   const new({

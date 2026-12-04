@@ -76,7 +76,7 @@ class _QuoteBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: onBrand
             ? c.onBrand.withValues(alpha: 0.18)
-            : c.tintVertTendre.withValues(alpha: 0.6),
+            : c.muted.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(DymTokenRadius.chip),
         border: Border(
           left: BorderSide(color: onBrand ? c.onBrand : c.brand, width: 3),
@@ -221,7 +221,7 @@ class _ReactionsRow extends StatelessWidget {
           children: [
             for (final r in message.reactions)
               Material(
-                color: r.emoji == mine ? c.tintVertTendre : c.card,
+                color: r.emoji == mine ? c.muted : c.card,
                 shape: StadiumBorder(
                   side: BorderSide(
                     color: r.emoji == mine ? c.brand : c.hairline,
@@ -304,7 +304,7 @@ class _SwipeToReplyState extends State<_SwipeToReply> {
               opacity: (_dx / _trigger).clamp(0, 1),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: c.tintVertTendre,
+                backgroundColor: c.muted,
                 child: Icon(Icons.reply_rounded, size: 18, color: c.brandDeep),
               ),
             ),
@@ -517,7 +517,7 @@ class _ReactionChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     return Material(
-      color: selected ? c.tintVertTendre : Colors.transparent,
+      color: selected ? c.muted : Colors.transparent,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -561,7 +561,7 @@ class _FileBubble extends StatelessWidget {
     return Opacity(
       opacity: faded ? 0.75 : 1,
       child: Material(
-        color: mine ? c.tintVertTendre : c.card,
+        color: mine ? c.muted : c.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DymTokenRadius.card),
           side: BorderSide(color: c.hairline),
@@ -776,7 +776,7 @@ class _NewMessagesSeparator extends StatelessWidget {
               vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: c.tintVertTendre,
+              color: c.muted,
               borderRadius: BorderRadius.circular(DymTokenRadius.chip),
             ),
             child: Text(
@@ -962,7 +962,7 @@ class ChatMediaPage extends StatelessWidget {
                           ),
                     child: video || url == null
                         ? ColoredBox(
-                            color: video ? c.textPrimary : c.tintVertTendre,
+                            color: video ? c.textPrimary : c.muted,
                             child: Icon(
                               video
                                   ? Icons.play_circle_fill_rounded
@@ -979,7 +979,7 @@ class ChatMediaPage extends StatelessWidget {
                             fit: BoxFit.cover,
                             semanticLabel: l10n.chatPhoto,
                             errorBuilder: (_, _, _) =>
-                                ColoredBox(color: c.tintVertTendre),
+                                ColoredBox(color: c.muted),
                           ),
                   );
                 },

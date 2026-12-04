@@ -42,6 +42,7 @@ PublicStore _$PublicStoreFromJson(Map<String, dynamic> json) => $checkedCreate(
       openNow: $checkedConvert('open_now', (v) => v as bool? ?? false),
       closesAt: $checkedConvert('closes_at', (v) => v as String?),
       coverKey: $checkedConvert('cover_key', (v) => v as String?),
+      portraitKey: $checkedConvert('portrait_key', (v) => v as String?),
       productCount: $checkedConvert(
         'product_count',
         (v) => (v as num?)?.toInt() ?? 0,
@@ -78,6 +79,7 @@ PublicStore _$PublicStoreFromJson(Map<String, dynamic> json) => $checkedCreate(
     'openNow': 'open_now',
     'closesAt': 'closes_at',
     'coverKey': 'cover_key',
+    'portraitKey': 'portrait_key',
     'productCount': 'product_count',
     'reviewCount': 'review_count',
     'deliveryRadiusM': 'delivery_radius_m',

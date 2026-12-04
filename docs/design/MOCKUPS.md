@@ -8,6 +8,12 @@
 
 ## Avancement
 
+**2026-12-04 — direction « Raffinée » (décisions 0024 et 0025).** Les anciennes maquettes
+(`screens/`, `screens/epure/`, `revue/`) sont retirées : elles ne correspondaient plus au produit.
+Les références sont désormais [`maquettes-raffinees/`](maquettes-raffinees/), la carte UX
+[`ux/carte-ux.html`](ux/carte-ux.html) et les captures des apps (`apps/*/test/capture/goldens`), qui
+montrent le produit tel qu'il est dans le code. Les liens vers `screens/` plus bas sont historiques.
+
 **Phase 14 — design « Épuré » validé le 2026-11-11.** Planches de référence dans
 [`screens/epure/`](screens/epure/) ; sitemaps, parcours et règles dans [PARCOURS.md](PARCOURS.md).
 Elles remplacent les écrans ci-dessous à mesure que les specs de la phase 14 sont livrées.

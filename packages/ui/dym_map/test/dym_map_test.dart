@@ -46,7 +46,8 @@ void main() {
       containsAll(['dym-clusters', 'dym-pins-icons', 'dym-area-fill']),
     );
     final background = layers.first['paint'] as Map;
-    expect(background['background-color'], '#fafaf7');
+    // Fond du thème « Raffiné » (décision 0024).
+    expect(background['background-color'], '#ffffff');
   });
 
   testWidgets('épingle dessinée en PNG', (tester) async {

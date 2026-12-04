@@ -78,7 +78,6 @@ void main() {
               service: memoryDiscovery(),
               onSearch: _noop,
               onOpenStore: _noop,
-              onOpenAisle: _noop,
             ),
           );
           expect(tester.takeException(), isNull);
@@ -161,15 +160,10 @@ void main() {
     );
     await _pump(
       tester,
-      DiscoveryHomeView(
-        service: service,
-        onSearch: _noop,
-        onOpenStore: _noop,
-        onOpenAisle: _noop,
-      ),
+      DiscoveryHomeView(service: service, onSearch: _noop, onOpenStore: _noop),
     );
-    expect(find.textContaining('Livré en 35 min'), findsOneWidget);
-    await _tap(tester, find.text('Bè, Lomé'));
+    expect(find.textContaining('Bè, Lomé · 35 min'), findsOneWidget);
+    await _tap(tester, find.textContaining('Bè, Lomé'));
     expect(find.text('Tu es à Tokoin ?'), findsOneWidget);
     await _tap(tester, find.text("Oui, c'est ça"));
     expect(service.zone.value, 'tokoin');

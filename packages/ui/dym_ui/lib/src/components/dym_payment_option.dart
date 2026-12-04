@@ -44,11 +44,11 @@ class DymPaymentOption extends StatelessWidget {
         duration: DymMotion.of(context, DymMotion.fast),
         constraints: const BoxConstraints(minHeight: 60),
         decoration: BoxDecoration(
-          color: selected ? c.tintVertTendre : c.card,
+          color: c.card,
           borderRadius: BorderRadius.circular(DymTokenRadius.button),
           border: Border.all(
             color: selected ? c.brand : c.lineStrong,
-            width: selected ? 2 : 1,
+            width: selected ? DymTokenSize.borderControl : 1,
           ),
         ),
         child: Material(

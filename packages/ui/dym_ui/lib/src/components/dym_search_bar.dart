@@ -39,9 +39,9 @@ class DymSearchBar extends StatelessWidget {
     return Container(
       height: DymTokenSize.fieldHeight,
       decoration: BoxDecoration(
-        color: c.card,
+        // Design « Raffiné » : fond gris doux, sans contour.
+        color: c.muted,
         borderRadius: BorderRadius.circular(DymTokenRadius.field),
-        border: Border.all(color: c.lineStrong),
       ),
       child: Row(
         children: [
@@ -58,9 +58,7 @@ class DymSearchBar extends StatelessWidget {
                   left: Radius.circular(DymTokenRadius.field),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DymTokenSpace.s4,
-                  ),
+                  padding: const EdgeInsets.only(left: 14, right: 8),
                   child: Row(
                     children: [
                       Icon(
@@ -68,7 +66,7 @@ class DymSearchBar extends StatelessWidget {
                         color: c.textSecondary,
                         size: 22,
                       ),
-                      const SizedBox(width: DymTokenSpace.s3),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           hint,
@@ -89,15 +87,13 @@ class DymSearchBar extends StatelessWidget {
             IconButton(
               tooltip: micLabel,
               onPressed: onMic,
-              icon: Icon(Icons.mic_none_rounded, color: c.brand),
+              icon: Icon(Icons.mic_none_rounded, color: c.textPrimary),
             ),
-          if (onMic != null && onCamera != null)
-            Container(width: 1, height: 24, color: c.hairline),
           if (onCamera != null)
             IconButton(
               tooltip: cameraLabel,
               onPressed: onCamera,
-              icon: Icon(Icons.photo_camera_outlined, color: c.textSecondary),
+              icon: Icon(Icons.photo_camera_outlined, color: c.textPrimary),
             ),
           const SizedBox(width: DymTokenSpace.s1),
         ],

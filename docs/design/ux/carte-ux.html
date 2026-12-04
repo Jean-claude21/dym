@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DYM · structure UX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a frank product review: every row says what the code has today and what we change.
+   IDEA: an app's sitemap pinned to the wall, today and tomorrow on the same branch.
+   PICTURE: per app, a tree app → tab → screens; each screen line reads « aujourd'hui → proposé ».
+   COLOUR and TYPE: white, DYM green #0E4632 only; peach #FFF1E6 marks what changes; Manrope.
+   LAYOUT: scores first, then one map per app, then the decisions to take. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#2b2b2b,#e9ece9);--mute:light-dark(#6b6f6c,#a3aaa5);
+ --line:light-dark(#ecedea,#26302b);--green:light-dark(#0e4632,#7fc6a2);--onGreen:light-dark(#fff,#0f1512);
+ --peach:light-dark(#fff1e6,#3a2b20);--peachInk:light-dark(#674832,#f2c9a6);--soft:light-dark(#f5f6f3,#18201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 12px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;margin:0;font-weight:700}
+p{margin:0 0 12px;max-width:72ch}.mute{color:var(--mute)}.lead{font-size:18px;max-width:66ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.scroll a{flex:none;text-decoration:none;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:10px 14px;font-weight:600;font-size:15px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--green);color:var(--onGreen)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.score{font-weight:700}.up{color:var(--green);font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;position:relative;max-width:160px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--mute)}
+.bar b{position:absolute;top:-3px;width:2px;height:12px;background:var(--green)}
+/* tree */
+.root{display:inline-block;background:var(--green);color:var(--onGreen);border-radius:6px;padding:10px 16px;font-weight:700;font-size:17px;margin-top:18px}
+.tree{list-style:none;margin:0 0 0 22px;padding:0 0 0 22px;border-left:2px solid var(--green)}
+.tab{position:relative;padding:22px 0 0 22px}
+.tab::before{content:"";position:absolute;left:-22px;top:42px;width:36px;border-top:2px solid var(--green)}
+.tab:last-child{border-left:2px solid var(--bg);margin-left:-2px}
+.tab:last-child::after{content:"";position:absolute;left:-2px;top:0;height:42px;border-left:2px solid var(--green)}
+.tabhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-left:10px}
+.tabname{border:1.5px solid var(--green);color:var(--green);border-radius:6px;padding:6px 12px;font-weight:700;font-size:16px;background:var(--bg)}
+.note{font-size:14px;color:var(--mute)}
+.pill{font-size:13px;font-weight:700;border-radius:4px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.rows{list-style:none;margin:10px 0 0 10px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 96px;gap:4px 10px;align-items:start;padding:9px 12px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.row:first-child{border-top:0}
+.row.head{background:var(--soft);font-size:12.5px;color:var(--mute);font-weight:600;padding:7px 12px}
+.row .arrow{color:var(--mute);text-align:center}
+.row .why{grid-column:3/5;font-size:13px;color:var(--mute);margin-top:-2px}
+.row.chg{background:var(--peach);color:var(--peachInk)}
+.row.chg .why,.row.chg .arrow{color:var(--peachInk)}
+.act{font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 7px;justify-self:end;white-space:nowrap;border:1px solid currentColor}
+.gone{text-decoration:line-through;opacity:.7}
+.dec{counter-reset:d;list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.dec li{counter-increment:d;border:1px solid var(--line);border-radius:8px;padding:14px 16px 14px 56px;position:relative}
+.dec li::before{content:counter(d);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:6px;background:var(--green);color:var(--onGreen);display:grid;place-items:center;font-weight:700;font-size:15px}
+.dec .opt{color:var(--mute);font-size:14px;margin-top:4px}
+.box{background:var(--soft);border-radius:8px;padding:14px 16px;margin-top:16px;font-size:15px;max-width:860px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:24px 0;border-top:1px solid var(--line);align-items:start}
+.pair figure{margin:0}.pair img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;display:block}
+.pair figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.pair figure.empty{border:1px dashed var(--line);border-radius:12px;aspect-ratio:412/915;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+.qa{font-size:14.5px}.qa dt{font-weight:700;margin-top:10px}.qa dt:first-child{margin-top:0}.qa dd{margin:2px 0 0}
+@media(max-width:800px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pair .qa{grid-column:1/3}}
+@media(max-width:700px){
+ .tree{margin-left:8px;padding-left:12px}.tab{padding-left:12px}.tab::before{left:-12px;width:22px}
+ .row{grid-template-columns:minmax(0,1fr) auto}.row .arrow{display:none}.row .to{grid-column:1/2}.row .act{grid-row:1;grid-column:2}.row .why{grid-column:1/3}
+ .row.head{display:none}
+ table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
+ <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
+ <nav class="scroll" aria-label="Sections">
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#decisions">Décisions</a>
+ </nav>
+ <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
+</header>
+<hr>
+<section class="band" id="notes">
+ <h2>Les notes UX, aujourd'hui et avec la proposition</h2>
+ <p class="mute">Sur 10. Une note juge si la personne trouve vite, comprend sans lire, et finit sa tâche en peu de gestes.</p>
+ <table class="stack" id="scores"><thead><tr><th>App · partie</th><th class="num">Aujourd'hui</th><th class="num">Proposé</th><th>Pourquoi</th></tr></thead><tbody></tbody></table>
+</section>
+<hr>
+<main id="maps"></main>
+<hr>
+<section class="band" id="lot0">
+ <h2>Lot 0 · les six modèles, avant / après</h2>
+ <p class="mute">À gauche, la capture de l’app actuelle ; au milieu, la même page refaite sur son modèle (galerie, données de démonstration). Pour chaque page, les quatre questions.</p>
+ <div class="pair">
+  <figure><img src="lot0/accueil-avant.webp" alt="Vitrine · Accueil, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/accueil-apres.webp" alt="Vitrine · Accueil, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Vitrine · Accueil · 6 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa, le matin, qui veut savoir où en est sa commande ou refaire ses courses.</dd>
+   <dt>Vu en premier</dt><dd>Sa commande en cours, puis la recherche.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les rayons (dans Marché), le titre-question, les trois raccourcis qui faisaient la même chose.</dd>
+   <dt>Action principale</dt><dd>Aucune action unique : la page oriente. Le mini-panier flotte en bas.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/rayon-avant.webp" alt="Liste · Rayon, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/rayon-apres.webp" alt="Liste · Rayon, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Liste · Rayon · 7 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Une cliente qui sait ce qu’elle veut et compare.</dd>
+   <dt>Vu en premier</dt><dd>La photo, le prix, et chez qui.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les tuiles de grille : une ligne par produit, avec sa boutique.</dd>
+   <dt>Action principale</dt><dd>« + » à droite, aligné sur le prix, sur chaque ligne.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/boutique-avant.webp" alt="Fiche · Boutique, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/boutique-apres.webp" alt="Fiche · Boutique, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Fiche · Boutique · 7 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Une cliente qui veut savoir à qui elle achète.</dd>
+   <dt>Vu en premier</dt><dd>La vendeuse : son visage, son étal, sa note.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les trois pictogrammes (délai, livraison, retrait) : les faits tiennent sur une ligne, avec la note.</dd>
+   <dt>Action principale</dt><dd>Ajouter les produits ; « Suivre » reste secondaire.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/panier-avant.webp" alt="Tunnel · Panier, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/panier-apres.webp" alt="Tunnel · Panier, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Tunnel · Panier · 7,5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa prête à payer.</dd>
+   <dt>Vu en premier</dt><dd>Ce qu’elle achète, chez qui, et le total.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>L’écran Livraison à part : livraison, quand et paiement se changent ici.</dd>
+   <dt>Action principale</dt><dd>« Commander · 4 200 F CFA », toujours visible en bas.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/moi-avant.webp" alt="Réglages · Moi, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/moi-apres.webp" alt="Réglages · Moi, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Réglages · Moi · 5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui cherche une commande, son wallet ou un réglage.</dd>
+   <dt>Vu en premier</dt><dd>Son nom, puis ses courses.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Messages et achats groupés (déplacés) ; les groupes sans titre.</dd>
+   <dt>Action principale</dt><dd>Aucune : on choisit une ligne.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/video-avant.webp" alt="Plein écran · Vidéo, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/video-apres.webp" alt="Plein écran · Vidéo, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Plein écran · Vidéo · 7 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Kossi qui découvre une recette en vidéo.</dd>
+   <dt>Vu en premier</dt><dd>La vidéo, puis la personne qui la fait.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les vignettes de produits en bas, remplacées par un seul bouton.</dd>
+   <dt>Action principale</dt><dd>« Tout pour la recette » à portée du pouce.</dd></dl>
+ </div>
+</section>
+<hr>
+<section class="band" id="lot1">
+ <h2>Lot 1 · la vraie app cliente, avant / après</h2>
+ <p class="mute">Cette fois, les deux images viennent de la vraie app (<code>dym_client</code>), avec les données de test des captures : à gauche le code d’avant, à droite le code de la branche <code>feat/design-raffine</code>. Rien n’est dessiné à la main. Pour chaque page, les quatre questions et la note.</p>
+ <p class="mute"><strong>Fidélité à la galerie.</strong> Les pages suivent maintenant les maquettes de la galerie (m1 Accueil, m4 Panier, m5 Moi) et non plus les anciens composants : commande en cours avec les étapes, le code de remise et « Appeler », stories en photos rondes, exemple réel du copilote, boutiques en grandes photos avec note et délai, panier avec la photo de chaque boutique et de chaque produit, « Moi » avec « Modifier » et les valeurs sur les lignes (« 1 en cours », solde du wallet, langue). Ce qui manque dans les données ne figure pas : « Arrivages du matin » (pas d’heure d’arrivée côté cliente), recherche par photo, portrait des vendeuses, produits de la dernière commande.</p>
+ <div class="pair">
+  <figure><img src="lot1/accueil-avant.webp" alt="Vitrine · Accueil · 6 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/accueil-apres.webp" alt="Vitrine · Accueil · 6 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Vitrine · Accueil · 6 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa, le matin : où en est ma commande, qu’est-ce que je cuisine, je rachète.</dd>
+   <dt>Vu en premier</dt><dd>« Bonjour Awa », le lieu de livraison sur une ligne, la boîte de réception, la recherche, puis la commande en cours : statut, boutique et heure, barre des étapes, code de remise et bouton « Appeler » le livreur.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les rayons partent dans Marché. La cloche devient la boîte de réception (messages et notifications). Les deux tuiles côte à côte deviennent une carte « Qu’est-ce qu’on mange ? » et un bloc « Racheter ».</dd>
+   <dt>Action principale</dt><dd>Pas d’action unique : la page oriente. Le mini-panier flotte en bas, avec le total.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
+  <figure><img src="lot1/accueil-bas-apres.webp" alt="Accueil, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Accueil, bas de page</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>« Racheter » (dernière commande), les plus demandés, les nouveautés (photo sur gris doux, nom sur une ligne, prix, « + » carré à contour vert).</dd>
+   <dt>Reste à faire</dt><dd>Le sous-titre d’un produit à plusieurs formats répète le prix (« dès 400 F CFA » puis « 400 F CFA ») : corrigé avec la fiche produit au lot 2.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
+  <figure><img src="lot1/accueil-boutiques-apres.webp" alt="Accueil, boutiques près de toi, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Accueil, boutiques près de toi</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Les boutiques ouvertes en grandes photos (nom, origine, quartier, horaire, note et délai à droite), les fermées en simples lignes dessous.</dd>
+   <dt>Reste à faire</dt><dd>Le portrait de la vendeuse sur la photo, comme dans la maquette, attend une photo de profil des boutiques.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/marche-avant.webp" alt="Vitrine · Marché · 6,5 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/marche-apres.webp" alt="Vitrine · Marché · 6,5 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Vitrine · Marché · 6,5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Quelqu’un qui sait ce qu’il cherche, ou qui flâne par rayon.</dd>
+   <dt>Vu en premier</dt><dd>La recherche, puis les rayons en carrés aux coins doux.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>La bascule Liste / Carte devient un seul bouton « Carte ». Les achats groupés gagnent une phrase qui dit ce que c’est.</dd>
+   <dt>Action principale</dt><dd>Ouvrir un rayon ou une boutique.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/panier-avant.webp" alt="Tunnel · Panier · 7 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/panier-apres.webp" alt="Tunnel · Panier · 7 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Tunnel · Panier · 7 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui a rempli son panier chez deux boutiques.</dd>
+   <dt>Vu en premier</dt><dd>Ce qui manque pour la livraison offerte, puis chaque boutique dans sa carte, avec ses lignes.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les cartes empilées disparaissent : livraison, créneau et paiement deviennent des sections titrées. La quantité passe à droite de chaque ligne, le prix sous le nom.</dd>
+   <dt>Action principale</dt><dd>« Commander · 4 100 F CFA », collé en bas, toujours visible.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/panier-bas-avant.webp" alt="Panier, bas de page, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/panier-bas-apres.webp" alt="Panier, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Panier, bas de page</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Livraison (adresse et « Changer »), paiement, sous-total, livraison, total.</dd>
+   <dt>Reste à faire</dt><dd>La livraison s’ouvre encore sur un écran à part ; la feuille du bas viendra avec le lot 4 (livraison et paiement).</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/moi-avant.webp" alt="Réglages · Moi · 5 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/moi-apres.webp" alt="Réglages · Moi · 5 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Réglages · Moi · 5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui cherche une commande passée, son wallet ou un réglage.</dd>
+   <dt>Vu en premier</dt><dd>Son profil avec « Modifier », puis « Mes courses » : « Mes commandes · 1 en cours ». Le solde s’affiche sur « Mon wallet », la langue sur « Langue ».</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les seize lignes sans titre deviennent cinq groupes titrés : Mes courses, Argent, Ensemble, Créer, Réglages. « Mes messages » part dans la boîte de réception, « Achats groupés » reste dans Marché.</dd>
+   <dt>Action principale</dt><dd>Aucune : chaque ligne mène à sa page.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure class="empty"><figcaption>Pas de capture « avant » de cette partie</figcaption></figure>
+  <figure><img src="lot1/moi-bas-apres.webp" alt="Moi, bas de page, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Moi, bas de page</dt><dd></dd>
+   <dt>Ce qu’on voit</dt><dd>Créer, Réglages (notifications, langue, aide), puis la déconnexion.</dd>
+   <dt>Reste à faire</dt><dd>« Mes paniers » et les listes de courses seront fusionnés en « Mes courses » au lot 5.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/messages-avant.webp" alt="Boîte de réception · Messages · 6 → 7,5, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/messages-apres.webp" alt="Boîte de réception · Messages · 6 → 7,5, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Boîte de réception · Messages · 6 → 7,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui a reçu une réponse d’une vendeuse.</dd>
+   <dt>Vu en premier</dt><dd>Le titre, deux onglets (Messages, Notifications), les filtres, les conversations.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les cartes à cadre deviennent des lignes simples. Le compteur « 1 non lu » en double disparaît ; « nouveau groupe » rejoint la ligne des filtres.</dd>
+   <dt>Action principale</dt><dd>Ouvrir une conversation.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/notifications-avant.webp" alt="Boîte de réception · Notifications · 6,5 → 7,5, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/notifications-apres.webp" alt="Boîte de réception · Notifications · 6,5 → 7,5, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Boîte de réception · Notifications · 6,5 → 7,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui suit sa commande ou un rappel.</dd>
+   <dt>Vu en premier</dt><dd>Les notifications non lues, avec un point vert.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Le fond vert pâle des icônes passe au gris doux : le vert reste pour ce qui est non lu.</dd>
+   <dt>Action principale</dt><dd>« Tout lire », ou ouvrir une notification.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/conversation-avant.webp" alt="Conversation · 7 → 7,5, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot1/conversation-apres.webp" alt="Conversation · 7 → 7,5, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Conversation · 7 → 7,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui demande si le gombo est frais.</dd>
+   <dt>Vu en premier</dt><dd>La boutique, la commande en cours, puis le fil.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>La bulle reçue passe sur gris doux sans contour ; le vert pâle disparaît des vignettes ; les réponses rapides sont en noir.</dd>
+   <dt>Action principale</dt><dd>Écrire, ou ajouter au panier le produit partagé.</dd></dl>
+ </div>
+ <h3>Ce que ce lot ne règle pas encore</h3>
+ <ol class="dec">
+  <li>L’onglet Cuisine n’apparaît que si les contenus sont activés : il devient toujours visible au lot 3 (décision 1).</li>
+  <li>La carte « Qu’est-ce qu’on mange ? » ne propose pas de plats : aucune donnée réelle ne les fournit aujourd’hui.</li>
+  <li>Les boutiques montrent leur photo de couverture : le portrait de la vendeuse n’existe pas dans les données.</li>
+  <li>La liste des conversations se recharge toutes les 60 secondes (comportement existant). C’est une interrogation régulière, à remplacer par une notification poussée.</li>
+ </ol>
+</section>
+
+<hr>
+<section class="band" id="ux-profonde">
+ <h2>UX en profondeur · lot 1 (appliqué le 4 décembre)</h2>
+ <p class="lead">La carte « Commande en cours » l’a montré : une page forte répond à la question avant qu’on la pose. Ici, chaque page du lot 1 repasse par la même grille : qui arrive, ses trois questions, ce que la base sait déjà sans le montrer, ce qui manque vraiment, ce qu’on retire, puis la page de haut en bas.</p>
+ <p class="mute">Légende des propositions : <span class="pill">Affichage</span> la donnée existe déjà, seul l’écran change ; <span class="pill">Spec</span> il faut une donnée nouvelle en base, donc une spec courte. Chaque proposition porte un code (A1, P2…) repris dans le tableau final, pour trancher ligne par ligne. Vérifié dans le code le 4 décembre.</p>
+
+ <h3>1. Accueil</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa, le matin ou avant de cuisiner, souvent pressée, téléphone d’une main.</td></tr>
+  <tr><th>Ses trois questions</th><td>Ma commande arrive quand ? Qu’est-ce que j’achète aujourd’hui ? Comment reprendre mes achats habituels en un geste ?</td></tr>
+  <tr><th>Déjà montré</th><td>Commande en cours (étapes, code, Appeler), stories, copilote, « Racheter » (carte), plus demandés, nouveautés, boutiques.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>A1</td><td>Quand la commande est en route, le titre devient « Kossi arrive » (prénom du livreur) au lieu du seul statut.</td><td><span class="pill">Affichage</span></td><td>Utile : on sait qui va sonner.</td></tr>
+  <tr><td>A2</td><td>Rangée « Tes favoris » avec le « + » sur chaque produit : les favoris existent (spec 030) mais ne sont visibles que dans Moi.</td><td><span class="pill">Affichage</span></td><td>Fort : c’est le geste « je rachète comme d’habitude ».</td></tr>
+  <tr><td>A3</td><td>Pastille « Arrive demain » sur les produits en pré-commande : la date existe déjà, elle n’apparaît que sur la fiche produit.</td><td><span class="pill">Affichage</span></td><td>Utile : évite la surprise au panier.</td></tr>
+  <tr><td>A4</td><td>Boutique qui ferme bientôt : « Ferme dans 30 min » en vert sombre sur la carte.</td><td><span class="pill">Affichage</span></td><td>Utile le soir, rien le matin. À garder discret.</td></tr>
+  <tr><td>A5</td><td>« Racheter » montre les produits de la dernière commande, au prix du jour, avec un « + » chacun (comme la maquette), au lieu d’une carte « Recommander ».</td><td><span class="pill">Spec</span></td><td>Fort. Petit travail : le fil d’accueil renvoie aujourd’hui la boutique et le nombre d’articles seulement.</td></tr>
+  <tr><td>A6</td><td>Portrait de la vendeuse sur les stories et les boutiques. La colonne photo de profil existe en base, mais rien ne permet de la poser ni de la montrer.</td><td><span class="pill">Spec</span></td><td>Fort pour la confiance, c’est l’âme de DYM. Demande l’envoi de photo dans l’app vendeuse.</td></tr>
+  <tr><td>A7</td><td>« Arrivé ce matin à 6 h » : il faudrait que la vendeuse déclare son arrivage.</td><td><span class="pill">Spec</span></td><td>À tester. Ça dépend d’un geste quotidien de la vendeuse ; « Nouveautés » couvre déjà une partie.</td></tr>
+  <tr><td>A8</td><td>Retirer « Nouveautés » de l’accueil (il reste dans Marché) pour laisser la place aux favoris.</td><td><span class="pill">Affichage</span></td><td>Je le recommande : deux rangées de produits presque identiques fatiguent.</td></tr>
+ </table>
+ <p><strong>La page, de haut en bas :</strong> lieu et délai · « Bonjour Awa » · recherche · commande en cours (A1) · stories (A6) · « Qu’est-ce qu’on mange ? » · Racheter (A5) · Tes favoris (A2) · Les plus demandés (A3) · Boutiques près de toi (A4, A6).</p>
+
+ <h3>2. Marché</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa qui cherche un produit précis, Kossi qui compare, une voisine qui veut un bon prix.</td></tr>
+  <tr><th>Ses trois questions</th><td>Où trouver tel produit ? Quelles boutiques sont ouvertes près de moi ? Y a-t-il un bon plan maintenant ?</td></tr>
+  <tr><th>Déjà montré</th><td>Recherche, rayons, lien « Achats groupés », boutiques ouvertes, bouton Carte.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>M1</td><td>Les achats groupés montrés pour de vrai : photo, produit, prix de groupe barrant le prix du jour, « 7 voisins · encore 3 », heure de clôture. Aujourd’hui ce n’est qu’un lien.</td><td><span class="pill">Affichage</span></td><td>Fort : c’est l’argument prix le plus parlant de l’app, et tout est déjà en base.</td></tr>
+  <tr><td>M2</td><td>Filtre « Ouvert maintenant » à côté de « Carte ».</td><td><span class="pill">Affichage</span></td><td>Utile le soir et le dimanche.</td></tr>
+  <tr><td>M3</td><td>« Nouveautés » déplacé ici depuis l’accueil (voir A8).</td><td><span class="pill">Affichage</span></td><td>Logique : Marché est la page d’exploration.</td></tr>
+ </table>
+ <p><strong>La page, de haut en bas :</strong> recherche · rayons · Achats groupés en cours (M1) · Nouveautés (M3) · boutiques avec « Ouvert maintenant » et Carte (M2).</p>
+
+ <h3>3. Panier</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa au moment de payer : elle veut finir vite et sans mauvaise surprise.</td></tr>
+  <tr><th>Ses trois questions</th><td>Combien au total ? Quand ça arrive ? Est-ce que tout est bon (stock, prix, paiement) ?</td></tr>
+  <tr><th>Déjà montré</th><td>Boutiques et produits, si un produit manque, livraison, créneau, paiement, totaux, alertes de stock et de prix.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>P1</td><td>Heure d’arrivée sur la ligne de livraison : « Dès que possible · vers 13:40 » (délai déjà connu).</td><td><span class="pill">Affichage</span></td><td>Fort : c’est la deuxième question qu’on se pose.</td></tr>
+  <tr><td>P2</td><td>Solde à côté du choix « Wallet DYM » : « Wallet DYM · 12 500 F CFA », grisé avec la raison s’il ne suffit pas.</td><td><span class="pill">Affichage</span></td><td>Fort : évite un paiement refusé.</td></tr>
+  <tr><td>P3</td><td>Montant à droite de chaque ligne et « 2 × 500 » dessous, comme la maquette, au lieu du montant dans le sous-titre.</td><td><span class="pill">Affichage</span></td><td>Utile : on vérifie d’un coup d’œil.</td></tr>
+  <tr><td>P4</td><td>Frais de livraison détaillés quand il y a deux boutiques (« une seule livraison » ou une par boutique).</td><td><span class="pill">Affichage</span></td><td>À vérifier sur le calcul serveur avant de l’écrire : je ne l’affiche que si la base le dit.</td></tr>
+ </table>
+ <p><strong>La page, de haut en bas :</strong> titre et résumé · jauge livraison offerte · boutiques et lignes (P3) · si un produit manque · livraison avec heure (P1) · créneau · paiement avec solde (P2) · totaux (P4) · « Commander ».</p>
+
+ <h3>4. Moi</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa qui cherche une commande, son argent ou un réglage.</td></tr>
+  <tr><th>Ses trois questions</th><td>Où est ma commande ? Combien j’ai ? Où régler tel point ?</td></tr>
+  <tr><th>Déjà montré</th><td>« Modifier », « 1 en cours », solde du wallet, langue.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>O1</td><td>Valeurs sur les autres lignes : « Mes courses · 3 listes », « Mes espaces · Famille », « DYM+ · actif » ou « Découvrir ».</td><td><span class="pill">Affichage</span></td><td>Utile, sans plus : on sait sans ouvrir.</td></tr>
+  <tr><td>O2</td><td>Photo de profil de la cliente.</td><td><span class="pill">Spec</span></td><td>Franchement inutile pour la cliente aujourd’hui. Je ne la ferais pas.</td></tr>
+  <tr><td>O3</td><td>« Cliente depuis octobre » sous le prénom (maquette).</td><td><span class="pill">Spec</span></td><td>Gadget. Je garde l’adresse e-mail, qui sert à quelque chose.</td></tr>
+ </table>
+
+ <h3>5. Boîte de réception (messages et notifications)</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa après une notification, ou pour répondre à une boutique.</td></tr>
+  <tr><th>Ses trois questions</th><td>Qui m’a écrit ? Qu’est-ce qui demande une action de ma part ? Où en est ma commande ?</td></tr>
+  <tr><th>Déjà montré</th><td>Deux onglets, conversations avec non-lus, notifications avec icône et date.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>B1</td><td>Bouton d’action sur les notifications qui en demandent une : paiement refusé → « Réessayer le paiement », commande livrée → « Noter », commande prête à retirer → « Itinéraire ».</td><td><span class="pill">Affichage</span></td><td>Fort pour le paiement refusé (de l’argent en jeu). La relance du paiement, la note et la commande existent déjà ; il reste à les brancher sur la notification.</td></tr>
+  <tr><td>B2</td><td>Fil d’une commande : le statut et le livreur sur la ligne (« Chez Fatou · en route avec Kossi »).</td><td><span class="pill">Affichage</span></td><td>Utile : on retrouve le bon fil.</td></tr>
+  <tr><td>B3</td><td>Notifications d’une même commande regroupées (« Chez Fatou · 4 étapes »).</td><td><span class="pill">Affichage</span></td><td>Moyen : moins de bruit, mais à faire après B1.</td></tr>
+ </table>
+
+ <h3>6. Conversation</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa qui parle à une boutique ou au livreur pendant une commande.</td></tr>
+  <tr><th>Ses trois questions</th><td>À qui je parle ? De quelle commande ? Que répondre vite ?</td></tr>
+  <tr><th>Déjà montré</th><td>Bulles, réponses rapides, fil fermé en lecture seule.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>C1</td><td>En tête d’un fil de commande : la même carte que l’accueil (statut, étapes, code de remise, Appeler).</td><td><span class="pill">Affichage</span></td><td>Fort : le livreur demande souvent le code dans le fil.</td></tr>
+ </table>
+
+ <h3>Récapitulatif à trancher</h3>
+ <table>
+  <tr><th>Paquet</th><th>Codes</th><th>Ce qu’il faut</th><th>Ma recommandation</th><th>Fait</th></tr>
+  <tr><td>1 · Affichage, fort</td><td>A2, A8, M1, M3, P1, P2, B1, C1</td><td>Code des apps seulement, dans ce chantier de design</td><td>Oui, en premier</td><td>Oui, codé et testé</td></tr>
+  <tr><td>2 · Affichage, utile</td><td>A1, A3, A4, M2, P3, P4, O1, B2, B3</td><td>Code des apps seulement</td><td>Oui, ensuite</td><td>Oui, codé et testé</td></tr>
+  <tr><td>3 · Spec « données pour l’UX »</td><td>A5, A6</td><td>Une spec courte : produits de la dernière commande dans le fil d’accueil, portrait de la vendeuse (envoi dans l’app vendeuse et affichage)</td><td>Oui, juste après le paquet 1</td><td>Oui, spec 113 : base testée sur Neon (1668 tests pgTAP verts)</td></tr>
+  <tr><td>4 · À tester ou à écarter</td><td>A7, O2, O3</td><td>Nouvelles données et nouveaux gestes</td><td>A7 à tester plus tard, O2 et O3 non</td><td>Non, comme recommandé</td></tr>
+ </table>
+ <p class="mute">Après ta validation : maquette des pages retenues dans la galerie, puis code fidèle, puis captures avant / après ici. La même grille sera passée avant chaque lot suivant (2 à 7), pas après.</p>
+</section>
+
+<section class="band" id="decisions">
+ <h2>Les décisions (acceptées le 4 décembre)</h2>
+ <p class="mute">Une fois tranchées, elles deviennent la spec de refonte UX. Ensuite seulement : nouvelles fonctionnalités et bugs.</p>
+ <ol class="dec" id="decs"></ol>
+</section>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const scores=[
+['Cliente · onglets',6,8.5,'Cinq onglets, mais Cuisine disparaît si les vidéos sont coupées (home_view.dart).'],
+['Cliente · Accueil',6,8.5,'Le titre est une question d’IA ; les rayons y sont en double avec Marché ; trois raccourcis pour la même intention.'],
+['Cliente · Marché',7.5,8.5,'Clair : recherche et voix, rayons, boutiques en liste ou carte. Manquent les promos de fin de marché.'],
+['Cliente · Cuisine',7,8.5,'Le fil vidéo et « Tout pour la recette » sont bons ; la composition par l’IA n’y est pas.'],
+['Cliente · racheter',5,8.5,'Quatre notions : « Recommander tes courses », « Mes listes de courses », « Mes paniers », « Mes favoris ».'],
+['Cliente · Panier',7.5,8,'Un seul écran jusqu’à « Commander » ; changer la livraison ouvre un écran à part. Long mais complet.'],
+['Cliente · suivi',8,8.5,'Bandeau sur l’Accueil et dans Moi, étapes, appeler. Bon.'],
+['Cliente · Moi',5,8,'16 lignes en 4 groupes sans titre ; messages, achats groupés et notifications mélangés à l’argent.'],
+['Vendeuse · Aujourd’hui',8.5,9,'Excellent : urgence, Encaisser en tête, ventes, à traiter. Le bouton Ouverte/Fermée manque.'],
+['Vendeuse · Commandes',8,8.5,'Statuts clairs, délai de réponse visible.'],
+['Vendeuse · Catalogue',7,8.5,'Rupture en un geste. Les prix (fin de marché, marchandage) sont rangés ailleurs.'],
+['Vendeuse · Boutique',5,8,'Plus de 20 lignes : fiche, Argent, 8 entrées « Vendre plus », réglages.'],
+['Vendeuse · inscription',5.5,8,'Sept étapes avant de pouvoir vendre.'],
+['Livreur · tout',7.5,8,'Missions, Historique, Gains, Moi ; un geste par étape. Peu à changer.'],
+['Ensemble',6.4,8.4,'Moyenne des lignes ci-dessus.'],
+];
+document.querySelector('#scores tbody').innerHTML=scores.map(([n,a,b,w])=>`<tr><td><b>${esc(n)}</b></td><td class="num"><span class="score">${String(a).replace('.',',')}</span><div class="bar"><i style="width:${a*10}%"></i><b style="left:${b*10}%"></b></div></td><td class="num"><span class="up">${String(b).replace('.',',')}</span></td><td>${esc(w)}</td></tr>`).join('');
+
+// row: [actuel, proposé, action, pourquoi] ; action: Garder Renommer Déplacer Fusionner Nouveau Retirer
+const apps=[
+{id:'cliente',name:'App cliente',tabs:[
+ ['Accueil',6,8.5,'Ce qu’il me faut aujourd’hui',[
+  ['Titre « Qu’est-ce qu’on mange ? »','Titre « Bonjour Awa »','Renommer','La question devient une carte, pas le nom de la page.'],
+  ['Livrer à · quartier · minutes','Livraison à Bè · 35 min','Garder',''],
+  ['Recherche texte + micro','Recherche texte, micro, photo','Garder','La photo reste à construire (PARCOURS).'],
+  ['Bandeau commande en cours','Bandeau commande en cours','Garder','Suivi, code de remise, appeler.'],
+  ['Stories (aplat vert + texte)','Stories en photo ou vidéo de la vendeuse','Renommer','Même rangée, mais une vraie image.'],
+  ['Raccourci « Composer mon panier »','Carte « Qu’est-ce qu’on mange ? » → Cuisine › Composer','Déplacer','Le même écran Copilote, une seule porte d’entrée.'],
+  ['Raccourci « Mes listes de courses » + carte « Recommander tes courses »','« Racheter » (depuis Mes courses)','Fusionner','Une seule rangée pour refaire ses courses.'],
+  ['Rayons','—','Retirer','Ils restent dans Marché.'],
+  ['Les plus demandés près de toi','Les plus demandés près de toi','Garder',''],
+  ['Nouveautés','Arrivages du matin','Renommer','Avec la vendeuse et l’heure d’arrivée.'],
+  ['À la une · Sponsorisé','À la une · Sponsorisé','Garder',''],
+  ['Boutiques près de toi','Boutiques près de toi (photo de la vendeuse)','Garder',''],
+  ['Cloche notifications','Boîte de réception : messages + notifications','Fusionner','Les messages sortent de Moi.']]],
+ ['Marché',7.5,8.5,'Parcourir et choisir',[
+  ['Recherche + micro','Recherche + micro','Garder',''],
+  ['Rayons','Rayons','Garder',''],
+  ['Achats groupés','Achats groupés','Garder','Seul endroit : retiré de Moi.'],
+  ['Boutiques près de toi · Liste / Carte','Boutiques · Liste / Carte','Garder',''],
+  ['—','Promos et fin de marché','Nouveau','Prix baissés en fin de journée.']]],
+ ['Cuisine',7,8.5,'Découvrir, puis acheter ce qu’on voit',[
+  ['Onglet visible seulement si les vidéos sont activées','Onglet toujours visible','Renommer','Seule la partie Vidéos dépend du réglage.'],
+  ['—','Composer (Copilote) en premier','Déplacer','« Sauce gombo pour 4 » → panier réparti.'],
+  ['Fil : Pour toi · Abonnements · Près de toi','Vidéos : Pour toi · Abonnements · Près de toi','Garder',''],
+  ['Tout pour la recette (ouvre le Copilote)','Tout pour la recette','Garder',''],
+  ['Mini-panier par-dessus la vidéo','Mini-panier par-dessus la vidéo','Garder','']]],
+ ['Panier',7.5,8,'Payer en un seul écran',[
+  ['Articles par boutique, remplacement','Articles par boutique, remplacement','Garder',''],
+  ['Livraison (écran à part pour changer)','Livraison ou retrait dans le même écran','Fusionner','Une feuille du bas au lieu d’un écran.'],
+  ['Quand, Paiement, Commander','Quand, Paiement, Commander','Garder',''],
+  ['Enregistrer ce panier → « Mes paniers »','Enregistrer dans « Mes courses »','Fusionner',''],
+  ['Envoyer à un espace','Envoyer à un espace','Garder',''],
+  ['Paiement Mobile Money (attente)','Paiement Mobile Money (attente)','Garder','']]],
+ ['Moi',5,8,'Mon compte et mon argent',[
+  ['Groupe sans titre : Mes commandes','Mes courses › Mes commandes','Déplacer',''],
+  ['Mes paniers + Mes listes de courses (Accueil)','Mes courses › Mes courses','Fusionner','Listes et paniers enregistrés : la même chose.'],
+  ['Mes favoris, Mes adresses','Mes courses › Favoris, Adresses','Déplacer',''],
+  ['Mon wallet, DYM+','Argent › Wallet, DYM+','Déplacer',''],
+  ['Mes espaces','Ensemble › Mes espaces','Déplacer',''],
+  ['Achats groupés','— (dans Marché)','Retirer','En double avec Marché.'],
+  ['Mes messages','— (boîte de réception de l’Accueil)','Retirer',''],
+  ['Créer et partager','Créer › Créer et partager','Garder',''],
+  ['Notifications, Langue, Économie de données, Aide','Réglages › les mêmes','Déplacer',''],
+  ['Se déconnecter, Supprimer mon compte','Réglages › les mêmes','Garder','']]]
+]},
+{id:'vendeuse',name:'App vendeuse',tabs:[
+ ['Aujourd’hui',8.5,9,'Ce qui demande une action maintenant',[
+  ['Alerte « commandes attendent ta réponse »','Garder','Garder',''],
+  ['Encaisser, Vente cash','Encaisser, Vente cash','Garder',''],
+  ['Ventes encaissées, Aujourd’hui · Semaine · Mois','Garder','Garder',''],
+  ['À traiter','À traiter','Garder',''],
+  ['Ouverte / Fermée (dans Boutique)','Ouverte / Fermée en haut d’Aujourd’hui','Déplacer','Le geste le plus fréquent du matin.']]],
+ ['Commandes',8,8.5,'Un geste par étape',[
+  ['Nouvelles · En cours · Terminées','Garder','Garder',''],
+  ['Détail : accepter, refuser, prête, cash','Garder','Garder','']]],
+ ['Catalogue',7,8.5,'Publier et fixer ses prix',[
+  ['Produits, rupture en un geste','Garder','Garder',''],
+  ['Ajouter (photo facultative)','Ajouter par photo, photo exigée, détourée','Renommer','Sans photo, le produit reste en brouillon.'],
+  ['Importer, Catégories','Garder','Garder',''],
+  ['Prix de fin de marché (dans « Faire connaître »)','Fin de marché','Déplacer','C’est un prix, pas de la publicité.'],
+  ['Marchandage (dans Boutique)','Marchandage','Déplacer','Limite par produit.']]],
+ ['Messages',8,8,'Répondre aux clientes',[
+  ['Conversations','Conversations','Garder','']]],
+ ['Boutique',5,8,'Gérer et faire grandir',[
+  ['7 lignes de fiche en tête (nom, où, adresse, rayon, livraison, paiement, horaires)','Une ligne « Ma fiche » → écran','Fusionner','La page commence par ce qui sert.'],
+  ['Argent : Ma caisse, Ardoise, Cash des livreurs','Argent : un écran, trois onglets','Fusionner','Solde en haut, Verser en bas.'],
+  ['Vendre plus : Faire connaître, Mes statuts et vidéos, Relancer mes clientes, Pro et visibilité','Faire connaître : les quatre','Renommer',''],
+  ['Vendre plus : Offres groupées, Achats de gros','Offres : les deux','Renommer',''],
+  ['Mes avis (dans Vendre plus)','Avis','Déplacer',''],
+  ['Réglages : Je livre jusqu’à, Équipe, Mes livreurs, Changer de boutique, Mon compte','Réglages : les mêmes','Garder','']]],
+ ['Inscription',5.5,8,'Avant la première vente',[
+  ['7 étapes','3 étapes : nom et origine · où et zones · paiement','Fusionner','Horaires par défaut ; on complète après.']]]
+]},
+{id:'livreur',name:'App livreur',tabs:[
+ ['Missions',7.5,8,'',[
+  ['En ligne / Hors ligne, courses proposées','Garder','Garder',''],
+  ['Course en cours : itinéraire, appeler, code de remise','Garder','Garder',''],
+  ['Alerter l’équipe DYM','Garder','Garder','']]],
+ ['Historique',7,7.5,'',[['Courses terminées','Garder','Garder','']]],
+ ['Gains',7,8,'',[['Gains, cash à remettre','Garder','Garder','']]],
+ ['Moi',7,7.5,'',[['Mon moyen, Mes zones, compte','Garder','Garder','']]]
+]}];
+const keep=a=>a==='Garder';
+document.getElementById('maps').innerHTML=apps.map(a=>`
+<section class="band" id="${a.id}">
+ <h2>${esc(a.name)}</h2>
+ <span class="root">${esc(a.name)}</span>
+ <ul class="tree">${a.tabs.map(([t,s1,s2,role,rows])=>`
+  <li class="tab"><div class="tabhead"><span class="tabname">${esc(t)}</span><span class="pill">${String(s1).replace('.',',')} → ${String(s2).replace('.',',')}</span>${role?`<span class="note">${esc(role)}</span>`:''}</div>
+  <ul class="rows"><li class="row head"><span>Aujourd'hui (code)</span><span></span><span>Proposé</span><span></span></li>${rows.map(([from,to,act,why])=>{
+   const same=to==='Garder';const toTxt=same?from:to;
+   return `<li class="row ${keep(act)?'':'chg'}"><span class="${act==='Retirer'?'gone':''}">${esc(from)}</span><span class="arrow">→</span><span class="to">${esc(toTxt)}</span><span class="act">${esc(act)}</span>${why?`<span class="why">${esc(why)}</span>`:''}</li>`}).join('')}</ul></li>`).join('')}
+ </ul>
+</section>`).join('<hr>');
+
+const decs=[
+['Cuisine : Composer en premier, puis Vidéos et Recettes, onglet toujours visible ?','Ma proposition : oui. Autre choix : Cuisine = vidéos seulement, Composer reste un raccourci de l’Accueil.'],
+['Fusionner « Mes listes de courses » et « Mes paniers » en « Mes courses » ?','Ma proposition : oui. Les favoris restent à part.'],
+['Messages et notifications réunis dans une boîte en haut de l’Accueil ?','Ma proposition : oui, avec une pastille ; « Mes messages » sort de Moi.'],
+['Moi en groupes titrés : Mes courses, Argent, Ensemble, Créer, Réglages ?','Ma proposition : oui ; achats groupés seulement dans Marché.'],
+['Vendeuse : Argent en un écran, prix dans Catalogue, Ouverte/Fermée sur Aujourd’hui ?','Ma proposition : oui pour les trois.'],
+['Photo exigée pour publier un produit ?','Ma proposition : oui, avec détourage automatique ; sinon brouillon.'],
+['Inscription de la vendeuse en 3 étapes ?','Ma proposition : nom et origine, où et zones, paiement ; le reste après la première vente.'],
+];
+document.getElementById('decs').innerHTML=decs.map(([q,o])=>`<li><h3>${esc(q)}</h3><div class="opt">${esc(o)}</div></li>`).join('');
+}
+</script>
+</body>
+</html>

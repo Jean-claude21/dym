@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/discovery_viewmodels.dart';
 import 'package:dym_client/features/discovery/map/store_map_view.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
+import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
-/// Onglet « Marché » (design « Épuré », PARCOURS §4.1) : recherche, rayons en
-/// photos, achats groupés, boutiques du quartier en liste ou sur la carte
+/// Onglet « Marché » (design « Raffiné », modèle « Vitrine ») : recherche,
+/// rayons, achats groupés, boutiques du quartier en liste ou sur la carte
 /// (spec 095).
 class MarketView extends StackedView<DiscoveryHomeViewModel> {
   const new({
@@ -18,7 +22,19 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
     required this.onOpenStore,
     super.key,
     this.onGroupBuys,
+    this.groupOffers,
+    this.onOpenProduct,
+    this.floating,
   });
+
+  /// Achats groupés ouverts (spec 051) : montrés en cartes ; nul : lien seul.
+  final Future<Result<List<GroupOffer>>> Function()? groupOffers;
+
+  /// Fiche produit (rangée « Nouveautés ») ; nul : rangée masquée.
+  final ValueChanged<String>? onOpenProduct;
+
+  /// Élément flottant en bas (mini-panier).
+  final Widget? floating;
 
   final DiscoveryService service;
   final VoidCallback onSearch;
@@ -30,10 +46,11 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
 
   @override
   DiscoveryHomeViewModel viewModelBuilder(BuildContext context) =>
-      DiscoveryHomeViewModel(service: service);
+      DiscoveryHomeViewModel(service: service, groupOffersLoader: groupOffers);
 
   @override
-  void onViewModelReady(DiscoveryHomeViewModel viewModel) => viewModel.load();
+  void onViewModelReady(DiscoveryHomeViewModel viewModel) =>
+      unawaited(viewModel.load());
 
   @override
   Widget builder(
@@ -45,153 +62,378 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final vm = viewModel;
+    final toggle = _ViewToggle(
+      map: vm.showMap,
+      onChanged: (value) => vm.setShowMap(value: value),
+    );
     if (!vm.ready) {
-      return SafeArea(
-        child: DiscoveryState(
-          failure: vm.isBusy ? null : vm.failure,
-          onRetry: vm.load,
+      return DymShowcasePage(
+        title: l10n.navMarket,
+        blocks: const [],
+        status: switch (vm.failure) {
+          final failure? when !vm.isBusy => DymPageError(
+            title: failure is NetworkFailure
+                ? l10n.errorOffline
+                : l10n.errorGeneric,
+            message: l10n.errorLoadMessage,
+            retryLabel: l10n.retry,
+            onRetry: () => unawaited(vm.load()),
+            offline: failure is NetworkFailure,
+          ),
+          _ => DymPageLoading(label: l10n.startupPreparing),
+        },
+      );
+    }
+    if (vm.showMap) {
+      return ColoredBox(
+        color: c.card,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DymPageMetrics.gutter,
+                  12,
+                  DymPageMetrics.gutter - 8,
+                  12,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(l10n.navMarket, style: t.display),
+                      ),
+                    ),
+                    toggle,
+                  ],
+                ),
+              ),
+              Expanded(
+                child: StoreMapView(
+                  service: vm.service,
+                  config: vm.config,
+                  onOpenStore: onOpenStore,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
     final locale = Localizations.localeOf(context).languageCode;
-    final header = Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(l10n.navMarket, style: t.display),
-          ),
-        ),
-        _ViewToggle(
-          map: vm.showMap,
-          onChanged: (value) => vm.setShowMap(value: value),
-        ),
-      ],
-    );
-    if (vm.showMap) {
-      return SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final inset = DymLayout.sideInset(
-              box.maxWidth,
-              gutter: DymLayout.gutter(context),
-            );
-            return Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(inset, 16, inset, 12),
-                  child: header,
-                ),
-                Expanded(
-                  child: StoreMapView(
-                    service: vm.service,
-                    config: vm.config,
-                    onOpenStore: onOpenStore,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      );
-    }
     final stores = [
       ...vm.result.openStores,
-      ...vm.result.stores.where((s) => !s.openNow),
+      if (!vm.openOnly) ...vm.result.stores.where((s) => !s.openNow),
     ];
-    return SafeArea(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final inset = DymLayout.sideInset(
-            box.maxWidth,
-            gutter: DymLayout.gutter(context),
-          );
-          final inner = box.maxWidth - inset * 2;
-          const spacing = DymTokenSpace.s2;
-          final scale = MediaQuery.textScalerOf(context).scale(1);
-          final columns = DymLayout.columns(
-            inner,
-            minTileWidth: 80 * scale,
-            spacing: spacing,
-            max: 8,
-            itemCount: vm.aisles.length,
-          );
-          final tile = (inner - spacing * (columns - 1)) / columns;
-          return RefreshIndicator(
-            onRefresh: vm.load,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(inset, 16, inset, 96),
-              children: [
-                header,
-                const SizedBox(height: DymTokenSpace.s3),
-                DymSearchBar(
-                  hint: l10n.homeSearchHint,
-                  onTap: onSearch,
-                  onMic: onSearch,
-                  micLabel: l10n.voiceSearchAction,
-                ),
-                const SizedBox(height: DymTokenSpace.s4),
-                DymSectionHeader(title: l10n.homeAisles),
-                const SizedBox(height: DymTokenSpace.s2),
-                Wrap(
+    final fresh = vm.feed.fresh;
+    final openProduct = onOpenProduct;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return DymShowcasePage(
+      title: l10n.navMarket,
+      actions: [toggle],
+      onRefresh: vm.load,
+      floating: floating,
+      header: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DymPageMetrics.gutter),
+        child: DymSearchBar(
+          hint: l10n.homeSearchHint,
+          onTap: onSearch,
+          onMic: onSearch,
+          micLabel: l10n.voiceSearchAction,
+        ),
+      ),
+      blocks: [
+        if (vm.aisles.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.homeAisles,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                const spacing = 12.0;
+                final columns = DymLayout.columns(
+                  box.maxWidth,
+                  minTileWidth: 76 * scale,
                   spacing: spacing,
-                  runSpacing: DymTokenSpace.s3,
+                  max: 8,
+                  itemCount: vm.aisles.length,
+                );
+                final tile = (box.maxWidth - spacing * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: 16,
                   children: [
                     for (final aisle in vm.aisles)
                       SizedBox(
                         width: tile,
-                        height: tile + 40 * scale.clamp(1, 1.3),
+                        height: tile + 36 * scale.clamp(1, 1.3),
                         child: DymAisleTile(
                           image:
                               DymIllustrations.aisle(aisle.icon) ??
                               DymIllustrations.storeOpened,
                           label: aisle.label.resolve(locale),
-                          tint: c.tintVertTendre,
+                          tint: c.muted,
                           onTap: () => onOpenAisle(aisle.id),
                         ),
                       ),
                   ],
+                );
+              },
+            ),
+          ),
+        // Achats groupés en cours : prix, voisins, clôture (spec 051).
+        if (onGroupBuys case final groups? when vm.groupOffers.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.groupBuyTitle,
+            subtitle: l10n.groupBuyHint,
+            actionLabel: l10n.marketSeeAll,
+            onAction: groups,
+            bleed: true,
+            child: DymShelf(
+              height: 268 * scale.clamp(1.0, 1.3),
+              itemCount: vm.groupOffers.length,
+              itemBuilder: (context, i) => SizedBox(
+                width: 232,
+                child: _GroupOfferCard(
+                  offer: vm.groupOffers[i],
+                  vm: vm,
+                  onTap: groups,
                 ),
-                if (onGroupBuys case final groups?) ...[
-                  const SizedBox(height: DymTokenSpace.s4),
-                  DymMenuGroup(
-                    children: [
-                      DymMenuRow(
-                        icon: Icons.diversity_3_outlined,
-                        label: l10n.accountGroupBuys,
-                        onTap: groups,
-                      ),
-                    ],
+              ),
+            ),
+          )
+        else if (onGroupBuys case final groups?)
+          DymShowcaseBlock(child: _GroupBuysRow(onTap: groups)),
+        if (openProduct != null && fresh.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.homeFresh,
+            bleed: true,
+            child: DymShelf(
+              height: 256 * scale.clamp(1.0, 1.3),
+              itemCount: fresh.length,
+              itemBuilder: (context, i) => SizedBox(
+                width: 148,
+                child: ProductTile(
+                  item: fresh[i],
+                  service: vm.service,
+                  config: vm.config,
+                  onTap: () => openProduct(fresh[i].id),
+                ),
+              ),
+            ),
+          ),
+        DymShowcaseBlock(
+          title: l10n.homeOpenStores,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FilterChip(
+                label: Text(l10n.marketOpenNow),
+                selected: vm.openOnly,
+                showCheckmark: false,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (value) => vm.setOpenOnly(value: value),
+              ),
+              const SizedBox(height: 8),
+              if (stores.isEmpty)
+                Text(
+                  l10n.homeNoOpenStore,
+                  style: t.body.copyWith(color: c.textSecondary),
+                )
+              else
+                for (final store in stores)
+                  StoreRow(
+                    store: store,
+                    service: vm.service,
+                    config: vm.config,
+                    onTap: () => onOpenStore(store.id),
+                  ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Offre groupée : photo, produit, prix de groupe et prix du jour barré,
+/// voisins engagés et clôture.
+class _GroupOfferCard extends StatelessWidget {
+  const new({required this.offer, required this.vm, required this.onTap});
+
+  final GroupOffer offer;
+  final DiscoveryHomeViewModel vm;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    String money(int minor) => vm.config?.money(minor).format() ?? '';
+    final date = MaterialLocalizations.of(context)
+        .formatShortDate(offer.closesAt.toLocal());
+    final progress = l10n.groupBuyProgress(
+      offer.committed,
+      offer.minQuantity,
+      offer.members,
+    );
+    final until = offer.reached
+        ? l10n.groupBuyUnlocked
+        : l10n.groupBuyUntil(date);
+    final price = l10n.groupBuyPrice(
+      money(offer.groupPriceMinor),
+      money(offer.priceMinor),
+    );
+    return Semantics(
+      button: true,
+      container: true,
+      label:
+          '${offer.productName}, ${offer.storeName}. '
+          '$price. '
+          '$progress. $until',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(DymTokenRadius.image),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: ColoredBox(
+                  color: c.muted,
+                  child: DymSizedImage(
+                    image: switch (offer.photoKey) {
+                      final key? => vm.service.photo(key),
+                      null => storeFallback(null),
+                    },
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              offer.productName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              offer.storeName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label.copyWith(color: c.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: money(offer.groupPriceMinor),
+                    style: t.price.copyWith(fontSize: 15, color: c.brand),
+                  ),
+                  const TextSpan(text: '  '),
+                  TextSpan(
+                    text: money(offer.priceMinor),
+                    style: t.label.copyWith(
+                      color: c.textSecondary,
+                      decoration: TextDecoration.lineThrough,
+                    ),
                   ),
                 ],
-                const SizedBox(height: DymTokenSpace.s5),
-                DymSectionHeader(title: l10n.homeOpenStores),
-                const SizedBox(height: DymTokenSpace.s1),
-                if (stores.isEmpty)
-                  Text(
-                    l10n.homeNoOpenStore,
-                    style: t.body.copyWith(color: c.textSecondary),
-                  )
-                else
-                  for (final (i, store) in stores.indexed) ...[
-                    if (i > 0) Divider(color: c.hairline),
-                    StoreRow(
-                      store: store,
-                      service: vm.service,
-                      config: vm.config,
-                      onTap: () => onOpenStore(store.id),
-                    ),
-                  ],
-              ],
+              ),
+              maxLines: 1,
             ),
-          );
-        },
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: offer.progress,
+                minHeight: 4,
+                color: c.brand,
+                backgroundColor: c.hairline,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              progress,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label,
+            ),
+            Text(
+              until,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label.copyWith(
+                color: offer.reached ? c.brand : c.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Bascule Liste / Carte (icône et libellé, cible de 48 dp).
+/// Achats groupés entre voisins : carte à filet, titre et principe.
+class _GroupBuysRow extends StatelessWidget {
+  const new({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    return Material(
+      color: c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        side: BorderSide(color: c.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.diversity_3_outlined, color: c.textPrimary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.groupBuyTitle,
+                      style: t.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      l10n.groupBuyHint,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.label.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: c.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bascule Liste / Carte : un bouton qui propose l'autre vue (icône et
+/// libellé, cible de 48 dp).
 class _ViewToggle extends StatelessWidget {
   const new({required this.map, required this.onChanged});
 
@@ -200,23 +442,20 @@ class _ViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    return SegmentedButton<bool>(
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(
-          value: false,
-          icon: const Icon(Icons.view_list_rounded),
-          label: Text(l10n.marketViewList),
-        ),
-        ButtonSegment(
-          value: true,
-          icon: const Icon(Icons.map_rounded),
-          label: Text(l10n.marketViewMap),
-        ),
-      ],
-      selected: {map},
-      onSelectionChanged: (s) => onChanged(s.first),
+    return TextButton.icon(
+      onPressed: () => onChanged(!map),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: c.textPrimary,
+      ),
+      icon: Icon(map ? Icons.view_list_rounded : Icons.map_outlined, size: 20),
+      label: Text(
+        map ? l10n.marketViewList : l10n.marketViewMap,
+        style: t.label.copyWith(fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

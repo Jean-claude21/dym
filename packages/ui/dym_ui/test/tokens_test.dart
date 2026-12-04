@@ -53,12 +53,12 @@ void main() {
     test('alias résolus pour les origines de boutique', () {
       expect(DymTokenColors.originMarcheBg, DymTokenColors.tintVertTendre);
       expect(DymTokenColors.originMarcheFg, DymTokenColors.brandPrimaryDeep);
-      expect(DymTokenColors.originBoutiqueFg, DymTokenColors.accentIndigo);
+      expect(DymTokenColors.originBoutiqueFg, DymTokenColors.textPrimary);
     });
 
     test('typographie : familles embarquées et chiffres tabulaires', () {
-      expect(DymTokenTypography.display.fontFamily, contains('Inter'));
-      expect(DymTokenTypography.body.fontFamily, contains('Inter'));
+      expect(DymTokenTypography.display.fontFamily, contains('Manrope'));
+      expect(DymTokenTypography.body.fontFamily, contains('Manrope'));
       expect(
         DymTokenTypography.price.fontFeatures,
         contains(const FontFeature.tabularFigures()),

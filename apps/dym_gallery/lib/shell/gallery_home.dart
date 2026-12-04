@@ -1,12 +1,10 @@
 import 'package:dym_gallery/catalog/catalog_page.dart';
-import 'package:dym_gallery/demo/demo_assets.dart';
+import 'package:dym_gallery/raffine/raffine_screens.dart';
 import 'package:dym_gallery/shell/demo_banner.dart';
-import 'package:dym_gallery/shell/reference_screens.dart';
-import 'package:dym_gallery/shell/screen_viewer.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 
-/// Accueil de la galerie : écrans validés, catalogue, pays de démonstration.
+/// Accueil de la galerie : écrans de la direction « Raffinée », catalogue.
 class GalleryHome extends StatelessWidget {
   const new({super.key});
 
@@ -28,29 +26,33 @@ class GalleryHome extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Compare chaque écran à son image validée avec « Comparer ».',
+            'Écrans de la direction « Raffinée » (décision 0024) et '
+            'catalogue des composants.',
             style: t.body.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: 12),
           const Center(child: CountrySwitch()),
           const SizedBox(height: 16),
-          const DymSectionHeader(title: 'Écrans validés'),
+          const DymSectionHeader(title: 'Direction raffinée · décision 0024'),
           const SizedBox(height: 8),
-          LayoutBuilder(
-            builder: (context, box) {
-              final columns = (box.maxWidth / 180).floor().clamp(2, 6);
-              return GridView.count(
-                crossAxisCount: columns,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.48,
-                children: [
-                  for (final s in referenceScreens) _ScreenTile(screen: s),
-                ],
-              );
-            },
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in raffineScreens)
+                DymButton(
+                  label: s.title,
+                  variant: DymButtonVariant.secondary,
+                  expanded: false,
+                  compact: true,
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => RaffinePreview(screen: s),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 16),
           const DymSectionHeader(title: 'Design system'),
@@ -65,61 +67,6 @@ class GalleryHome extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ScreenTile extends StatelessWidget {
-  const new({required this.screen});
-
-  final ReferenceScreen screen;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    return Material(
-      color: c.card,
-      borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => ScreenViewer(screen: screen)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Image(
-                image: ReferenceImages.of(screen.referenceFile),
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                width: double.infinity,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${screen.id} · ${screen.surface}',
-                    style: context.dym.text.label.copyWith(
-                      color: c.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    screen.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.dym.text.title.copyWith(fontSize: 15),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -274,6 +274,21 @@ class _HomeViewState extends State<HomeView> {
         ),
         HomeTab.store => MyStoreView(
           service: _stores,
+          // Portrait (spec 113) : même envoi de photo que les produits.
+          uploadPortrait: (source) async {
+            final picked = await _catalog.pickPhoto(source);
+            return switch (picked) {
+              Ok(value: final photo?) => switch (await _catalog.uploadPhoto(
+                photo,
+              )) {
+                Ok(:final value) => Ok<String?>(value),
+                Err(:final failure) => Err<String?>(failure),
+              },
+              Ok() => const Ok<String?>(null),
+              Err(:final failure) => Err<String?>(failure),
+            };
+          },
+          photo: _catalog.photo,
           onEdit: _navigator.toStoreSetting,
           onReviews: _navigator.toReviews,
           onCourierCash: _navigator.toCourierCash,

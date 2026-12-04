@@ -188,7 +188,7 @@ void main() {
   testWidgets('prénom : modifier et enregistrer', (tester) async {
     final service = _Service();
     await _pump(tester, AccountView(service: service, onSignedOut: () {}));
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.text('Modifier'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '  Awa Marie ');
     await tester.tap(find.text('Enregistrer'));
@@ -200,7 +200,7 @@ void main() {
     final service = _Service()
       ..updateResult = const Err(ValidationFailure('prénom'));
     await _pump(tester, AccountView(service: service, onSignedOut: () {}));
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.text('Modifier'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'x');
     await tester.tap(find.text('Enregistrer'));
@@ -216,8 +216,8 @@ void main() {
   ) async {
     final service = _Service();
     await _pump(tester, AccountView(service: service, onSignedOut: () {}));
-    await tester.ensureVisible(find.text('Langue · Français'));
-    await tester.tap(find.text('Langue · Français'));
+    await tester.ensureVisible(find.text('Langue'));
+    await tester.tap(find.text('Langue'));
     await tester.pumpAndSettle();
     expect(find.text('English'), findsOneWidget);
     expect(find.text('zz'), findsNothing, reason: 'langue sans traduction');

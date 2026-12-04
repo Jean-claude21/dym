@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:dym_chat/dym_chat.dart';
 import 'package:dym_client/features/cart/addresses/addresses_view.dart';
 import 'package:dym_client/features/cart/delivery/delivery_view.dart';
 import 'package:dym_client/features/cart/sent/order_sent_view.dart';
@@ -10,6 +11,7 @@ import 'package:dym_client/features/discovery/search/search_view.dart';
 import 'package:dym_client/features/discovery/store/store_page_view.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/favorites/testing.dart';
+import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/orders_views.dart';
 import 'package:dym_client/features/orders/testing.dart';
 import 'package:dym_client/features/spaces/spaces_views.dart';
@@ -236,6 +238,30 @@ void main() {
       ),
     );
   });
+  for (final (tab, name) in const [
+    (0, 'boite_messages'),
+    (1, 'boite_notifs'),
+  ]) {
+    testWidgets('boîte de réception $tab', (t) async {
+      await capture(
+        t,
+        name,
+        InboxView(
+          orders: _orders(),
+          chat: MemoryChatService.demo(
+            role: ChatRole.client,
+            config: togoConfig(),
+          ),
+          onBack: _noop,
+          onOpenConversation: (_) {},
+          onOpenOrder: (_) {},
+          initialTab: tab,
+          clock: () => DateTime.utc(2026, 11, 10, 11),
+          refreshEvery: null,
+        ),
+      );
+    });
+  }
   testWidgets('notifications', (t) async {
     await capture(
       t,

@@ -33,6 +33,7 @@ void main() {
         {'weekday': 1, 'opens_at': '07:00', 'closes_at': '19:00'},
       ],
       'missing': ['payment_methods'],
+      'portrait_key': 'stores/s1/products/p.jpg',
     });
     expect(store.status, StoreStatus.draft);
     expect(store.onboardingStep, 5);
@@ -40,6 +41,30 @@ void main() {
     expect(store.deliveryZoneIds, ['z1', 'z2']);
     expect(store.hours.single.opensAt, '07:00');
     expect(store.isComplete, isFalse);
+    expect(store.portraitKey, 'stores/s1/products/p.jpg');
+  });
+
+  test('Portrait et « Racheter » (spec 113) : fils publics', () {
+    final last = LastOrder.fromJson(const {
+      'order_id': 'o1',
+      'store_name': 'Étal de Kodjo',
+      'item_count': 3,
+      'items': <Object>[],
+    });
+    expect(last.items, isEmpty);
+    expect(
+      LastOrder.fromJson(const {
+        'order_id': 'o1',
+        'store_name': 'Étal de Kodjo',
+      }).items,
+      isEmpty,
+    );
+    final story = ContentStore.fromJson(const {
+      'id': 's1',
+      'name': 'Étal',
+      'portrait_key': 'stores/s1/products/p.jpg',
+    });
+    expect(story.portraitKey, 'stores/s1/products/p.jpg');
   });
 
   test('StoreHours : aller-retour JSON', () {

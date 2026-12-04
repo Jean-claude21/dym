@@ -12,6 +12,11 @@ class StoreRepository {
   /// Ma boutique, ou `null` si elle n'existe pas encore.
   Future<Result<MyStore?>> myStore() => _store('my_store');
 
+  /// Portrait de la vendeuse (spec 113) : clé d'une photo envoyée dans le
+  /// dossier de la boutique ; nulle : retiré.
+  Future<Result<MyStore?>> setPortrait(String? objectKey) =>
+      _store('set_store_portrait', {'p_key': objectKey});
+
   /// Boutiques où je travaille ; accepte les invitations reçues (spec 087).
   Future<Result<List<StoreAccess>>> myStores() async {
     final result = await _data.rpc<Object?>('my_stores');

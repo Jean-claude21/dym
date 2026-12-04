@@ -8,7 +8,7 @@ enum DymButtonVariant {
   /// Vert profond : l'action principale unique de l'écran.
   primary,
 
-  /// Contour fin, texte encre : action secondaire.
+  /// Blanc, contour vert 1,5 px, texte vert : action secondaire.
   secondary,
 
   /// Soleil : action sur fond vert (rare).
@@ -24,8 +24,9 @@ enum DymButtonVariant {
   destructive,
 }
 
-/// Bouton DYM « Épuré ». Hauteur 52 (48 en compact), coins 12, libellé Inter
-/// SemiBold 16. Une seule variante [DymButtonVariant.primary] par écran.
+/// Bouton DYM « Raffiné » (décision 0024) : rectangle de 48, coins 6, sans
+/// ombre, libellé Manrope 600. Une seule variante [DymButtonVariant.primary]
+/// par écran.
 class DymButton extends StatefulWidget {
   /// Crée un bouton. [onPressed] nul : bouton désactivé.
   const new({
@@ -83,7 +84,7 @@ class _DymButtonState extends State<DymButton> {
     final enabled = widget.onPressed != null && !widget.loading;
     final (bg0, fg0, border0) = switch (widget.variant) {
       DymButtonVariant.primary => (c.brand, c.onBrand, null),
-      DymButtonVariant.secondary => (c.card, c.textPrimary, c.lineStrong),
+      DymButtonVariant.secondary => (c.card, c.brand, c.brand),
       DymButtonVariant.plantain => (c.plantain, c.textPrimary, null),
       DymButtonVariant.onBrand => (Colors.transparent, c.onBrand, c.onBrand),
       DymButtonVariant.surface => (c.card, c.textPrimary, c.lineStrong),
@@ -153,7 +154,10 @@ class _DymButtonState extends State<DymButton> {
               borderRadius: BorderRadius.circular(DymTokenRadius.button),
               side: border == null
                   ? BorderSide.none
-                  : BorderSide(color: border),
+                  : BorderSide(
+                      color: border,
+                      width: DymTokenSize.borderControl,
+                    ),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

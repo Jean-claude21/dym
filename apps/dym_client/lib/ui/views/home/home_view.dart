@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_account/dym_account.dart';
 import 'package:dym_auth/dym_auth.dart';
+import 'package:dym_chat/dym_chat.dart';
 import 'package:dym_client/app/app.locator.dart';
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/content/content_service.dart';
@@ -11,8 +12,13 @@ import 'package:dym_client/features/content/stories.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/home/discovery_home_view.dart';
 import 'package:dym_client/features/discovery/market/market_view.dart';
+import 'package:dym_client/features/favorites/favorites_service.dart';
+import 'package:dym_client/features/group_buy/group_buy_view.dart';
+import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/active_order_banner.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
+import 'package:dym_client/features/spaces/spaces_service.dart';
+import 'package:dym_client/features/wallet/wallet_service.dart';
 import 'package:dym_client/ui/navigation.dart';
 import 'package:dym_client/ui/views/home/visitor_gate.dart';
 import 'package:dym_core/dym_core.dart';
@@ -74,8 +80,35 @@ class _HomeViewState extends State<HomeView> {
       (locator.isRegistered<ContentService>()
           ? locator<ContentService>()
           : null);
+
+  /// Favoris et achats groupés (blocs de l'accueil et du Marché) ; absents
+  /// pour la visiteuse.
+  late final FavoritesService? _favorites =
+      !_visitor && locator.isRegistered<FavoritesService>()
+      ? locator<FavoritesService>()
+      : null;
+  late final GroupBuyService? _groupBuys =
+      locator.isRegistered<GroupBuyService>()
+      ? locator<GroupBuyService>()
+      : null;
   bool _cartLoaded = false;
   bool _cuisine = false;
+
+  /// Valeurs des lignes de « Moi » : commandes en cours, solde du wallet.
+  int _activeOrders = 0;
+  String? _wallet;
+  int? _baskets;
+  List<String> _spaces = const [];
+  DateTime? _memberUntil;
+
+  /// Non-lus de la boîte de réception (pastille de l'accueil).
+  late final InboxUnread? _inbox = switch (_visitor ? null : _orders) {
+    final orders? => InboxUnread(
+      orders: orders,
+      chat: locator.isRegistered<ChatService>() ? locator<ChatService>() : null,
+    ),
+    null => null,
+  };
 
   /// Visiteuse sans compte (spec 093) : découverte libre, compte demandé
   /// pour le panier, le compte, les notifications.
@@ -88,8 +121,22 @@ class _HomeViewState extends State<HomeView> {
   };
 
   @override
+  void dispose() {
+    _inbox?.dispose();
+    super.dispose();
+  }
+
+  /// Boîte de réception ; au retour, les non-lus sont relus.
+  void _openInbox() {
+    _navigator.toInbox();
+    unawaited(_inbox?.refresh());
+  }
+
+  @override
   void initState() {
     super.initState();
+    unawaited(_inbox?.refresh());
+    if (!_visitor) unawaited(_loadMe());
     if (!_visitor && locator.isRegistered<PushNotifications>()) {
       unawaited(locator<PushNotifications>().start());
     }
@@ -141,13 +188,72 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
-  void _select(ClientTab tab) => setState(() => _tab = tab);
+  void _select(ClientTab tab) {
+    setState(() => _tab = tab);
+    if (tab == ClientTab.me && !_visitor) unawaited(_loadMe());
+  }
+
+  /// Relit les valeurs de « Moi » (une lecture à l'ouverture de l'onglet).
+  Future<void> _loadMe() async {
+    if (_orders case final orders?) {
+      if (await orders.orders() case Ok(:final value)) {
+        final active = value.where((o) => o.status.isActive).length;
+        if (mounted) setState(() => _activeOrders = active);
+      }
+    }
+    if (_favorites case final favorites?) {
+      if (await favorites.baskets() case Ok(:final value)) {
+        if (mounted) setState(() => _baskets = value.length);
+      }
+    }
+    if (locator.isRegistered<SpacesService>()) {
+      if (await locator<SpacesService>().spaces() case Ok(:final value)) {
+        if (mounted) setState(() => _spaces = [for (final s in value) s.name]);
+      }
+    }
+    if (locator.isRegistered<MembershipService>()) {
+      if (await locator<MembershipService>().offer() case Ok(:final value)) {
+        final now = DateTime.now();
+        final until = value.plans
+            .map((p) => p.activeUntil)
+            .whereType<DateTime>()
+            .where((d) => d.isAfter(now))
+            .firstOrNull;
+        if (mounted) setState(() => _memberUntil = until);
+      }
+    }
+    if (!locator.isRegistered<WalletService>()) return;
+    final wallets = locator<WalletService>();
+    final (wallet, config) = (
+      await wallets.wallet(),
+      await wallets.countryConfig(),
+    );
+    if (wallet case Ok(value: final w)) {
+      if (config case Ok(value: final cfg)) {
+        final label = cfg.money(w.balanceMinor).format();
+        if (mounted) setState(() => _wallet = label);
+      }
+    }
+  }
+
+  /// Appel du livreur depuis la commande en cours : composeur du téléphone.
+  void _call(String phone) => unawaited(
+    const PluginExternalPageOpener().open(
+      Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     final hasCart = CartScope.maybeOf(context) != null;
+    final miniCart = hasCart
+        ? const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: MiniCart(),
+          )
+        : null;
     return DymAdaptiveScaffold(
       backgroundColor: c.background,
       // Barre sombre seulement pendant la vidéo (design « Épuré »).
@@ -166,41 +272,56 @@ class _HomeViewState extends State<HomeView> {
         ),
       ],
       body: switch (_tab) {
-        ClientTab.home => WithMiniCart(
-          child: DiscoveryHomeView(
-            service: _discovery,
-            onSearch: _navigator.toSearch,
-            onCopilot: _navigator.toCopilot,
-            onOpenStore: _navigator.toStore,
-            onOpenAisle: _navigator.toAisle,
-            onOpenProduct: _navigator.toProduct,
-            onReorder: _reorder,
-            onShoppingLists: _navigator.toShoppingLists,
-            onNotifications: _visitor ? _signIn : _navigator.toNotifications,
-            activeOrder: switch (_visitor ? null : _orders) {
-              final orders? => ActiveOrderBanner(
-                service: orders,
-                onOpen: _navigator.toOrder,
-              ),
-              null => null,
-            },
-            stories: switch (_content) {
-              final content? => StoriesRow(
-                service: content,
-                onOpen: _navigator.toStories,
-              ),
-              null => null,
-            },
-          ),
+        ClientTab.home => DiscoveryHomeView(
+          service: _discovery,
+          firstName: _service.me?.profile?.firstName,
+          onSearch: _navigator.toSearch,
+          onCopilot: _navigator.toCopilot,
+          onOpenStore: _navigator.toStore,
+          onOpenProduct: _navigator.toProduct,
+          favorites: switch (_favorites) {
+            final f? => f.favorites,
+            null => null,
+          },
+          onFavorites: _navigator.toFavorites,
+          onReorder: _reorder,
+          onShoppingLists: _navigator.toShoppingLists,
+          onInbox: _visitor ? _signIn : _openInbox,
+          inboxUnread: _inbox,
+          floating: hasCart
+              ? const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: MiniCart(),
+                )
+              : null,
+          activeOrder: switch (_visitor ? null : _orders) {
+            final orders? => ActiveOrderBanner(
+              service: orders,
+              onOpen: _navigator.toOrder,
+              onCall: _call,
+            ),
+            null => null,
+          },
+          stories: switch (_content) {
+            final content? => StoriesRow(
+              service: content,
+              onOpen: _navigator.toStories,
+            ),
+            null => null,
+          },
         ),
-        ClientTab.market => WithMiniCart(
-          child: MarketView(
-            service: _discovery,
-            onSearch: _navigator.toSearch,
-            onOpenAisle: _navigator.toAisle,
-            onOpenStore: _navigator.toStore,
-            onGroupBuys: _navigator.toGroupBuys,
-          ),
+        ClientTab.market => MarketView(
+          service: _discovery,
+          onSearch: _navigator.toSearch,
+          onOpenAisle: _navigator.toAisle,
+          onOpenStore: _navigator.toStore,
+          onGroupBuys: _navigator.toGroupBuys,
+          groupOffers: switch (_groupBuys) {
+            final g? => g.near,
+            null => null,
+          },
+          onOpenProduct: _navigator.toProduct,
+          floating: miniCart,
         ),
         ClientTab.cuisine => switch (_content) {
           // Mini-panier par-dessus la vidéo (PARCOURS, Kossi).
@@ -224,10 +345,22 @@ class _HomeViewState extends State<HomeView> {
         ClientTab.me => AccountView(
           service: _service,
           onSignedOut: _navigator.toSignIn,
-          banner: switch (_orders) {
-            final orders? => ActiveOrderBanner(
-              service: orders,
-              onOpen: _navigator.toOrder,
+          ordersValue: _activeOrders > 0
+              ? l10n.accountOrdersActive(_activeOrders)
+              : null,
+          walletValue: _wallet,
+          basketsValue: switch (_baskets) {
+            final n? when n > 0 => l10n.accountBasketsCount(n),
+            _ => null,
+          },
+          spacesValue: switch (_spaces) {
+            [final one] => one,
+            [] => null,
+            final all => l10n.accountSpacesCount(all.length),
+          },
+          membershipValue: switch (_memberUntil) {
+            final until? => l10n.accountMemberUntil(
+              MaterialLocalizations.of(context).formatShortMonthDay(until),
             ),
             null => null,
           },
@@ -239,13 +372,11 @@ class _HomeViewState extends State<HomeView> {
                   showDataSaverSheet(context, locator<DataSaverPreference>()),
                 )
               : null,
-          onMessages: _navigator.toMessages,
           onHelp: _navigator.toHelp,
           onWallet: _navigator.toWallet,
           onFavorites: _navigator.toFavorites,
           onBaskets: _navigator.toBaskets,
           onSpaces: _navigator.toSpaces,
-          onGroupBuys: _navigator.toGroupBuys,
           onMembership: _navigator.toMembership,
           onCreator: _navigator.toCreatorStudio,
         ),

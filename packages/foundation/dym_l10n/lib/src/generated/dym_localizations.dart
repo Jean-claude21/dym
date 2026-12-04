@@ -14442,6 +14442,228 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{name} t\'a ajoutée au groupe « {group} ».'**
   String notifGroupAddedBody(String name, String group);
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeGreetingAnon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour'**
+  String get homeGreetingAnon;
+
+  /// No description provided for @homeMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String homeMinutes(int minutes);
+
+  /// No description provided for @homeCopilotPitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dis ce que tu veux cuisiner : DYM compose le panier chez tes boutiques.'**
+  String get homeCopilotPitch;
+
+  /// No description provided for @homeRebuy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Racheter'**
+  String get homeRebuy;
+
+  /// No description provided for @homeMyShopping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes courses'**
+  String get homeMyShopping;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boîte de réception'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxUnreadLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boîte de réception · {count, plural, =1{1 non lu} other{{count} non lus}}'**
+  String inboxUnreadLabel(int count);
+
+  /// No description provided for @accountGroupShopping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes courses'**
+  String get accountGroupShopping;
+
+  /// No description provided for @accountGroupMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get accountGroupMoney;
+
+  /// No description provided for @accountGroupTogether.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensemble'**
+  String get accountGroupTogether;
+
+  /// No description provided for @accountGroupCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get accountGroupCreate;
+
+  /// No description provided for @accountGroupSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get accountGroupSettings;
+
+  /// No description provided for @accountOrdersActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} en cours'**
+  String accountOrdersActive(int count);
+
+  /// No description provided for @accountLanguageRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get accountLanguageRow;
+
+  /// No description provided for @accountEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get accountEdit;
+
+  /// No description provided for @marketSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get marketSeeAll;
+
+  /// No description provided for @marketOpenNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert maintenant'**
+  String get marketOpenNow;
+
+  /// No description provided for @homeFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes favoris'**
+  String get homeFavorites;
+
+  /// No description provided for @arrivesToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive aujourd\'hui'**
+  String get arrivesToday;
+
+  /// No description provided for @arrivesTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive demain'**
+  String get arrivesTomorrow;
+
+  /// No description provided for @arrivesOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive le {date}'**
+  String arrivesOn(String date);
+
+  /// No description provided for @homeCourierComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} arrive'**
+  String homeCourierComing(String name);
+
+  /// No description provided for @storeClosesIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme dans {minutes} min'**
+  String storeClosesIn(int minutes);
+
+  /// No description provided for @cartDeliveryEta.
+  ///
+  /// In fr, this message translates to:
+  /// **'{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · vers {time}'**
+  String cartDeliveryEta(int pickups, String time);
+
+  /// No description provided for @cartWalletBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde : {amount}'**
+  String cartWalletBalance(String amount);
+
+  /// No description provided for @cartWalletShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde insuffisant : {amount}'**
+  String cartWalletShort(String amount);
+
+  /// No description provided for @cartLineTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{quantity} × {price}'**
+  String cartLineTimes(int quantity, String price);
+
+  /// No description provided for @accountBasketsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 panier} other{{count} paniers}}'**
+  String accountBasketsCount(int count);
+
+  /// No description provided for @accountSpacesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} espaces'**
+  String accountSpacesCount(int count);
+
+  /// No description provided for @accountMemberUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif jusqu\'au {date}'**
+  String accountMemberUntil(String date);
+
+  /// No description provided for @notifReviewAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter'**
+  String get notifReviewAction;
+
+  /// No description provided for @chatWithCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'avec {name}'**
+  String chatWithCourier(String name);
+
+  /// No description provided for @notifUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} mises à jour'**
+  String notifUpdates(int count);
+
+  /// No description provided for @storePortraitHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton visage sur ta boutique et tes stories : les clientes savent chez qui elles achètent.'**
+  String get storePortraitHint;
+
+  /// No description provided for @storePortraitAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter mon portrait'**
+  String get storePortraitAdd;
+
+  /// No description provided for @storePortraitChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer mon portrait'**
+  String get storePortraitChange;
 }
 
 class _DymLocalizationsDelegate

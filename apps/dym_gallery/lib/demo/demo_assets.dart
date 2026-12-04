@@ -19,8 +19,3 @@ abstract final class DemoImages {
   static final AssetImage kente = illustration('kente');
   static final AssetImage map = illustration('carte-ville');
 }
-
-/// Écrans validés (docs/design/screens) copiés pour le mode « Comparer ».
-abstract final class ReferenceImages {
-  static AssetImage of(String file) => AssetImage('assets/reference/$file');
-}

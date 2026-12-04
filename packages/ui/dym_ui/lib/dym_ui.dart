@@ -1,9 +1,10 @@
 /// Design system DYM « Le marché de ton quartier, livré chez toi ».
 ///
-/// Thème « Épuré » généré depuis `docs/design/tokens/dym.tokens.json`, police
-/// Inter embarquée, composants conformes aux planches de `docs/design/screens/epure/`.
+/// Thème « Raffiné » (décision 0024) généré depuis `docs/design/tokens/dym.tokens.json`, police
+/// Manrope embarquée, composants conformes aux planches de `docs/design/screens/epure/`.
 library;
 
+export 'src/components/dym_add_button.dart';
 export 'src/components/dym_aisle_tile.dart';
 export 'src/components/dym_avatar.dart';
 export 'src/components/dym_badges.dart';
@@ -29,6 +30,7 @@ export 'src/components/dym_selectable_card.dart';
 export 'src/components/dym_skeleton.dart';
 export 'src/components/dym_state_view.dart';
 export 'src/components/dym_store_card.dart';
+export 'src/components/dym_story_avatar.dart';
 export 'src/components/dym_switch_tile.dart';
 export 'src/components/dym_text_field.dart';
 export 'src/components/dym_timeline.dart';
@@ -42,6 +44,13 @@ export 'src/layout/dym_adaptive_scaffold.dart';
 export 'src/layout/dym_content_width.dart';
 export 'src/layout/dym_layout.dart';
 export 'src/layout/dym_window_class.dart';
+export 'src/pages/dym_detail_page.dart';
+export 'src/pages/dym_flow_page.dart';
+export 'src/pages/dym_immersive_page.dart';
+export 'src/pages/dym_list_page.dart';
+export 'src/pages/dym_page_frame.dart';
+export 'src/pages/dym_settings_page.dart';
+export 'src/pages/dym_showcase_page.dart';
 export 'src/theme/dym_colors.dart';
 export 'src/theme/dym_motion.dart';
 export 'src/theme/dym_text_styles.dart';

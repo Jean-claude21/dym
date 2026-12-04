@@ -27,6 +27,7 @@ class PublicStore {
     this.openNow = false,
     this.closesAt,
     this.coverKey,
+    this.portraitKey,
     this.productCount = 0,
     this.rating,
     this.reviewCount = 0,
@@ -61,6 +62,9 @@ class PublicStore {
 
   /// Photo de couverture (premier produit publié).
   final String? coverKey;
+
+  /// Portrait de la vendeuse (spec 113) ; nul : pas de portrait.
+  final String? portraitKey;
   final int productCount;
 
   /// Note moyenne sur 5 (nulle sans avis, spec 016).
@@ -439,17 +443,25 @@ class LastOrder {
     required this.orderId,
     required this.storeName,
     required this.itemCount,
+    this.items = const [],
   });
 
   factory fromJson(Map<String, dynamic> json) => LastOrder(
     orderId: json['order_id']! as String,
     storeName: json['store_name']! as String,
     itemCount: (json['item_count'] as num?)?.toInt() ?? 0,
+    items: [
+      for (final i in json['items'] as List? ?? const [])
+        CatalogItem.fromJson((i as Map).cast<String, dynamic>()),
+    ],
   );
 
   final String orderId;
   final String storeName;
   final int itemCount;
+
+  /// Produits de la commande encore en vente, au prix du jour (spec 113).
+  final List<CatalogItem> items;
 }
 
 /// Fil personnel de l'accueil (`public.home_feed`, spec 027).

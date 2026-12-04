@@ -54,7 +54,8 @@ class DymQuantityStepper extends StatelessWidget {
         ),
         onPressed: next == null ? null : () => onChanged(next),
         icon: Icon(icon, size: dense ? 20 : 22),
-        color: c.textPrimary,
+        // Design « Raffiné » : signes verts dans un filet gris.
+        color: c.brand,
         disabledColor: c.textSecondary.withValues(alpha: 0.4),
       ),
     );
@@ -72,7 +73,7 @@ class DymQuantityStepper extends StatelessWidget {
               decoration: BoxDecoration(
                 color: c.card,
                 borderRadius: BorderRadius.circular(DymTokenRadius.field),
-                border: Border.all(color: c.lineStrong),
+                border: Border.all(color: c.hairline),
               ),
             ),
           ),

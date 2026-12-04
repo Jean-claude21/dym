@@ -48,6 +48,7 @@ class MemoryStoreService implements StoreService {
   List<String> _zones = const [];
   List<String> _methods = const [];
   List<StoreHours> _hours = const [];
+  String? _portrait;
 
   void _load(MyStore s) {
     _exists = true;
@@ -65,12 +66,14 @@ class MemoryStoreService implements StoreService {
     _zones = s.deliveryZoneIds;
     _methods = s.paymentMethodIds;
     _hours = s.hours;
+    _portrait = s.portraitKey;
   }
 
   MyStore? get current => _exists ? _build() : null;
 
   MyStore _build() => MyStore(
     id: 'store',
+    portraitKey: _portrait,
     name: _name,
     description: _description,
     origin: _origin,
@@ -119,6 +122,10 @@ class MemoryStoreService implements StoreService {
 
   @override
   Future<Result<MyStore?>> myStore() async => _run('myStore', () {});
+
+  @override
+  Future<Result<MyStore?>> setPortrait(String? objectKey) async =>
+      _run('setPortrait', () => _portrait = objectKey);
 
   /// Boutiques accessibles (spec 087) ; la mienne par défaut.
   List<StoreAccess> stores = const [];

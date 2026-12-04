@@ -1,13 +1,52 @@
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_map/dym_map.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_vendor/features/store/onboarding/store_onboarding_viewmodel.dart';
 import 'package:dym_vendor/features/store/store_service.dart';
 import 'package:stacked/stacked.dart';
 
 /// « Ma boutique » : ouverture en un geste (US4) et accès aux réglages.
 class MyStoreViewModel extends BaseViewModel {
-  new({required this._service, required this._onEdit});
+  new({required this._service, required this._onEdit, this.uploadPortrait});
+
+  /// Prend ou choisit une photo puis l'envoie ; renvoie sa clé (nulle si
+  /// annulé). Nul : pas de portrait proposé.
+  final Future<Result<String?>> Function(PhotoSource source)? uploadPortrait;
+
+  bool get savingPortrait => _savingPortrait;
+  bool _savingPortrait = false;
+
+  /// Échec du dernier envoi de portrait.
+  Failure? get portraitFailure => _portraitFailure;
+  Failure? _portraitFailure;
+
+  /// Nouveau portrait (spec 113) : envoi de la photo, puis enregistrement.
+  Future<void> changePortrait(PhotoSource source) async {
+    final upload = uploadPortrait;
+    if (upload == null) return;
+    _portraitFailure = null;
+    _savingPortrait = true;
+    notifyListeners();
+    final key = await upload(source);
+    switch (key) {
+      case Ok(value: final k?):
+        switch (await _service.setPortrait(k)) {
+          case Ok(value: final s?):
+            _store = s;
+          case Ok():
+            break;
+          case Err(:final failure):
+            _portraitFailure = failure;
+        }
+      case Ok():
+        break;
+      case Err(:final failure):
+        _portraitFailure = failure;
+    }
+    _savingPortrait = false;
+    notifyListeners();
+  }
 
   final StoreService _service;
 

@@ -27,3 +27,5 @@ Format : **Statut** · **Contexte** · **Décision** · **Conséquences** · **A
 | 0020 | [Analytics dans la base et MCP admin](0020-analytics-mcp.md) | Acceptée |
 | 0021 | [Secrets centralisés dans Doppler](0021-secrets-doppler.md) | Acceptée |
 | 0022 | [Carte : MapLibre et OpenFreeMap derrière une interface](0022-carte-maplibre.md) | Acceptée |
+| 0024 | [Design « Raffiné »](0024-design-raffine.md) | Proposée |
+| 0025 | [Structure UX des apps cliente et vendeuse](0025-structure-ux.md) | Acceptée |
