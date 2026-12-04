@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -254,6 +254,108 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <li>Les boutiques montrent leur photo de couverture : le portrait de la vendeuse n’existe pas dans les données.</li>
   <li>La liste des conversations se recharge toutes les 60 secondes (comportement existant). C’est une interrogation régulière, à remplacer par une notification poussée.</li>
  </ol>
+</section>
+
+<hr>
+<section class="band" id="ux-profonde">
+ <h2>UX en profondeur · lot 1 (à valider)</h2>
+ <p class="lead">La carte « Commande en cours » l’a montré : une page forte répond à la question avant qu’on la pose. Ici, chaque page du lot 1 repasse par la même grille : qui arrive, ses trois questions, ce que la base sait déjà sans le montrer, ce qui manque vraiment, ce qu’on retire, puis la page de haut en bas.</p>
+ <p class="mute">Légende des propositions : <span class="pill">Affichage</span> la donnée existe déjà, seul l’écran change ; <span class="pill">Spec</span> il faut une donnée nouvelle en base, donc une spec courte. Chaque proposition porte un code (A1, P2…) repris dans le tableau final, pour trancher ligne par ligne. Vérifié dans le code le 4 décembre.</p>
+
+ <h3>1. Accueil</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa, le matin ou avant de cuisiner, souvent pressée, téléphone d’une main.</td></tr>
+  <tr><th>Ses trois questions</th><td>Ma commande arrive quand ? Qu’est-ce que j’achète aujourd’hui ? Comment reprendre mes achats habituels en un geste ?</td></tr>
+  <tr><th>Déjà montré</th><td>Commande en cours (étapes, code, Appeler), stories, copilote, « Racheter » (carte), plus demandés, nouveautés, boutiques.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>A1</td><td>Quand la commande est en route, le titre devient « Kossi arrive » (prénom du livreur) au lieu du seul statut.</td><td><span class="pill">Affichage</span></td><td>Utile : on sait qui va sonner.</td></tr>
+  <tr><td>A2</td><td>Rangée « Tes favoris » avec le « + » sur chaque produit : les favoris existent (spec 030) mais ne sont visibles que dans Moi.</td><td><span class="pill">Affichage</span></td><td>Fort : c’est le geste « je rachète comme d’habitude ».</td></tr>
+  <tr><td>A3</td><td>Pastille « Arrive demain » sur les produits en pré-commande : la date existe déjà, elle n’apparaît que sur la fiche produit.</td><td><span class="pill">Affichage</span></td><td>Utile : évite la surprise au panier.</td></tr>
+  <tr><td>A4</td><td>Boutique qui ferme bientôt : « Ferme dans 30 min » en vert sombre sur la carte.</td><td><span class="pill">Affichage</span></td><td>Utile le soir, rien le matin. À garder discret.</td></tr>
+  <tr><td>A5</td><td>« Racheter » montre les produits de la dernière commande, au prix du jour, avec un « + » chacun (comme la maquette), au lieu d’une carte « Recommander ».</td><td><span class="pill">Spec</span></td><td>Fort. Petit travail : le fil d’accueil renvoie aujourd’hui la boutique et le nombre d’articles seulement.</td></tr>
+  <tr><td>A6</td><td>Portrait de la vendeuse sur les stories et les boutiques. La colonne photo de profil existe en base, mais rien ne permet de la poser ni de la montrer.</td><td><span class="pill">Spec</span></td><td>Fort pour la confiance, c’est l’âme de DYM. Demande l’envoi de photo dans l’app vendeuse.</td></tr>
+  <tr><td>A7</td><td>« Arrivé ce matin à 6 h » : il faudrait que la vendeuse déclare son arrivage.</td><td><span class="pill">Spec</span></td><td>À tester. Ça dépend d’un geste quotidien de la vendeuse ; « Nouveautés » couvre déjà une partie.</td></tr>
+  <tr><td>A8</td><td>Retirer « Nouveautés » de l’accueil (il reste dans Marché) pour laisser la place aux favoris.</td><td><span class="pill">Affichage</span></td><td>Je le recommande : deux rangées de produits presque identiques fatiguent.</td></tr>
+ </table>
+ <p><strong>La page, de haut en bas :</strong> lieu et délai · « Bonjour Awa » · recherche · commande en cours (A1) · stories (A6) · « Qu’est-ce qu’on mange ? » · Racheter (A5) · Tes favoris (A2) · Les plus demandés (A3) · Boutiques près de toi (A4, A6).</p>
+
+ <h3>2. Marché</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa qui cherche un produit précis, Kossi qui compare, une voisine qui veut un bon prix.</td></tr>
+  <tr><th>Ses trois questions</th><td>Où trouver tel produit ? Quelles boutiques sont ouvertes près de moi ? Y a-t-il un bon plan maintenant ?</td></tr>
+  <tr><th>Déjà montré</th><td>Recherche, rayons, lien « Achats groupés », boutiques ouvertes, bouton Carte.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>M1</td><td>Les achats groupés montrés pour de vrai : photo, produit, prix de groupe barrant le prix du jour, « 7 voisins · encore 3 », heure de clôture. Aujourd’hui ce n’est qu’un lien.</td><td><span class="pill">Affichage</span></td><td>Fort : c’est l’argument prix le plus parlant de l’app, et tout est déjà en base.</td></tr>
+  <tr><td>M2</td><td>Filtre « Ouvert maintenant » à côté de « Carte ».</td><td><span class="pill">Affichage</span></td><td>Utile le soir et le dimanche.</td></tr>
+  <tr><td>M3</td><td>« Nouveautés » déplacé ici depuis l’accueil (voir A8).</td><td><span class="pill">Affichage</span></td><td>Logique : Marché est la page d’exploration.</td></tr>
+ </table>
+ <p><strong>La page, de haut en bas :</strong> recherche · rayons · Achats groupés en cours (M1) · Nouveautés (M3) · boutiques avec « Ouvert maintenant » et Carte (M2).</p>
+
+ <h3>3. Panier</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa au moment de payer : elle veut finir vite et sans mauvaise surprise.</td></tr>
+  <tr><th>Ses trois questions</th><td>Combien au total ? Quand ça arrive ? Est-ce que tout est bon (stock, prix, paiement) ?</td></tr>
+  <tr><th>Déjà montré</th><td>Boutiques et produits, si un produit manque, livraison, créneau, paiement, totaux, alertes de stock et de prix.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>P1</td><td>Heure d’arrivée sur la ligne de livraison : « Dès que possible · vers 13:40 » (délai déjà connu).</td><td><span class="pill">Affichage</span></td><td>Fort : c’est la deuxième question qu’on se pose.</td></tr>
+  <tr><td>P2</td><td>Solde à côté du choix « Wallet DYM » : « Wallet DYM · 12 500 F CFA », grisé avec la raison s’il ne suffit pas.</td><td><span class="pill">Affichage</span></td><td>Fort : évite un paiement refusé.</td></tr>
+  <tr><td>P3</td><td>Montant à droite de chaque ligne et « 2 × 500 » dessous, comme la maquette, au lieu du montant dans le sous-titre.</td><td><span class="pill">Affichage</span></td><td>Utile : on vérifie d’un coup d’œil.</td></tr>
+  <tr><td>P4</td><td>Frais de livraison détaillés quand il y a deux boutiques (« une seule livraison » ou une par boutique).</td><td><span class="pill">Affichage</span></td><td>À vérifier sur le calcul serveur avant de l’écrire : je ne l’affiche que si la base le dit.</td></tr>
+ </table>
+ <p><strong>La page, de haut en bas :</strong> titre et résumé · jauge livraison offerte · boutiques et lignes (P3) · si un produit manque · livraison avec heure (P1) · créneau · paiement avec solde (P2) · totaux (P4) · « Commander ».</p>
+
+ <h3>4. Moi</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa qui cherche une commande, son argent ou un réglage.</td></tr>
+  <tr><th>Ses trois questions</th><td>Où est ma commande ? Combien j’ai ? Où régler tel point ?</td></tr>
+  <tr><th>Déjà montré</th><td>« Modifier », « 1 en cours », solde du wallet, langue.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>O1</td><td>Valeurs sur les autres lignes : « Mes courses · 3 listes », « Mes espaces · Famille », « DYM+ · actif » ou « Découvrir ».</td><td><span class="pill">Affichage</span></td><td>Utile, sans plus : on sait sans ouvrir.</td></tr>
+  <tr><td>O2</td><td>Photo de profil de la cliente.</td><td><span class="pill">Spec</span></td><td>Franchement inutile pour la cliente aujourd’hui. Je ne la ferais pas.</td></tr>
+  <tr><td>O3</td><td>« Cliente depuis octobre » sous le prénom (maquette).</td><td><span class="pill">Spec</span></td><td>Gadget. Je garde l’adresse e-mail, qui sert à quelque chose.</td></tr>
+ </table>
+
+ <h3>5. Boîte de réception (messages et notifications)</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa après une notification, ou pour répondre à une boutique.</td></tr>
+  <tr><th>Ses trois questions</th><td>Qui m’a écrit ? Qu’est-ce qui demande une action de ma part ? Où en est ma commande ?</td></tr>
+  <tr><th>Déjà montré</th><td>Deux onglets, conversations avec non-lus, notifications avec icône et date.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>B1</td><td>Bouton d’action sur les notifications qui en demandent une : paiement refusé → « Réessayer le paiement », commande livrée → « Noter », commande prête à retirer → « Itinéraire ».</td><td><span class="pill">Affichage</span></td><td>Fort pour le paiement refusé (de l’argent en jeu). La relance du paiement, la note et la commande existent déjà ; il reste à les brancher sur la notification.</td></tr>
+  <tr><td>B2</td><td>Fil d’une commande : le statut et le livreur sur la ligne (« Chez Fatou · en route avec Kossi »).</td><td><span class="pill">Affichage</span></td><td>Utile : on retrouve le bon fil.</td></tr>
+  <tr><td>B3</td><td>Notifications d’une même commande regroupées (« Chez Fatou · 4 étapes »).</td><td><span class="pill">Affichage</span></td><td>Moyen : moins de bruit, mais à faire après B1.</td></tr>
+ </table>
+
+ <h3>6. Conversation</h3>
+ <table>
+  <tr><th>Qui arrive</th><td>Awa qui parle à une boutique ou au livreur pendant une commande.</td></tr>
+  <tr><th>Ses trois questions</th><td>À qui je parle ? De quelle commande ? Que répondre vite ?</td></tr>
+  <tr><th>Déjà montré</th><td>Bulles, réponses rapides, fil fermé en lecture seule.</td></tr>
+ </table>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>C1</td><td>En tête d’un fil de commande : la même carte que l’accueil (statut, étapes, code de remise, Appeler).</td><td><span class="pill">Affichage</span></td><td>Fort : le livreur demande souvent le code dans le fil.</td></tr>
+ </table>
+
+ <h3>Récapitulatif à trancher</h3>
+ <table>
+  <tr><th>Paquet</th><th>Codes</th><th>Ce qu’il faut</th><th>Ma recommandation</th></tr>
+  <tr><td>1 · Affichage, fort</td><td>A2, A8, M1, M3, P1, P2, B1, C1</td><td>Code des apps seulement, dans ce chantier de design</td><td>Oui, en premier</td></tr>
+  <tr><td>2 · Affichage, utile</td><td>A1, A3, A4, M2, P3, P4, O1, B2, B3</td><td>Code des apps seulement</td><td>Oui, ensuite</td></tr>
+  <tr><td>3 · Spec « données pour l’UX »</td><td>A5, A6</td><td>Une spec courte : produits de la dernière commande dans le fil d’accueil, portrait de la vendeuse (envoi dans l’app vendeuse et affichage)</td><td>Oui, juste après le paquet 1</td></tr>
+  <tr><td>4 · À tester ou à écarter</td><td>A7, O2, O3</td><td>Nouvelles données et nouveaux gestes</td><td>A7 à tester plus tard, O2 et O3 non</td></tr>
+ </table>
+ <p class="mute">Après ta validation : maquette des pages retenues dans la galerie, puis code fidèle, puis captures avant / après ici. La même grille sera passée avant chaque lot suivant (2 à 7), pas après.</p>
 </section>
 
 <section class="band" id="decisions">
