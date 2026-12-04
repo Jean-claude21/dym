@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_map/dym_map.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:dym_vendor/features/store/my_store/my_store_viewmodel.dart';
 import 'package:dym_vendor/features/store/onboarding/store_onboarding_viewmodel.dart';
@@ -34,6 +36,8 @@ class MyStoreView extends StackedView<MyStoreViewModel> {
     this.onStaff,
     this.onCouriers,
     this.onStoreSwitched,
+    this.uploadPortrait,
+    this.photo,
   });
 
   /// « Mon compte » (aide, langue, déconnexion) ; nul : masqué.
@@ -56,6 +60,13 @@ class MyStoreView extends StackedView<MyStoreViewModel> {
 
   final StoreService service;
   final Future<void> Function(StoreStep step) onEdit;
+
+  /// Portrait de la vendeuse (spec 113) : photo envoyée, clé renvoyée ;
+  /// nul : pas de portrait proposé.
+  final Future<Result<String?>> Function(PhotoSource source)? uploadPortrait;
+
+  /// Image d'une clé de photo (portrait affiché).
+  final ImageProvider Function(String objectKey)? photo;
 
   /// Mes avis (écran 65) ; nul : non affiché.
   final VoidCallback? onReviews;
@@ -85,8 +96,11 @@ class MyStoreView extends StackedView<MyStoreViewModel> {
   final VoidCallback? onMembership;
 
   @override
-  MyStoreViewModel viewModelBuilder(BuildContext context) =>
-      MyStoreViewModel(service: service, onEdit: onEdit);
+  MyStoreViewModel viewModelBuilder(BuildContext context) => MyStoreViewModel(
+    service: service,
+    onEdit: onEdit,
+    uploadPortrait: uploadPortrait,
+  );
 
   @override
   void onViewModelReady(MyStoreViewModel viewModel) => viewModel.load();
@@ -219,6 +233,10 @@ class MyStoreView extends StackedView<MyStoreViewModel> {
                   CircleAvatar(
                     radius: 28,
                     backgroundColor: c.tintVertTendre,
+                    foregroundImage: switch ((store.portraitKey, photo)) {
+                      (final key?, final image?) => image(key),
+                      _ => null,
+                    },
                     child: Text(
                       summary.initial,
                       style: t.title.copyWith(color: c.brandDeep),
@@ -250,6 +268,38 @@ class MyStoreView extends StackedView<MyStoreViewModel> {
                   ),
                 ],
               ),
+              // Portrait (spec 113) : la propriétaire montre son visage aux
+              // clientes, sur sa boutique et ses stories.
+              if (uploadPortrait != null && store.staffRole == 'owner') ...[
+                const SizedBox(height: DymTokenSpace.s2),
+                Text(
+                  l10n.storePortraitHint,
+                  style: t.label.copyWith(color: c.textSecondary),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: c.brand,
+                    ),
+                    onPressed: viewModel.savingPortrait
+                        ? null
+                        : () => unawaited(_choosePortrait(context, viewModel)),
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: Text(
+                      store.portraitKey == null
+                          ? l10n.storePortraitAdd
+                          : l10n.storePortraitChange,
+                    ),
+                  ),
+                ),
+                if (viewModel.portraitFailure != null)
+                  Text(
+                    l10n.errorGeneric,
+                    style: t.label.copyWith(color: c.pimentStrong),
+                  ),
+              ],
               const SizedBox(height: DymTokenSpace.s3),
               DymSwitchTile(
                 title: viewModel.closedByHours
@@ -426,6 +476,38 @@ Future<void> _editRadius(BuildContext context, MyStoreViewModel vm) async {
       content: Text(ok ? l10n.storeDeliveryRadiusSaved : l10n.errorGeneric),
     ),
   );
+}
+
+/// Photo prise ou choisie, comme pour un produit.
+Future<void> _choosePortrait(
+  BuildContext context,
+  MyStoreViewModel viewModel,
+) async {
+  final l10n = DymLocalizations.of(context);
+  final source = await showModalBottomSheet<PhotoSource>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            minTileHeight: 56,
+            leading: const Icon(Icons.photo_camera_rounded),
+            title: Text(l10n.productTakePhoto),
+            onTap: () => Navigator.pop(context, PhotoSource.camera),
+          ),
+          ListTile(
+            minTileHeight: 56,
+            leading: const Icon(Icons.photo_library_rounded),
+            title: Text(l10n.productChoosePhoto),
+            onTap: () => Navigator.pop(context, PhotoSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (source != null) await viewModel.changePortrait(source);
 }
 
 class _RadiusSheet extends StatefulWidget {

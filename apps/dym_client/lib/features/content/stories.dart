@@ -56,10 +56,13 @@ class _StoriesRowState extends State<StoriesRow> {
           itemBuilder: (context, i) {
             final g = _groups[i];
             final cover = g.stories.firstOrNull;
-            // Photo de la story ; sinon photo de la boutique (vidéo, texte).
-            final key = cover != null && !cover.isVideo && !cover.isText
-                ? cover.mediaKey
-                : g.store.coverKey;
+            // Portrait de la vendeuse (spec 113) ; sinon photo de la story ;
+            // sinon photo de la boutique (vidéo, texte).
+            final key =
+                g.store.portraitKey ??
+                (cover != null && !cover.isVideo && !cover.isText
+                    ? cover.mediaKey
+                    : g.store.coverKey);
             return DymStoryAvatar(
               image: key == null
                   ? storeFallback(g.store.origin)

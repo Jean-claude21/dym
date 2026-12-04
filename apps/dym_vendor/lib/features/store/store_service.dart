@@ -14,6 +14,9 @@ abstract interface class StoreService {
 
   Future<Result<MyStore?>> myStore();
 
+  /// Portrait de la vendeuse (spec 113) ; nul : retiré.
+  Future<Result<MyStore?>> setPortrait(String? objectKey);
+
   Future<Result<MyStore?>> start({required String name, String? description});
 
   Future<Result<MyStore?>> update(Map<String, Object?> patch);
@@ -74,6 +77,10 @@ class NeonStoreService implements StoreService {
 
   @override
   Future<Result<MyStore?>> myStore() => _stores.myStore();
+
+  @override
+  Future<Result<MyStore?>> setPortrait(String? objectKey) =>
+      _stores.setPortrait(objectKey);
 
   @override
   Future<Result<List<StoreAccess>>> myStores() => _stores.myStores();

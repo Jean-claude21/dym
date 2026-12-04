@@ -2545,5 +2545,8 @@
   "accountMemberUntil": "Active until {date}",
   "notifReviewAction": "Rate",
   "chatWithCourier": "with {name}",
-  "notifUpdates": "{count} updates"
+  "notifUpdates": "{count} updates",
+  "storePortraitHint": "Your face on your shop and stories: customers know who they buy from.",
+  "storePortraitAdd": "Add my portrait",
+  "storePortraitChange": "Change my portrait"
 }

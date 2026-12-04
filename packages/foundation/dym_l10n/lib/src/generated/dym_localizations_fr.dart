@@ -8851,4 +8851,14 @@ class DymLocalizationsFr extends DymLocalizations {
   String notifUpdates(int count) {
     return '$count mises à jour';
   }
+
+  @override
+  String get storePortraitHint =>
+      'Ton visage sur ta boutique et tes stories : les clientes savent chez qui elles achètent.';
+
+  @override
+  String get storePortraitAdd => 'Ajouter mon portrait';
+
+  @override
+  String get storePortraitChange => 'Changer mon portrait';
 }

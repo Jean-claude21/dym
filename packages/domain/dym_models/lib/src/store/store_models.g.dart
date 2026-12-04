@@ -130,6 +130,7 @@ MyStore _$MyStoreFromJson(Map<String, dynamic> json) => $checkedCreate(
         'staff_permissions',
         (v) => (v as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
       ),
+      portraitKey: $checkedConvert('portrait_key', (v) => v as String?),
     );
     return val;
   },
@@ -149,6 +150,7 @@ MyStore _$MyStoreFromJson(Map<String, dynamic> json) => $checkedCreate(
     'paymentMethodIds': 'payment_method_ids',
     'staffRole': 'staff_role',
     'staffPermissions': 'staff_permissions',
+    'portraitKey': 'portrait_key',
   },
 );
 

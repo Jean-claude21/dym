@@ -112,9 +112,13 @@ class MyStore {
     this.missing = const [],
     this.staffRole = 'owner',
     this.staffPermissions = const [],
+    this.portraitKey,
   });
 
   factory fromJson(Map<String, dynamic> json) => _$MyStoreFromJson(json);
+
+  /// Portrait de la vendeuse (spec 113), montré aux clientes ; nul : aucun.
+  final String? portraitKey;
 
   final String id;
   final String name;

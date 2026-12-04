@@ -195,10 +195,28 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
             title: l10n.homeRebuy,
             actionLabel: onShoppingLists == null ? null : l10n.homeMyShopping,
             onAction: onShoppingLists,
-            child: _ReorderCard(
-              order: last,
-              onReorder: () => onReorder!(last.orderId),
-            ),
+            bleed: last.items.isNotEmpty && onOpenProduct != null,
+            // Produits de la dernière commande, chacun avec son « + » (spec
+            // 113) ; sinon la carte « Recommander ».
+            child: switch ((last.items, onOpenProduct)) {
+              (final items, final open?) when items.isNotEmpty => DymShelf(
+                height: 256 * scale,
+                itemCount: items.length,
+                itemBuilder: (context, i) => SizedBox(
+                  width: 148,
+                  child: ProductTile(
+                    item: items[i],
+                    service: vm.service,
+                    config: vm.config,
+                    onTap: () => open(items[i].id),
+                  ),
+                ),
+              ),
+              _ => _ReorderCard(
+                order: last,
+                onReorder: () => onReorder!(last.orderId),
+              ),
+            },
           )
         else if (onShoppingLists case final lists?)
           DymShowcaseBlock(child: _ListsRow(onTap: lists)),
@@ -450,6 +468,7 @@ class _StoreCover extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
+              clipBehavior: Clip.none,
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(DymTokenRadius.card),
@@ -464,6 +483,33 @@ class _StoreCover extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Portrait de la vendeuse posé sur la photo (spec 113).
+                if (store.portraitKey case final key?)
+                  Positioned(
+                    left: 12,
+                    bottom: -22,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        shape: BoxShape.circle,
+                      ),
+                      child: ClipOval(
+                        child: Image(
+                          image: DymSizedImage.sized(
+                            context,
+                            service.photo(key),
+                            48,
+                          ),
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const SizedBox(width: 48, height: 48),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (sponsored)
                   Positioned(
                     left: 10,
@@ -485,7 +531,7 @@ class _StoreCover extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: store.portraitKey == null ? 10 : 30),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -10206,5 +10206,8 @@
   "chatWithCourier": "avec {name}",
   "@chatWithCourier": {"placeholders": {"name": {"type": "String"}}},
   "notifUpdates": "{count} mises à jour",
-  "@notifUpdates": {"placeholders": {"count": {"type": "int"}}}
+  "@notifUpdates": {"placeholders": {"count": {"type": "int"}}},
+  "storePortraitHint": "Ton visage sur ta boutique et tes stories : les clientes savent chez qui elles achètent.",
+  "storePortraitAdd": "Ajouter mon portrait",
+  "storePortraitChange": "Changer mon portrait"
 }

@@ -1,5 +1,6 @@
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_vendor/features/store/my_store/my_store_viewmodel.dart';
 import 'package:dym_vendor/features/store/onboarding/store_onboarding_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -208,6 +209,37 @@ void main() {
       expect(vm.store?.isOpen, isFalse);
       await vm.setOpen(open: true);
       expect(vm.store?.isOpen, isTrue);
+    });
+
+    test('portrait (spec 113) : photo envoyée puis posée', () async {
+      final stores = memoryStores(initial: openStore());
+      final vm = MyStoreViewModel(
+        service: stores,
+        onEdit: (_) async {},
+        uploadPortrait: (_) async => const Ok('stores/store/products/p.jpg'),
+      );
+      await vm.load();
+      await vm.changePortrait(PhotoSource.camera);
+      expect(vm.store?.portraitKey, 'stores/store/products/p.jpg');
+      expect(stores.calls, contains('setPortrait'));
+      expect(vm.savingPortrait, isFalse);
+    });
+
+    test("portrait : annulé, rien n'est posé ; échec signalé", () async {
+      final stores = memoryStores(initial: openStore());
+      Result<String?> result = const Ok<String?>(null);
+      final vm = MyStoreViewModel(
+        service: stores,
+        onEdit: (_) async {},
+        uploadPortrait: (_) async => result,
+      );
+      await vm.load();
+      await vm.changePortrait(PhotoSource.gallery);
+      expect(stores.calls, isNot(contains('setPortrait')));
+      result = const Err(NetworkFailure('hors ligne'));
+      await vm.changePortrait(PhotoSource.gallery);
+      expect(vm.portraitFailure, isA<NetworkFailure>());
+      expect(vm.store?.portraitKey, isNull);
     });
 
     test('suspendue : interrupteur sans effet', () async {

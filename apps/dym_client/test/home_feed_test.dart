@@ -68,9 +68,8 @@ void main() {
           onOpenStore: (_) {},
           onOpenProduct: (_) {},
           onReorder: reordered.add,
-          favorites: () async => Ok(
-            Favorites(products: [fullFeed().popular.first]),
-          ),
+          favorites: () async =>
+              Ok(Favorites(products: [fullFeed().popular.first])),
         ),
       );
       expect(find.text('Racheter'), findsOneWidget);
@@ -82,6 +81,34 @@ void main() {
       expect(find.text('Tes favoris'), findsOneWidget);
       await tester.tap(find.text('Recommander'));
       expect(reordered, ['order-1']);
+    });
+
+    testWidgets('racheter (spec 113) : les produits de la commande', (
+      tester,
+    ) async {
+      final feed = fullFeed();
+      await pump(
+        tester,
+        DiscoveryHomeView(
+          service: memoryDiscovery()
+            ..feed = HomeFeed(
+              lastOrder: LastOrder(
+                orderId: 'order-1',
+                storeName: 'Étal de Kodjo',
+                itemCount: 3,
+                items: [feed.popular.first],
+              ),
+            ),
+          onSearch: () {},
+          onOpenStore: (_) {},
+          onOpenProduct: (_) {},
+          onReorder: (_) {},
+        ),
+      );
+      expect(find.text('Racheter'), findsOneWidget);
+      expect(find.text(feed.popular.first.name), findsOneWidget);
+      // Les produits remplacent la carte « Recommander ».
+      expect(find.text('Recommander'), findsNothing);
     });
 
     testWidgets('sans commande ni produits : sections masquées', (

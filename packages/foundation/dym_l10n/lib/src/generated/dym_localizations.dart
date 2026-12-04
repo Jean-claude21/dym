@@ -14646,6 +14646,24 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{count} mises à jour'**
   String notifUpdates(int count);
+
+  /// No description provided for @storePortraitHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton visage sur ta boutique et tes stories : les clientes savent chez qui elles achètent.'**
+  String get storePortraitHint;
+
+  /// No description provided for @storePortraitAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter mon portrait'**
+  String get storePortraitAdd;
+
+  /// No description provided for @storePortraitChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer mon portrait'**
+  String get storePortraitChange;
 }
 
 class _DymLocalizationsDelegate

@@ -160,11 +160,7 @@ void main() {
     );
     await _pump(
       tester,
-      DiscoveryHomeView(
-        service: service,
-        onSearch: _noop,
-        onOpenStore: _noop,
-      ),
+      DiscoveryHomeView(service: service, onSearch: _noop, onOpenStore: _noop),
     );
     expect(find.textContaining('Bè, Lomé · 35 min'), findsOneWidget);
     await _tap(tester, find.textContaining('Bè, Lomé'));

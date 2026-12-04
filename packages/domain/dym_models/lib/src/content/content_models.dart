@@ -157,19 +157,29 @@ class AffiliateRate {
 /// Boutique d'un contenu.
 @immutable
 class ContentStore {
-  const new({required this.id, required this.name, this.origin, this.coverKey});
+  const new({
+    required this.id,
+    required this.name,
+    this.origin,
+    this.coverKey,
+    this.portraitKey,
+  });
 
   factory fromJson(Map<String, dynamic> json) => ContentStore(
     id: json['id'] as String,
     name: json['name'] as String,
     origin: json['origin'] as String?,
     coverKey: json['cover_key'] as String?,
+    portraitKey: json['portrait_key'] as String?,
   );
 
   final String id;
   final String name;
   final String? origin;
   final String? coverKey;
+
+  /// Portrait de la vendeuse (spec 113).
+  final String? portraitKey;
 }
 
 /// Contenu publié, avec ses produits tagués et ses statistiques (vendeuse).
