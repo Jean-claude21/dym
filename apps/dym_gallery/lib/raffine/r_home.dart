@@ -14,109 +14,83 @@ class RaffineHome extends StatelessWidget {
     final c = context.dym.colors;
     return Scaffold(
       backgroundColor: c.card,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          children: [
-            ListView(
-              padding: const EdgeInsets.only(bottom: 88),
-              children: const [
-                _Header(),
-                _Search(),
-                SizedBox(height: 16),
-                _OrderInProgress(),
-                SizedBox(height: 24),
-                _Stories(),
-                SizedBox(height: 24),
-                _WhatToEat(),
-                SizedBox(height: 32),
-                RaffineSection(title: 'Racheter', action: 'Mes listes'),
-                _Rebuy(),
-                SizedBox(height: 32),
-                RaffineSection(
-                  title: 'Arrivages du matin',
-                  subtitle: 'Ce qui vient d’arriver chez tes boutiques',
-                ),
-                _Arrivals(),
-                SizedBox(height: 32),
-                RaffineSection(title: 'Boutiques près de toi', action: 'Carte'),
-                _Stores(),
-              ],
-            ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: RaffineMiniCart(),
-            ),
-          ],
-        ),
-      ),
       bottomNavigationBar: const RaffineTabs(current: 0),
+      body: DymShowcasePage(
+        eyebrow: const _DeliveryLine(),
+        title: 'Bonjour Awa',
+        actions: [
+          IconButton(
+            onPressed: () {},
+            tooltip: 'Boîte de réception · 2 non lus',
+            icon: Badge(
+              label: const Text('2'),
+              backgroundColor: c.brand,
+              textColor: c.onBrand,
+              child: const Icon(Icons.inbox_outlined),
+            ),
+          ),
+        ],
+        header: const _Search(),
+        floating: const RaffineMiniCart(),
+        blocks: const [
+          _OrderInProgress(),
+          DymShowcaseBlock(bleed: true, child: _Stories()),
+          _WhatToEat(),
+          DymShowcaseBlock(
+            title: 'Racheter',
+            actionLabel: 'Mes courses',
+            bleed: true,
+            child: _Rebuy(),
+          ),
+          DymShowcaseBlock(
+            title: 'Arrivages du matin',
+            subtitle: 'Ce qui vient d’arriver chez tes boutiques',
+            bleed: true,
+            child: _Arrivals(),
+          ),
+          DymShowcaseBlock(
+            title: 'Boutiques près de toi',
+            actionLabel: 'Carte',
+            bleed: true,
+            child: _Stores(),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _Header extends StatelessWidget {
+class _DeliveryLine extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final t = context.dym.text;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 8, 16),
+    return InkWell(
+      onTap: () {},
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Icon(Icons.place_outlined, size: 16, color: c.brand),
+          const SizedBox(width: 4),
+          Text.rich(
+            TextSpan(
               children: [
-                InkWell(
-                  onTap: () {},
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.place_outlined, size: 16, color: c.brand),
-                      const SizedBox(width: 4),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            const TextSpan(text: 'Livraison à '),
-                            TextSpan(
-                              text: 'Bè',
-                              style: TextStyle(
-                                color: c.textPrimary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const TextSpan(text: ' · 35 min'),
-                          ],
-                        ),
-                        style: t.label.copyWith(color: c.textSecondary),
-                      ),
-                      Icon(
-                        Icons.expand_more_rounded,
-                        size: 18,
-                        color: c.textSecondary,
-                      ),
-                    ],
+                const TextSpan(text: 'Livraison à '),
+                TextSpan(
+                  text: 'Bè',
+                  style: TextStyle(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text('Bonjour Awa', style: t.display),
+                const TextSpan(text: ' · 35 min'),
               ],
             ),
+            style: t.label.copyWith(color: c.textSecondary),
           ),
-          IconButton(
-            onPressed: () {},
-            tooltip: 'Notifications',
-            icon: Badge(
-              smallSize: 8,
-              backgroundColor: c.brand,
-              child: const Icon(Icons.notifications_none_rounded),
-            ),
-          ),
+          Icon(Icons.expand_more_rounded, size: 18, color: c.textSecondary),
         ],
       ),
     );

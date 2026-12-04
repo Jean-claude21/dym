@@ -63,7 +63,7 @@ void main() {
     });
   }
 
-  for (final id in ['r02', 'r03', 'r04']) {
+  for (final id in ['m1', 'm3', 'm4', 'm5']) {
     testWidgets('raffiné $id en entier', (tester) async {
       final screen = raffineScreens.firstWhere((s) => s.id == id);
       await capture(

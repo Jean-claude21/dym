@@ -1,5 +1,6 @@
 import 'package:dym_gallery/raffine/r_home.dart';
 import 'package:dym_gallery/raffine/r_kitchen_cart.dart';
+import 'package:dym_gallery/raffine/r_lot0.dart';
 import 'package:dym_gallery/raffine/r_onboarding.dart';
 import 'package:dym_gallery/raffine/r_store.dart';
 import 'package:dym_gallery/shell/device_frame.dart';
@@ -20,10 +21,17 @@ class RaffineScreen {
 final raffineScreens = <RaffineScreen>[
   RaffineScreen('r00', 'Splash', (_) => const RaffineSplash()),
   RaffineScreen('r01', 'Bienvenue', (_) => const RaffineWelcome()),
-  RaffineScreen('r02', 'Accueil', (_) => const RaffineHome()),
-  RaffineScreen('r03', 'Boutique', (_) => const RaffineStore()),
-  RaffineScreen('r04', 'Cuisine', (_) => const RaffineKitchen()),
-  RaffineScreen('r05', 'Panier', (_) => const RaffineCart()),
+  RaffineScreen('m1', 'Vitrine · Accueil', (_) => const RaffineHome()),
+  RaffineScreen('m2', 'Liste · Rayon', (_) => const RaffineAisle()),
+  RaffineScreen('m3', 'Fiche · Boutique', (_) => const RaffineStore()),
+  RaffineScreen('m4', 'Tunnel · Panier', (_) => const RaffineCart()),
+  RaffineScreen('m5', 'Réglages · Moi', (_) => const RaffineMe()),
+  RaffineScreen('m6', 'Plein écran · Vidéo', (_) => const RaffineVideo()),
+  RaffineScreen(
+    'r04',
+    'Cuisine (ancienne proposition)',
+    (_) => const RaffineKitchen(),
+  ),
 ];
 
 /// Aperçu d'un écran au format téléphone (412 × 915).
