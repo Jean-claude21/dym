@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DYM · structure UX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a frank product review: every row says what the code has today and what we change.
+   IDEA: an app's sitemap pinned to the wall, today and tomorrow on the same branch.
+   PICTURE: per app, a tree app → tab → screens; each screen line reads « aujourd'hui → proposé ».
+   COLOUR and TYPE: white, DYM green #0E4632 only; peach #FFF1E6 marks what changes; Manrope.
+   LAYOUT: scores first, then one map per app, then the decisions to take. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#2b2b2b,#e9ece9);--mute:light-dark(#6b6f6c,#a3aaa5);
+ --line:light-dark(#ecedea,#26302b);--green:light-dark(#0e4632,#7fc6a2);--onGreen:light-dark(#fff,#0f1512);
+ --peach:light-dark(#fff1e6,#3a2b20);--peachInk:light-dark(#674832,#f2c9a6);--soft:light-dark(#f5f6f3,#18201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 12px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;margin:0;font-weight:700}
+p{margin:0 0 12px;max-width:72ch}.mute{color:var(--mute)}.lead{font-size:18px;max-width:66ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.scroll a{flex:none;text-decoration:none;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:10px 14px;font-weight:600;font-size:15px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--green);color:var(--onGreen)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.score{font-weight:700}.up{color:var(--green);font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;position:relative;max-width:160px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--mute)}
+.bar b{position:absolute;top:-3px;width:2px;height:12px;background:var(--green)}
+/* tree */
+.root{display:inline-block;background:var(--green);color:var(--onGreen);border-radius:6px;padding:10px 16px;font-weight:700;font-size:17px;margin-top:18px}
+.tree{list-style:none;margin:0 0 0 22px;padding:0 0 0 22px;border-left:2px solid var(--green)}
+.tab{position:relative;padding:22px 0 0 22px}
+.tab::before{content:"";position:absolute;left:-22px;top:42px;width:36px;border-top:2px solid var(--green)}
+.tab:last-child{border-left:2px solid var(--bg);margin-left:-2px}
+.tab:last-child::after{content:"";position:absolute;left:-2px;top:0;height:42px;border-left:2px solid var(--green)}
+.tabhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-left:10px}
+.tabname{border:1.5px solid var(--green);color:var(--green);border-radius:6px;padding:6px 12px;font-weight:700;font-size:16px;background:var(--bg)}
+.note{font-size:14px;color:var(--mute)}
+.pill{font-size:13px;font-weight:700;border-radius:4px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.rows{list-style:none;margin:10px 0 0 10px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 96px;gap:4px 10px;align-items:start;padding:9px 12px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.row:first-child{border-top:0}
+.row.head{background:var(--soft);font-size:12.5px;color:var(--mute);font-weight:600;padding:7px 12px}
+.row .arrow{color:var(--mute);text-align:center}
+.row .why{grid-column:3/5;font-size:13px;color:var(--mute);margin-top:-2px}
+.row.chg{background:var(--peach);color:var(--peachInk)}
+.row.chg .why,.row.chg .arrow{color:var(--peachInk)}
+.act{font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 7px;justify-self:end;white-space:nowrap;border:1px solid currentColor}
+.gone{text-decoration:line-through;opacity:.7}
+.dec{counter-reset:d;list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.dec li{counter-increment:d;border:1px solid var(--line);border-radius:8px;padding:14px 16px 14px 56px;position:relative}
+.dec li::before{content:counter(d);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:6px;background:var(--green);color:var(--onGreen);display:grid;place-items:center;font-weight:700;font-size:15px}
+.dec .opt{color:var(--mute);font-size:14px;margin-top:4px}
+.box{background:var(--soft);border-radius:8px;padding:14px 16px;margin-top:16px;font-size:15px;max-width:860px}
+@media(max-width:700px){
+ .tree{margin-left:8px;padding-left:12px}.tab{padding-left:12px}.tab::before{left:-12px;width:22px}
+ .row{grid-template-columns:minmax(0,1fr) auto}.row .arrow{display:none}.row .to{grid-column:1/2}.row .act{grid-row:1;grid-column:2}.row .why{grid-column:1/3}
+ .row.head{display:none}
+ table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
+ <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
+ <nav class="scroll" aria-label="Sections">
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#decisions">Décisions</a>
+ </nav>
+ <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
+</header>
+<hr>
+<section class="band" id="notes">
+ <h2>Les notes UX, aujourd'hui et avec la proposition</h2>
+ <p class="mute">Sur 10. Une note juge si la personne trouve vite, comprend sans lire, et finit sa tâche en peu de gestes.</p>
+ <table class="stack" id="scores"><thead><tr><th>App · partie</th><th class="num">Aujourd'hui</th><th class="num">Proposé</th><th>Pourquoi</th></tr></thead><tbody></tbody></table>
+</section>
+<hr>
+<main id="maps"></main>
+<hr>
+<section class="band" id="decisions">
+ <h2>Les décisions à prendre ensemble</h2>
+ <p class="mute">Une fois tranchées, elles deviennent la spec de refonte UX. Ensuite seulement : nouvelles fonctionnalités et bugs.</p>
+ <ol class="dec" id="decs"></ol>
+</section>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const scores=[
+['Cliente · onglets',6,8.5,'Cinq onglets, mais Cuisine disparaît si les vidéos sont coupées (home_view.dart).'],
+['Cliente · Accueil',6,8.5,'Le titre est une question d’IA ; les rayons y sont en double avec Marché ; trois raccourcis pour la même intention.'],
+['Cliente · Marché',7.5,8.5,'Clair : recherche et voix, rayons, boutiques en liste ou carte. Manquent les promos de fin de marché.'],
+['Cliente · Cuisine',7,8.5,'Le fil vidéo et « Tout pour la recette » sont bons ; la composition par l’IA n’y est pas.'],
+['Cliente · racheter',5,8.5,'Quatre notions : « Recommander tes courses », « Mes listes de courses », « Mes paniers », « Mes favoris ».'],
+['Cliente · Panier',7.5,8,'Un seul écran jusqu’à « Commander » ; changer la livraison ouvre un écran à part. Long mais complet.'],
+['Cliente · suivi',8,8.5,'Bandeau sur l’Accueil et dans Moi, étapes, appeler. Bon.'],
+['Cliente · Moi',5,8,'16 lignes en 4 groupes sans titre ; messages, achats groupés et notifications mélangés à l’argent.'],
+['Vendeuse · Aujourd’hui',8.5,9,'Excellent : urgence, Encaisser en tête, ventes, à traiter. Le bouton Ouverte/Fermée manque.'],
+['Vendeuse · Commandes',8,8.5,'Statuts clairs, délai de réponse visible.'],
+['Vendeuse · Catalogue',7,8.5,'Rupture en un geste. Les prix (fin de marché, marchandage) sont rangés ailleurs.'],
+['Vendeuse · Boutique',5,8,'Plus de 20 lignes : fiche, Argent, 8 entrées « Vendre plus », réglages.'],
+['Vendeuse · inscription',5.5,8,'Sept étapes avant de pouvoir vendre.'],
+['Livreur · tout',7.5,8,'Missions, Historique, Gains, Moi ; un geste par étape. Peu à changer.'],
+['Ensemble',6.4,8.4,'Moyenne des lignes ci-dessus.'],
+];
+document.querySelector('#scores tbody').innerHTML=scores.map(([n,a,b,w])=>`<tr><td><b>${esc(n)}</b></td><td class="num"><span class="score">${String(a).replace('.',',')}</span><div class="bar"><i style="width:${a*10}%"></i><b style="left:${b*10}%"></b></div></td><td class="num"><span class="up">${String(b).replace('.',',')}</span></td><td>${esc(w)}</td></tr>`).join('');
+
+// row: [actuel, proposé, action, pourquoi] ; action: Garder Renommer Déplacer Fusionner Nouveau Retirer
+const apps=[
+{id:'cliente',name:'App cliente',tabs:[
+ ['Accueil',6,8.5,'Ce qu’il me faut aujourd’hui',[
+  ['Titre « Qu’est-ce qu’on mange ? »','Titre « Bonjour Awa »','Renommer','La question devient une carte, pas le nom de la page.'],
+  ['Livrer à · quartier · minutes','Livraison à Bè · 35 min','Garder',''],
+  ['Recherche texte + micro','Recherche texte, micro, photo','Garder','La photo reste à construire (PARCOURS).'],
+  ['Bandeau commande en cours','Bandeau commande en cours','Garder','Suivi, code de remise, appeler.'],
+  ['Stories (aplat vert + texte)','Stories en photo ou vidéo de la vendeuse','Renommer','Même rangée, mais une vraie image.'],
+  ['Raccourci « Composer mon panier »','Carte « Qu’est-ce qu’on mange ? » → Cuisine › Composer','Déplacer','Le même écran Copilote, une seule porte d’entrée.'],
+  ['Raccourci « Mes listes de courses » + carte « Recommander tes courses »','« Racheter » (depuis Mes courses)','Fusionner','Une seule rangée pour refaire ses courses.'],
+  ['Rayons','—','Retirer','Ils restent dans Marché.'],
+  ['Les plus demandés près de toi','Les plus demandés près de toi','Garder',''],
+  ['Nouveautés','Arrivages du matin','Renommer','Avec la vendeuse et l’heure d’arrivée.'],
+  ['À la une · Sponsorisé','À la une · Sponsorisé','Garder',''],
+  ['Boutiques près de toi','Boutiques près de toi (photo de la vendeuse)','Garder',''],
+  ['Cloche notifications','Boîte de réception : messages + notifications','Fusionner','Les messages sortent de Moi.']]],
+ ['Marché',7.5,8.5,'Parcourir et choisir',[
+  ['Recherche + micro','Recherche + micro','Garder',''],
+  ['Rayons','Rayons','Garder',''],
+  ['Achats groupés','Achats groupés','Garder','Seul endroit : retiré de Moi.'],
+  ['Boutiques près de toi · Liste / Carte','Boutiques · Liste / Carte','Garder',''],
+  ['—','Promos et fin de marché','Nouveau','Prix baissés en fin de journée.']]],
+ ['Cuisine',7,8.5,'Découvrir, puis acheter ce qu’on voit',[
+  ['Onglet visible seulement si les vidéos sont activées','Onglet toujours visible','Renommer','Seule la partie Vidéos dépend du réglage.'],
+  ['—','Composer (Copilote) en premier','Déplacer','« Sauce gombo pour 4 » → panier réparti.'],
+  ['Fil : Pour toi · Abonnements · Près de toi','Vidéos : Pour toi · Abonnements · Près de toi','Garder',''],
+  ['Tout pour la recette (ouvre le Copilote)','Tout pour la recette','Garder',''],
+  ['Mini-panier par-dessus la vidéo','Mini-panier par-dessus la vidéo','Garder','']]],
+ ['Panier',7.5,8,'Payer en un seul écran',[
+  ['Articles par boutique, remplacement','Articles par boutique, remplacement','Garder',''],
+  ['Livraison (écran à part pour changer)','Livraison ou retrait dans le même écran','Fusionner','Une feuille du bas au lieu d’un écran.'],
+  ['Quand, Paiement, Commander','Quand, Paiement, Commander','Garder',''],
+  ['Enregistrer ce panier → « Mes paniers »','Enregistrer dans « Mes courses »','Fusionner',''],
+  ['Envoyer à un espace','Envoyer à un espace','Garder',''],
+  ['Paiement Mobile Money (attente)','Paiement Mobile Money (attente)','Garder','']]],
+ ['Moi',5,8,'Mon compte et mon argent',[
+  ['Groupe sans titre : Mes commandes','Mes courses › Mes commandes','Déplacer',''],
+  ['Mes paniers + Mes listes de courses (Accueil)','Mes courses › Mes courses','Fusionner','Listes et paniers enregistrés : la même chose.'],
+  ['Mes favoris, Mes adresses','Mes courses › Favoris, Adresses','Déplacer',''],
+  ['Mon wallet, DYM+','Argent › Wallet, DYM+','Déplacer',''],
+  ['Mes espaces','Ensemble › Mes espaces','Déplacer',''],
+  ['Achats groupés','— (dans Marché)','Retirer','En double avec Marché.'],
+  ['Mes messages','— (boîte de réception de l’Accueil)','Retirer',''],
+  ['Créer et partager','Créer › Créer et partager','Garder',''],
+  ['Notifications, Langue, Économie de données, Aide','Réglages › les mêmes','Déplacer',''],
+  ['Se déconnecter, Supprimer mon compte','Réglages › les mêmes','Garder','']]]
+]},
+{id:'vendeuse',name:'App vendeuse',tabs:[
+ ['Aujourd’hui',8.5,9,'Ce qui demande une action maintenant',[
+  ['Alerte « commandes attendent ta réponse »','Garder','Garder',''],
+  ['Encaisser, Vente cash','Encaisser, Vente cash','Garder',''],
+  ['Ventes encaissées, Aujourd’hui · Semaine · Mois','Garder','Garder',''],
+  ['À traiter','À traiter','Garder',''],
+  ['Ouverte / Fermée (dans Boutique)','Ouverte / Fermée en haut d’Aujourd’hui','Déplacer','Le geste le plus fréquent du matin.']]],
+ ['Commandes',8,8.5,'Un geste par étape',[
+  ['Nouvelles · En cours · Terminées','Garder','Garder',''],
+  ['Détail : accepter, refuser, prête, cash','Garder','Garder','']]],
+ ['Catalogue',7,8.5,'Publier et fixer ses prix',[
+  ['Produits, rupture en un geste','Garder','Garder',''],
+  ['Ajouter (photo facultative)','Ajouter par photo, photo exigée, détourée','Renommer','Sans photo, le produit reste en brouillon.'],
+  ['Importer, Catégories','Garder','Garder',''],
+  ['Prix de fin de marché (dans « Faire connaître »)','Fin de marché','Déplacer','C’est un prix, pas de la publicité.'],
+  ['Marchandage (dans Boutique)','Marchandage','Déplacer','Limite par produit.']]],
+ ['Messages',8,8,'Répondre aux clientes',[
+  ['Conversations','Conversations','Garder','']]],
+ ['Boutique',5,8,'Gérer et faire grandir',[
+  ['7 lignes de fiche en tête (nom, où, adresse, rayon, livraison, paiement, horaires)','Une ligne « Ma fiche » → écran','Fusionner','La page commence par ce qui sert.'],
+  ['Argent : Ma caisse, Ardoise, Cash des livreurs','Argent : un écran, trois onglets','Fusionner','Solde en haut, Verser en bas.'],
+  ['Vendre plus : Faire connaître, Mes statuts et vidéos, Relancer mes clientes, Pro et visibilité','Faire connaître : les quatre','Renommer',''],
+  ['Vendre plus : Offres groupées, Achats de gros','Offres : les deux','Renommer',''],
+  ['Mes avis (dans Vendre plus)','Avis','Déplacer',''],
+  ['Réglages : Je livre jusqu’à, Équipe, Mes livreurs, Changer de boutique, Mon compte','Réglages : les mêmes','Garder','']]],
+ ['Inscription',5.5,8,'Avant la première vente',[
+  ['7 étapes','3 étapes : nom et origine · où et zones · paiement','Fusionner','Horaires par défaut ; on complète après.']]]
+]},
+{id:'livreur',name:'App livreur',tabs:[
+ ['Missions',7.5,8,'',[
+  ['En ligne / Hors ligne, courses proposées','Garder','Garder',''],
+  ['Course en cours : itinéraire, appeler, code de remise','Garder','Garder',''],
+  ['Alerter l’équipe DYM','Garder','Garder','']]],
+ ['Historique',7,7.5,'',[['Courses terminées','Garder','Garder','']]],
+ ['Gains',7,8,'',[['Gains, cash à remettre','Garder','Garder','']]],
+ ['Moi',7,7.5,'',[['Mon moyen, Mes zones, compte','Garder','Garder','']]]
+]}];
+const keep=a=>a==='Garder';
+document.getElementById('maps').innerHTML=apps.map(a=>`
+<section class="band" id="${a.id}">
+ <h2>${esc(a.name)}</h2>
+ <span class="root">${esc(a.name)}</span>
+ <ul class="tree">${a.tabs.map(([t,s1,s2,role,rows])=>`
+  <li class="tab"><div class="tabhead"><span class="tabname">${esc(t)}</span><span class="pill">${String(s1).replace('.',',')} → ${String(s2).replace('.',',')}</span>${role?`<span class="note">${esc(role)}</span>`:''}</div>
+  <ul class="rows"><li class="row head"><span>Aujourd'hui (code)</span><span></span><span>Proposé</span><span></span></li>${rows.map(([from,to,act,why])=>{
+   const same=to==='Garder';const toTxt=same?from:to;
+   return `<li class="row ${keep(act)?'':'chg'}"><span class="${act==='Retirer'?'gone':''}">${esc(from)}</span><span class="arrow">→</span><span class="to">${esc(toTxt)}</span><span class="act">${esc(act)}</span>${why?`<span class="why">${esc(why)}</span>`:''}</li>`}).join('')}</ul></li>`).join('')}
+ </ul>
+</section>`).join('<hr>');
+
+const decs=[
+['Cuisine : Composer en premier, puis Vidéos et Recettes, onglet toujours visible ?','Ma proposition : oui. Autre choix : Cuisine = vidéos seulement, Composer reste un raccourci de l’Accueil.'],
+['Fusionner « Mes listes de courses » et « Mes paniers » en « Mes courses » ?','Ma proposition : oui. Les favoris restent à part.'],
+['Messages et notifications réunis dans une boîte en haut de l’Accueil ?','Ma proposition : oui, avec une pastille ; « Mes messages » sort de Moi.'],
+['Moi en groupes titrés : Mes courses, Argent, Ensemble, Créer, Réglages ?','Ma proposition : oui ; achats groupés seulement dans Marché.'],
+['Vendeuse : Argent en un écran, prix dans Catalogue, Ouverte/Fermée sur Aujourd’hui ?','Ma proposition : oui pour les trois.'],
+['Photo exigée pour publier un produit ?','Ma proposition : oui, avec détourage automatique ; sinon brouillon.'],
+['Inscription de la vendeuse en 3 étapes ?','Ma proposition : nom et origine, où et zones, paiement ; le reste après la première vente.'],
+];
+document.getElementById('decs').innerHTML=decs.map(([q,o])=>`<li><h3>${esc(q)}</h3><div class="opt">${esc(o)}</div></li>`).join('');
+}
+</script>
+</body>
+</html>
