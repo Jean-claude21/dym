@@ -225,7 +225,7 @@ class CallView extends StackedView<CallViewModel> {
                   if (remote == null) ...[
                     CircleAvatar(
                       radius: 56,
-                      backgroundColor: c.tintVertTendre,
+                      backgroundColor: c.muted,
                       child: Icon(
                         video ? Icons.videocam_rounded : Icons.call_rounded,
                         size: 48,

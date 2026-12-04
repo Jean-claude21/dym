@@ -5,7 +5,8 @@ import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
-/// Écran « Moi » (maquette 13) : profil (prénom, langue), réglages,
+/// Écran « Moi » (modèle « Réglages », décision 0025) : profil, commande en
+/// cours, groupes titrés (Mes courses, Argent, Ensemble, Créer, Réglages),
 /// déconnexion et suppression du compte avec confirmation. Une entrée sans
 /// destination (app qui ne la propose pas) n'est pas affichée.
 class AccountView extends StackedView<AccountViewModel> {
@@ -86,148 +87,151 @@ class AccountView extends StackedView<AccountViewModel> {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
 
-    DymMenuRow? row(IconData icon, String label, VoidCallback? tap) =>
-        tap == null ? null : DymMenuRow(icon: icon, label: label, onTap: tap);
-    List<Widget> rows(List<DymMenuRow?> items) => [...items.nonNulls];
+    DymSettingsRow? row(IconData icon, String label, VoidCallback? tap) =>
+        tap == null
+        ? null
+        : DymSettingsRow(icon: icon, label: label, onTap: tap);
+    // Groupes titrés (décision 0025) ; un groupe sans ligne disparaît.
     final groups = [
-      rows([
-        row(Icons.receipt_long_outlined, l10n.ordersMineTitle, onOrders),
-        row(
-          Icons.account_balance_wallet_outlined,
-          l10n.accountWallet,
-          onWallet,
+      DymSettingsGroup(
+        title: l10n.accountGroupShopping,
+        rows: [
+          row(Icons.receipt_long_outlined, l10n.ordersMineTitle, onOrders),
+          row(Icons.shopping_basket_outlined, l10n.accountBaskets, onBaskets),
+          row(
+            Icons.favorite_border_rounded,
+            l10n.accountFavorites,
+            onFavorites,
+          ),
+          row(Icons.place_outlined, l10n.accountAddresses, onAddresses),
+        ],
+      ),
+      DymSettingsGroup(
+        title: l10n.accountGroupMoney,
+        rows: [
+          row(
+            Icons.account_balance_wallet_outlined,
+            l10n.accountWallet,
+            onWallet,
+          ),
+          row(
+            Icons.workspace_premium_outlined,
+            l10n.accountMembership,
+            onMembership,
+          ),
+        ],
+      ),
+      DymSettingsGroup(
+        title: l10n.accountGroupTogether,
+        rows: [
+          row(Icons.groups_outlined, l10n.accountSpaces, onSpaces),
+          row(Icons.diversity_3_outlined, l10n.accountGroupBuys, onGroupBuys),
+          row(
+            Icons.chat_bubble_outline_rounded,
+            l10n.chatMyMessages,
+            onMessages,
+          ),
+        ],
+      ),
+      DymSettingsGroup(
+        title: l10n.accountGroupCreate,
+        rows: [row(Icons.videocam_outlined, l10n.accountCreator, onCreator)],
+      ),
+      DymSettingsGroup(
+        title: l10n.accountGroupSettings,
+        rows: [
+          row(
+            Icons.notifications_none_rounded,
+            l10n.accountNotifications,
+            onNotifications,
+          ),
+          row(
+            Icons.language_rounded,
+            l10n.accountLanguage(l10n.languageName),
+            viewModel.isBusy ? null : () => _chooseLanguage(context, viewModel),
+          ),
+          row(Icons.data_saver_on_outlined, l10n.accountDataSaver, onDataSaver),
+          row(Icons.help_outline_rounded, l10n.accountHelp, onHelp),
+        ],
+      ),
+    ];
+
+    final profile = Semantics(
+      button: true,
+      label: l10n.accountEditName,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        onTap: viewModel.isBusy ? null : () => _rename(context, viewModel),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: c.muted,
+                child: Text(
+                  viewModel.initial,
+                  style: t.title.copyWith(color: c.textPrimary),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(viewModel.firstName, style: t.title),
+                    if (viewModel.email != null)
+                      Text(
+                        viewModel.email!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                  ],
+                ),
+              ),
+              Icon(Icons.edit_outlined, size: 20, color: c.textSecondary),
+            ],
+          ),
         ),
-        row(
-          Icons.workspace_premium_outlined,
-          l10n.accountMembership,
-          onMembership,
-        ),
-        row(Icons.groups_outlined, l10n.accountSpaces, onSpaces),
-        row(Icons.diversity_3_outlined, l10n.accountGroupBuys, onGroupBuys),
-        row(Icons.chat_bubble_outline_rounded, l10n.chatMyMessages, onMessages),
-      ]),
-      rows([
-        row(Icons.favorite_border_rounded, l10n.accountFavorites, onFavorites),
-        row(Icons.shopping_basket_outlined, l10n.accountBaskets, onBaskets),
-        row(Icons.location_on_outlined, l10n.accountAddresses, onAddresses),
-        row(Icons.auto_awesome_outlined, l10n.accountCreator, onCreator),
-        row(
-          Icons.notifications_none_rounded,
-          l10n.accountNotifications,
-          onNotifications,
-        ),
-      ]),
-      rows([
-        row(
-          Icons.language_rounded,
-          l10n.accountLanguage(l10n.languageName),
-          viewModel.isBusy ? null : () => _chooseLanguage(context, viewModel),
-        ),
-        row(Icons.data_saver_on_outlined, l10n.accountDataSaver, onDataSaver),
-        row(Icons.help_outline_rounded, l10n.accountHelp, onHelp),
-      ]),
-      [
-        DymMenuRow(
-          icon: Icons.logout_rounded,
-          label: l10n.accountSignOut,
-          onTap: viewModel.isBusy ? null : viewModel.signOut,
-        ),
-        DymMenuRow(
-          icon: Icons.delete_outline_rounded,
-          label: l10n.accountDelete,
-          destructive: true,
-          onTap: viewModel.isBusy
-              ? null
-              : () => _confirmDelete(context, viewModel),
-        ),
-      ],
-    ].where((g) => g.isNotEmpty);
+      ),
+    );
 
     return Scaffold(
-      backgroundColor: c.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final inset = DymLayout.sideInset(
-              box.maxWidth,
-              gutter: DymLayout.gutter(context),
-              maxWidth: DymTokenLayout.formMax,
-            );
-            return ListView(
-              padding: EdgeInsets.fromLTRB(inset, 16, inset, 24),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(l10n.accountTitle, style: t.display),
-                ),
-                const SizedBox(height: DymTokenSpace.s4),
-                if (banner case final b?) ...[
-                  b,
-                  const SizedBox(height: DymTokenSpace.s3),
-                ],
-                Semantics(
-                  button: true,
-                  label: l10n.accountEditName,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(DymTokenRadius.card),
-                    onTap: viewModel.isBusy
-                        ? null
-                        : () => _rename(context, viewModel),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: DymTokenSpace.s2,
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 26,
-                            backgroundColor: c.tintVertTendre,
-                            child: Text(
-                              viewModel.initial,
-                              style: t.title.copyWith(color: c.brandDeep),
-                            ),
-                          ),
-                          const SizedBox(width: DymTokenSpace.s3),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  viewModel.firstName,
-                                  style: t.title.copyWith(fontSize: 18),
-                                ),
-                                if (viewModel.email != null)
-                                  Text(
-                                    viewModel.email!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: t.label.copyWith(
-                                      fontWeight: FontWeight.w400,
-                                      color: c.textSecondary,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.edit_outlined,
-                            size: 20,
-                            color: c.textSecondary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: DymTokenSpace.s3),
-                for (final group in groups) ...[
-                  DymMenuGroup(children: group),
-                  const SizedBox(height: DymTokenSpace.s3),
-                ],
-                AuthErrorBanner(error: viewModel.authError),
-              ],
-            );
-          },
+      backgroundColor: c.card,
+      body: DymSettingsPage(
+        title: l10n.accountTitle,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            profile,
+            if (banner case final b?) ...[const SizedBox(height: 16), b],
+          ],
+        ),
+        groups: groups,
+        footer: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DymSettingsRow(
+              icon: Icons.logout_rounded,
+              label: l10n.accountSignOut,
+              onTap: viewModel.isBusy ? null : viewModel.signOut,
+            ),
+            DymSettingsRow(
+              icon: Icons.delete_outline_rounded,
+              label: l10n.accountDelete,
+              destructive: true,
+              onTap: viewModel.isBusy
+                  ? null
+                  : () => _confirmDelete(context, viewModel),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DymPageMetrics.gutter,
+              ),
+              child: AuthErrorBanner(error: viewModel.authError),
+            ),
+          ],
         ),
       ),
     );

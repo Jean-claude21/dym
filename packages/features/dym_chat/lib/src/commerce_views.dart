@@ -40,7 +40,7 @@ class CommerceBubble extends StatelessWidget {
       width: 280,
       padding: const EdgeInsets.all(DymTokenSpace.s3),
       decoration: BoxDecoration(
-        color: color ?? (mine ? c.tintVertTendre : c.card),
+        color: color ?? (mine ? c.muted : c.card),
         borderRadius: BorderRadius.circular(DymTokenRadius.card),
         border: Border.all(color: c.hairline),
       ),
@@ -128,7 +128,7 @@ class CommerceBubble extends StatelessWidget {
                     pinStyles: {
                       'here': DymPinStyle(
                         icon: Icons.person_pin_circle_rounded,
-                        background: c.tintVertTendre,
+                        background: c.muted,
                         foreground: c.brandDeep,
                       ),
                     },

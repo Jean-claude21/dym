@@ -181,9 +181,9 @@ class _Avatar extends StatelessWidget {
     final glyph = icon;
     return CircleAvatar(
       radius: radius,
-      backgroundColor: c.tintVertTendre,
+      backgroundColor: c.muted,
       child: glyph != null
-          ? Icon(glyph, color: c.brandDeep, size: radius)
+          ? Icon(glyph, color: c.textPrimary, size: radius)
           : Text(
               name.isEmpty ? '?' : name.characters.first.toUpperCase(),
               style: context.dym.text.title.copyWith(
@@ -206,11 +206,15 @@ class ConversationsView extends StackedView<ConversationsViewModel> {
     this.onBack,
     this.clock = DateTime.now,
     this.refreshEvery = const Duration(seconds: 60),
+    this.embedded = false,
   });
 
   final ChatService service;
   final ValueChanged<String> onOpen;
   final VoidCallback? onBack;
+
+  /// Dans la boîte de réception : ni retour ni titre, l'onglet les porte.
+  final bool embedded;
   final DateTime Function() clock;
   final Duration? refreshEvery;
 
@@ -233,6 +237,16 @@ class ConversationsView extends StackedView<ConversationsViewModel> {
     final vm = viewModel;
     final now = clock();
     final back = onBack;
+    final newGroup = IconButton(
+      tooltip: l10n.chatNewGroup,
+      onPressed: () async {
+        final title = await askGroupName(context);
+        if (title == null) return;
+        final id = await vm.createFamilyGroup(title);
+        if (id != null) onOpen(id);
+      },
+      icon: Icon(Icons.group_add_outlined, color: c.textPrimary),
+    );
     final header = Row(
       children: [
         if (back != null)
@@ -241,19 +255,13 @@ class ConversationsView extends StackedView<ConversationsViewModel> {
             onPressed: back,
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-        Expanded(child: Text(l10n.chatMessagesTitle, style: t.display)),
-        if (vm.ready && vm.canCreateGroups)
-          IconButton(
-            tooltip: l10n.chatNewGroup,
-            onPressed: () async {
-              final title = await askGroupName(context);
-              if (title == null) return;
-              final id = await vm.createFamilyGroup(title);
-              if (id != null) onOpen(id);
-            },
-            icon: Icon(Icons.group_add_rounded, color: c.brandDeep),
-          ),
-        if (vm.ready && vm.unread > 0)
+        Expanded(
+          child: embedded
+              ? const SizedBox()
+              : Text(l10n.chatMessagesTitle, style: t.display),
+        ),
+        if (vm.ready && vm.canCreateGroups) newGroup,
+        if (vm.ready && vm.unread > 0 && !embedded)
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: DymTokenSpace.s2,
@@ -274,20 +282,25 @@ class ConversationsView extends StackedView<ConversationsViewModel> {
       ],
     );
     final shown = vm.shown;
+    // Intégrée : « nouveau groupe » rejoint la ligne des filtres.
+    final showHeader = !embedded;
     return SafeArea(
+      top: !embedded,
+      bottom: !embedded,
       child: Column(
         children: [
-          DymContentWidth.form(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                DymLayout.gutter(context),
-                DymTokenSpace.s3,
-                DymLayout.gutter(context),
-                DymTokenSpace.s2,
+          if (showHeader)
+            DymContentWidth.form(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  DymLayout.gutter(context),
+                  DymTokenSpace.s3,
+                  DymLayout.gutter(context),
+                  DymTokenSpace.s2,
+                ),
+                child: header,
               ),
-              child: header,
             ),
-          ),
           if (vm.ready && vm.offline) const _OfflineNote(),
           Expanded(
             child: !vm.ready
@@ -319,7 +332,23 @@ class ConversationsView extends StackedView<ConversationsViewModel> {
                               ),
                             ),
                           ),
-                        if (vm.conversations.isNotEmpty)
+                        if (embedded)
+                          DymContentWidth.form(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: vm.conversations.isEmpty
+                                        ? const SizedBox()
+                                        : _FilterChips(vm: vm),
+                                  ),
+                                  if (vm.canCreateGroups) newGroup,
+                                ],
+                              ),
+                            ),
+                          )
+                        else if (vm.conversations.isNotEmpty)
                           DymContentWidth.form(child: _FilterChips(vm: vm)),
                         if (vm.conversations.isEmpty)
                           DymStateView(
@@ -384,10 +413,8 @@ class _FilterChips extends StatelessWidget {
               label: Text(label),
               selected: vm.filter == filter,
               showCheckmark: false,
-              selectedColor: c.tintVertTendre,
-              labelStyle: context.dym.text.label.copyWith(
-                fontWeight: FontWeight.w600,
-                color: vm.filter == filter ? c.brandDeep : c.textPrimary,
+              side: BorderSide(
+                color: vm.filter == filter ? c.textPrimary : c.lineStrong,
               ),
               onSelected: (_) => vm.setFilter(filter),
             ),
@@ -424,19 +451,16 @@ class _ConversationTile extends StatelessWidget {
     final at = conversation.lastMessageAt;
     final unread = conversation.unread > 0;
     final icon = _previewIcon(last?.kind);
+    // Design « Raffiné » : ligne simple, sans cadre.
     return Padding(
-      padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
+      padding: EdgeInsets.zero,
       child: Material(
-        color: c.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DymTokenRadius.card),
-          side: BorderSide(color: c.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
+        color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          borderRadius: BorderRadius.circular(DymTokenRadius.card),
           child: Padding(
-            padding: const EdgeInsets.all(DymTokenSpace.s3),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(
               children: [
                 _Avatar(
@@ -457,9 +481,11 @@ class _ConversationTile extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.title.copyWith(
-                          fontSize: 18,
-                          fontWeight: unread ? FontWeight.w700 : null,
+                        style: t.body.copyWith(
+                          fontSize: 16,
+                          fontWeight: unread
+                              ? FontWeight.w700
+                              : FontWeight.w600,
                         ),
                       ),
                       if (pinned)
@@ -1007,7 +1033,7 @@ class _OrderBanner extends StatelessWidget {
     final l10n = DymLocalizations.of(context);
     final amount = total;
     return Material(
-      color: c.tintVertTendre,
+      color: c.muted,
       child: InkWell(
         onTap: onOpen,
         child: ConstrainedBox(
@@ -1091,7 +1117,7 @@ class _EmptyThread extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 32,
-              backgroundColor: c.tintVertTendre,
+              backgroundColor: c.muted,
               child: Icon(
                 Icons.chat_bubble_outline_rounded,
                 size: 30,
@@ -1155,7 +1181,7 @@ class _DaySeparator extends StatelessWidget {
 /// Coins d'une bulle : le coin du côté de l'auteur est pincé en tête de
 /// groupe.
 BorderRadius _bubbleRadius({required bool mine, required bool continued}) {
-  const r = Radius.circular(18);
+  const r = Radius.circular(14);
   const pinched = Radius.circular(6);
   return BorderRadius.only(
     topLeft: !mine && !continued ? pinched : r,
@@ -1454,10 +1480,10 @@ class _TextBubble extends StatelessWidget {
           DymTokenSpace.s2,
           6,
         ),
+        // Design « Raffiné » : la bulle reçue sur gris doux, sans contour.
         decoration: BoxDecoration(
-          color: mine ? c.brand : c.card,
+          color: mine ? c.brand : c.muted,
           borderRadius: _bubbleRadius(mine: mine, continued: continued),
-          border: mine ? null : Border.all(color: c.hairline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -1636,7 +1662,7 @@ class _Photo extends StatelessWidget {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     Widget frame(Widget icon) => ColoredBox(
-      color: c.tintVertTendre,
+      color: c.muted,
       child: Center(child: icon),
     );
     final placeholder = frame(
@@ -1697,7 +1723,7 @@ class _Photo extends StatelessWidget {
 
 /// Vignette produit sans photo : la feuille sur menthe, comme partout.
 Widget _leaf(DymColors c) => ColoredBox(
-  color: c.tintVertTendre,
+  color: c.muted,
   child: Icon(Icons.eco_outlined, color: c.brandDeep, size: 40),
 );
 
@@ -1849,7 +1875,7 @@ class _AudioBubble extends StatelessWidget {
       width: 270,
       padding: const EdgeInsets.fromLTRB(4, 4, DymTokenSpace.s2, 6),
       decoration: BoxDecoration(
-        color: mine ? c.tintVertTendre : c.card,
+        color: mine ? c.muted : c.card,
         borderRadius: BorderRadius.circular(DymTokenRadius.card),
         border: mine ? null : Border.all(color: c.hairline),
       ),
@@ -1975,7 +2001,7 @@ class _QuickReplies extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(
-          horizontal: DymTokenSpace.s2,
+          horizontal: DymPageMetrics.gutter,
           vertical: 4,
         ),
         children: [
@@ -1989,9 +2015,9 @@ class _QuickReplies extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: DymTokenSpace.s3,
                   ),
-                  foregroundColor: c.brandDeep,
+                  foregroundColor: c.textPrimary,
                   backgroundColor: c.card,
-                  side: BorderSide(color: c.hairline),
+                  side: BorderSide(color: c.lineStrong),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(DymTokenRadius.chip),
                   ),
@@ -2142,7 +2168,7 @@ class _ShareRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: DymTokenSpace.s1),
       child: Material(
-        color: picked ? c.tintVertTendre : Colors.transparent,
+        color: picked ? c.muted : Colors.transparent,
         borderRadius: BorderRadius.circular(DymTokenRadius.tile),
         child: InkWell(
           borderRadius: BorderRadius.circular(DymTokenRadius.tile),
