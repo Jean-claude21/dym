@@ -62,6 +62,11 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .dec li::before{content:counter(d);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:6px;background:var(--green);color:var(--onGreen);display:grid;place-items:center;font-weight:700;font-size:15px}
 .dec .opt{color:var(--mute);font-size:14px;margin-top:4px}
 .box{background:var(--soft);border-radius:8px;padding:14px 16px;margin-top:16px;font-size:15px;max-width:860px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:24px 0;border-top:1px solid var(--line);align-items:start}
+.pair figure{margin:0}.pair img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;display:block}
+.pair figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.qa{font-size:14.5px}.qa dt{font-weight:700;margin-top:10px}.qa dt:first-child{margin-top:0}.qa dd{margin:2px 0 0}
+@media(max-width:800px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pair .qa{grid-column:1/3}}
 @media(max-width:700px){
  .tree{margin-left:8px;padding-left:12px}.tab{padding-left:12px}.tab::before{left:-12px;width:22px}
  .row{grid-template-columns:minmax(0,1fr) auto}.row .arrow{display:none}.row .to{grid-column:1/2}.row .act{grid-row:1;grid-column:2}.row .why{grid-column:1/3}
@@ -74,7 +79,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -87,8 +92,67 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 <hr>
 <main id="maps"></main>
 <hr>
+<section class="band" id="lot0">
+ <h2>Lot 0 · les six modèles, avant / après</h2>
+ <p class="mute">À gauche, la capture de l’app actuelle ; au milieu, la même page refaite sur son modèle (galerie, données de démonstration). Pour chaque page, les quatre questions.</p>
+ <div class="pair">
+  <figure><img src="lot0/accueil-avant.webp" alt="Vitrine · Accueil, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/accueil-apres.webp" alt="Vitrine · Accueil, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Vitrine · Accueil · 6 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa, le matin, qui veut savoir où en est sa commande ou refaire ses courses.</dd>
+   <dt>Vu en premier</dt><dd>Sa commande en cours, puis la recherche.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les rayons (dans Marché), le titre-question, les trois raccourcis qui faisaient la même chose.</dd>
+   <dt>Action principale</dt><dd>Aucune action unique : la page oriente. Le mini-panier flotte en bas.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/rayon-avant.webp" alt="Liste · Rayon, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/rayon-apres.webp" alt="Liste · Rayon, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Liste · Rayon · 7 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Une cliente qui sait ce qu’elle veut et compare.</dd>
+   <dt>Vu en premier</dt><dd>La photo, le prix, et chez qui.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les tuiles de grille : une ligne par produit, avec sa boutique.</dd>
+   <dt>Action principale</dt><dd>« + » à droite, aligné sur le prix, sur chaque ligne.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/boutique-avant.webp" alt="Fiche · Boutique, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/boutique-apres.webp" alt="Fiche · Boutique, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Fiche · Boutique · 7 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Une cliente qui veut savoir à qui elle achète.</dd>
+   <dt>Vu en premier</dt><dd>La vendeuse : son visage, son étal, sa note.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les trois pictogrammes (délai, livraison, retrait) : les faits tiennent sur une ligne, avec la note.</dd>
+   <dt>Action principale</dt><dd>Ajouter les produits ; « Suivre » reste secondaire.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/panier-avant.webp" alt="Tunnel · Panier, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/panier-apres.webp" alt="Tunnel · Panier, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Tunnel · Panier · 7,5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa prête à payer.</dd>
+   <dt>Vu en premier</dt><dd>Ce qu’elle achète, chez qui, et le total.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>L’écran Livraison à part : livraison, quand et paiement se changent ici.</dd>
+   <dt>Action principale</dt><dd>« Commander · 4 200 F CFA », toujours visible en bas.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/moi-avant.webp" alt="Réglages · Moi, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/moi-apres.webp" alt="Réglages · Moi, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Réglages · Moi · 5 → 8</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Awa qui cherche une commande, son wallet ou un réglage.</dd>
+   <dt>Vu en premier</dt><dd>Son nom, puis ses courses.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Messages et achats groupés (déplacés) ; les groupes sans titre.</dd>
+   <dt>Action principale</dt><dd>Aucune : on choisit une ligne.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot0/video-avant.webp" alt="Plein écran · Vidéo, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
+  <figure><img src="lot0/video-apres.webp" alt="Plein écran · Vidéo, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
+  <dl class="qa"><dt>Plein écran · Vidéo · 7 → 8,5</dt><dd></dd>
+   <dt>Qui arrive ici ?</dt><dd>Kossi qui découvre une recette en vidéo.</dd>
+   <dt>Vu en premier</dt><dd>La vidéo, puis la personne qui la fait.</dd>
+   <dt>Ce qui part ou se replie</dt><dd>Les vignettes de produits en bas, remplacées par un seul bouton.</dd>
+   <dt>Action principale</dt><dd>« Tout pour la recette » à portée du pouce.</dd></dl>
+ </div>
+</section>
+<hr>
 <section class="band" id="decisions">
- <h2>Les décisions à prendre ensemble</h2>
+ <h2>Les décisions (acceptées le 4 décembre)</h2>
  <p class="mute">Une fois tranchées, elles deviennent la spec de refonte UX. Ensuite seulement : nouvelles fonctionnalités et bugs.</p>
  <ol class="dec" id="decs"></ol>
 </section>
