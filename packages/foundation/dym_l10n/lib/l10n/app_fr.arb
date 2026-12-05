@@ -10235,5 +10235,20 @@
   "copilotTotalProducts": "Total des produits",
   "savedRecipesEmpty": "Garde une recette depuis une vidéo : elle t'attend ici.",
   "accountListsCount": "{count, plural, =1{1 liste} other{{count} listes}}",
-  "@accountListsCount": {"placeholders": {"count": {"type": "int"}}}
+  "@accountListsCount": {"placeholders": {"count": {"type": "int"}}},
+  "copilotHintText": "Écris ce que tu veux cuisiner…",
+  "copilotExamplesTitle": "Essaie par exemple",
+  "copilotExample1": "Une sauce gombo pour 4 personnes",
+  "copilotExample2": "Le petit-déjeuner de la semaine pour 2",
+  "copilotExample3": "Un poulet braisé ce soir",
+  "copilotLineLess": "Un de moins : {name}",
+  "@copilotLineLess": {"placeholders": {"name": {"type": "String"}}},
+  "copilotLineMore": "Un de plus : {name}",
+  "@copilotLineMore": {"placeholders": {"name": {"type": "String"}}},
+  "feedSaveShort": "Garder",
+  "feedCookedShort": "Je l'ai fait",
+  "feedCommentShort": "Commenter",
+  "feedFilter": "Choisir les vidéos",
+  "feedOfflineTitle": "Pas de connexion",
+  "feedOfflineMessage": "Les vidéos ont besoin d'internet. Reconnecte-toi, puis réessaie."
 }

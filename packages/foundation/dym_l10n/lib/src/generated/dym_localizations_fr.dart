@@ -8982,4 +8982,48 @@ class DymLocalizationsFr extends DymLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get copilotHintText => 'Écris ce que tu veux cuisiner…';
+
+  @override
+  String get copilotExamplesTitle => 'Essaie par exemple';
+
+  @override
+  String get copilotExample1 => 'Une sauce gombo pour 4 personnes';
+
+  @override
+  String get copilotExample2 => 'Le petit-déjeuner de la semaine pour 2';
+
+  @override
+  String get copilotExample3 => 'Un poulet braisé ce soir';
+
+  @override
+  String copilotLineLess(String name) {
+    return 'Un de moins : $name';
+  }
+
+  @override
+  String copilotLineMore(String name) {
+    return 'Un de plus : $name';
+  }
+
+  @override
+  String get feedSaveShort => 'Garder';
+
+  @override
+  String get feedCookedShort => 'Je l\'ai fait';
+
+  @override
+  String get feedCommentShort => 'Commenter';
+
+  @override
+  String get feedFilter => 'Choisir les vidéos';
+
+  @override
+  String get feedOfflineTitle => 'Pas de connexion';
+
+  @override
+  String get feedOfflineMessage =>
+      'Les vidéos ont besoin d\'internet. Reconnecte-toi, puis réessaie.';
 }

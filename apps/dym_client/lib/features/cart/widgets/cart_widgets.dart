@@ -7,6 +7,7 @@ import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -141,17 +142,30 @@ class MiniCart extends StatelessWidget {
 
 /// Écran avec le mini-panier posé en bas du contenu.
 class WithMiniCart extends StatelessWidget {
-  const new({required this.child, super.key});
+  const new({required this.child, super.key, this.hidden});
 
   final Widget child;
 
+  /// `true` : mini-panier caché (une autre action verte est à l'écran).
+  final ValueListenable<bool>? hidden;
+
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Positioned.fill(child: child),
-      const Positioned(left: 16, right: 16, bottom: 12, child: MiniCart()),
-    ],
-  );
+  Widget build(BuildContext context) {
+    const cart = Positioned(left: 16, right: 16, bottom: 12, child: MiniCart());
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        if (hidden case final hidden?)
+          ValueListenableBuilder<bool>(
+            valueListenable: hidden,
+            builder: (context, value, _) =>
+                value ? const SizedBox.shrink() : cart,
+          )
+        else
+          cart,
+      ],
+    );
+  }
 }
 
 /// En-tête des écrans du panier : retour, titre, sous-titre.

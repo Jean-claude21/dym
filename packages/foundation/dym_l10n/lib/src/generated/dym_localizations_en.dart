@@ -8923,4 +8923,48 @@ class DymLocalizationsEn extends DymLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get copilotHintText => 'Type what you want to cook…';
+
+  @override
+  String get copilotExamplesTitle => 'Try for example';
+
+  @override
+  String get copilotExample1 => 'Okra sauce for 4 people';
+
+  @override
+  String get copilotExample2 => 'This week\'s breakfasts for 2';
+
+  @override
+  String get copilotExample3 => 'Grilled chicken tonight';
+
+  @override
+  String copilotLineLess(String name) {
+    return 'One less: $name';
+  }
+
+  @override
+  String copilotLineMore(String name) {
+    return 'One more: $name';
+  }
+
+  @override
+  String get feedSaveShort => 'Save';
+
+  @override
+  String get feedCookedShort => 'I made it';
+
+  @override
+  String get feedCommentShort => 'Comment';
+
+  @override
+  String get feedFilter => 'Choose videos';
+
+  @override
+  String get feedOfflineTitle => 'No connection';
+
+  @override
+  String get feedOfflineMessage =>
+      'Videos need the internet. Reconnect, then try again.';
 }

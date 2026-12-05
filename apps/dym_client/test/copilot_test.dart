@@ -102,6 +102,26 @@ void main() {
       expect(service.added, ['v2', 'v3']);
     });
 
+    test('personnes et quantité, rechiffrées', () async {
+      final vm = CopilotViewModel(
+        service: MemoryCopilotService(
+          discovery: memoryDiscovery(),
+          proposal: _proposal.withServings(4, base: 4),
+        ),
+      );
+      await vm.ask('Une sauce gombo pour 4');
+      await vm.setServings(8);
+      final doubled = vm.proposal!;
+      expect(doubled.servings, 8);
+      expect([for (final l in doubled.lines) l.quantity], [4, 2, 2]);
+      expect(doubled.totalMinor, 4 * 300 + 2 * 500 + 2 * 1200);
+      await vm.setServings(2);
+      expect([for (final l in vm.proposal!.lines) l.quantity], [1, 1, 1]);
+      await vm.setQuantity(vm.proposal!.lines.last, 3);
+      expect(vm.proposal!.lines.last.quantity, 3);
+      expect(vm.proposal!.servings, 2);
+    });
+
     test('IA indisponible : échec, aucune proposition inventée', () async {
       final vm = CopilotViewModel(
         service: MemoryCopilotService(
@@ -222,7 +242,7 @@ void main() {
         onAdded: () {},
       ),
     );
-    expect(find.text(l10n.copilotExample), findsOneWidget);
+    expect(find.text(l10n.copilotExample1), findsOneWidget);
     expect(find.byTooltip(l10n.voiceSearchAction), findsNothing);
     await tester.enterText(find.byType(TextField), 'Une sauce gombo');
     await tester.tap(find.byTooltip(l10n.copilotSend));

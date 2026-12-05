@@ -33,9 +33,15 @@ export interface CopilotStore {
   listed(userId: string, count: number, latencyMs: number): Promise<void>;
 }
 
+/** Besoins d'une intention et nombre de personnes dit ou évident (`null` sinon). */
+export interface CopilotPlan {
+  needs: CopilotNeed[];
+  servings?: number | null;
+}
+
 /** Découpe une intention en besoins ([max] au plus, 7 par défaut) ; jamais de prix. */
 export interface IntentPlanner {
-  plan(input: { model: AiModelConfig; text: string; max?: number }): Promise<CopilotNeed[]>;
+  plan(input: { model: AiModelConfig; text: string; max?: number }): Promise<CopilotPlan>;
 }
 
 /** Plafond d'une liste de courses proposée par l'IA (spec 029). */
@@ -73,8 +79,11 @@ export function registerCopilotRoutes(
     if (!deps.planner) throw httpErrors.unavailable("copilote non configuré");
     const started = performance.now();
     let needs: CopilotNeed[];
+    let servings: number | null;
     try {
-      needs = cleanNeeds(await deps.planner.plan({ model, text: body.text }));
+      const plan = await deps.planner.plan({ model, text: body.text });
+      needs = cleanNeeds(plan.needs);
+      servings = cleanServings(plan.servings);
     } catch (error) {
       console.error("[copilot] intention en échec", error);
       await deps.store.failed(userId, performance.now() - started);
@@ -82,7 +91,8 @@ export function registerCopilotRoutes(
     }
     const proposal = await deps.store.pick(zoneId, needs);
     await deps.store.proposed(userId, proposal, performance.now() - started, body.text);
-    return c.json(proposal);
+    // Quantités pensées pour `servings` personnes : l'app les ajuste, la base rechiffre.
+    return c.json(servings === null ? proposal : { ...proposal, servings, base_servings: servings });
   });
 
   // Assistant de courses (spec 029) : description → articles d'une liste, que la personne corrige
@@ -97,7 +107,7 @@ export function registerCopilotRoutes(
     let items: CopilotNeed[];
     try {
       items = cleanNeeds(
-        await deps.planner.plan({ model, text: body.text, max: AGENT_LIST_MAX }),
+        (await deps.planner.plan({ model, text: body.text, max: AGENT_LIST_MAX })).needs,
         AGENT_LIST_MAX,
       );
     } catch (error) {
@@ -120,6 +130,13 @@ export function cleanNeeds(needs: CopilotNeed[], max = 7): CopilotNeed[] {
     }))
     .filter((n) => n.label.length > 0 && n.query.length >= 2)
     .slice(0, max);
+}
+
+/** Nombre de personnes entre 1 et 20, sinon `null`. */
+export function cleanServings(servings: number | null | undefined): number | null {
+  if (typeof servings !== "number" || !Number.isFinite(servings)) return null;
+  const n = Math.round(servings);
+  return n >= 1 && n <= 20 ? n : null;
 }
 
 // ------------------------------------------------------------------ base
@@ -175,7 +192,8 @@ const instructions = (max: number) => [
   `- 1 à ${max} produits, les plus importants d'abord ;`,
   "- label : le nom affiché, en français (« Gombo frais ») ;",
   "- query : 1 à 3 mots-clés de recherche, au singulier, sans quantité (« gombo ») ;",
-  "- quantity : nombre d'unités de vente (tas, bouteille, pièce), entre 1 et 10, d'après le nombre de personnes.",
+  "- quantity : nombre d'unités de vente (tas, bouteille, pièce), entre 1 et 10, d'après le nombre de personnes ;",
+  "- servings : le nombre de personnes pour lequel les quantités sont pensées, s'il est dit ou évident (un repas), sinon null.",
   "N'invente aucun prix ni aucune boutique. Si l'intention n'est pas une course, renvoie une liste vide.",
 ].join("\n");
 
@@ -201,6 +219,7 @@ export function aiIntentPlanner(
                 }),
               )
               .max(max),
+            servings: z.number().int().min(1).max(20).nullable(),
           }),
         }),
         instructions: instructions(max),
@@ -208,7 +227,7 @@ export function aiIntentPlanner(
         maxRetries: 1,
         prompt: text,
       });
-      return output.needs;
+      return { needs: output.needs, servings: output.servings };
     },
   };
 }

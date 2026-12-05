@@ -14778,6 +14778,84 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 liste} other{{count} listes}}'**
   String accountListsCount(int count);
+
+  /// No description provided for @copilotHintText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris ce que tu veux cuisiner…'**
+  String get copilotHintText;
+
+  /// No description provided for @copilotExamplesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essaie par exemple'**
+  String get copilotExamplesTitle;
+
+  /// No description provided for @copilotExample1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une sauce gombo pour 4 personnes'**
+  String get copilotExample1;
+
+  /// No description provided for @copilotExample2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le petit-déjeuner de la semaine pour 2'**
+  String get copilotExample2;
+
+  /// No description provided for @copilotExample3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un poulet braisé ce soir'**
+  String get copilotExample3;
+
+  /// No description provided for @copilotLineLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un de moins : {name}'**
+  String copilotLineLess(String name);
+
+  /// No description provided for @copilotLineMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un de plus : {name}'**
+  String copilotLineMore(String name);
+
+  /// No description provided for @feedSaveShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get feedSaveShort;
+
+  /// No description provided for @feedCookedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'ai fait'**
+  String get feedCookedShort;
+
+  /// No description provided for @feedCommentShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commenter'**
+  String get feedCommentShort;
+
+  /// No description provided for @feedFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les vidéos'**
+  String get feedFilter;
+
+  /// No description provided for @feedOfflineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion'**
+  String get feedOfflineTitle;
+
+  /// No description provided for @feedOfflineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les vidéos ont besoin d\'internet. Reconnecte-toi, puis réessaie.'**
+  String get feedOfflineMessage;
 }
 
 class _DymLocalizationsDelegate

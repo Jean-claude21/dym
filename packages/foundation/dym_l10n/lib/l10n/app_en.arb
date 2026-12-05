@@ -2567,5 +2567,18 @@
   "copilotSummary": "{products, plural, =1{1 product} other{{products} products}} · {stores, plural, =1{1 store} other{{stores} stores}}",
   "copilotTotalProducts": "Products total",
   "savedRecipesEmpty": "Save a recipe from a video: it will wait for you here.",
-  "accountListsCount": "{count, plural, =1{1 list} other{{count} lists}}"
+  "accountListsCount": "{count, plural, =1{1 list} other{{count} lists}}",
+  "copilotHintText": "Type what you want to cook…",
+  "copilotExamplesTitle": "Try for example",
+  "copilotExample1": "Okra sauce for 4 people",
+  "copilotExample2": "This week's breakfasts for 2",
+  "copilotExample3": "Grilled chicken tonight",
+  "copilotLineLess": "One less: {name}",
+  "copilotLineMore": "One more: {name}",
+  "feedSaveShort": "Save",
+  "feedCookedShort": "I made it",
+  "feedCommentShort": "Comment",
+  "feedFilter": "Choose videos",
+  "feedOfflineTitle": "No connection",
+  "feedOfflineMessage": "Videos need the internet. Reconnect, then try again."
 }
