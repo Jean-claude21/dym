@@ -277,7 +277,7 @@ void main() {
       t,
       'suivi_en_route',
       TrackingView(
-        service: _orders(),
+        service: _orders()..handoverCodes['o5'] = '4827',
         orderId: 'o5',
         onBack: _noop,
         onChat: (_) {},
@@ -328,7 +328,43 @@ void main() {
       t,
       'wallet',
       WalletView(
-        service: MemoryWalletService(config: togoConfig(), balanceMinor: 12500),
+        // Recharge cash, achat par QR, avantages DYM+ : un mois ordinaire.
+        service: MemoryWalletService(config: togoConfig(), balanceMinor: 12500)
+          ..pockets.add(
+            const WalletPocket(
+              id: 'k1',
+              name: 'Courses du mois',
+              balanceMinor: 8000,
+              goalMinor: 30000,
+            ),
+          )
+          ..movements.addAll([
+            WalletMovement(
+              id: 'm1',
+              kind: WalletMovementKind.cashTopup,
+              amountMinor: 15000,
+              occurredAt: DateTime(2026, 11, 8, 9, 12),
+            ),
+            WalletMovement(
+              id: 'm2',
+              kind: WalletMovementKind.qrPayment,
+              amountMinor: -3500,
+              occurredAt: DateTime(2026, 11, 9, 10, 40),
+              counterpart: "Étal d'Akossiwa",
+            ),
+            WalletMovement(
+              id: 'm3',
+              kind: WalletMovementKind.memberBenefit,
+              amountMinor: 700,
+              occurredAt: DateTime(2026, 11, 9, 13, 5),
+            ),
+            WalletMovement(
+              id: 'm4',
+              kind: WalletMovementKind.cashback,
+              amountMinor: 300,
+              occurredAt: DateTime(2026, 11, 10, 8, 30),
+            ),
+          ]),
         onBack: _noop,
       ),
     );

@@ -27,6 +27,13 @@ class _Membership implements MembershipService {
           priceMinor: 1500,
           periodDays: 30,
           benefits: const {'delivery_refund': true, 'cashback_bonus_bps': 200},
+          estimate: const MembershipEstimate(
+            days: 30,
+            orderCount: 6,
+            deliveryCount: 4,
+            deliveryFeesMinor: 2800,
+            valueMinor: 3640,
+          ),
         ),
       ],
       walletBalanceMinor: 12500,

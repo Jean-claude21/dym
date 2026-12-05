@@ -34,6 +34,13 @@ MembershipPlan _plan({DateTime? until}) => MembershipPlan(
   periodDays: 30,
   benefits: const {'delivery_refund': true, 'cashback_bonus_bps': 200},
   activeUntil: until,
+  estimate: const MembershipEstimate(
+    days: 30,
+    orderCount: 3,
+    deliveryCount: 2,
+    deliveryFeesMinor: 1400,
+    valueMinor: 1800,
+  ),
 );
 
 class _Membership implements MembershipService {
@@ -101,6 +108,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('remboursés'), findsOneWidget);
       expect(find.textContaining('cashback'), findsOneWidget);
+      // Calcul serveur sur les 30 derniers jours, puis la règle de fin.
+      expect(find.textContaining('3 commandes livrées'), findsOneWidget);
+      expect(find.textContaining('2 livraisons'), findsOneWidget);
+      expect(find.textContaining('tu aurais récupéré'), findsOneWidget);
+      expect(find.textContaining('Pas de renouvellement'), findsOneWidget);
       await tester.tap(find.text('Prendre la formule'));
       await tester.pumpAndSettle();
       expect(find.text('Prolonger'), findsOneWidget);

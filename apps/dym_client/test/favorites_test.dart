@@ -160,7 +160,7 @@ void main() {
       await tester.tap(find.text('Enregistrer'));
       await tester.pumpAndSettle();
       expect(service.stored.single.name, 'Déjeuner');
-      expect(find.textContaining('Panier enregistré'), findsOneWidget);
+      expect(find.textContaining('Panier gardé'), findsOneWidget);
     });
 
     test('refus du serveur traduits', () {

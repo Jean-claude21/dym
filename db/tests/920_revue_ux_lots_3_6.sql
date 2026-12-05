@@ -1,7 +1,7 @@
 -- Revue UX des lots 3 à 6 (0104) : heure estimée dès l'envoi, portrait de la vendeuse sur les
 -- commandes, étiquettes d'un avis négatif, photos d'un litige, estimation DYM+.
 
-select plan(21);
+select plan(22);
 
 create temporary table _t as
 select tests.create_user('awa@example.com') as awa,
@@ -111,5 +111,13 @@ where id = (select order1 from _t);
 select tests.login_as((select awa from _t));
 select is((public.membership_offer('client') -> 'plans' -> 0 -> 'estimate' ->> 'value_minor')::bigint, 900::bigint,
   'DYM+ : frais de livraison et cashback');
+
+-- Achat groupé : le quartier de la vendeuse.
+select tests.logout();
+select tests.login_as((select kodjo from _t));
+create temporary table _g as select (public.create_group_offer((select igname from _t), 8000, 5) ->> 'id')::uuid as id;
+select tests.logout();
+select is(app.group_offer_json((select id from _g), (select awa from _t)) ->> 'store_zone_name',
+  (select name from public.zones where slug = 'be'), 'achat groupé : quartier de la vendeuse');
 
 select * from finish();

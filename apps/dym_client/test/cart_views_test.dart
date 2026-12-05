@@ -262,4 +262,26 @@ void main() {
     expect(find.text('Voir le panier'), findsOneWidget);
     expect(find.textContaining('2 articles · 1 boutique'), findsOneWidget);
   });
+
+  testWidgets("mini-panier caché : l'écran garde toute sa taille", (
+    tester,
+  ) async {
+    final hidden = ValueNotifier(false);
+    addTearDown(hidden.dispose);
+    await _pump(
+      tester,
+      Scaffold(
+        body: WithMiniCart(
+          hidden: hidden,
+          child: const SizedBox.expand(key: Key('page')),
+        ),
+      ),
+      scope: memoryCart(),
+    );
+    final full = tester.getSize(find.byKey(const Key('page')));
+    hidden.value = true;
+    await tester.pumpAndSettle();
+    expect(find.text('Voir le panier'), findsNothing);
+    expect(tester.getSize(find.byKey(const Key('page'))), full);
+  });
 }

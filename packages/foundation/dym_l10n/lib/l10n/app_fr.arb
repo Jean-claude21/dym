@@ -5550,7 +5550,7 @@
   "@favoritesEmpty": {
     "description": "Favoris vides"
   },
-  "basketsTitle": "Mes paniers",
+  "basketsTitle": "Paniers gardés",
   "@basketsTitle": {
     "description": "Titre des paniers enregistrés"
   },
@@ -5574,7 +5574,7 @@
   "@basketNameHint": {
     "description": "Exemple de nom"
   },
-  "basketSaved": "Panier enregistré : retrouve-le dans « Mes paniers ».",
+  "basketSaved": "Panier gardé : retrouve-le dans « Mes courses ».",
   "@basketSaved": {
     "description": "Après enregistrement"
   },
@@ -7150,7 +7150,7 @@
       }
     }
   },
-  "groupBuyProgress": "{committed} sur {min} · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}",
+  "groupBuyProgress": "{committed} / {min} réservés · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}",
   "@groupBuyProgress": {
     "placeholders": {
       "committed": {
@@ -10266,5 +10266,28 @@
   "orderEtaEstimate": "Heure estimée, confirmée quand la boutique accepte.",
   "paymentNotYetTitle": "Pas encore reçu ?",
   "paymentNotYetBody": "Si tu as validé sur ton téléphone, vérifie maintenant. Sinon, réessaie ou paie à la livraison.",
-  "paymentCheckNow": "Vérifier maintenant"
+  "paymentCheckNow": "Vérifier maintenant",
+  "shoppingListsSection": "Mes listes",
+  "shoppingListsExplain": "Une liste dit ce qu'il te faut : l'assistant cherche les produits chez les vendeuses de ton quartier.",
+  "basketsExplain": "Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.",
+  "shoppingCreateSection": "Créer une liste",
+  "shoppingQuantityHint": "Le nombre compte en unités de vente (tas, bouteille, pièce). L'assistant choisit le produit : tu vérifies avant d'ajouter.",
+  "groupBuyUntilAt": "Ouvert jusqu'au {date} à {time}",
+  "@groupBuyUntilAt": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "groupBuyNothingNow": "Rien à payer maintenant. Groupe complet : tu mets ta part au panier au prix de groupe. Sinon, rien ne se passe.",
+  "membershipNoRenewal": "Pas de renouvellement automatique : à la fin, la formule s'arrête. Tu peux la prolonger quand tu veux, les jours s'ajoutent.",
+  "membershipEstimateNone": "{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : aucune commande livrée.",
+  "@membershipEstimateNone": {"placeholders": {"days": {"type": "int"}}},
+  "membershipEstimateOrders": "{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : {orders, plural, =1{1 commande livrée} other{{orders} commandes livrées}}, dont {deliveries, plural, =0{aucune livraison} =1{1 livraison} other{{deliveries} livraisons}} ({fees} de frais).",
+  "@membershipEstimateOrders": {"placeholders": {"days": {"type": "int"}, "orders": {"type": "int"}, "deliveries": {"type": "int"}, "fees": {"type": "String"}}},
+  "membershipEstimateValue": "Avec cette formule, tu aurais récupéré {value}.",
+  "@membershipEstimateValue": {"placeholders": {"value": {"type": "String"}}},
+  "walletTopupFrom": "Essai, sans argent réel",
+  "walletPeopleFrom": "Envoyer, demander",
+  "walletQrPayFrom": "Chez une vendeuse",
+  "walletMoveFrom": "Entre tes poches",
+  "walletCashTopupFrom": "Auprès d'un livreur DYM",
+  "walletWithdrawFrom": "Essai, sans versement réel",
+  "spaceBudgetShort": "{spent} dépensés · reste {left}",
+  "@spaceBudgetShort": {"placeholders": {"spent": {"type": "String"}, "left": {"type": "String"}}}
 }

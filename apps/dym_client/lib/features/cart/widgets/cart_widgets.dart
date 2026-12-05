@@ -158,8 +158,11 @@ class WithMiniCart extends StatelessWidget {
         if (hidden case final hidden?)
           ValueListenableBuilder<bool>(
             valueListenable: hidden,
-            builder: (context, value, _) =>
-                value ? const SizedBox.shrink() : cart,
+            // Caché : un enfant positionné aussi, sinon la pile prend la
+            // taille de cet enfant vide (0 × 0) et cache l'écran.
+            builder: (context, value, _) => value
+                ? const Positioned(left: 0, bottom: 0, child: SizedBox.shrink())
+                : cart,
           )
         else
           cart,

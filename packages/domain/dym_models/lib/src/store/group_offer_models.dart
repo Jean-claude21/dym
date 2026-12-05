@@ -23,6 +23,7 @@ class GroupOffer {
     this.ordered = false,
     this.reached = false,
     this.photoKey,
+    this.storeZoneName,
   });
 
   factory fromJson(Map<String, dynamic> json) => GroupOffer(
@@ -46,6 +47,7 @@ class GroupOffer {
     ordered: json['ordered'] as bool? ?? false,
     reached: json['reached'] as bool? ?? false,
     photoKey: json['photo_key'] as String?,
+    storeZoneName: json['store_zone_name'] as String?,
   );
 
   final String id;
@@ -76,6 +78,9 @@ class GroupOffer {
   /// Minimum atteint : prix de groupe débloqué.
   final bool reached;
   final String? photoKey;
+
+  /// Quartier de la boutique.
+  final String? storeZoneName;
 
   bool get open => status == 'open';
   bool get joined => myQuantity != null;

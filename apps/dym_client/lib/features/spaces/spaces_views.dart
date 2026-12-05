@@ -408,50 +408,23 @@ class SpaceView extends StackedView<SpaceViewModel> {
                   blocking: false,
                 ),
               ),
-            if (space.items.isNotEmpty) ...[
-              const Divider(height: DymTokenSpace.s5),
+            if (space.items.isNotEmpty &&
+                space.canValidate &&
+                space.pocketBalanceMinor > 0)
               DymContentWidth.form(
-                child: Text(
-                  l10n.spaceTotal(vm.money(space.totalMinor) ?? ''),
-                  style: t.title.copyWith(color: c.brandDeep),
-                ),
-              ),
-              const SizedBox(height: DymTokenSpace.s3),
-              if (space.canValidate && space.pocketBalanceMinor > 0)
-                DymContentWidth.form(
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: vm.usePocket,
-                    onChanged: vm.acting
-                        ? null
-                        : (v) => vm.setUsePocket(value: v),
-                    title: Text(l10n.spaceUsePocket, style: t.body),
-                    subtitle: Text(
-                      l10n.spaceUsePocketHint,
-                      style: t.label.copyWith(color: c.textSecondary),
-                    ),
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: vm.usePocket,
+                  onChanged: vm.acting
+                      ? null
+                      : (v) => vm.setUsePocket(value: v),
+                  title: Text(l10n.spaceUsePocket, style: t.body),
+                  subtitle: Text(
+                    l10n.spaceUsePocketHint,
+                    style: t.label.copyWith(color: c.textSecondary),
                   ),
                 ),
-              DymContentWidth.form(
-                child: space.canValidate
-                    ? DymButton(
-                        label: l10n.spaceValidate,
-                        icon: Icons.check_circle_rounded,
-                        loading: vm.acting,
-                        onPressed: vm.acting
-                            ? null
-                            : () async {
-                                if (await vm.validate() && vm.skipped.isEmpty) {
-                                  onValidated();
-                                }
-                              },
-                      )
-                    : Text(
-                        l10n.spaceWaitPayer,
-                        style: t.body.copyWith(color: c.textSecondary),
-                      ),
               ),
-            ],
             const SizedBox(height: DymTokenSpace.s5),
             DymContentWidth.form(
               child: Center(
@@ -479,6 +452,9 @@ class SpaceView extends StackedView<SpaceViewModel> {
           children: [
             CartHeader(title: space?.name ?? l10n.spacesTitle, onBack: onBack),
             Expanded(child: body),
+            // Barre fixe : « ma famille remplit, je valide » reste à portée.
+            if (space != null && space.items.isNotEmpty)
+              _ValidateBar(vm: vm, space: space, onValidated: onValidated),
           ],
         ),
       ),
@@ -520,6 +496,61 @@ class SpaceView extends StackedView<SpaceViewModel> {
   }
 }
 
+class _ValidateBar extends StatelessWidget {
+  const new({required this.vm, required this.space, required this.onValidated});
+
+  final SpaceViewModel vm;
+  final Space space;
+  final VoidCallback onValidated;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.card,
+        border: Border(top: BorderSide(color: c.hairline)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: DymContentWidth.form(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.spaceTotal(vm.money(space.totalMinor) ?? ''),
+                style: t.title.copyWith(fontSize: 17, color: c.brandDeep),
+              ),
+              const SizedBox(height: DymTokenSpace.s2),
+              if (space.canValidate)
+                DymButton(
+                  label: l10n.spaceValidate,
+                  icon: Icons.check_circle_rounded,
+                  loading: vm.acting,
+                  onPressed: vm.acting
+                      ? null
+                      : () async {
+                          if (await vm.validate() && vm.skipped.isEmpty) {
+                            onValidated();
+                          }
+                        },
+                )
+              else
+                Text(
+                  l10n.spaceWaitPayer,
+                  style: t.body.copyWith(color: c.textSecondary),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BudgetCard extends StatelessWidget {
   const new({required this.vm, required this.space});
 
@@ -544,7 +575,19 @@ class _BudgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.spaceBudgetTitle, style: t.title.copyWith(fontSize: 17)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.spaceBudgetTitle,
+                  style: t.title.copyWith(fontSize: 17),
+                ),
+              ),
+              Text(vm.money(budget) ?? '', style: t.label),
+            ],
+          ),
           const SizedBox(height: DymTokenSpace.s2),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -560,9 +603,8 @@ class _BudgetCard extends StatelessWidget {
           ),
           const SizedBox(height: DymTokenSpace.s2),
           Text(
-            l10n.spaceBudgetMeta(
+            l10n.spaceBudgetShort(
               vm.money(space.spentMonthMinor) ?? '',
-              vm.money(budget) ?? '',
               vm.money(space.remainingMinor) ?? '',
             ),
             style: t.label,

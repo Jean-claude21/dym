@@ -171,11 +171,12 @@ class _BalanceCard extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    final actions = <(IconData, String, VoidCallback?)>[
+    final actions = <(IconData, String, String, VoidCallback?)>[
       if (wallet.simulatedTopup)
         (
           Icons.add_rounded,
           l10n.walletTopup,
+          l10n.walletTopupFrom,
           vm.acting
               ? null
               : () => _amountSheet(
@@ -190,6 +191,7 @@ class _BalanceCard extends StatelessWidget {
         (
           Icons.people_alt_rounded,
           l10n.walletPeople,
+          l10n.walletPeopleFrom,
           () async {
             await Navigator.of(context).push<void>(
               MaterialPageRoute(builder: (_) => PeopleWalletView(service: p)),
@@ -201,6 +203,7 @@ class _BalanceCard extends StatelessWidget {
       (
         Icons.qr_code_scanner_rounded,
         l10n.walletQrPay,
+        l10n.walletQrPayFrom,
         () async {
           await Navigator.of(context).push<void>(
             MaterialPageRoute(
@@ -217,6 +220,7 @@ class _BalanceCard extends StatelessWidget {
         (
           Icons.swap_horiz_rounded,
           l10n.walletMove,
+          l10n.walletMoveFrom,
           vm.acting
               ? null
               : () => showModalBottomSheet<void>(
@@ -229,12 +233,14 @@ class _BalanceCard extends StatelessWidget {
       (
         Icons.payments_outlined,
         l10n.walletCashTopupShort,
+        l10n.walletCashTopupFrom,
         () => _cashCodeSheet(context, vm),
       ),
       if (wallet.simulatedWithdrawal)
         (
           Icons.account_balance_outlined,
           l10n.walletWithdraw,
+          l10n.walletWithdrawFrom,
           vm.acting
               ? null
               : () => _amountSheet(
@@ -278,10 +284,15 @@ class _BalanceCard extends StatelessWidget {
               spacing: gap,
               runSpacing: gap,
               children: [
-                for (final (icon, label, onTap) in actions)
+                for (final (icon, label, from, onTap) in actions)
                   SizedBox(
                     width: width,
-                    child: _ActionTile(icon: icon, label: label, onTap: onTap),
+                    child: _ActionTile(
+                      icon: icon,
+                      label: label,
+                      from: from,
+                      onTap: onTap,
+                    ),
                   ),
               ],
             );
@@ -294,10 +305,18 @@ class _BalanceCard extends StatelessWidget {
 
 /// Tuile d'action à filet : icône au-dessus, libellé dessous.
 class _ActionTile extends StatelessWidget {
-  const new({required this.icon, required this.label, required this.onTap});
+  const new({
+    required this.icon,
+    required this.label,
+    required this.from,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
+
+  /// D'où vient (ou où va) l'argent.
+  final String from;
   final VoidCallback? onTap;
 
   @override
@@ -339,6 +358,17 @@ class _ActionTile extends StatelessWidget {
                   style: context.dym.text.label.copyWith(
                     fontWeight: FontWeight.w500,
                     color: enabled ? c.textPrimary : c.textSecondary,
+                  ),
+                ),
+                Text(
+                  from,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.dym.text.label.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: c.textSecondary,
                   ),
                 ),
               ],

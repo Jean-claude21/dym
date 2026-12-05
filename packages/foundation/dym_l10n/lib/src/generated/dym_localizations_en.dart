@@ -4361,7 +4361,7 @@ class DymLocalizationsEn extends DymLocalizations {
       'Tap the heart on a shop or a product to find it here.';
 
   @override
-  String get basketsTitle => 'My baskets';
+  String get basketsTitle => 'Saved baskets';
 
   @override
   String get basketsEmpty =>
@@ -4380,7 +4380,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get basketNameHint => 'E.g. Breakfast';
 
   @override
-  String get basketSaved => 'Basket saved: find it in “My baskets”.';
+  String get basketSaved => 'Basket saved: find it in “My shopping”.';
 
   @override
   String get basketToCart => 'Add back to cart';
@@ -6214,7 +6214,7 @@ class DymLocalizationsEn extends DymLocalizations {
       one: '1 neighbour',
       zero: 'nobody yet',
     );
-    return '$committed of $min · $_temp0';
+    return '$committed / $min reserved · $_temp0';
   }
 
   @override
@@ -9018,4 +9018,103 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get paymentCheckNow => 'Check now';
+
+  @override
+  String get shoppingListsSection => 'My lists';
+
+  @override
+  String get shoppingListsExplain =>
+      'A list says what you need: the assistant finds the products at sellers in your area.';
+
+  @override
+  String get basketsExplain =>
+      'A saved basket brings back the same products, from the same sellers.';
+
+  @override
+  String get shoppingCreateSection => 'Create a list';
+
+  @override
+  String get shoppingQuantityHint =>
+      'The number counts selling units (heap, bottle, piece). The assistant picks the product: you check before adding.';
+
+  @override
+  String groupBuyUntilAt(String date, String time) {
+    return 'Open until $date at $time';
+  }
+
+  @override
+  String get groupBuyNothingNow =>
+      'Nothing to pay now. Once the group is full, you put your share in the cart at the group price. Otherwise, nothing happens.';
+
+  @override
+  String get membershipNoRenewal =>
+      'No automatic renewal: at the end, the plan stops. You can extend it anytime, the days add up.';
+
+  @override
+  String membershipEstimateNone(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Over your last $days days',
+      one: 'Over your last day',
+    );
+    return '$_temp0: no delivered order.';
+  }
+
+  @override
+  String membershipEstimateOrders(
+    int days,
+    int orders,
+    int deliveries,
+    String fees,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Over your last $days days',
+      one: 'Over your last day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      orders,
+      locale: localeName,
+      other: '$orders delivered orders',
+      one: '1 delivered order',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      deliveries,
+      locale: localeName,
+      other: '$deliveries deliveries',
+      one: '1 delivery',
+      zero: 'no delivery',
+    );
+    return '$_temp0: $_temp1, $_temp2 ($fees in fees).';
+  }
+
+  @override
+  String membershipEstimateValue(String value) {
+    return 'With this plan, you would have got back $value.';
+  }
+
+  @override
+  String get walletTopupFrom => 'Trial, no real money';
+
+  @override
+  String get walletPeopleFrom => 'Send, request';
+
+  @override
+  String get walletQrPayFrom => 'At a seller';
+
+  @override
+  String get walletMoveFrom => 'Between your pockets';
+
+  @override
+  String get walletCashTopupFrom => 'With a DYM courier';
+
+  @override
+  String get walletWithdrawFrom => 'Trial, no real payout';
+
+  @override
+  String spaceBudgetShort(String spent, String left) {
+    return '$spent spent · $left left';
+  }
 }

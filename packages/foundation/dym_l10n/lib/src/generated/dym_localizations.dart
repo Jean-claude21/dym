@@ -7426,7 +7426,7 @@ abstract class DymLocalizations {
   /// Titre des paniers enregistrés
   ///
   /// In fr, this message translates to:
-  /// **'Mes paniers'**
+  /// **'Paniers gardés'**
   String get basketsTitle;
 
   /// Paniers vides
@@ -7462,7 +7462,7 @@ abstract class DymLocalizations {
   /// Après enregistrement
   ///
   /// In fr, this message translates to:
-  /// **'Panier enregistré : retrouve-le dans « Mes paniers ».'**
+  /// **'Panier gardé : retrouve-le dans « Mes courses ».'**
   String get basketSaved;
 
   /// Remise au panier
@@ -10354,7 +10354,7 @@ abstract class DymLocalizations {
   /// No description provided for @groupBuyProgress.
   ///
   /// In fr, this message translates to:
-  /// **'{committed} sur {min} · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}'**
+  /// **'{committed} / {min} réservés · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}'**
   String groupBuyProgress(int committed, int min, int members);
 
   /// No description provided for @groupBuyUntil.
@@ -14946,6 +14946,119 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Vérifier maintenant'**
   String get paymentCheckNow;
+
+  /// No description provided for @shoppingListsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes listes'**
+  String get shoppingListsSection;
+
+  /// No description provided for @shoppingListsExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une liste dit ce qu\'il te faut : l\'assistant cherche les produits chez les vendeuses de ton quartier.'**
+  String get shoppingListsExplain;
+
+  /// No description provided for @basketsExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.'**
+  String get basketsExplain;
+
+  /// No description provided for @shoppingCreateSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une liste'**
+  String get shoppingCreateSection;
+
+  /// No description provided for @shoppingQuantityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nombre compte en unités de vente (tas, bouteille, pièce). L\'assistant choisit le produit : tu vérifies avant d\'ajouter.'**
+  String get shoppingQuantityHint;
+
+  /// No description provided for @groupBuyUntilAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert jusqu\'au {date} à {time}'**
+  String groupBuyUntilAt(String date, String time);
+
+  /// No description provided for @groupBuyNothingNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à payer maintenant. Groupe complet : tu mets ta part au panier au prix de groupe. Sinon, rien ne se passe.'**
+  String get groupBuyNothingNow;
+
+  /// No description provided for @membershipNoRenewal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de renouvellement automatique : à la fin, la formule s\'arrête. Tu peux la prolonger quand tu veux, les jours s\'ajoutent.'**
+  String get membershipNoRenewal;
+
+  /// No description provided for @membershipEstimateNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : aucune commande livrée.'**
+  String membershipEstimateNone(int days);
+
+  /// No description provided for @membershipEstimateOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : {orders, plural, =1{1 commande livrée} other{{orders} commandes livrées}}, dont {deliveries, plural, =0{aucune livraison} =1{1 livraison} other{{deliveries} livraisons}} ({fees} de frais).'**
+  String membershipEstimateOrders(
+    int days,
+    int orders,
+    int deliveries,
+    String fees,
+  );
+
+  /// No description provided for @membershipEstimateValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec cette formule, tu aurais récupéré {value}.'**
+  String membershipEstimateValue(String value);
+
+  /// No description provided for @walletTopupFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai, sans argent réel'**
+  String get walletTopupFrom;
+
+  /// No description provided for @walletPeopleFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer, demander'**
+  String get walletPeopleFrom;
+
+  /// No description provided for @walletQrPayFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez une vendeuse'**
+  String get walletQrPayFrom;
+
+  /// No description provided for @walletMoveFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre tes poches'**
+  String get walletMoveFrom;
+
+  /// No description provided for @walletCashTopupFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auprès d\'un livreur DYM'**
+  String get walletCashTopupFrom;
+
+  /// No description provided for @walletWithdrawFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai, sans versement réel'**
+  String get walletWithdrawFrom;
+
+  /// No description provided for @spaceBudgetShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés · reste {left}'**
+  String spaceBudgetShort(String spent, String left);
 }
 
 class _DymLocalizationsDelegate

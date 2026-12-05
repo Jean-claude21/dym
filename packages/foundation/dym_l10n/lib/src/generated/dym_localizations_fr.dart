@@ -4393,7 +4393,7 @@ class DymLocalizationsFr extends DymLocalizations {
       'Touche le cœur d\'une boutique ou d\'un produit pour le retrouver ici.';
 
   @override
-  String get basketsTitle => 'Mes paniers';
+  String get basketsTitle => 'Paniers gardés';
 
   @override
   String get basketsEmpty =>
@@ -4412,8 +4412,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get basketNameHint => 'Ex. Petit-déjeuner';
 
   @override
-  String get basketSaved =>
-      'Panier enregistré : retrouve-le dans « Mes paniers ».';
+  String get basketSaved => 'Panier gardé : retrouve-le dans « Mes courses ».';
 
   @override
   String get basketToCart => 'Remettre au panier';
@@ -6258,7 +6257,7 @@ class DymLocalizationsFr extends DymLocalizations {
       one: '1 voisin',
       zero: 'personne encore',
     );
-    return '$committed sur $min · $_temp0';
+    return '$committed / $min réservés · $_temp0';
   }
 
   @override
@@ -9077,4 +9076,103 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get paymentCheckNow => 'Vérifier maintenant';
+
+  @override
+  String get shoppingListsSection => 'Mes listes';
+
+  @override
+  String get shoppingListsExplain =>
+      'Une liste dit ce qu\'il te faut : l\'assistant cherche les produits chez les vendeuses de ton quartier.';
+
+  @override
+  String get basketsExplain =>
+      'Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.';
+
+  @override
+  String get shoppingCreateSection => 'Créer une liste';
+
+  @override
+  String get shoppingQuantityHint =>
+      'Le nombre compte en unités de vente (tas, bouteille, pièce). L\'assistant choisit le produit : tu vérifies avant d\'ajouter.';
+
+  @override
+  String groupBuyUntilAt(String date, String time) {
+    return 'Ouvert jusqu\'au $date à $time';
+  }
+
+  @override
+  String get groupBuyNothingNow =>
+      'Rien à payer maintenant. Groupe complet : tu mets ta part au panier au prix de groupe. Sinon, rien ne se passe.';
+
+  @override
+  String get membershipNoRenewal =>
+      'Pas de renouvellement automatique : à la fin, la formule s\'arrête. Tu peux la prolonger quand tu veux, les jours s\'ajoutent.';
+
+  @override
+  String membershipEstimateNone(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Sur tes $days derniers jours',
+      one: 'Sur ton dernier jour',
+    );
+    return '$_temp0 : aucune commande livrée.';
+  }
+
+  @override
+  String membershipEstimateOrders(
+    int days,
+    int orders,
+    int deliveries,
+    String fees,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Sur tes $days derniers jours',
+      one: 'Sur ton dernier jour',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      orders,
+      locale: localeName,
+      other: '$orders commandes livrées',
+      one: '1 commande livrée',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      deliveries,
+      locale: localeName,
+      other: '$deliveries livraisons',
+      one: '1 livraison',
+      zero: 'aucune livraison',
+    );
+    return '$_temp0 : $_temp1, dont $_temp2 ($fees de frais).';
+  }
+
+  @override
+  String membershipEstimateValue(String value) {
+    return 'Avec cette formule, tu aurais récupéré $value.';
+  }
+
+  @override
+  String get walletTopupFrom => 'Essai, sans argent réel';
+
+  @override
+  String get walletPeopleFrom => 'Envoyer, demander';
+
+  @override
+  String get walletQrPayFrom => 'Chez une vendeuse';
+
+  @override
+  String get walletMoveFrom => 'Entre tes poches';
+
+  @override
+  String get walletCashTopupFrom => 'Auprès d\'un livreur DYM';
+
+  @override
+  String get walletWithdrawFrom => 'Essai, sans versement réel';
+
+  @override
+  String spaceBudgetShort(String spent, String left) {
+    return '$spent dépensés · reste $left';
+  }
 }

@@ -329,6 +329,34 @@ begin
 end
 $fn$;
 
+-- ------------------------------------------------------------------ 6 · achats groupés
+
+-- Copie (0057) : quartier de la boutique, pour savoir d'où vient l'offre.
+create or replace function app.group_offer_json(p_offer uuid, p_user uuid) returns jsonb
+language sql stable security definer set search_path = ''
+as $$
+  select jsonb_build_object(
+    'id', o.id, 'store_id', o.store_id, 'store_name', s.name, 'store_zone_name', z.name,
+    'product_id', o.product_id, 'product_name', p.name, 'variant_id', o.variant_id,
+    'photo_key', (select f.object_key from public.product_photos f where f.product_id = p.id order by f.sort limit 1),
+    'currency_code', o.currency_code, 'group_price_minor', o.group_price_minor,
+    'price_minor', app.variant_price(o.variant_id), 'min_quantity', o.min_quantity,
+    'member_delivery_fee_minor', o.member_delivery_fee_minor, 'closes_at', o.closes_at,
+    'committed', coalesce((select sum(quantity) from public.group_members where offer_id = o.id), 0),
+    'members', (select count(*) from public.group_members where offer_id = o.id),
+    'my_quantity', (select quantity from public.group_members where offer_id = o.id and user_id = p_user),
+    'ordered', exists (select 1 from public.group_members where offer_id = o.id and user_id = p_user
+                       and order_id is not null),
+    'reached', o.reached_at is not null,
+    'status', case when o.status = 'cancelled' then 'cancelled'
+                   when o.closes_at <= now() then 'closed' else 'open' end)
+  from public.group_offers o
+  join public.stores s on s.id = o.store_id
+  left join public.zones z on z.id = s.zone_id
+  join public.products p on p.id = o.product_id
+  where o.id = p_offer
+$$;
+
 -- ------------------------------------------------------------------ droits
 
 revoke all on function app.open_dispute(uuid, uuid, text, text, text[]),

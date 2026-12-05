@@ -98,6 +98,54 @@ List<String> membershipBenefits(DymLocalizations l10n, MembershipPlan plan) => [
   if (plan.flag('sponsored')) l10n.membershipSponsored,
 ];
 
+/// Calcul serveur sur la dernière période : ce que la formule aurait rendu.
+class _Estimate extends StatelessWidget {
+  const new({required this.estimate, required this.money});
+
+  final MembershipEstimate estimate;
+  final String Function(int minor) money;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final e = estimate;
+    return Container(
+      margin: const EdgeInsets.only(top: DymTokenSpace.s2),
+      padding: const EdgeInsets.all(DymTokenSpace.s3),
+      decoration: BoxDecoration(
+        color: c.tintVertTendre,
+        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            e.orderCount == 0
+                ? l10n.membershipEstimateNone(e.days)
+                : l10n.membershipEstimateOrders(
+                    e.days,
+                    e.orderCount,
+                    e.deliveryCount,
+                    money(e.deliveryFeesMinor),
+                  ),
+            style: t.body,
+          ),
+          if (e.orderCount > 0)
+            Text(
+              l10n.membershipEstimateValue(money(e.valueMinor)),
+              style: t.body.copyWith(
+                color: c.brandDeep,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class MembershipView extends StackedView<MembershipViewModel> {
   const new({
     required this.service,
@@ -138,12 +186,20 @@ class MembershipView extends StackedView<MembershipViewModel> {
             Expanded(
               child: offer == null
                   ? Center(
-                      child: vm.failure == null
-                          ? const CircularProgressIndicator()
-                          : TextButton(
-                              onPressed: vm.load,
-                              child: Text(l10n.retry),
-                            ),
+                      child: switch (vm.failure) {
+                        null => const CircularProgressIndicator(),
+                        final f => DymStateView(
+                          kind: f is NetworkFailure
+                              ? DymStateKind.offline
+                              : DymStateKind.error,
+                          title: f is NetworkFailure
+                              ? l10n.errorOffline
+                              : l10n.errorGeneric,
+                          message: '',
+                          actionLabel: l10n.retry,
+                          onAction: vm.load,
+                        ),
+                      },
                     )
                   : ListView(
                       padding: EdgeInsets.fromLTRB(
@@ -232,6 +288,8 @@ class MembershipView extends StackedView<MembershipViewModel> {
                                           Expanded(child: Text(b)),
                                         ],
                                       ),
+                                    if (plan.estimate case final e?)
+                                      _Estimate(estimate: e, money: vm.money),
                                     const SizedBox(height: DymTokenSpace.s2),
                                     Text(
                                       l10n.membershipPrice(
@@ -253,6 +311,14 @@ class MembershipView extends StackedView<MembershipViewModel> {
                                           color: c.brandDeep,
                                         ),
                                       ),
+                                    // Règle de fin : vraie pour toutes les
+                                    // formules (aucun prélèvement automatique).
+                                    Text(
+                                      l10n.membershipNoRenewal,
+                                      style: t.label.copyWith(
+                                        color: c.textSecondary,
+                                      ),
+                                    ),
                                     const SizedBox(height: DymTokenSpace.s2),
                                     DymButton(
                                       label: plan.active
