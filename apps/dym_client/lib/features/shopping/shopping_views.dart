@@ -41,7 +41,11 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
     required this.onEdit,
     required this.onOpen,
     super.key,
+    this.saved,
   });
+
+  /// Paniers gardés, sous les listes (« Mes courses » réunies, maquette m5).
+  final Widget? saved;
 
   final ShoppingService service;
   final VoidCallback onBack;
@@ -171,6 +175,7 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
                   ),
                 ),
               ),
+            ?saved,
           ],
         ),
       );

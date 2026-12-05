@@ -1332,7 +1332,7 @@
   "basketErrorTooMany": "20 baskets of 50 items at most: delete one.",
   "basketErrorName": "Give your basket a name.",
   "accountFavorites": "My favourites",
-  "accountBaskets": "My baskets",
+  "accountBaskets": "My shopping",
   "spacesTitle": "My spaces",
   "spacesIntro": "A space brings together those who fill the basket and those who confirm and pay: home, family back home, a savings group…",
   "spacesEmpty": "No space yet. Create one or join a relative's with their code.",
@@ -2566,5 +2566,6 @@
   "cuisineSubtitle": "Say what you want to cook, DYM finds it at your stores.",
   "copilotSummary": "{products, plural, =1{1 product} other{{products} products}} · {stores, plural, =1{1 store} other{{stores} stores}}",
   "copilotTotalProducts": "Products total",
-  "savedRecipesEmpty": "Save a recipe from a video: it will wait for you here."
+  "savedRecipesEmpty": "Save a recipe from a video: it will wait for you here.",
+  "accountListsCount": "{count, plural, =1{1 list} other{{count} lists}}"
 }

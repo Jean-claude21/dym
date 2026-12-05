@@ -7540,7 +7540,7 @@ abstract class DymLocalizations {
   /// Menu Moi
   ///
   /// In fr, this message translates to:
-  /// **'Mes paniers'**
+  /// **'Mes courses'**
   String get accountBaskets;
 
   /// Titre des espaces
@@ -14772,6 +14772,12 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Garde une recette depuis une vidéo : elle t\'attend ici.'**
   String get savedRecipesEmpty;
+
+  /// No description provided for @accountListsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 liste} other{{count} listes}}'**
+  String accountListsCount(int count);
 }
 
 class _DymLocalizationsDelegate

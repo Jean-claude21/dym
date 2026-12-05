@@ -298,11 +298,16 @@ class BasketsView extends StackedView<BasketsViewModel> {
     required this.onBack,
     required this.onAdded,
     super.key,
+    this.embedded = false,
   });
 
   final FavoritesService service;
   final DiscoveryService discovery;
   final VoidCallback onBack;
+
+  /// Section « Paniers gardés » de « Mes courses » : sans en-tête ni
+  /// défilement, rien tant qu'il n'y a pas de panier.
+  final bool embedded;
 
   /// Articles au panier : ouvrir le panier.
   final VoidCallback onAdded;
@@ -319,6 +324,59 @@ class BasketsView extends StackedView<BasketsViewModel> {
   Widget builder(BuildContext context, BasketsViewModel vm, Widget? child) {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
+    final t = context.dym.text;
+    final cards = [
+      for (final basket in vm.baskets)
+        DymContentWidth.form(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),
+            child: _BasketCard(
+              vm: vm,
+              basket: basket,
+              onToCart: () async {
+                if (await vm.toCart(basket) && vm.skipped.isEmpty) {
+                  onAdded();
+                }
+              },
+            ),
+          ),
+        ),
+    ];
+    if (embedded) {
+      if (!vm.ready || vm.baskets.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DymContentWidth.form(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: DymTokenSpace.s3,
+                bottom: DymTokenSpace.s2,
+              ),
+              child: Text(
+                l10n.basketsTitle,
+                style: t.body.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          if (vm.problem case final p?)
+            DymContentWidth.form(
+              child: CartIssue(label: basketErrorLabel(l10n, p)),
+            ),
+          if (vm.skipped.isNotEmpty)
+            DymContentWidth.form(
+              child: CartIssue(
+                label: l10n.basketSkipped(vm.skipped.join(', ')),
+                blocking: false,
+              ),
+            ),
+          ...cards,
+        ],
+      );
+    }
     final Widget body;
     if (!vm.ready) {
       body = DiscoveryState(
@@ -351,21 +409,7 @@ class BasketsView extends StackedView<BasketsViewModel> {
                   message: l10n.basketsEmpty,
                 ),
               ),
-            for (final basket in vm.baskets)
-              DymContentWidth.form(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-                  child: _BasketCard(
-                    vm: vm,
-                    basket: basket,
-                    onToCart: () async {
-                      if (await vm.toCart(basket) && vm.skipped.isEmpty) {
-                        onAdded();
-                      }
-                    },
-                  ),
-                ),
-              ),
+            ...cards,
           ],
         ),
       );
