@@ -119,59 +119,64 @@ class GroupBuysView extends StackedView<GroupBuysViewModel> {
     final offers = vm.offers;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.groupBuyTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-      ),
       body: SafeArea(
-        child: offers == null
-            ? Center(
-                child: vm.failure == null
-                    ? const CircularProgressIndicator()
-                    : TextButton(onPressed: vm.load, child: Text(l10n.retry)),
-              )
-            : RefreshIndicator(
-                onRefresh: vm.load,
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    DymLayout.gutter(context),
-                    DymTokenSpace.s2,
-                    DymLayout.gutter(context),
-                    DymTokenSpace.s6,
-                  ),
-                  children: [
-                    DymContentWidth(child: Text(l10n.groupBuyHint)),
-                    if (vm.problem case final p?)
-                      DymContentWidth(
-                        child: Text(
-                          groupBuyProblem(l10n, p),
-                          style: t.body.copyWith(color: c.pimentStrong),
+        child: Column(
+          children: [
+            DymPageHeader(
+              title: l10n.groupBuyTitle,
+              onBack: onBack,
+              backLabel: l10n.authBack,
+            ),
+            Expanded(
+              child: offers == null
+                  ? Center(
+                      child: vm.failure == null
+                          ? const CircularProgressIndicator()
+                          : TextButton(
+                              onPressed: vm.load,
+                              child: Text(l10n.retry),
+                            ),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: vm.load,
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(
+                          DymLayout.gutter(context),
+                          DymTokenSpace.s2,
+                          DymLayout.gutter(context),
+                          DymTokenSpace.s6,
                         ),
+                        children: [
+                          DymContentWidth(child: Text(l10n.groupBuyHint)),
+                          if (vm.problem case final p?)
+                            DymContentWidth(
+                              child: Text(
+                                groupBuyProblem(l10n, p),
+                                style: t.body.copyWith(color: c.pimentStrong),
+                              ),
+                            ),
+                          const SizedBox(height: DymTokenSpace.s3),
+                          if (offers.isEmpty)
+                            DymContentWidth(
+                              child: Text(
+                                l10n.groupBuyEmpty,
+                                style: t.body.copyWith(color: c.textSecondary),
+                              ),
+                            ),
+                          for (final o in offers)
+                            DymContentWidth(
+                              child: GroupOfferCard(
+                                vm: vm,
+                                offer: o,
+                                onDiscuss: onDiscuss,
+                              ),
+                            ),
+                        ],
                       ),
-                    const SizedBox(height: DymTokenSpace.s3),
-                    if (offers.isEmpty)
-                      DymContentWidth(
-                        child: Text(
-                          l10n.groupBuyEmpty,
-                          style: t.body.copyWith(color: c.textSecondary),
-                        ),
-                      ),
-                    for (final o in offers)
-                      DymContentWidth(
-                        child: GroupOfferCard(
-                          vm: vm,
-                          offer: o,
-                          onDiscuss: onDiscuss,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

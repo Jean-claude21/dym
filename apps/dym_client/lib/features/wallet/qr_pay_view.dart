@@ -88,81 +88,91 @@ class QrPayView extends StackedView<QrPayViewModel> {
     final manual = _CodeEntry(onSubmit: vm.read);
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.qrPayTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onDone,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-      ),
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.all(DymLayout.gutter(context)),
+        child: Column(
           children: [
-            if (paid != null)
-              DymContentWidth.form(
-                child: Column(
-                  children: [
-                    Icon(Icons.check_circle_rounded, color: c.brand, size: 72),
-                    Text(
-                      l10n.qrPayDone(
-                        vm.money(paid.amountMinor),
-                        paid.storeName,
+            DymPageHeader(
+              title: l10n.qrPayTitle,
+              onBack: onDone,
+              backLabel: l10n.authBack,
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.all(DymLayout.gutter(context)),
+                children: [
+                  if (paid != null)
+                    DymContentWidth.form(
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: c.brand,
+                            size: 72,
+                          ),
+                          Text(
+                            l10n.qrPayDone(
+                              vm.money(paid.amountMinor),
+                              paid.storeName,
+                            ),
+                            textAlign: TextAlign.center,
+                            style: t.title,
+                          ),
+                          const SizedBox(height: DymTokenSpace.s3),
+                          DymButton(label: l10n.qrPayClose, onPressed: onDone),
+                        ],
                       ),
-                      textAlign: TextAlign.center,
-                      style: t.title,
+                    )
+                  else if (preview != null)
+                    DymContentWidth.form(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(preview.storeName, style: t.title),
+                          if (preview.label case final label?) Text(label),
+                          const SizedBox(height: DymTokenSpace.s3),
+                          Text(vm.money(preview.amountMinor), style: t.display),
+                          const SizedBox(height: DymTokenSpace.s3),
+                          DymButton(
+                            label: l10n.qrPayConfirm(
+                              vm.money(preview.amountMinor),
+                            ),
+                            icon: Icons.account_balance_wallet_rounded,
+                            loading: vm.isBusy,
+                            onPressed: vm.pay,
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    DymContentWidth.form(child: Text(l10n.qrPayHint)),
+                    const SizedBox(height: DymTokenSpace.s3),
+                    DymContentWidth.form(
+                      child: SizedBox(
+                        height: 260,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            DymTokenRadius.card,
+                          ),
+                          child: QrScanView(onCode: vm.read, fallback: manual),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: DymTokenSpace.s3),
-                    DymButton(label: l10n.qrPayClose, onPressed: onDone),
+                    DymContentWidth.form(child: manual),
                   ],
-                ),
-              )
-            else if (preview != null)
-              DymContentWidth.form(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(preview.storeName, style: t.title),
-                    if (preview.label case final label?) Text(label),
-                    const SizedBox(height: DymTokenSpace.s3),
-                    Text(vm.money(preview.amountMinor), style: t.display),
-                    const SizedBox(height: DymTokenSpace.s3),
-                    DymButton(
-                      label: l10n.qrPayConfirm(vm.money(preview.amountMinor)),
-                      icon: Icons.account_balance_wallet_rounded,
-                      loading: vm.isBusy,
-                      onPressed: vm.pay,
+                  if (vm.problem case final p?)
+                    DymContentWidth.form(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: DymTokenSpace.s2),
+                        child: Text(
+                          qrPayProblem(l10n, p),
+                          style: t.body.copyWith(color: c.pimentStrong),
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              )
-            else ...[
-              DymContentWidth.form(child: Text(l10n.qrPayHint)),
-              const SizedBox(height: DymTokenSpace.s3),
-              DymContentWidth.form(
-                child: SizedBox(
-                  height: 260,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(DymTokenRadius.card),
-                    child: QrScanView(onCode: vm.read, fallback: manual),
-                  ),
-                ),
+                ],
               ),
-              const SizedBox(height: DymTokenSpace.s3),
-              DymContentWidth.form(child: manual),
-            ],
-            if (vm.problem case final p?)
-              DymContentWidth.form(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: DymTokenSpace.s2),
-                  child: Text(
-                    qrPayProblem(l10n, p),
-                    style: t.body.copyWith(color: c.pimentStrong),
-                  ),
-                ),
-              ),
+            ),
           ],
         ),
       ),
