@@ -356,17 +356,10 @@ class _RecipeSheetState extends State<_RecipeSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: title, style: t.title),
-                  if (servings != null)
-                    TextSpan(
-                      text: ' · ${l10n.recipeForPeople(servings)}',
-                      style: t.body.copyWith(color: c.textSecondary),
-                    ),
-                ],
-              ),
+            // Le nombre de personnes est dans le réglage juste dessous.
+            Text(
+              title,
+              style: t.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

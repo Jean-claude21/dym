@@ -283,6 +283,19 @@ class _StoryViewerState extends State<StoryViewer>
                     Row(
                       children: [
                         const SizedBox(width: DymTokenSpace.s3),
+                        // Visage de la vendeuse (spec 113), sinon sa boutique.
+                        if (group?.store case final store?) ...[
+                          CircleAvatar(
+                            radius: 16,
+                            backgroundColor: Colors.white24,
+                            foregroundImage: switch (store.portraitKey ??
+                                store.coverKey) {
+                              final key? => widget.service.photo(key),
+                              null => storeFallback(store.origin),
+                            },
+                          ),
+                          const SizedBox(width: DymTokenSpace.s2),
+                        ],
                         Expanded(
                           child: Text(
                             group?.store.name ?? '',

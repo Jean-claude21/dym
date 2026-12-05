@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -447,6 +447,50 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <tr><td>Déconseillé</td><td>—</td><td>Total « Ajouter · 800 F CFA » pour 2 : ce serait un prix calculé dans l’app (interdit, la base calcule) ; transcription en direct pendant qu’on parle : la transcription n’arrive qu’à l’arrêt ; « arrivé ce matin à 6 h » : l’heure d’arrivée n’existe pas (comme A7)</td><td>Non</td><td>Non, comme convenu</td></tr>
  </table>
  <p class="mute">Aucune donnée nouvelle en base : tout existait déjà. La fiche produit n’avait pas de maquette dans la galerie : elle suit les mêmes règles que m2 et m3, et sa capture tient lieu de maquette (à corriger ici si besoin). Sur la quantité au panier : toucher « 2 » ouvre « − 2 + », qui se referme seul après 3 secondes, pour garder le retrait sans quitter la liste. V1 : la page vocale avait déjà les couleurs « Raffinées » (l’ancienne capture datait d’avant) ; seuls ses textes ont été alignés.</p>
+</section>
+
+<section class="band" id="lot3">
+ <h2>Lot 3 · Cuisine : Composer, Vidéos, Recettes, Stories (appliqué le 5 décembre)</h2>
+ <p class="lead">Maquette de référence : m6 de la galerie. L’onglet Cuisine réunit trois parties en haut de l’écran : Composer (le copilote), Vidéos et Recettes. Avant, Cuisine ne montrait que les vidéos, le copilote vivait dans l’accueil et les recettes gardées derrière une petite icône.</p>
+ <p class="mute">Captures de la vraie app, données de test. L’onglet apparaît si le copilote OU les contenus sont activés pour le pays ; Vidéos et Recettes suivent le réglage des contenus, Composer suit celui du copilote.</p>
+
+ <h3>1. Vidéos</h3>
+ <div class="pair"><figure><img src="lot3/cuisine-avant.webp" alt="Vidéos · avant" loading="lazy" width="412" height="915"><figcaption>Vidéos · avant</figcaption></figure><figure><img src="lot3/cuisine-apres.webp" alt="Vidéos · après" loading="lazy" width="412" height="915"><figcaption>Vidéos · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>« Composer · Vidéos · Recettes » centré en haut, comme m6. « Pour toi · Abonnements · Près de moi » passe en dessous, plus petit. La barre du bas reste blanche avec la pastille du panier (6) : le mini-panier ne recouvre plus les produits de la vidéo. Le bouton grille reste.</dd></dl>
+ </div>
+
+ <h3>2. Produits de la vidéo, recette, ajout</h3>
+ <div class="pair"><figure><img src="lot3/cuisine_produits-avant.webp" alt="Produits · avant" loading="lazy" width="412" height="915"><figcaption>Produits · avant</figcaption></figure><figure><img src="lot3/cuisine_produits-apres.webp" alt="Produits · après" loading="lazy" width="412" height="915"><figcaption>Produits · après</figcaption></figure>
+ </div>
+ <div class="pair"><figure><img src="lot3/cuisine_recette-avant.webp" alt="Recette · avant" loading="lazy" width="412" height="915"><figcaption>Recette · avant</figcaption></figure><figure><img src="lot3/cuisine_recette-apres.webp" alt="Recette · après" loading="lazy" width="412" height="915"><figcaption>Recette · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le titre de la recette n’ajoute plus « · pour 4 » : le nombre de personnes est juste en dessous, avec le − / +.</dd></dl>
+ </div>
+ <div class="pair"><figure><img src="lot3/cuisine_ajoute-avant.webp" alt="Ajouté · avant" loading="lazy" width="412" height="915"><figcaption>Ajouté · avant</figcaption></figure><figure><img src="lot3/cuisine_ajoute-apres.webp" alt="Ajouté · après" loading="lazy" width="412" height="915"><figcaption>Ajouté · après</figcaption></figure>
+ </div>
+
+ <h3>3. Composer</h3>
+ <div class="pair"><figure><img src="lot3/copilote-avant.webp" alt="Copilote (accueil) · avant" loading="lazy" width="412" height="915"><figcaption>Copilote (accueil) · avant</figcaption></figure><figure><img src="lot3/cuisine_composer-apres.webp" alt="Composer · vide" loading="lazy" width="412" height="915"><figcaption>Composer · vide</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le copilote devient la première partie de Cuisine. Le champ est en haut, avec une phrase qui dit ce qu’il fait.</dd></dl>
+ </div>
+ <div class="pair"><figure><img src="lot3/copilote-avant.webp" alt="Copilote · avant" loading="lazy" width="412" height="915"><figcaption>Copilote · avant</figcaption></figure><figure><img src="lot3/cuisine_composer_proposition-apres.webp" alt="Composer · proposition" loading="lazy" width="412" height="915"><figcaption>Composer · proposition</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>La demande sert de titre, puis « 5 produits · 2 boutiques ». Une ligne par produit : quantité, unité et boutique sous le nom, prix à droite, × pour retirer. En bas : « Total des produits » (le total envoyé par le serveur) et « + livraison ».</dd></dl>
+ </div>
+ <div class="pair"><figure><img src="lot3/copilote-avant.webp" alt="Copilote seul · avant" loading="lazy" width="412" height="915"><figcaption>Copilote seul · avant</figcaption></figure><figure><img src="lot3/copilote-apres.webp" alt="Copilote seul · après" loading="lazy" width="412" height="915"><figcaption>Copilote seul · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Depuis l’accueil, le copilote garde sa page, avec les mêmes lignes plates. La demande reste dans la bulle verte ; le titre ne la répète pas.</dd></dl>
+ </div>
+
+ <h3>4. Recettes</h3>
+ <div class="pair"><figure><figcaption>Pas d’écran avant : la page était cachée derrière une icône.</figcaption></figure><figure><img src="lot3/cuisine_recettes-apres.webp" alt="Recettes · vide" loading="lazy" width="412" height="915"><figcaption>Recettes · vide</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>« Mes recettes » devient une partie de Cuisine. Vide, elle dit comment en garder une.</dd></dl>
+ </div>
+
+ <h3>5. Story</h3>
+ <div class="pair"><figure><img src="lot3/story-avant.webp" alt="Story · avant" loading="lazy" width="412" height="915"><figcaption>Story · avant</figcaption></figure><figure><img src="lot3/story-apres.webp" alt="Story · après" loading="lazy" width="412" height="915"><figcaption>Story · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le rond de la boutique (portrait, sinon couverture) à côté de son nom, comme sur l’accueil.</dd></dl>
+ </div>
+
+ <h3>Non vérifié</h3>
+ <p>La démo sur un vrai Android d’entrée de gamme. Les vidéos réelles (les captures utilisent une photo à la place du lecteur).</p>
 </section>
 
 <section class="band" id="decisions">

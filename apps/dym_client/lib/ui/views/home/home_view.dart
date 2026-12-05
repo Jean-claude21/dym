@@ -7,11 +7,12 @@ import 'package:dym_client/app/app.locator.dart';
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/content/data_saver.dart';
-import 'package:dym_client/features/content/feed_view.dart';
 import 'package:dym_client/features/content/stories.dart';
+import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/home/discovery_home_view.dart';
 import 'package:dym_client/features/discovery/market/market_view.dart';
+import 'package:dym_client/features/discovery/search_ai_service.dart';
 import 'package:dym_client/features/favorites/favorites_service.dart';
 import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_client/features/inbox/inbox_view.dart';
@@ -20,9 +21,11 @@ import 'package:dym_client/features/orders/orders_service.dart';
 import 'package:dym_client/features/spaces/spaces_service.dart';
 import 'package:dym_client/features/wallet/wallet_service.dart';
 import 'package:dym_client/ui/navigation.dart';
+import 'package:dym_client/ui/views/home/cuisine_view.dart';
 import 'package:dym_client/ui/views/home/visitor_gate.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
+import 'package:dym_models/dym_models.dart';
 import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
@@ -40,11 +43,15 @@ class HomeView extends StatefulWidget {
     this.navigator,
     this.orders,
     this.content,
+    this.copilot,
     this.initialTab = ClientTab.home,
   });
 
   /// Contenus shoppables (tests) ; onglet « Cuisine » si le flag est actif.
   final ContentService? content;
+
+  /// Copilote (tests) ; onglet « Cuisine › Composer » si le flag est actif.
+  final CopilotService? copilot;
 
   /// Service d'authentification (tests).
   final AuthService? service;
@@ -92,7 +99,17 @@ class _HomeViewState extends State<HomeView> {
       ? locator<GroupBuyService>()
       : null;
   bool _cartLoaded = false;
-  bool _cuisine = false;
+
+  /// Cuisine (décision 0025) : « Composer » si le copilote est actif, vidéos
+  /// et recettes si les contenus le sont.
+  late final CopilotService? _copilot =
+      widget.copilot ??
+      (locator.isRegistered<CopilotService>()
+          ? locator<CopilotService>()
+          : null);
+  bool _copilotOn = false;
+  bool _contentOn = false;
+  bool get _cuisine => _copilotOn || _contentOn;
 
   /// Valeurs des lignes de « Moi » : commandes en cours, solde du wallet.
   int _activeOrders = 0;
@@ -144,7 +161,15 @@ class _HomeViewState extends State<HomeView> {
     if (content != null) {
       unawaited(
         content.enabled().then((on) {
-          if (mounted && on) setState(() => _cuisine = true);
+          if (mounted && on) setState(() => _contentOn = true);
+        }),
+      );
+    }
+    final copilot = _copilot;
+    if (copilot != null) {
+      unawaited(
+        copilot.enabled().then((on) {
+          if (mounted && on) setState(() => _copilotOn = true);
         }),
       );
     }
@@ -254,10 +279,9 @@ class _HomeViewState extends State<HomeView> {
             child: MiniCart(),
           )
         : null;
-    return DymAdaptiveScaffold(
+    // Pastille du panier sur l'onglet (maquettes m1 à m6).
+    Widget scaffold(int cartCount) => DymAdaptiveScaffold(
       backgroundColor: c.background,
-      // Barre sombre seulement pendant la vidéo (design « Épuré »).
-      darkBottomNav: _tab == ClientTab.cuisine,
       currentIndex: _tabs.indexOf(_tab).clamp(0, _tabs.length - 1),
       onDestinationSelected: (i) => _select(_tabs[i]),
       destinations: [
@@ -265,7 +289,11 @@ class _HomeViewState extends State<HomeView> {
         DymNavItem(icon: Icons.storefront_outlined, label: l10n.navMarket),
         if (_cuisine)
           DymNavItem(icon: Icons.soup_kitchen_outlined, label: l10n.navCuisine),
-        DymNavItem(icon: Icons.shopping_basket_outlined, label: l10n.navCart),
+        DymNavItem(
+          icon: Icons.shopping_basket_outlined,
+          label: l10n.navCart,
+          badge: cartCount,
+        ),
         DymNavItem(
           icon: Icons.person_outline_rounded,
           label: l10n.accountTitle,
@@ -323,13 +351,16 @@ class _HomeViewState extends State<HomeView> {
           onOpenProduct: _navigator.toProduct,
           floating: miniCart,
         ),
-        ClientTab.cuisine => switch (_content) {
-          // Mini-panier par-dessus la vidéo (PARCOURS, Kossi).
-          final content? => WithMiniCart(
-            child: FeedView(service: content, onOpenStore: _navigator.toStore),
-          ),
-          null => const SizedBox.shrink(),
-        },
+        ClientTab.cuisine => CuisineView(
+          copilot: _copilotOn ? _copilot : null,
+          ai: locator.isRegistered<SearchAiService>()
+              ? locator<SearchAiService>()
+              : null,
+          content: _contentOn ? _content : null,
+          onOpenStore: _navigator.toStore,
+          onAdded: () => _select(ClientTab.cart),
+          onSearchMyself: (text) => _navigator.toSearch(text: text),
+        ),
         ClientTab.cart when _visitor => VisitorGate(
           message: l10n.visitorCartBody,
           onSignIn: _signIn,
@@ -381,6 +412,12 @@ class _HomeViewState extends State<HomeView> {
           onCreator: _navigator.toCreatorStudio,
         ),
       },
+    );
+    final scope = CartScope.maybeOf(context);
+    if (scope == null) return scaffold(0);
+    return ValueListenableBuilder<CartView>(
+      valueListenable: scope.service.cart,
+      builder: (context, cart, _) => scaffold(cart.itemCount),
     );
   }
 }

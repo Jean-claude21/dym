@@ -8934,4 +8934,41 @@ class DymLocalizationsFr extends DymLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cuisineCompose => 'Composer';
+
+  @override
+  String get cuisineVideos => 'Vidéos';
+
+  @override
+  String get cuisineRecipes => 'Recettes';
+
+  @override
+  String get cuisineSubtitle =>
+      'Dis ce que tu veux préparer, DYM le trouve chez tes boutiques.';
+
+  @override
+  String copilotSummary(int products, int stores) {
+    String _temp0 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products produits',
+      one: '1 produit',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      stores,
+      locale: localeName,
+      other: '$stores boutiques',
+      one: '1 boutique',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get copilotTotalProducts => 'Total des produits';
+
+  @override
+  String get savedRecipesEmpty =>
+      'Garde une recette depuis une vidéo : elle t\'attend ici.';
 }

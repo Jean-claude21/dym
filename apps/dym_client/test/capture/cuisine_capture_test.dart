@@ -2,7 +2,8 @@
 library;
 
 import 'package:dym_client/features/content/content_service.dart';
-import 'package:dym_client/features/content/feed_view.dart';
+import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
+import 'package:dym_client/ui/views/home/cuisine_view.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
@@ -62,30 +63,31 @@ MemoryContentService _service() => MemoryContentService(
       ingredients: const [ShoppingItem(label: 'Huile rouge')],
     ),
   ],
-  recipe: (servings) {
-    final n = servings ?? 4;
-    final lines = [
-      _line('gombo', 'Gombo', (n / 4).ceil(), 750),
-      _line('poisson', 'Poisson fumé', (n / 4).ceil(), 1800),
-      _line('tomates', 'Tomates', (n / 4).ceil(), 500),
-      _line('oignons', 'Oignons', 1, 300),
-    ];
-    return CopilotProposal(
-      servings: n,
-      baseServings: 4,
-      currencyCode: 'XOF',
-      totalMinor: lines.fold(0, (a, l) => a + l.lineMinor) + 1000,
-      stores: [
-        CopilotStoreLines(id: 's1', name: "Étal d'Akossiwa", lines: lines),
-        CopilotStoreLines(
-          id: 's2',
-          name: 'Chez Ama',
-          lines: [_line('huile', 'Huile rouge', 1, 1000)],
-        ),
-      ],
-    );
-  },
+  recipe: (servings) => _proposal(servings ?? 4),
 );
+
+CopilotProposal _proposal(int n) {
+  final lines = [
+    _line('gombo', 'Gombo', (n / 4).ceil(), 750),
+    _line('poisson', 'Poisson fumé', (n / 4).ceil(), 1800),
+    _line('tomates', 'Tomates', (n / 4).ceil(), 500),
+    _line('oignons', 'Oignons', 1, 300),
+  ];
+  return CopilotProposal(
+    servings: n,
+    baseServings: 4,
+    currencyCode: 'XOF',
+    totalMinor: lines.fold(0, (a, l) => a + l.lineMinor) + 1000,
+    stores: [
+      CopilotStoreLines(id: 's1', name: "Étal d'Akossiwa", lines: lines),
+      CopilotStoreLines(
+        id: 's2',
+        name: 'Chez Ama',
+        lines: [_line('huile', 'Huile rouge', 1, 1000)],
+      ),
+    ],
+  );
+}
 
 /// La vidéo est remplacée par la photo de cuisine des pages d'entrée.
 Widget _video(BuildContext context, Uri url, {required bool active}) =>
@@ -98,14 +100,18 @@ Widget _shell(Widget feed) => Builder(
   builder: (context) {
     final l10n = DymLocalizations.of(context);
     return DymAdaptiveScaffold(
-      darkBottomNav: true,
       currentIndex: 2,
       onDestinationSelected: (_) {},
       destinations: [
         DymNavItem(icon: Icons.home_outlined, label: l10n.navHome),
         DymNavItem(icon: Icons.storefront_outlined, label: l10n.navMarket),
         DymNavItem(icon: Icons.soup_kitchen_outlined, label: l10n.navCuisine),
-        DymNavItem(icon: Icons.shopping_basket_outlined, label: l10n.navCart),
+        // Pastille : les 6 articles du panier de capture.
+        DymNavItem(
+          icon: Icons.shopping_basket_outlined,
+          label: l10n.navCart,
+          badge: 6,
+        ),
         DymNavItem(
           icon: Icons.person_outline_rounded,
           label: l10n.accountTitle,
@@ -116,21 +122,55 @@ Widget _shell(Widget feed) => Builder(
   },
 );
 
+/// L'onglet Cuisine tel que dans l'app : Composer, Vidéos, Recettes.
+Widget _cuisine(CuisineSection section) => _shell(
+  CuisineView(
+    copilot: MemoryCopilotService(
+      discovery: memoryDiscovery(),
+      proposal: _proposal(4),
+    ),
+    content: _service(),
+    initial: section,
+    onAdded: () {},
+    videoBuilder: _video,
+  ),
+);
+
+Widget _videos() => _cuisine(CuisineSection.videos);
+
 void main() {
-  testWidgets('cuisine', (t) async {
+  testWidgets('cuisine composer', (t) async {
+    await capture(t, 'cuisine_composer', _cuisine(CuisineSection.compose));
+  });
+  testWidgets('cuisine composer proposition', (t) async {
     await capture(
       t,
-      'cuisine',
-      _shell(FeedView(service: _service(), videoBuilder: _video)),
+      'cuisine_composer_proposition',
+      _cuisine(CuisineSection.compose),
+      before: (t) async {
+        await t.enterText(
+          find.byType(TextField),
+          'Une sauce gombo pour 4 personnes',
+        );
+        await t.testTextInput.receiveAction(TextInputAction.send);
+        await t.pump(const Duration(milliseconds: 600));
+        await t.pump(const Duration(milliseconds: 600));
+      },
     );
+  });
+  testWidgets('cuisine recettes', (t) async {
+    await capture(t, 'cuisine_recettes', _cuisine(CuisineSection.recipes));
+  });
+  testWidgets('cuisine', (t) async {
+    await capture(t, 'cuisine', _videos());
   });
   testWidgets('cuisine produits', (t) async {
     await capture(
       t,
       'cuisine_produits',
-      _shell(FeedView(service: _service(), videoBuilder: _video)),
+      _videos(),
       before: (t) async {
-        await t.tap(find.text('Gombo').first);
+        await t.tap(find.text('Gombo').hitTestable().first);
         await t.pump(const Duration(milliseconds: 600));
       },
     );
@@ -139,9 +179,9 @@ void main() {
     await capture(
       t,
       'cuisine_recette',
-      _shell(FeedView(service: _service(), videoBuilder: _video)),
+      _videos(),
       before: (t) async {
-        await t.tap(find.text('Gombo').first);
+        await t.tap(find.text('Gombo').hitTestable().first);
         await t.pump(const Duration(milliseconds: 600));
         await t.pump(const Duration(milliseconds: 600));
         await t.tap(find.textContaining('Tout pour la recette'));
@@ -154,9 +194,9 @@ void main() {
     await capture(
       t,
       'cuisine_ajoute',
-      _shell(FeedView(service: _service(), videoBuilder: _video)),
+      _videos(),
       before: (t) async {
-        await t.tap(find.text('Gombo').first);
+        await t.tap(find.text('Gombo').hitTestable().first);
         await t.pump(const Duration(milliseconds: 600));
         await t.pump(const Duration(milliseconds: 600));
         await t.tap(find.textContaining('Tout pour la recette'));

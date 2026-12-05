@@ -10225,5 +10225,13 @@
   "@aisleSummary": {"placeholders": {"products": {"type": "int"}, "stores": {"type": "int"}}},
   "searchRecent": "Tes recherches récentes",
   "aisleProducts": "{n, plural, =1{1 produit} other{{n} produits}}",
-  "@aisleProducts": {"placeholders": {"n": {"type": "int"}}}
+  "@aisleProducts": {"placeholders": {"n": {"type": "int"}}},
+  "cuisineCompose": "Composer",
+  "cuisineVideos": "Vidéos",
+  "cuisineRecipes": "Recettes",
+  "cuisineSubtitle": "Dis ce que tu veux préparer, DYM le trouve chez tes boutiques.",
+  "copilotSummary": "{products, plural, =1{1 produit} other{{products} produits}} · {stores, plural, =1{1 boutique} other{{stores} boutiques}}",
+  "@copilotSummary": {"placeholders": {"products": {"type": "int"}, "stores": {"type": "int"}}},
+  "copilotTotalProducts": "Total des produits",
+  "savedRecipesEmpty": "Garde une recette depuis une vidéo : elle t'attend ici."
 }

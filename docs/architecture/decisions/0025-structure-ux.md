@@ -33,3 +33,12 @@ Le porteur a accepté les sept propositions le 2026-12-04.
 - La livraison se change dans le panier, par une feuille du bas, et non plus sur un écran à part.
 - PARCOURS.md sera mis à jour par la spec de refonte. Elle reprend chaque écran avec ses quatre
   états.
+
+## Précision du 5 décembre 2026 (lot 3, Cuisine)
+
+- L'onglet Cuisine s'affiche si le copilote **ou** les contenus sont activés pour le pays.
+- « Composer » suit le flag du copilote (`intent_copilot`). « Vidéos » et « Recettes » suivent le
+  réglage des contenus : les recettes gardées sont des contenus, elles en dépendent aussi.
+- Sur la vidéo, pas de mini-panier (il cachait les produits de la vidéo). La pastille de l'onglet
+  Panier donne le nombre d'articles, sur tous les onglets (maquettes m1 à m6).
+- La barre du bas reste blanche sur la vidéo, comme la maquette m6.

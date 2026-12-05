@@ -14730,6 +14730,48 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{n, plural, =1{1 produit} other{{n} produits}}'**
   String aisleProducts(int n);
+
+  /// No description provided for @cuisineCompose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Composer'**
+  String get cuisineCompose;
+
+  /// No description provided for @cuisineVideos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéos'**
+  String get cuisineVideos;
+
+  /// No description provided for @cuisineRecipes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recettes'**
+  String get cuisineRecipes;
+
+  /// No description provided for @cuisineSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dis ce que tu veux préparer, DYM le trouve chez tes boutiques.'**
+  String get cuisineSubtitle;
+
+  /// No description provided for @copilotSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{products, plural, =1{1 produit} other{{products} produits}} · {stores, plural, =1{1 boutique} other{{stores} boutiques}}'**
+  String copilotSummary(int products, int stores);
+
+  /// No description provided for @copilotTotalProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total des produits'**
+  String get copilotTotalProducts;
+
+  /// No description provided for @savedRecipesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garde une recette depuis une vidéo : elle t\'attend ici.'**
+  String get savedRecipesEmpty;
 }
 
 class _DymLocalizationsDelegate
