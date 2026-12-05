@@ -195,27 +195,25 @@ class _OrderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Rond, nom et origine comme dans le panier (maquette m4).
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              StoreAvatar(origin: order.store.origin),
+              const SizedBox(width: 10),
               Expanded(
-                child: Wrap(
-                  spacing: DymTokenSpace.s2,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       order.store.name,
-                      style: t.body.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.body.copyWith(fontWeight: FontWeight.w700),
                     ),
-                    if (origin != null)
-                      DymOriginBadge(
-                        origin: origin,
-                        label: originText,
-                        dense: true,
+                    if (origin != null && originText.isNotEmpty)
+                      Text(
+                        originText,
+                        style: t.label.copyWith(color: c.textSecondary),
                       ),
                   ],
                 ),

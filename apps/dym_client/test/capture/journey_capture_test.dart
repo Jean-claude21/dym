@@ -3,6 +3,7 @@ library;
 
 import 'package:dym_chat/dym_chat.dart';
 import 'package:dym_client/features/cart/addresses/addresses_view.dart';
+import 'package:dym_client/features/cart/cart/cart_view.dart';
 import 'package:dym_client/features/cart/delivery/delivery_view.dart';
 import 'package:dym_client/features/cart/sent/order_sent_view.dart';
 import 'package:dym_client/features/discovery/aisle/aisle_view.dart';
@@ -20,6 +21,7 @@ import 'package:dym_client/features/wallet/testing.dart';
 import 'package:dym_client/features/wallet/wallet_view.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/cart_fixtures.dart';
@@ -198,10 +200,30 @@ void main() {
     await capture(
       t,
       'livraison',
-      DeliveryView(
-        service: memoryCart(),
-        onBack: _noop,
-        onAddAddress: () async => false,
+      // Feuille du bas posée sur le panier, comme dans l'app.
+      Stack(
+        children: [
+          CartPageView(
+            service: memoryCart(photos: capturePhoto),
+            onDelivery: _noop,
+            onOrdered: (_) {},
+            onBrowse: _noop,
+          ),
+          const ModalBarrier(color: Colors.black54),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
+              child: DeliveryView(
+                service: memoryCart(),
+                onBack: _noop,
+                onAddAddress: () async => false,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   });
