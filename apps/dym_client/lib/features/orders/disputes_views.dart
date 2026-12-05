@@ -6,6 +6,7 @@ import 'package:dym_client/features/orders/orders_viewmodels.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
@@ -132,6 +133,97 @@ class ReportProblemView extends StackedView<ReportProblemViewModel> {
             ? l10n.disputeDescriptionInvalid
             : null,
       ),
+      // Preuve en photo (revue O1) : 3 au plus, privées à la commande.
+      if (service.canAttachPhotos) ...[
+        Text(
+          l10n.disputePhotos,
+          style: t.body.copyWith(fontWeight: FontWeight.w600),
+        ),
+        Text(
+          l10n.disputePhotosHint,
+          style: t.label.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: DymTokenSpace.s2),
+        Wrap(
+          spacing: DymTokenSpace.s2,
+          runSpacing: DymTokenSpace.s2,
+          children: [
+            for (final p in vm.photos)
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+                    child: Image.memory(
+                      p.bytes,
+                      width: 88,
+                      height: 88,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => ColoredBox(
+                        color: c.muted,
+                        child: const SizedBox.square(dimension: 88),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: -10,
+                    right: -10,
+                    child: IconButton.filledTonal(
+                      tooltip: l10n.disputePhotoRemove,
+                      onPressed: () => vm.removePhoto(p),
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                    ),
+                  ),
+                ],
+              ),
+            if (vm.canAttach || vm.attaching)
+              Material(
+                color: c.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+                  side: BorderSide(color: c.hairline),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+                  onTap: vm.attaching
+                      ? null
+                      : () async {
+                          final source = await _pickSource(context);
+                          if (source != null) await vm.attach(source);
+                        },
+                  child: SizedBox.square(
+                    dimension: 88,
+                    child: vm.attaching
+                        ? const Center(
+                            child: SizedBox.square(
+                              dimension: 24,
+                              child: CircularProgressIndicator(strokeWidth: 3),
+                            ),
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.add_a_photo_outlined,
+                                color: c.brandDeep,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(l10n.disputePhotoAdd, style: t.label),
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (vm.photoFailure != null)
+          CartIssue(
+            label: vm.photoFailure is NetworkFailure
+                ? l10n.errorOffline
+                : l10n.errorGeneric,
+          ),
+        const SizedBox(height: DymTokenSpace.s3),
+      ],
       Row(
         children: [
           Icon(Icons.info_rounded, color: c.brand, size: 20),
@@ -308,6 +400,38 @@ class _ThreadState extends State<_Thread> {
         ),
       ),
       const SizedBox(height: DymTokenSpace.s3),
+      if (d.photoKeys.isNotEmpty) ...[
+        Text(
+          l10n.disputePhotosSent,
+          style: t.body.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: DymTokenSpace.s2),
+        Wrap(
+          spacing: DymTokenSpace.s2,
+          runSpacing: DymTokenSpace.s2,
+          children: [
+            for (final key in d.photoKeys)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+                child: SizedBox.square(
+                  dimension: 88,
+                  child: switch (vm.photoUrls[key]) {
+                    final url? => Image(
+                      image: dymNetworkImage(url),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => ColoredBox(color: c.muted),
+                    ),
+                    null => ColoredBox(
+                      color: c.muted,
+                      child: Icon(Icons.photo_outlined, color: c.textSecondary),
+                    ),
+                  },
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: DymTokenSpace.s3),
+      ],
       for (final m in d.messages)
         Padding(
           padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
@@ -391,4 +515,32 @@ class _ThreadState extends State<_Thread> {
       ],
     );
   }
+}
+
+/// Appareil photo ou galerie.
+Future<PhotoSource?> _pickSource(BuildContext context) {
+  final l10n = DymLocalizations.of(context);
+  return showModalBottomSheet<PhotoSource>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            minTileHeight: 56,
+            leading: const Icon(Icons.photo_camera_rounded),
+            title: Text(l10n.photoTake),
+            onTap: () => Navigator.of(sheet).pop(PhotoSource.camera),
+          ),
+          ListTile(
+            minTileHeight: 56,
+            leading: const Icon(Icons.photo_library_rounded),
+            title: Text(l10n.photoFromGallery),
+            onTap: () => Navigator.of(sheet).pop(PhotoSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
 }

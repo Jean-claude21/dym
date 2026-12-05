@@ -73,6 +73,10 @@ class OrderSentView extends StackedView<OrderSentViewModel> {
       for (final order in p.orders) ...[
         _OrderCard(
           order: order,
+          photo: switch (order.store.portraitKey) {
+            final key? => service.photo(key),
+            null => null,
+          },
           total: vm.money(order.totalMinor),
           originText: originLabel(vm.config, order.store.origin, locale),
         ),
@@ -174,9 +178,11 @@ class _OrderCard extends StatelessWidget {
     required this.order,
     required this.total,
     required this.originText,
+    this.photo,
   });
 
   final PurchaseOrder order;
+  final ImageProvider? photo;
   final Money? total;
   final String originText;
 
@@ -198,7 +204,7 @@ class _OrderCard extends StatelessWidget {
           // Rond, nom et origine comme dans le panier (maquette m4).
           Row(
             children: [
-              StoreAvatar(origin: order.store.origin),
+              StoreAvatar(origin: order.store.origin, photo: photo),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -230,6 +236,31 @@ class _OrderCard extends StatelessWidget {
               fontWeight: FontWeight.w400,
             ),
           ),
+          // Heure estimée par la base dès l'envoi (revue O3), sans créneau.
+          if ((start == null || end == null) && order.etaAt != null) ...[
+            const SizedBox(height: DymTokenSpace.s2),
+            Row(
+              children: [
+                Icon(Icons.schedule_rounded, size: 18, color: c.brandDeep),
+                const SizedBox(width: DymTokenSpace.s1),
+                Expanded(
+                  child: Text(
+                    order.fulfillment == Fulfillment.pickup
+                        ? l10n.orderPickupAt(shortTime(context, order.etaAt!))
+                        : l10n.orderEtaAt(shortTime(context, order.etaAt!)),
+                    style: t.label.copyWith(
+                      color: c.brandDeep,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              l10n.orderEtaEstimate,
+              style: t.label.copyWith(color: c.textSecondary),
+            ),
+          ],
           if (start != null && end != null) ...[
             const SizedBox(height: DymTokenSpace.s2),
             Row(

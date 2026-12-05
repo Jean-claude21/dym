@@ -69,6 +69,7 @@ class Dispute {
     this.messages = const [],
     this.internalNote,
     this.customerFirstName,
+    this.photoKeys = const [],
   });
 
   factory fromJson(Map<String, dynamic> json) => _$DisputeFromJson(json);
@@ -91,6 +92,10 @@ class Dispute {
   final DateTime? resolvedAt;
   final String? storeName;
   final List<DisputeMessage> messages;
+
+  /// Photos de la commande jointes par la cliente (liens signés à part).
+  @JsonKey(defaultValue: <String>[])
+  final List<String> photoKeys;
 
   /// Équipe seulement.
   final String? internalNote;

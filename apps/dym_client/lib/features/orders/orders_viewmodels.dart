@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dym_client/features/orders/orders_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:stacked/stacked.dart';
 
 /// Base : chargement, échec, hors ligne ; devise du pays ; relecture
@@ -92,6 +93,38 @@ class MyOrdersViewModel extends _OrdersLoadingViewModel {
   List<CustomerOrder> get done =>
       _orders.where((o) => !o.status.isActive).toList();
   bool get isEmpty => _orders.isEmpty;
+
+  /// Commande remise au panier en ce moment (revue O11).
+  String? reordering;
+
+  /// Ce qui n'a pas pu être remis, par commande.
+  final reorderNotes = <String, String>{};
+
+  /// `true` : au moins un article remis au panier. [describe] dit ce qui
+  /// manque (textes de l'écran).
+  Future<bool> reorder(
+    CustomerOrder order, {
+    required String Function(ReorderResult? result, Failure? failure) describe,
+  }) async {
+    if (reordering != null) return false;
+    reordering = order.id;
+    reorderNotes.remove(order.id);
+    notifyListeners();
+    final result = await service.reorder(order.id);
+    reordering = null;
+    var ok = false;
+    switch (result) {
+      case Ok(:final value):
+        ok = value.added > 0;
+        if (!ok || value.skipped.isNotEmpty) {
+          reorderNotes[order.id] = describe(value, null);
+        }
+      case Err(:final failure):
+        reorderNotes[order.id] = describe(null, failure);
+    }
+    notifyListeners();
+    return ok;
+  }
 
   @override
   Future<Failure?> read() async {
@@ -392,6 +425,39 @@ class ReportProblemViewModel extends BaseViewModel {
   bool _submitted = false;
   Failure? _failure;
 
+  /// Photos jointes (3 au plus), déjà envoyées dans le dossier de la commande.
+  List<AttachedPhoto> photos = const [];
+  bool attaching = false;
+  Failure? photoFailure;
+
+  bool get canAttach =>
+      service.canAttachPhotos && photos.length < 3 && !attaching;
+
+  Future<void> attach(PhotoSource source) async {
+    if (!canAttach) return;
+    attaching = true;
+    photoFailure = null;
+    notifyListeners();
+    switch (await service.attachPhoto(orderId, source)) {
+      case Ok(value: final photo?):
+        photos = [...photos, photo];
+      case Ok(value: null):
+        break;
+      case Err(:final failure):
+        photoFailure = failure;
+    }
+    attaching = false;
+    notifyListeners();
+  }
+
+  void removePhoto(AttachedPhoto photo) {
+    photos = [
+      for (final p in photos)
+        if (p.key != photo.key) p,
+    ];
+    notifyListeners();
+  }
+
   DisputeReason get reason => _reason;
   bool get descriptionValid {
     final n = description.trim().length;
@@ -421,6 +487,7 @@ class ReportProblemViewModel extends BaseViewModel {
         orderId,
         reason: _reason,
         description: description.trim(),
+        photoKeys: [for (final p in photos) p.key],
       ),
     );
     switch (result) {
@@ -449,6 +516,10 @@ class DisputeViewModel extends _OrdersLoadingViewModel {
 
   Dispute? get dispute => _dispute;
   bool get ready => _dispute != null && _config != null && !failed;
+
+  /// Liens signés des photos jointes (lus une fois).
+  Map<String, String> photoUrls = const {};
+  bool _photosRead = false;
   bool get sending => _sending;
   Failure? get sendFailure => _sendFailure;
 
@@ -458,6 +529,10 @@ class DisputeViewModel extends _OrdersLoadingViewModel {
     switch (result) {
       case Ok(value: final d?):
         _dispute = d;
+        if (d.photoKeys.isNotEmpty && !_photosRead) {
+          _photosRead = true;
+          photoUrls = (await service.photoUrls(orderId)).valueOrNull ?? {};
+        }
         return null;
       case Ok():
         return const NotFoundFailure('litige');

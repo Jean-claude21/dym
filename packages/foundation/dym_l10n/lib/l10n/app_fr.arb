@@ -1525,7 +1525,7 @@
   "@cartDelivery": {
     "description": "Ligne livraison"
   },
-  "cartDeliveryMeta": "{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · {minutes} min",
+  "cartDeliveryMeta": "{pickups, plural, =0{Retrait sur place} =1{Livraison en {minutes} min environ} other{Livraison en {minutes} min environ · {pickups} boutiques}}",
   "@cartDeliveryMeta": {
     "description": "Ramassages et délai",
     "placeholders": {
@@ -1775,7 +1775,7 @@
   "@orderSentTitle": {
     "description": "Confirmation"
   },
-  "orderSentSubtitle": "Les vendeuses vont l'accepter. Tu seras prévenue.",
+  "orderSentSubtitle": "Les vendeuses vont l'accepter. Tu recevras une notification à chaque étape.",
   "@orderSentSubtitle": {
     "description": "Suite de la commande"
   },
@@ -2161,7 +2161,7 @@
   "@notificationsEmptyTitle": {
     "description": "Centre vide"
   },
-  "notificationsEmptyMessage": "Tu seras prévenue à chaque étape de tes commandes.",
+  "notificationsEmptyMessage": "Tu recevras une notification à chaque étape de tes commandes.",
   "@notificationsEmptyMessage": {
     "description": "Centre vide : explication"
   },
@@ -10188,7 +10188,7 @@
   "@homeCourierComing": {"placeholders": {"name": {"type": "String"}}},
   "storeClosesIn": "Ferme dans {minutes} min",
   "@storeClosesIn": {"placeholders": {"minutes": {"type": "int"}}},
-  "cartDeliveryEta": "{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · vers {time}",
+  "cartDeliveryEta": "{pickups, plural, =0{Retrait sur place} =1{Livraison vers {time}} other{Livraison vers {time} · {pickups} boutiques}}",
   "@cartDeliveryEta": {"placeholders": {"pickups": {"type": "int"}, "time": {"type": "String"}}},
   "cartWalletBalance": "Solde : {amount}",
   "@cartWalletBalance": {"placeholders": {"amount": {"type": "String"}}},
@@ -10250,5 +10250,21 @@
   "feedCommentShort": "Commenter",
   "feedFilter": "Choisir les vidéos",
   "feedOfflineTitle": "Pas de connexion",
-  "feedOfflineMessage": "Les vidéos ont besoin d'internet. Reconnecte-toi, puis réessaie."
+  "feedOfflineMessage": "Les vidéos ont besoin d'internet. Reconnecte-toi, puis réessaie.",
+  "deliveryOnlyDelivery": "Livraison seulement : cette boutique ne propose pas le retrait.",
+  "deliveryPickupAt": "À récupérer à la boutique, {zone}",
+  "@deliveryPickupAt": {"placeholders": {"zone": {"type": "String"}}},
+  "disputePhotos": "Photos (facultatif)",
+  "disputePhotosHint": "Jusqu'à 3 photos de ce qui ne va pas. Seules la boutique et l'équipe DYM les voient.",
+  "disputePhotoAdd": "Ajouter",
+  "disputePhotoRemove": "Retirer la photo",
+  "disputePhotosSent": "Photos envoyées",
+  "reviewTagNotFresh": "Pas frais",
+  "reviewTagBadlyPacked": "Mal emballé",
+  "reviewTagLate": "En retard",
+  "reviewTagMissingItems": "Il manquait des articles",
+  "orderEtaEstimate": "Heure estimée, confirmée quand la boutique accepte.",
+  "paymentNotYetTitle": "Pas encore reçu ?",
+  "paymentNotYetBody": "Si tu as validé sur ton téléphone, vérifie maintenant. Sinon, réessaie ou paie à la livraison.",
+  "paymentCheckNow": "Vérifier maintenant"
 }

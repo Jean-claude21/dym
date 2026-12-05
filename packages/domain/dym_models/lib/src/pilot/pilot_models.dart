@@ -10,12 +10,30 @@ enum ReviewTag {
   wellPacked,
   fast,
   friendly,
+  notFresh,
+  badlyPacked,
+  late,
+  missingItems,
   unknown;
 
   String get code => switch (this) {
     wellPacked => 'well_packed',
+    notFresh => 'not_fresh',
+    badlyPacked => 'badly_packed',
+    missingItems => 'missing_items',
     _ => name,
   };
+
+  /// Étiquettes d'une bonne note (4 ou 5).
+  static const List<ReviewTag> positive = [fresh, wellPacked, fast, friendly];
+
+  /// Étiquettes d'une note basse (1 à 3) : ce qui n'allait pas.
+  static const List<ReviewTag> negative = [
+    notFresh,
+    badlyPacked,
+    late,
+    missingItems,
+  ];
 }
 
 /// Avis d'une cliente sur une commande livrée (spec 016).

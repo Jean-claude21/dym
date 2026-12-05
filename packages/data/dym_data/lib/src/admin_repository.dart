@@ -72,6 +72,17 @@ class AdminRepository {
     'p_id': id,
   }, (json) => AdminDispute.fromJson(_map(json)));
 
+  /// Liens signés courts des photos d'une commande (litige, ajustements) ;
+  /// lecture réservée à l'équipe des litiges.
+  Future<Result<Map<String, String>>> orderPhotoUrls(String orderId) => _post(
+    '/v1/orders/$orderId/photos',
+    const <String, Object?>{},
+    (json) => {
+      for (final e in ((json as Map?)?['urls'] as Map? ?? const {}).entries)
+        '${e.key}': '${e.value}',
+    },
+  );
+
   Future<Result<Dispute>> replyDispute(String id, String body) => _post(
     '/v1/disputes/$id/messages',
     {'body': body},

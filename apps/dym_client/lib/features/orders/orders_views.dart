@@ -27,8 +27,8 @@ class OrderStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
+    // Même poids pour tous les statuts (revue O6) : teinte pâle, texte foncé.
     final (fill, ink) = switch (status) {
-      OrderStatus.accepted => (c.brand, c.onBrand),
       OrderStatus.delivered => (c.muted, c.textSecondary),
       OrderStatus.refused || OrderStatus.cancelled => (
         c.pimentStrong.withValues(alpha: 0.12),
@@ -95,11 +95,15 @@ class MyOrdersView extends StackedView<MyOrdersViewModel> {
     required this.onNotifications,
     super.key,
     this.onBack,
+    this.onReordered,
   });
 
   final OrdersService service;
   final ValueChanged<String> onOpen;
   final VoidCallback onNotifications;
+
+  /// Articles remis au panier depuis une commande livrée : ouvrir le panier.
+  final VoidCallback? onReordered;
 
   /// Retour (page ouverte depuis « Moi ») ; nul : pas de bouton.
   final VoidCallback? onBack;
@@ -121,19 +125,36 @@ class MyOrdersView extends StackedView<MyOrdersViewModel> {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final vm = viewModel;
+    // En-tête « Raffiné » comme les autres pages (revue O6) : retour seul
+    // sur sa ligne avec la cloche, grand titre dessous.
     final header = DymContentWidth.form(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(onBack == null ? 16 : 4, 12, 4, 4),
-        child: Row(
+        padding: EdgeInsets.fromLTRB(4, onBack == null ? 12 : 0, 4, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (onBack case final back?)
-              IconButton(
-                tooltip: l10n.authBack,
-                onPressed: back,
-                icon: const Icon(Icons.arrow_back_rounded),
+            Row(
+              children: [
+                if (onBack case final back?)
+                  IconButton(
+                    tooltip: l10n.authBack,
+                    onPressed: back,
+                    icon: Icon(Icons.arrow_back_rounded, color: c.textPrimary),
+                  ),
+                const Spacer(),
+                NotificationsBell(service: service, onOpen: onNotifications),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.ordersMineTitle,
+                  style: t.display.copyWith(fontSize: 26),
+                ),
               ),
-            Expanded(child: Text(l10n.ordersMineTitle, style: t.display)),
-            NotificationsBell(service: service, onOpen: onNotifications),
+            ),
           ],
         ),
       ),
@@ -148,7 +169,33 @@ class MyOrdersView extends StackedView<MyOrdersViewModel> {
         for (final o in orders)
           Padding(
             padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-            child: _OrderRow(order: o, vm: vm, onTap: () => onOpen(o.id)),
+            child: _OrderRow(
+              order: o,
+              vm: vm,
+              photo: service.storePhoto(o.store.portraitKey),
+              onTap: () => onOpen(o.id),
+              onReorder:
+                  onReordered == null || o.status != OrderStatus.delivered
+                  ? null
+                  : () async {
+                      final ok = await vm.reorder(
+                        o,
+                        describe: (result, failure) => switch ((
+                          result,
+                          failure,
+                        )) {
+                          (_, NetworkFailure()) => l10n.errorOffline,
+                          (_, _?) => l10n.errorGeneric,
+                          (ReorderResult(added: 0), _) => l10n.reorderNothing,
+                          (final r?, _) => l10n.reorderSkipped(
+                            r.skipped.join(', '),
+                          ),
+                          _ => l10n.errorGeneric,
+                        },
+                      );
+                      if (ok) onReordered!();
+                    },
+            ),
           ),
       ],
     );
@@ -204,11 +251,23 @@ class MyOrdersView extends StackedView<MyOrdersViewModel> {
 }
 
 class _OrderRow extends StatelessWidget {
-  const new({required this.order, required this.vm, required this.onTap});
+  const new({
+    required this.order,
+    required this.vm,
+    required this.onTap,
+    this.photo,
+    this.onReorder,
+  });
 
   final CustomerOrder order;
   final MyOrdersViewModel vm;
   final VoidCallback onTap;
+
+  /// Portrait de la vendeuse (revue O7).
+  final ImageProvider? photo;
+
+  /// « Commander à nouveau » (commande livrée, revue O11).
+  final VoidCallback? onReorder;
 
   @override
   Widget build(BuildContext context) {
@@ -243,8 +302,8 @@ class _OrderRow extends StatelessWidget {
           padding: const EdgeInsets.all(DymTokenSpace.s3),
           child: Row(
             children: [
-              // Même rond que le panier (illustration de l'origine).
-              StoreAvatar(origin: order.store.origin, size: 48),
+              // Portrait de la vendeuse, sinon l'illustration de l'origine.
+              StoreAvatar(origin: order.store.origin, size: 48, photo: photo),
               const SizedBox(width: DymTokenSpace.s3),
               Expanded(
                 child: Column(
@@ -270,6 +329,37 @@ class _OrderRow extends StatelessWidget {
                       '${l10n.orderItems(order.itemCount)} · $total',
                       style: t.label.copyWith(color: c.textSecondary),
                     ),
+                    if (onReorder != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: vm.reordering == null ? onReorder : null,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: EdgeInsets.zero,
+                          ),
+                          icon: vm.reordering == order.id
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Icon(Icons.replay_rounded, color: c.brand),
+                          label: Text(
+                            l10n.reorder,
+                            style: t.label.copyWith(
+                              color: c.brandDeep,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (vm.reorderNotes[order.id] case final note?)
+                      Text(
+                        note,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
                   ],
                 ),
               ),
@@ -507,6 +597,33 @@ class _Tracking extends StatelessWidget {
     final children = <Widget>[
       if (vm.phase != TrackPhase.ended)
         _PhaseCard(vm: vm, order: order, pickup: pickup, eta: eta),
+      // Code de remise juste sous la phase (revue O10) : visible sans
+      // défiler, même avec la carte en direct.
+      if (vm.handoverCode case final code?)
+        CartCard(
+          child: Row(
+            children: [
+              Icon(Icons.pin_outlined, color: c.brandDeep, size: 32),
+              const SizedBox(width: DymTokenSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.trackHandoverCode, style: t.label),
+                    Text(
+                      code,
+                      style: t.display.copyWith(fontSize: 32, letterSpacing: 6),
+                    ),
+                    Text(
+                      l10n.trackHandoverHint,
+                      style: t.label.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       // Livreur assigné (spec 068) : nom et téléphone, pour se retrouver.
       if (order.courier case final courier?
           when order.status.isActive && !pickup)
@@ -567,31 +684,6 @@ class _Tracking extends StatelessWidget {
         )
       else
         LiveMapCard(vm: vm),
-      if (vm.handoverCode case final code?)
-        CartCard(
-          child: Row(
-            children: [
-              Icon(Icons.pin_outlined, color: c.brandDeep, size: 32),
-              const SizedBox(width: DymTokenSpace.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.trackHandoverCode, style: t.label),
-                    Text(
-                      code,
-                      style: t.display.copyWith(fontSize: 32, letterSpacing: 6),
-                    ),
-                    Text(
-                      l10n.trackHandoverHint,
-                      style: t.label.copyWith(color: c.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       if (order.status == OrderStatus.refused)
         CartIssue(
           label: l10n.trackRefused(

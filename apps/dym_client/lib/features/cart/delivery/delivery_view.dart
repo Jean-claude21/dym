@@ -315,25 +315,53 @@ class _StoreMode extends StatelessWidget {
             ],
           ),
           const SizedBox(height: DymTokenSpace.s2),
-          Wrap(
-            spacing: DymTokenSpace.s2,
-            runSpacing: DymTokenSpace.s2,
-            children: [
-              DymFilterChip(
-                label: l10n.deliveryModeDelivery,
-                icon: Icons.two_wheeler_rounded,
-                selected: store.fulfillment == Fulfillment.delivery,
-                onTap: () => onMode(Fulfillment.delivery),
-              ),
-              if (store.offersPickup)
+          // Sans retrait, pas de faux choix : une phrase (revue O5).
+          if (!store.offersPickup)
+            Row(
+              children: [
+                Icon(
+                  Icons.two_wheeler_rounded,
+                  size: 20,
+                  color: c.textSecondary,
+                ),
+                const SizedBox(width: DymTokenSpace.s2),
+                Expanded(
+                  child: Text(
+                    l10n.deliveryOnlyDelivery,
+                    style: t.label.copyWith(color: c.textSecondary),
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            Wrap(
+              spacing: DymTokenSpace.s2,
+              runSpacing: DymTokenSpace.s2,
+              children: [
+                DymFilterChip(
+                  label: l10n.deliveryModeDelivery,
+                  icon: Icons.two_wheeler_rounded,
+                  selected: store.fulfillment == Fulfillment.delivery,
+                  onTap: () => onMode(Fulfillment.delivery),
+                ),
                 DymFilterChip(
                   label: l10n.deliveryModePickup,
                   icon: Icons.shopping_bag_outlined,
                   selected: store.fulfillment == Fulfillment.pickup,
                   onTap: () => onMode(Fulfillment.pickup),
                 ),
-            ],
-          ),
+              ],
+            ),
+            if (store.fulfillment == Fulfillment.pickup &&
+                store.zoneName.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: DymTokenSpace.s2),
+                child: Text(
+                  l10n.deliveryPickupAt(store.zoneName),
+                  style: t.label.copyWith(color: c.textSecondary),
+                ),
+              ),
+          ],
           for (final issue in store.issues)
             Padding(
               padding: const EdgeInsets.only(top: DymTokenSpace.s2),

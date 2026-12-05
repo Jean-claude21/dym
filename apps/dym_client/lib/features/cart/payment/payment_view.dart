@@ -181,23 +181,48 @@ class _Waiting extends StatelessWidget {
           ),
         ),
         const SizedBox(height: DymTokenSpace.s3),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2, color: c.brand),
+        if (vm.stalled) ...[
+          // Après quelques minutes (revue O9) : dire quoi faire.
+          Text(
+            l10n.paymentNotYetTitle,
+            textAlign: TextAlign.center,
+            style: t.body.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: DymTokenSpace.s1),
+          Text(
+            l10n.paymentNotYetBody,
+            textAlign: TextAlign.center,
+            style: t.label.copyWith(color: c.textSecondary),
+          ),
+          Center(
+            child: TextButton.icon(
+              onPressed: vm.checkNow,
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: Icon(Icons.refresh_rounded, color: c.brand),
+              label: Text(l10n.paymentCheckNow),
             ),
-            const SizedBox(width: DymTokenSpace.s2),
-            Flexible(
-              child: Text(
-                vm.checkOffline ? l10n.errorOffline : l10n.paymentChecking,
-                style: t.label.copyWith(color: c.textSecondary),
+          ),
+        ] else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: c.brand,
+                ),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: DymTokenSpace.s2),
+              Flexible(
+                child: Text(
+                  vm.checkOffline ? l10n.errorOffline : l10n.paymentChecking,
+                  style: t.label.copyWith(color: c.textSecondary),
+                ),
+              ),
+            ],
+          ),
         if (vm.openFailed) CartIssue(label: l10n.paymentOpenFailed),
         if (vm.cashRefused) CartIssue(label: l10n.paymentCashNotAccepted),
         if (vm.actionFailure != null)

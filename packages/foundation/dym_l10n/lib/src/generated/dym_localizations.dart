@@ -2098,7 +2098,7 @@ abstract class DymLocalizations {
   /// Ramassages et délai
   ///
   /// In fr, this message translates to:
-  /// **'{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · {minutes} min'**
+  /// **'{pickups, plural, =0{Retrait sur place} =1{Livraison en {minutes} min environ} other{Livraison en {minutes} min environ · {pickups} boutiques}}'**
   String cartDeliveryMeta(int pickups, int minutes);
 
   /// Modifier la livraison
@@ -2446,7 +2446,7 @@ abstract class DymLocalizations {
   /// Suite de la commande
   ///
   /// In fr, this message translates to:
-  /// **'Les vendeuses vont l\'accepter. Tu seras prévenue.'**
+  /// **'Les vendeuses vont l\'accepter. Tu recevras une notification à chaque étape.'**
   String get orderSentSubtitle;
 
   /// Statut en attente
@@ -2932,7 +2932,7 @@ abstract class DymLocalizations {
   /// Centre vide : explication
   ///
   /// In fr, this message translates to:
-  /// **'Tu seras prévenue à chaque étape de tes commandes.'**
+  /// **'Tu recevras une notification à chaque étape de tes commandes.'**
   String get notificationsEmptyMessage;
 
   /// Compteur de non-lues
@@ -14590,7 +14590,7 @@ abstract class DymLocalizations {
   /// No description provided for @cartDeliveryEta.
   ///
   /// In fr, this message translates to:
-  /// **'{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · vers {time}'**
+  /// **'{pickups, plural, =0{Retrait sur place} =1{Livraison vers {time}} other{Livraison vers {time} · {pickups} boutiques}}'**
   String cartDeliveryEta(int pickups, String time);
 
   /// No description provided for @cartWalletBalance.
@@ -14856,6 +14856,96 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Les vidéos ont besoin d\'internet. Reconnecte-toi, puis réessaie.'**
   String get feedOfflineMessage;
+
+  /// No description provided for @deliveryOnlyDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison seulement : cette boutique ne propose pas le retrait.'**
+  String get deliveryOnlyDelivery;
+
+  /// No description provided for @deliveryPickupAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'À récupérer à la boutique, {zone}'**
+  String deliveryPickupAt(String zone);
+
+  /// No description provided for @disputePhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos (facultatif)'**
+  String get disputePhotos;
+
+  /// No description provided for @disputePhotosHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à 3 photos de ce qui ne va pas. Seules la boutique et l\'équipe DYM les voient.'**
+  String get disputePhotosHint;
+
+  /// No description provided for @disputePhotoAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get disputePhotoAdd;
+
+  /// No description provided for @disputePhotoRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get disputePhotoRemove;
+
+  /// No description provided for @disputePhotosSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos envoyées'**
+  String get disputePhotosSent;
+
+  /// No description provided for @reviewTagNotFresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas frais'**
+  String get reviewTagNotFresh;
+
+  /// No description provided for @reviewTagBadlyPacked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mal emballé'**
+  String get reviewTagBadlyPacked;
+
+  /// No description provided for @reviewTagLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get reviewTagLate;
+
+  /// No description provided for @reviewTagMissingItems.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manquait des articles'**
+  String get reviewTagMissingItems;
+
+  /// No description provided for @orderEtaEstimate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure estimée, confirmée quand la boutique accepte.'**
+  String get orderEtaEstimate;
+
+  /// No description provided for @paymentNotYetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore reçu ?'**
+  String get paymentNotYetTitle;
+
+  /// No description provided for @paymentNotYetBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si tu as validé sur ton téléphone, vérifie maintenant. Sinon, réessaie ou paie à la livraison.'**
+  String get paymentNotYetBody;
+
+  /// No description provided for @paymentCheckNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get paymentCheckNow;
 }
 
 class _DymLocalizationsDelegate

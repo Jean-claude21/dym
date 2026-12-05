@@ -149,6 +149,24 @@ void main() {
     expect(again.failure, const ValidationFailure('review_exists'));
   });
 
+  test('avis : étiquettes selon la note', () {
+    final vm = ReviewFormViewModel(
+      service: _orders(),
+      orderId: 'o1',
+      onSent: (_) {},
+    );
+    expect(reviewTagsFor(vm.rating), isEmpty, reason: 'pas de note');
+    vm
+      ..setRating(2)
+      ..toggle(ReviewTag.notFresh);
+    expect(reviewTagsFor(vm.rating), ReviewTag.negative);
+    vm.setRating(3);
+    expect(vm.tags, {ReviewTag.notFresh}, reason: 'même ton : gardée');
+    vm.setRating(5);
+    expect(vm.tags, isEmpty, reason: 'autre ton : retirée');
+    expect(reviewTagsFor(vm.rating), ReviewTag.positive);
+  });
+
   test('suivi : avis possible après livraison, puis réachat', () async {
     final service = _orders()..reorderSkipped = const ['Gombo'];
     final vm = TrackingViewModel(service: service, orderId: 'o1');

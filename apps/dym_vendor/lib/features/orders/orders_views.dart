@@ -5,6 +5,7 @@ import 'package:dym_data/dym_data.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_order_live/dym_order_live.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:dym_vendor/features/orders/adjustments_panel.dart';
 import 'package:dym_vendor/features/orders/couriers_view.dart';
@@ -665,6 +666,13 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
         DisputeBanner(
           dispute: dispute,
           onReply: dispute.isOpen && !vm.acting ? reply : null,
+          photos: switch (adjustments) {
+            final service? when dispute.photoKeys.isNotEmpty => DisputePhotos(
+              keys: dispute.photoKeys,
+              load: () => service.photoUrls(order.id),
+            ),
+            _ => null,
+          },
         ),
         const SizedBox(height: DymTokenSpace.s3),
       ],
@@ -990,10 +998,18 @@ String _disputeReason(DymLocalizations l10n, DisputeReason r) => switch (r) {
 
 /// Écran 51 : problème signalé par la cliente, fil et bouton « Répondre ».
 class DisputeBanner extends StatelessWidget {
-  const new({required this.dispute, required this.onReply, super.key});
+  const new({
+    required this.dispute,
+    required this.onReply,
+    super.key,
+    this.photos,
+  });
 
   final Dispute dispute;
   final VoidCallback? onReply;
+
+  /// Photos jointes par la cliente (revue O1).
+  final Widget? photos;
 
   @override
   Widget build(BuildContext context) {
@@ -1051,6 +1067,10 @@ class DisputeBanner extends StatelessWidget {
                 ),
               ),
             ),
+          if (photos case final p?) ...[
+            const SizedBox(height: DymTokenSpace.s2),
+            p,
+          ],
           if (!d.isOpen)
             Padding(
               padding: const EdgeInsets.only(top: DymTokenSpace.s1),
@@ -1068,6 +1088,65 @@ class DisputeBanner extends StatelessWidget {
               onPressed: onReply,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Photos d'un litige : liens signés courts, lus une fois.
+class DisputePhotos extends StatefulWidget {
+  const new({required this.keys, required this.load, super.key});
+
+  final List<String> keys;
+  final Future<Result<Map<String, String>>> Function() load;
+
+  @override
+  State<DisputePhotos> createState() => _DisputePhotosState();
+}
+
+class _DisputePhotosState extends State<DisputePhotos> {
+  Map<String, String> _urls = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_read());
+  }
+
+  Future<void> _read() async {
+    final urls = (await widget.load()).valueOrNull;
+    if (mounted && urls != null) setState(() => _urls = urls);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final l10n = DymLocalizations.of(context);
+    return Semantics(
+      label: l10n.disputePhotosSent,
+      child: Wrap(
+        spacing: DymTokenSpace.s2,
+        runSpacing: DymTokenSpace.s2,
+        children: [
+          for (final key in widget.keys)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+              child: SizedBox.square(
+                dimension: 96,
+                child: switch (_urls[key]) {
+                  final url? => Image(
+                    image: dymNetworkImage(url),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => ColoredBox(color: c.muted),
+                  ),
+                  null => ColoredBox(
+                    color: c.muted,
+                    child: Icon(Icons.photo_outlined, color: c.textSecondary),
+                  ),
+                },
+              ),
+            ),
         ],
       ),
     );

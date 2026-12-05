@@ -7,6 +7,7 @@ import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_map/dym_map.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -470,6 +471,25 @@ void main() {
       )..setDescription('Encore');
       await again.send();
       expect(again.failure, const ValidationFailure('dispute_already_open'));
+    });
+
+    test('signalement avec photos : 3 au plus, retirables, envoyées', () async {
+      final service = _service();
+      final sent = <Dispute>[];
+      final vm = ReportProblemViewModel(
+        service: service,
+        orderId: 'o3',
+        onSent: sent.add,
+      )..setDescription('Igname abîmée');
+      for (var i = 0; i < 4; i++) {
+        await vm.attach(PhotoSource.gallery);
+      }
+      expect(vm.photos, hasLength(3), reason: '3 au plus');
+      expect(vm.canAttach, isFalse);
+      vm.removePhoto(vm.photos.first);
+      expect(vm.canAttach, isTrue);
+      await vm.send();
+      expect(sent.single.photoKeys, ['orders/o3/2.jpg', 'orders/o3/3.jpg']);
     });
 
     test('suivi : signaler permis 7 jours après la livraison', () async {

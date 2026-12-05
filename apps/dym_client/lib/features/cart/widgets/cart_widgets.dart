@@ -270,23 +270,38 @@ class CartCard extends StatelessWidget {
 /// Rond d'une boutique (maquettes « Raffiné ») : illustration de son
 /// origine, comme dans le panier.
 class StoreAvatar extends StatelessWidget {
-  const new({required this.origin, super.key, this.size = 36});
+  const new({required this.origin, super.key, this.size = 36, this.photo});
 
   final String? origin;
   final double size;
 
+  /// Portrait de la vendeuse (revue O7) ; absent ou en échec : illustration.
+  final ImageProvider? photo;
+
   @override
-  Widget build(BuildContext context) => ClipOval(
-    child: ColoredBox(
-      color: context.dym.colors.muted,
-      child: Image(
-        image: DymSizedImage.sized(context, storeFallback(origin), size),
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
+  Widget build(BuildContext context) {
+    final fallback = Image(
+      image: DymSizedImage.sized(context, storeFallback(origin), size),
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+    );
+    return ClipOval(
+      child: ColoredBox(
+        color: context.dym.colors.muted,
+        child: switch (photo) {
+          final p? => Image(
+            image: p,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => fallback,
+          ),
+          null => fallback,
+        },
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Vignette produit carrée sur menthe (rayon 10) ; icône si pas de photo.

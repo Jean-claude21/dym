@@ -10,7 +10,14 @@ export type DisputeJson = Record<string, unknown> & { id: string; status: string
 
 /** Règles en SQL (`app.open_dispute`, `app.dispute_reply`, `app.resolve_dispute`). */
 export interface DisputeStore {
-  open(userId: string, orderId: string, reason: string, description: string): Promise<DisputeJson>;
+  /** `photoKeys` : clés `orders/<id>/…` déjà envoyées (3 au plus, vérifiées en base). */
+  open(
+    userId: string,
+    orderId: string,
+    reason: string,
+    description: string,
+    photoKeys: string[],
+  ): Promise<DisputeJson>;
   reply(userId: string, disputeId: string, body: string): Promise<DisputeJson>;
   resolve(input: {
     adminId: string;
@@ -32,7 +39,8 @@ export function pgDisputeStore(pool: pg.Pool): DisputeStore {
     }
   };
   return {
-    open: (u, o, r, d) => one("select app.open_dispute($1, $2, $3, $4) as value", [u, o, r, d]),
+    open: (u, o, r, d, k) =>
+      one("select app.open_dispute($1, $2, $3, $4, $5) as value", [u, o, r, d, k]),
     reply: (u, d, b) => one("select app.dispute_reply($1, $2, $3) as value", [u, d, b]),
     resolve: (i) =>
       one("select app.resolve_dispute($1, $2, $3, $4, $5, $6) as value", [
@@ -50,7 +58,7 @@ const uuid = z.string().uuid();
 
 /**
  * Litiges (spec 012) :
- * - `POST /v1/orders/:id/disputes` `{reason, description}` (cliente) ;
+ * - `POST /v1/orders/:id/disputes` `{reason, description, photo_keys?}` (cliente) ;
  * - `POST /v1/disputes/:id/messages` `{body}` (cliente, vendeuse, équipe) ;
  * - `POST /v1/admin/disputes/:id/resolve` (équipe : la base vérifie le rôle).
  */
@@ -76,9 +84,13 @@ export function registerDisputeRoutes(
       z.object({
         reason: z.enum(["missing_item", "wrong_item", "damaged", "quality", "not_delivered", "other"]),
         description: z.string().trim().min(3).max(500),
+        photo_keys: z.array(z.string().max(300)).max(3).default([]),
       }),
     );
-    return c.json(await need().open(c.get("user").id, orderId, body.reason, body.description), 201);
+    return c.json(
+      await need().open(c.get("user").id, orderId, body.reason, body.description, body.photo_keys),
+      201,
+    );
   });
 
   app.post("/v1/disputes/:id/messages", auth, async (c) => {

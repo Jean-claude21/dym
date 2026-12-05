@@ -77,6 +77,10 @@ Dispute _$DisputeFromJson(Map<String, dynamic> json) => $checkedCreate(
         'customer_first_name',
         (v) => v as String?,
       ),
+      photoKeys: $checkedConvert(
+        'photo_keys',
+        (v) => (v as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      ),
     );
     return val;
   },
@@ -90,6 +94,7 @@ Dispute _$DisputeFromJson(Map<String, dynamic> json) => $checkedCreate(
     'resolvedAt': 'resolved_at',
     'internalNote': 'internal_note',
     'customerFirstName': 'customer_first_name',
+    'photoKeys': 'photo_keys',
   },
 );
 

@@ -2,7 +2,18 @@ import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+/// Photo jointe à un signalement : clé envoyée, octets pour l'aperçu.
+@immutable
+class AttachedPhoto {
+  const new({required this.key, required this.bytes});
+
+  final String key;
+  final Uint8List bytes;
+}
 
 /// Commandes de la cliente, centre de notifications et réglages. Le nombre
 /// de non-lues est partagé (pastille de l'onglet). Remplaçable en test.
@@ -46,7 +57,24 @@ abstract interface class OrdersService {
     String orderId, {
     required DisputeReason reason,
     required String description,
+    List<String> photoKeys = const [],
   });
+
+  /// Photo de la commande pour un signalement : choisie, puis envoyée dans
+  /// son dossier privé. `Ok(null)` : annulé.
+  Future<Result<AttachedPhoto?>> attachPhoto(
+    String orderId,
+    PhotoSource source,
+  );
+
+  /// Photos jointes possibles (stockage et appareil photo branchés).
+  bool get canAttachPhotos;
+
+  /// Liens de lecture signés (courts) des photos de la commande, par clé.
+  Future<Result<Map<String, String>>> photoUrls(String orderId);
+
+  /// Portrait public d'une vendeuse ; nul : illustration de l'origine.
+  ImageProvider? storePhoto(String? key);
 
   Future<Result<Dispute>> replyDispute(String disputeId, String body);
 
@@ -83,7 +111,54 @@ class NeonOrdersService implements OrdersService {
     this._live = LiveFeed.none,
     this._delivery,
     this._trackingBase,
+    this._photos,
+    this._uploads,
+    this._media,
   });
+
+  /// Appareil photo et envoi des photos de la commande ; absents : pas de
+  /// photo jointe.
+  final PhotoPicker? _photos;
+  final OrderAdjustmentRepository? _uploads;
+
+  /// Adresse publique d'un média (portrait) ; absente : illustration.
+  final Uri Function(String key)? _media;
+
+  @override
+  bool get canAttachPhotos => _photos != null && _uploads != null;
+
+  @override
+  Future<Result<Map<String, String>>> photoUrls(String orderId) async =>
+      await _uploads?.photoUrls(orderId) ?? const Ok({});
+
+  @override
+  ImageProvider? storePhoto(String? key) => switch ((key, _media)) {
+    (final k?, final media?) => dymNetworkImage(media(k).toString()),
+    _ => null,
+  };
+
+  @override
+  Future<Result<AttachedPhoto?>> attachPhoto(
+    String orderId,
+    PhotoSource source,
+  ) async {
+    final photos = _photos;
+    final uploads = _uploads;
+    if (photos == null || uploads == null) return const Ok(null);
+    switch (await photos.pick(source)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: null):
+        return const Ok(null);
+      case Ok(value: final photo?):
+        final key = await uploads.uploadPhoto(
+          orderId,
+          photo.bytes,
+          contentType: photo.contentType,
+        );
+        return key.map((k) => AttachedPhoto(key: k, bytes: photo.bytes));
+    }
+  }
 
   /// Suivi en direct (spec 096) ; absent : pas de carte.
   final DeliveryRepository? _delivery;
@@ -188,7 +263,13 @@ class NeonOrdersService implements OrdersService {
     String orderId, {
     required DisputeReason reason,
     required String description,
-  }) => _disputes.open(orderId, reason: reason, description: description);
+    List<String> photoKeys = const [],
+  }) => _disputes.open(
+    orderId,
+    reason: reason,
+    description: description,
+    photoKeys: photoKeys,
+  );
 
   @override
   Future<Result<Dispute>> replyDispute(String disputeId, String body) =>

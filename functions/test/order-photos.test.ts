@@ -6,6 +6,7 @@ const order = "a0000000-0000-4000-8000-000000000001";
 
 const store: OrderPhotoStore = {
   party: async (userId) => (userId === "client" ? "client" : null),
+  reader: async (userId) => (userId === "client" ? "client" : userId === "equipe" ? "admin" : null),
   photoKeys: async () => [`orders/${order}/p1.jpg`],
 };
 const signer = {
@@ -38,6 +39,13 @@ describe("photos des commandes (spec 034)", () => {
       [`orders/${order}/p1.jpg`]: `https://get/orders/${order}/p1.jpg`,
     });
     expect((await post("autre", `/v1/orders/${order}/photos`, {})).status).toBe(404);
+  });
+
+  it("équipe des litiges : lit les photos, n'en envoie pas", async () => {
+    expect((await post("equipe", `/v1/orders/${order}/photos`, {})).status).toBe(200);
+    expect(
+      (await post("equipe", `/v1/orders/${order}/photo-uploads`, { content_type: "image/jpeg" })).status,
+    ).toBe(404);
   });
 
   it("format refusé ; stockage absent : 503", async () => {

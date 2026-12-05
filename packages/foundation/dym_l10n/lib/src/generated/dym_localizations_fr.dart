@@ -1221,11 +1221,11 @@ class DymLocalizationsFr extends DymLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       pickups,
       locale: localeName,
-      other: '$pickups boutiques',
-      one: '1 boutique',
+      other: 'Livraison en $minutes min environ · $pickups boutiques',
+      one: 'Livraison en $minutes min environ',
       zero: 'Retrait sur place',
     );
-    return '$_temp0 · $minutes min';
+    return '$_temp0';
   }
 
   @override
@@ -1414,7 +1414,7 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get orderSentSubtitle =>
-      'Les vendeuses vont l\'accepter. Tu seras prévenue.';
+      'Les vendeuses vont l\'accepter. Tu recevras une notification à chaque étape.';
 
   @override
   String get orderPending => 'En attente d\'acceptation';
@@ -1704,7 +1704,7 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get notificationsEmptyMessage =>
-      'Tu seras prévenue à chaque étape de tes commandes.';
+      'Tu recevras une notification à chaque étape de tes commandes.';
 
   @override
   String notificationsUnread(int count) {
@@ -8796,11 +8796,11 @@ class DymLocalizationsFr extends DymLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       pickups,
       locale: localeName,
-      other: '$pickups boutiques',
-      one: '1 boutique',
+      other: 'Livraison vers $time · $pickups boutiques',
+      one: 'Livraison vers $time',
       zero: 'Retrait sur place',
     );
-    return '$_temp0 · vers $time';
+    return '$_temp0';
   }
 
   @override
@@ -9026,4 +9026,55 @@ class DymLocalizationsFr extends DymLocalizations {
   @override
   String get feedOfflineMessage =>
       'Les vidéos ont besoin d\'internet. Reconnecte-toi, puis réessaie.';
+
+  @override
+  String get deliveryOnlyDelivery =>
+      'Livraison seulement : cette boutique ne propose pas le retrait.';
+
+  @override
+  String deliveryPickupAt(String zone) {
+    return 'À récupérer à la boutique, $zone';
+  }
+
+  @override
+  String get disputePhotos => 'Photos (facultatif)';
+
+  @override
+  String get disputePhotosHint =>
+      'Jusqu\'à 3 photos de ce qui ne va pas. Seules la boutique et l\'équipe DYM les voient.';
+
+  @override
+  String get disputePhotoAdd => 'Ajouter';
+
+  @override
+  String get disputePhotoRemove => 'Retirer la photo';
+
+  @override
+  String get disputePhotosSent => 'Photos envoyées';
+
+  @override
+  String get reviewTagNotFresh => 'Pas frais';
+
+  @override
+  String get reviewTagBadlyPacked => 'Mal emballé';
+
+  @override
+  String get reviewTagLate => 'En retard';
+
+  @override
+  String get reviewTagMissingItems => 'Il manquait des articles';
+
+  @override
+  String get orderEtaEstimate =>
+      'Heure estimée, confirmée quand la boutique accepte.';
+
+  @override
+  String get paymentNotYetTitle => 'Pas encore reçu ?';
+
+  @override
+  String get paymentNotYetBody =>
+      'Si tu as validé sur ton téléphone, vérifie maintenant. Sinon, réessaie ou paie à la livraison.';
+
+  @override
+  String get paymentCheckNow => 'Vérifier maintenant';
 }
