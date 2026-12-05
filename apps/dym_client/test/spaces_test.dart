@@ -113,6 +113,12 @@ void main() {
       expect(find.text('Kofi (moi)'), findsOneWidget);
       expect(find.textContaining('ajouté par Kofi'), findsOneWidget);
       expect(find.text('Valider et passer au panier'), findsNothing);
+      // Bas de la liste : on y descend (liste construite à la demande).
+      await tester.scrollUntilVisible(
+        find.textContaining('Une personne qui valide'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.textContaining('Une personne qui valide'), findsOneWidget);
     });
 
