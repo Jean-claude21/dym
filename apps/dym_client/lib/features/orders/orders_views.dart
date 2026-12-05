@@ -243,12 +243,8 @@ class _OrderRow extends StatelessWidget {
           padding: const EdgeInsets.all(DymTokenSpace.s3),
           child: Row(
             children: [
-              DymAvatar(
-                image: storeFallback(order.store.origin),
-                size: 52,
-                ring: false,
-                initial: order.store.name,
-              ),
+              // Même rond que le panier (illustration de l'origine).
+              StoreAvatar(origin: order.store.origin, size: 48),
               const SizedBox(width: DymTokenSpace.s3),
               Expanded(
                 child: Column(

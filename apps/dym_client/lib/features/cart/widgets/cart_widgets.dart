@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/cart/cart_viewmodels.dart';
+import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
@@ -249,6 +250,28 @@ class CartCard extends StatelessWidget {
           : null,
     ),
     child: child,
+  );
+}
+
+/// Rond d'une boutique (maquettes « Raffiné ») : illustration de son
+/// origine, comme dans le panier.
+class StoreAvatar extends StatelessWidget {
+  const new({required this.origin, super.key, this.size = 36});
+
+  final String? origin;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: ColoredBox(
+      color: context.dym.colors.muted,
+      child: Image(
+        image: DymSizedImage.sized(context, storeFallback(origin), size),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+      ),
+    ),
   );
 }
 

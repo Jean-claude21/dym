@@ -450,11 +450,20 @@ class StackedAppNavigator implements AppNavigator {
     ),
   );
 
-  void _toDelivery() => _push(
-    DeliveryView(
-      service: _cart,
-      onBack: _back,
-      onAddAddress: () => _toAddressForm(null),
+  /// « Changer » du panier : feuille du bas (décision 0025).
+  void _toDelivery() => unawaited(
+    showModalBottomSheet<void>(
+      context: _navigator.context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      // Forme du thème ; la poignée est dans la feuille.
+      showDragHandle: false,
+      clipBehavior: Clip.antiAlias,
+      builder: (sheet) => DeliveryView(
+        service: _cart,
+        onBack: () => Navigator.of(sheet).pop(),
+        onAddAddress: () => _toAddressForm(null),
+      ),
     ),
   );
 

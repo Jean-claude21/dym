@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -491,6 +491,38 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 
  <h3>Non vérifié</h3>
  <p>La démo sur un vrai Android d’entrée de gamme. Les vidéos réelles (les captures utilisent une photo à la place du lecteur).</p>
+</section>
+
+<section class="band" id="lot4">
+ <h2>Lot 4 · Livraison, Commande envoyée, Mes commandes (appliqué le 5 décembre)</h2>
+ <p class="lead">Pas de maquette dédiée : je reprends le langage du panier (maquette m4), qui est déjà en place. Captures de la vraie app, données de test.</p>
+
+ <h3>1. Livraison</h3>
+ <div class="pair"><figure><img src="lot4/livraison-avant.webp" alt="Livraison, avant" loading="lazy" width="412" height="915"><figcaption>Livraison · avant</figcaption></figure><figure><img src="lot4/livraison-apres.webp" alt="Livraison, après le lot 4" loading="lazy" width="412" height="915"><figcaption>Livraison · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>« Changer » dans le panier ouvre une feuille du bas au lieu d’un écran à part (décision 0025). Adresses en lignes simples avec bouton radio. Chaque boutique a son rond et son origine, comme dans le panier, puis le choix Livraison ou Je récupère. Le remplacement de produit et les totaux, déjà dans le panier, ne sont plus répétés. Le sous-total qui était coupé par le bouton disparaît donc.</dd></dl>
+ </div>
+
+ <h3>2. Commande envoyée</h3>
+ <div class="pair"><figure><img src="lot4/commande_envoyee-avant.webp" alt="Commande envoyée, avant" loading="lazy" width="412" height="915"><figcaption>Commande envoyée · avant</figcaption></figure><figure><img src="lot4/commande_envoyee-apres.webp" alt="Commande envoyée, après le lot 4" loading="lazy" width="412" height="915"><figcaption>Commande envoyée · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Chaque boutique a son rond, son nom et son origine en texte, comme dans le panier. La pastille d’origine disparaît ; « En attente d’acceptation » reste.</dd></dl>
+ </div>
+
+ <h3>3. Mes commandes</h3>
+ <div class="pair"><figure><img src="lot4/mes_commandes-avant.webp" alt="Mes commandes, avant" loading="lazy" width="412" height="915"><figcaption>Mes commandes · avant</figcaption></figure><figure><img src="lot4/mes_commandes-apres.webp" alt="Mes commandes, après le lot 4" loading="lazy" width="412" height="915"><figcaption>Mes commandes · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le rond montre l’illustration de l’origine, comme dans le panier, au lieu d’une lettre. Ici tous les ronds se ressemblent parce que les données de test donnent la même origine à toutes les boutiques.</dd></dl>
+ </div>
+
+ <h3>4. Écrans gardés tels quels</h3>
+ <table>
+  <tr><th>Écran</th><th>Pourquoi</th></tr>
+  <tr><td>Paiement</td><td>Déjà blanc, clair, deux actions nettes.</td></tr>
+  <tr><td>Suivi</td><td>Statut, heure, frise, livreur avec Appeler : il répond déjà à « où en est ma commande ? ».</td></tr>
+  <tr><td>Avis</td><td>Déjà simple. Ajouter le rond de la boutique demanderait de faire passer l’origine par trois écrans : peu de gain.</td></tr>
+  <tr><td>Signaler</td><td>Déjà clair : une raison, un récit, un bouton.</td></tr>
+ </table>
+
+ <h3>Non vérifié</h3>
+ <p>La démo sur un vrai Android d’entrée de gamme.</p>
 </section>
 
 <section class="band" id="decisions">
