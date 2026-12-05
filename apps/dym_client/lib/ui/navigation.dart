@@ -597,6 +597,21 @@ class StackedAppNavigator implements AppNavigator {
       onBack: _back,
       onEdit: _toShoppingEdit,
       onOpen: _toShoppingProposal,
+      // « Mes courses » réunit listes et paniers gardés (maquette m5).
+      saved: switch (_favorites) {
+        final f? => BasketsView(
+          service: f,
+          discovery: _discovery,
+          embedded: true,
+          onBack: _back,
+          onAdded: () {
+            _back();
+            _cart.refresh().ignore();
+            toCart();
+          },
+        ),
+        null => null,
+      },
     ),
   );
 
@@ -765,22 +780,7 @@ class StackedAppNavigator implements AppNavigator {
   }
 
   @override
-  void toBaskets() {
-    final favorites = _favorites;
-    if (favorites == null) return;
-    _push(
-      BasketsView(
-        service: favorites,
-        discovery: _discovery,
-        onBack: _back,
-        onAdded: () {
-          _back();
-          _cart.refresh().ignore();
-          toCart();
-        },
-      ),
-    );
-  }
+  void toBaskets() => toShoppingLists();
 
   @override
   Future<void> toShoppingList(String listId) async {

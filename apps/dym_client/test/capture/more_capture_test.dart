@@ -137,6 +137,34 @@ void main() {
         onBack: () {},
         onEdit: (_) async => false,
         onOpen: (_) {},
+        // Paniers gardés sous les listes, comme dans l'app (lot 5).
+        saved: BasketsView(
+          service: MemoryFavoritesService(
+            baskets: const [
+              SavedBasket(
+                id: 'b1',
+                name: 'Petit-déjeuner',
+                currencyCode: 'XOF',
+                totalMinor: 1000,
+                availableCount: 1,
+                items: [
+                  SavedBasketItem(
+                    variantId: 'v1',
+                    productId: 'p1',
+                    name: 'Tomates',
+                    quantity: 2,
+                    unitPriceMinor: 500,
+                    available: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+          discovery: memoryDiscovery(),
+          embedded: true,
+          onBack: () {},
+          onAdded: () {},
+        ),
       ),
     );
   });

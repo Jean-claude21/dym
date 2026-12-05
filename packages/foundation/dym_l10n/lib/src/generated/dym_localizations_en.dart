@@ -4442,7 +4442,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get accountFavorites => 'My favourites';
 
   @override
-  String get accountBaskets => 'My baskets';
+  String get accountBaskets => 'My shopping';
 
   @override
   String get spacesTitle => 'My spaces';
@@ -8912,4 +8912,15 @@ class DymLocalizationsEn extends DymLocalizations {
   @override
   String get savedRecipesEmpty =>
       'Save a recipe from a video: it will wait for you here.';
+
+  @override
+  String accountListsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lists',
+      one: '1 list',
+    );
+    return '$_temp0';
+  }
 }

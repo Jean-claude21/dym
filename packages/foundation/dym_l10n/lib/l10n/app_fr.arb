@@ -5654,7 +5654,7 @@
   "@accountFavorites": {
     "description": "Menu Moi"
   },
-  "accountBaskets": "Mes paniers",
+  "accountBaskets": "Mes courses",
   "@accountBaskets": {
     "description": "Menu Moi"
   },
@@ -10233,5 +10233,7 @@
   "copilotSummary": "{products, plural, =1{1 produit} other{{products} produits}} · {stores, plural, =1{1 boutique} other{{stores} boutiques}}",
   "@copilotSummary": {"placeholders": {"products": {"type": "int"}, "stores": {"type": "int"}}},
   "copilotTotalProducts": "Total des produits",
-  "savedRecipesEmpty": "Garde une recette depuis une vidéo : elle t'attend ici."
+  "savedRecipesEmpty": "Garde une recette depuis une vidéo : elle t'attend ici.",
+  "accountListsCount": "{count, plural, =1{1 liste} other{{count} listes}}",
+  "@accountListsCount": {"placeholders": {"count": {"type": "int"}}}
 }

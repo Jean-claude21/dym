@@ -18,6 +18,7 @@ import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_client/features/inbox/inbox_view.dart';
 import 'package:dym_client/features/orders/active_order_banner.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
+import 'package:dym_client/features/shopping/shopping_service.dart';
 import 'package:dym_client/features/spaces/spaces_service.dart';
 import 'package:dym_client/features/wallet/wallet_service.dart';
 import 'package:dym_client/ui/navigation.dart';
@@ -115,6 +116,9 @@ class _HomeViewState extends State<HomeView> {
   int _activeOrders = 0;
   String? _wallet;
   int? _baskets;
+
+  /// Listes de courses (« Mes courses · 3 listes », maquette m5).
+  int? _lists;
   List<String> _spaces = const [];
   DateTime? _memberUntil;
 
@@ -229,6 +233,11 @@ class _HomeViewState extends State<HomeView> {
     if (_favorites case final favorites?) {
       if (await favorites.baskets() case Ok(:final value)) {
         if (mounted) setState(() => _baskets = value.length);
+      }
+    }
+    if (locator.isRegistered<ShoppingService>()) {
+      if (await locator<ShoppingService>().lists() case Ok(:final value)) {
+        if (mounted) setState(() => _lists = value.length);
       }
     }
     if (locator.isRegistered<SpacesService>()) {
@@ -380,8 +389,9 @@ class _HomeViewState extends State<HomeView> {
               ? l10n.accountOrdersActive(_activeOrders)
               : null,
           walletValue: _wallet,
-          basketsValue: switch (_baskets) {
-            final n? when n > 0 => l10n.accountBasketsCount(n),
+          basketsValue: switch ((_lists, _baskets)) {
+            (final n?, _) when n > 0 => l10n.accountListsCount(n),
+            (_, final n?) when n > 0 => l10n.accountBasketsCount(n),
             _ => null,
           },
           spacesValue: switch (_spaces) {

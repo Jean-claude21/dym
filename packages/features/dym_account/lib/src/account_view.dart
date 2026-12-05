@@ -122,7 +122,8 @@ class AccountView extends StackedView<AccountViewModel> {
             value: ordersValue,
           ),
           row(
-            Icons.shopping_basket_outlined,
+            // « Mes courses » : listes et paniers gardés (maquette m5).
+            Icons.checklist_rounded,
             l10n.accountBaskets,
             onBaskets,
             value: basketsValue,

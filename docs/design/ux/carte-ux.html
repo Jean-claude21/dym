@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#lot5">Lot 5</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -519,6 +519,35 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <tr><td>Suivi</td><td>Statut, heure, frise, livreur avec Appeler : il répond déjà à « où en est ma commande ? ».</td></tr>
   <tr><td>Avis</td><td>Déjà simple. Ajouter le rond de la boutique demanderait de faire passer l’origine par trois écrans : peu de gain.</td></tr>
   <tr><td>Signaler</td><td>Déjà clair : une raison, un récit, un bouton.</td></tr>
+ </table>
+
+ <h3>Non vérifié</h3>
+ <p>La démo sur un vrai Android d’entrée de gamme.</p>
+</section>
+
+<section class="band" id="lot5">
+ <h2>Lot 5 · Mes courses réunies, Liste, Favoris, Adresses (appliqué le 5 décembre)</h2>
+ <p class="lead">Maquette de référence : m5 (« Moi » montre une seule entrée « Mes courses »). Captures de la vraie app, données de test.</p>
+
+ <h3>1. Mes courses : listes et paniers gardés au même endroit</h3>
+ <div class="pair"><figure><img src="lot5/listes-avant.webp" alt="Mes courses · avant" loading="lazy" width="412" height="915"><figcaption>Mes courses · avant</figcaption></figure><figure><img src="lot5/paniers-avant.webp" alt="Mes paniers · avant (écran à part)" loading="lazy" width="412" height="915"><figcaption>Mes paniers · avant (écran à part)</figcaption></figure>
+  <dl class="qa"><dt>Avant</dt><dd>Deux écrans : « Mes courses » (les listes, ouvert depuis l’accueil) et « Mes paniers » (les paniers gardés, ouvert depuis Moi).</dd></dl>
+ </div>
+ <div class="pair"><figure><img src="lot5/listes-apres.webp" alt="Mes courses · après" loading="lazy" width="412" height="915"><figcaption>Mes courses · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Un seul écran : les listes, puis les paniers gardés en dessous, avec « Remettre au panier ». La section des paniers n’apparaît que s’il y en a. L’ancien chemin vers « Mes paniers » ouvre maintenant cet écran.</dd></dl>
+ </div>
+
+ <h3>2. Moi</h3>
+ <div class="pair"><figure><img src="lot5/moi-avant.webp" alt="Moi · avant" loading="lazy" width="412" height="915"><figcaption>Moi · avant</figcaption></figure><figure><img src="lot5/moi-apres.webp" alt="Moi · après" loading="lazy" width="412" height="915"><figcaption>Moi · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>« Mes paniers » devient « Mes courses », avec l’icône de liste de m5. La valeur à droite donne le nombre de listes (« 3 listes »), sinon le nombre de paniers gardés. Sur la capture, le service des listes n’est pas branché : la valeur n’apparaît pas.</dd></dl>
+ </div>
+
+ <h3>3. Écrans gardés tels quels</h3>
+ <table>
+  <tr><th>Écran</th><th>Pourquoi</th></tr>
+  <tr><td>Liste (édition)</td><td>Nom, articles avec − / +, ajout, rappel, enregistrement : complet et clair.</td></tr>
+  <tr><td>Favoris</td><td>Déjà en lignes simples avec photo, origine et horaires ; état vide clair.</td></tr>
+  <tr><td>Adresses</td><td>Adresse par défaut marquée, position enregistrée, ajout : rien ne manque.</td></tr>
  </table>
 
  <h3>Non vérifié</h3>
