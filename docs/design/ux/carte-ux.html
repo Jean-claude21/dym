@@ -155,7 +155,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 <section class="band" id="lot1">
  <h2>Lot 1 · la vraie app cliente, avant / après</h2>
  <p class="mute">Cette fois, les deux images viennent de la vraie app (<code>dym_client</code>), avec les données de test des captures : à gauche le code d’avant, à droite le code de la branche <code>feat/design-raffine</code>. Rien n’est dessiné à la main. Pour chaque page, les quatre questions et la note.</p>
- <p class="mute"><strong>Fidélité à la galerie.</strong> Les pages suivent maintenant les maquettes de la galerie (m1 Accueil, m4 Panier, m5 Moi) et non plus les anciens composants : commande en cours avec les étapes, le code de remise et « Appeler », stories en photos rondes, exemple réel du copilote, boutiques en grandes photos avec note et délai, panier avec la photo de chaque boutique et de chaque produit, « Moi » avec « Modifier » et les valeurs sur les lignes (« 1 en cours », solde du wallet, langue). Ce qui manque dans les données ne figure pas : « Arrivages du matin » (pas d’heure d’arrivée côté cliente), recherche par photo, portrait des vendeuses, produits de la dernière commande.</p>
+ <p class="mute"><strong>Fidélité à la galerie.</strong> Les pages suivent maintenant les maquettes de la galerie (m1 Accueil, m4 Panier, m5 Moi) et non plus les anciens composants : commande en cours avec les étapes, le code de remise et « Appeler », stories en photos rondes, exemple réel du copilote, boutiques en grandes photos avec note et délai, panier avec la photo de chaque boutique et de chaque produit, « Moi » avec « Modifier » et les valeurs sur les lignes (« 1 en cours », solde du wallet, langue). Ce qui manque dans les données ne figure pas : « Arrivages du matin » (pas d’heure d’arrivée côté cliente) et la recherche par photo. Le portrait des vendeuses et les produits de la dernière commande sont arrivés avec la spec 113 (voir « UX en profondeur »).</p>
  <div class="pair">
   <figure><img src="lot1/accueil-avant.webp" alt="Vitrine · Accueil · 6 → 8, avant" loading="lazy" width="412" height="915"><figcaption>Avant</figcaption></figure>
   <figure><img src="lot1/accueil-apres.webp" alt="Vitrine · Accueil · 6 → 8, après" loading="lazy" width="412" height="915"><figcaption>Après</figcaption></figure>
@@ -346,6 +346,18 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
   <tr><td>C1</td><td>En tête d’un fil de commande : la même carte que l’accueil (statut, étapes, code de remise, Appeler).</td><td><span class="pill">Affichage</span></td><td>Fort : le livreur demande souvent le code dans le fil.</td></tr>
  </table>
+
+ <h3>Preuves en images (vraie app, données de test)</h3>
+ <div class="pair">
+  <figure><img src="lot1/marche-apres.webp" alt="Marché : achats groupés avec jauge, prix de groupe et prix barré" loading="lazy" width="412" height="915"><figcaption>Marché · M1 achats groupés</figcaption></figure>
+  <figure><img src="lot1/panier-bas-apres.webp" alt="Panier : portefeuille avec son solde, livraison par boutique" loading="lazy" width="412" height="915"><figcaption>Panier · P1, P2, P4</figcaption></figure>
+  <dl class="qa"><dt>Ce qu’on voit</dt><dd>Au Marché, l’achat groupé ouvert : prix de groupe, prix du jour barré, « 7 sur 10 · 4 voisins », date de clôture. Au panier, l’heure d’arrivée estimée, le portefeuille avec son solde (grisé s’il ne suffit pas), puis la livraison détaillée par boutique.</dd></dl>
+ </div>
+ <div class="pair">
+  <figure><img src="lot1/accueil-bas-apres.webp" alt="Accueil : Racheter avec les produits de la dernière commande, puis Tes favoris" loading="lazy" width="412" height="915"><figcaption>Accueil · A5 racheter, A2 favoris</figcaption></figure>
+  <figure><img src="lot1/vendeuse-boutique-apres.webp" alt="App vendeuse, Boutique : ajouter mon portrait" loading="lazy" width="412" height="915"><figcaption>Vendeuse · A6 portrait</figcaption></figure>
+  <dl class="qa"><dt>Ce qu’on voit</dt><dd>« Racheter » montre les produits de la dernière commande encore disponibles, chacun avec son « + » ; « Tes favoris » suit. Côté vendeuse, la propriétaire pose son portrait (caméra ou galerie) ; il apparaît ensuite dans les stories et sur la photo de sa boutique.</dd></dl>
+ </div>
 
  <h3>Récapitulatif à trancher</h3>
  <table>

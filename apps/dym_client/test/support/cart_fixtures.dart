@@ -20,6 +20,14 @@ final simulated = PaymentMethod.fromJson(const {
   'label': {'fr': 'Mobile Money (simulé)', 'en': 'Mobile Money (simulated)'},
 });
 
+/// Portefeuille DYM (spec 052) comme moyen de paiement.
+final walletMethod = PaymentMethod.fromJson(const {
+  'id': 'wallet',
+  'country_code': 'TG',
+  'provider_code': 'wallet',
+  'label': {'fr': 'Portefeuille DYM', 'en': 'DYM wallet'},
+});
+
 const _tas = LocalizedText({'fr': 'le tas', 'en': 'per heap'});
 const _litre = LocalizedText({'fr': '1 L', 'en': '1 L'});
 
@@ -44,6 +52,7 @@ MemoryCartService memoryCart({
   bool kodjoOpen = true,
   LocatedPlace? located,
   bool online = false,
+  bool withWallet = false,
 
   /// Photos des produits (captures) ; nul : lignes sans photo.
   ImageProvider Function(String key)? photos,
@@ -107,7 +116,7 @@ MemoryCartService memoryCart({
       unitLabel: _litre,
     ),
   },
-  paymentMethods: [cash, if (online) simulated],
+  paymentMethods: [cash, if (online) simulated, if (withWallet) walletMethod],
   addresses: addresses,
   initialLines:
       lines ?? const {'tomates': 2, 'gombo': 1, 'bissap': 2, 'gingembre': 1},

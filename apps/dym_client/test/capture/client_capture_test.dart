@@ -2,11 +2,16 @@
 library;
 
 import 'package:dym_auth/dym_auth.dart';
+import 'package:dym_client/app/app.locator.dart';
 import 'package:dym_client/features/cart/cart/cart_view.dart';
 import 'package:dym_client/features/content/content_service.dart';
+import 'package:dym_client/features/favorites/favorites_service.dart';
+import 'package:dym_client/features/favorites/testing.dart';
+import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_client/features/orders/testing.dart';
 import 'package:dym_client/ui/navigation.dart';
 import 'package:dym_client/ui/views/home/home_view.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,7 +103,53 @@ List<StoryGroup> _stories() => [
     ),
 ];
 
+/// Achat groupé ouvert près d'Awa (spec 051).
+class _Groups implements GroupBuyService {
+  @override
+  Future<Result<CountryConfig>> countryConfig() async => Ok(togoConfig());
+
+  @override
+  Future<Result<List<GroupOffer>>> near() async => Ok([
+    GroupOffer(
+      id: 'g1',
+      storeId: 's1',
+      storeName: 'Chez Fatou',
+      productId: 'p1',
+      productName: 'Tomates fraîches',
+      variantId: 'v1',
+      groupPriceMinor: 400,
+      priceMinor: 500,
+      minQuantity: 10,
+      closesAt: DateTime(2026, 11, 13, 18),
+      status: 'open',
+      committed: 7,
+      members: 4,
+      photoKey: 'tomates',
+    ),
+  ]);
+
+  @override
+  Future<Result<GroupOffer>> join(GroupOffer offer, int quantity) async =>
+      Ok(offer);
+}
+
 void main() {
+  // Favoris et achats groupés : lus par l'accueil et le Marché via le locator.
+  setUp(() {
+    locator
+      ..registerSingleton<FavoritesService>(
+        MemoryFavoritesService(
+          favoriteProducts: [for (final p in products().skip(2)) p.item],
+        ),
+      )
+      ..registerSingleton<GroupBuyService>(_Groups());
+  });
+  tearDown(() {
+    locator
+      ..unregister<FavoritesService>()
+      ..unregister<GroupBuyService>();
+  });
+
   HomeView home(ClientTab tab) {
     final discovery =
         memoryDiscovery(
@@ -107,12 +158,15 @@ void main() {
           )
           // Fil réaliste : dernière commande, demandés, nouveautés.
           ..feed = HomeFeed(
-            // Racheter (spec 113) : produits encore disponibles.
+            // Racheter (spec 113) : seuls les produits disponibles.
             lastOrder: LastOrder(
               orderId: 'o0',
               storeName: 'Étal de Kodjo',
               itemCount: 4,
-              items: [for (final p in products().take(4)) p.item],
+              items: [
+                for (final p in products())
+                  if (p.item.available) p.item,
+              ],
             ),
             popular: [for (final p in products()) p.item],
             fresh: [for (final p in products().reversed) p.item],
@@ -147,7 +201,16 @@ void main() {
       t,
       'panier_bas',
       CartPageView(
-        service: memoryCart(photos: capturePhoto),
+        service: memoryCart(photos: capturePhoto, withWallet: true),
+        wallet: () async => const Ok(
+          Wallet(
+            currencyCode: 'XOF',
+            balanceMinor: 12500,
+            simulatedTopup: false,
+            pockets: [],
+            movements: [],
+          ),
+        ),
         onDelivery: () {},
         onOrdered: (_) {},
         onBrowse: () {},
@@ -160,7 +223,16 @@ void main() {
       t,
       'panier',
       CartPageView(
-        service: memoryCart(photos: capturePhoto),
+        service: memoryCart(photos: capturePhoto, withWallet: true),
+        wallet: () async => const Ok(
+          Wallet(
+            currencyCode: 'XOF',
+            balanceMinor: 12500,
+            simulatedTopup: false,
+            pockets: [],
+            movements: [],
+          ),
+        ),
         onDelivery: () {},
         onOrdered: (_) {},
         onBrowse: () {},

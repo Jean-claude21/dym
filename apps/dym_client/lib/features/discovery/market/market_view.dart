@@ -299,18 +299,21 @@ class _GroupOfferCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(DymTokenRadius.image),
-              child: AspectRatio(
-                aspectRatio: 16 / 10,
-                child: ColoredBox(
-                  color: c.muted,
-                  child: DymSizedImage(
-                    image: switch (offer.photoKey) {
-                      final key? => vm.service.photo(key),
-                      null => storeFallback(null),
-                    },
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            // Photo souple : elle cède la place au texte agrandi.
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(DymTokenRadius.image),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ColoredBox(
+                    color: c.muted,
+                    child: DymSizedImage(
+                      image: switch (offer.photoKey) {
+                        final key? => vm.service.photo(key),
+                        null => storeFallback(null),
+                      },
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

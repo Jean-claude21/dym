@@ -361,6 +361,8 @@ void main() {
       'boutique',
       MyStoreView(
         service: memoryStores(initial: openStore()),
+        // Portrait de la propriétaire (spec 113).
+        uploadPortrait: (_) async => const Ok(null),
         onEdit: (_) async {},
         onTill: () {},
         onCredit: () {},
