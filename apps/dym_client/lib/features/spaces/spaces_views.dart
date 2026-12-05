@@ -592,8 +592,10 @@ class _PocketCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: DymTokenSpace.s3),
       padding: const EdgeInsets.all(DymTokenSpace.s4),
+      // Carte blanche à filet, comme le budget (« Raffiné »).
       decoration: BoxDecoration(
-        color: c.tintVertTendre,
+        color: c.card,
+        border: Border.all(color: c.hairline),
         borderRadius: BorderRadius.circular(DymTokenRadius.tile),
       ),
       child: Row(
@@ -655,8 +657,10 @@ class _CodeCard extends StatelessWidget {
         DymTokenSpace.s2,
         DymTokenSpace.s2,
       ),
+      // Carte blanche à filet, comme le budget (« Raffiné »).
       decoration: BoxDecoration(
-        color: c.tintVertTendre,
+        color: c.card,
+        border: Border.all(color: c.hairline),
         borderRadius: BorderRadius.circular(DymTokenRadius.tile),
       ),
       child: Row(

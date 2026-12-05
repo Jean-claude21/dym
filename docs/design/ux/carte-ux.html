@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#lot5">Lot 5</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#lot5">Lot 5</a><a href="#lot6">Lot 6</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -552,6 +552,41 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 
  <h3>Non vérifié</h3>
  <p>La démo sur un vrai Android d’entrée de gamme.</p>
+</section>
+
+<section class="band" id="lot6">
+ <h2>Lot 6 · Wallet, QR, DYM+, Espaces, Espace famille, Achats groupés (appliqué le 5 décembre)</h2>
+ <p class="lead">Pas de maquette dédiée : je reprends le langage déjà en place (grand titre sous la flèche, cartes blanches à filet). Captures de la vraie app, données de test.</p>
+
+ <h3>1. Payer par QR</h3>
+ <div class="pair"><figure><img src="lot6/payer_qr-avant.webp" alt="Payer par QR, avant" loading="lazy" width="412" height="915"><figcaption>Payer par QR · avant</figcaption></figure><figure><img src="lot6/payer_qr-apres.webp" alt="Payer par QR, après le lot 6" loading="lazy" width="412" height="915"><figcaption>Payer par QR · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le titre passe en grand sous la flèche retour, comme sur tous les autres écrans (maquettes m1 à m5). Avant, il était petit, dans une barre à côté de la flèche.</dd></dl>
+ </div>
+
+ <h3>2. DYM+</h3>
+ <div class="pair"><figure><img src="lot6/dym_plus-avant.webp" alt="DYM+, avant" loading="lazy" width="412" height="915"><figcaption>DYM+ · avant</figcaption></figure><figure><img src="lot6/dym_plus-apres.webp" alt="DYM+, après le lot 6" loading="lazy" width="412" height="915"><figcaption>DYM+ · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le titre passe en grand sous la flèche retour, comme sur tous les autres écrans (maquettes m1 à m5). Avant, il était petit, dans une barre à côté de la flèche.</dd></dl>
+ </div>
+
+ <h3>3. Achats groupés</h3>
+ <div class="pair"><figure><img src="lot6/achats_groupes-avant.webp" alt="Achats groupés, avant" loading="lazy" width="412" height="915"><figcaption>Achats groupés · avant</figcaption></figure><figure><img src="lot6/achats_groupes-apres.webp" alt="Achats groupés, après le lot 6" loading="lazy" width="412" height="915"><figcaption>Achats groupés · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>Le titre passe en grand sous la flèche retour, comme sur tous les autres écrans (maquettes m1 à m5). Avant, il était petit, dans une barre à côté de la flèche.</dd></dl>
+ </div>
+
+ <h3>4. Espace famille</h3>
+ <div class="pair"><figure><img src="lot6/espace-avant.webp" alt="Espace famille, avant" loading="lazy" width="412" height="915"><figcaption>Espace famille · avant</figcaption></figure><figure><img src="lot6/espace-apres.webp" alt="Espace famille, après le lot 6" loading="lazy" width="412" height="915"><figcaption>Espace famille · après</figcaption></figure>
+  <dl class="qa"><dt>Ce qui change</dt><dd>« Poche commune » et « Code pour inviter » passent en cartes blanches à filet, comme « Budget du mois » juste au-dessus. Avant, deux blocs teintés de vert cassaient la page.</dd></dl>
+ </div>
+
+ <h3>5. Écrans gardés tels quels</h3>
+ <table>
+  <tr><th>Écran</th><th>Pourquoi</th></tr>
+  <tr><td>Wallet</td><td>Solde en grand, quatre actions, poches, mouvements : déjà clair.</td></tr>
+  <tr><td>Mes espaces</td><td>Explication, Créer, Rejoindre, liste : rien ne manque.</td></tr>
+ </table>
+
+ <h3>Non vérifié</h3>
+ <p>La démo sur un vrai Android d’entrée de gamme. La caméra du QR (la capture montre un cadre noir à sa place).</p>
 </section>
 
 <section class="band" id="decisions">
