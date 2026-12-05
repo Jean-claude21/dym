@@ -20,6 +20,9 @@ class AdminDisputesViewModel extends AdminViewModel {
   String _amount = '';
   bool _warnVendor = false;
 
+  /// Liens signés des photos du litige ouvert (revue O1).
+  Map<String, String> photoUrls = const {};
+
   List<AdminDisputeRow> get rows => _rows;
   bool get ready => !failed && !isBusy;
   String? get selectedId => _selectedId;
@@ -68,9 +71,14 @@ class AdminDisputesViewModel extends AdminViewModel {
     final result = await service.dispute(id);
     if (_selectedId != id) return;
     _loadingDetail = false;
+    photoUrls = const {};
     switch (result) {
       case Ok(:final value):
         _detail = value;
+        if (value.dispute.photoKeys.isNotEmpty) {
+          final urls = await service.orderPhotoUrls(value.order.id);
+          if (_selectedId == id) photoUrls = urls.valueOrNull ?? const {};
+        }
       case Err(:final failure):
         _actionFailure = failure;
     }

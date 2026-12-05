@@ -316,7 +316,13 @@ class PurchaseAddress {
 @immutable
 @JsonSerializable()
 class OrderStoreRef {
-  const new({required this.id, required this.name, this.origin, this.zoneName});
+  const new({
+    required this.id,
+    required this.name,
+    this.origin,
+    this.zoneName,
+    this.portraitKey,
+  });
 
   factory fromJson(Map<String, dynamic> json) => _$OrderStoreRefFromJson(json);
 
@@ -324,6 +330,9 @@ class OrderStoreRef {
   final String name;
   final String? origin;
   final String? zoneName;
+
+  /// Portrait de la vendeuse (spec 113) ; nul : illustration de l'origine.
+  final String? portraitKey;
 }
 
 /// Ligne figée d'une commande.
@@ -412,6 +421,7 @@ class PurchaseOrder {
     this.items = const [],
     this.scheduledStart,
     this.scheduledEnd,
+    this.etaAt,
   });
 
   factory fromJson(Map<String, dynamic> json) => _$PurchaseOrderFromJson(json);
@@ -435,6 +445,9 @@ class PurchaseOrder {
   /// nul : dès que possible.
   final DateTime? scheduledStart;
   final DateTime? scheduledEnd;
+
+  /// Heure estimée par la base dès l'envoi (préparation, puis trajet).
+  final DateTime? etaAt;
 }
 
 /// Achat : une commande par boutique, un paiement.

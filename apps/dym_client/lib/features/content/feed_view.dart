@@ -273,7 +273,10 @@ class FeedView extends StackedView<FeedViewModel> {
     final vm = viewModel;
     final items = vm.items;
     final Widget body;
-    if (items == null) {
+    if (items == null && vm.failure != null) {
+      // Sur fond noir : message lisible, hors ligne dit en clair (revue C7).
+      body = _FeedFailure(failure: vm.failure!, onRetry: vm.load);
+    } else if (items == null) {
       body = DiscoveryState(failure: vm.failure, onRetry: vm.load);
     } else if (items.isEmpty) {
       body = Center(
@@ -430,25 +433,9 @@ class FeedView extends StackedView<FeedViewModel> {
                             horizontal: DymTokenSpace.s2,
                           ),
                           children: [
-                            if (sections != null)
-                              for (final (i, (following, near, label)) in [
-                                (false, false, l10n.feedForYou),
-                                (true, false, l10n.feedFollowing),
-                                (false, true, l10n.feedNear),
-                              ].indexed) ...[
-                                if (i > 0) const _Dot(),
-                                _Tab(
-                                  label: label,
-                                  small: true,
-                                  selected:
-                                      vm.following == following &&
-                                      vm.near == near,
-                                  onTap: () => vm.selectTab(
-                                    following: following,
-                                    near: near,
-                                  ),
-                                ),
-                              ],
+                            // Une seule puce « Pour toi ▾ » : une rangée de
+                            // moins sur la vidéo (revue C5).
+                            if (sections != null) _FeedFilter(vm: vm),
                             if (vm.categories.isNotEmpty) ...[
                               if (sections != null)
                                 const SizedBox(width: DymTokenSpace.s2),
@@ -526,19 +513,11 @@ class FeedView extends StackedView<FeedViewModel> {
 const _shadow = [Shadow(blurRadius: 8, color: Colors.black54)];
 
 class _Tab extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.small = false,
-  });
+  const new({required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
-
-  /// Filtre sous les onglets de Cuisine : plus petit.
-  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -558,7 +537,7 @@ class _Tab extends StatelessWidget {
               child: Text(
                 label,
                 style: t.body.copyWith(
-                  fontSize: small ? 14 : 16,
+                  fontSize: 16,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? Colors.white : Colors.white70,
                   shadows: _shadow,
@@ -584,6 +563,114 @@ class _Dot extends StatelessWidget {
       style: TextStyle(color: Colors.white70, shadows: _shadow),
     ),
   );
+}
+
+/// « Pour toi ▾ » : Pour toi, Abonnements ou Près de moi, au choix.
+class _FeedFilter extends StatelessWidget {
+  const new({required this.vm});
+
+  final FeedViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = DymLocalizations.of(context);
+    final c = context.dym.colors;
+    final choices = [
+      (false, false, l10n.feedForYou),
+      (true, false, l10n.feedFollowing),
+      (false, true, l10n.feedNear),
+    ];
+    final current = choices.firstWhere(
+      (e) => e.$1 == vm.following && e.$2 == vm.near,
+      orElse: () => choices.first,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(right: 6, top: 6, bottom: 6),
+      child: PopupMenuButton<int>(
+        tooltip: l10n.feedFilter,
+        position: PopupMenuPosition.under,
+        onSelected: (i) =>
+            vm.selectTab(following: choices[i].$1, near: choices[i].$2),
+        itemBuilder: (context) => [
+          for (final (i, (following, near, label)) in choices.indexed)
+            CheckedPopupMenuItem(
+              value: i,
+              checked: vm.following == following && vm.near == near,
+              child: Text(label),
+            ),
+        ],
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(DymTokenRadius.chip),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                current.$3,
+                style: context.dym.text.label.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.textPrimary,
+                ),
+              ),
+              Icon(Icons.expand_more_rounded, size: 20, color: c.textPrimary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fil en échec sur fond noir : hors ligne dit en clair, réessayer.
+class _FeedFailure extends StatelessWidget {
+  const new({required this.failure, required this.onRetry});
+
+  final Failure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = DymLocalizations.of(context);
+    final t = context.dym.text;
+    final offline = failure is NetworkFailure;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(DymTokenSpace.s5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              offline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
+              color: Colors.white,
+              size: 40,
+            ),
+            const SizedBox(height: DymTokenSpace.s3),
+            Text(
+              offline ? l10n.feedOfflineTitle : l10n.errorGeneric,
+              textAlign: TextAlign.center,
+              style: t.title.copyWith(color: Colors.white),
+            ),
+            const SizedBox(height: DymTokenSpace.s1),
+            Text(
+              offline ? l10n.feedOfflineMessage : l10n.errorLoadMessage,
+              textAlign: TextAlign.center,
+              style: t.body.copyWith(color: Colors.white70),
+            ),
+            const SizedBox(height: DymTokenSpace.s4),
+            DymButton(
+              label: l10n.retry,
+              icon: Icons.refresh_rounded,
+              expanded: false,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Plein écran ou grille.
@@ -694,6 +781,8 @@ class _ContentPage extends StatelessWidget {
         ? null
         : originLabel(vm.config, store.origin, locale);
     final white = t.body.copyWith(color: Colors.white, shadows: _shadow);
+    String countOr(int count, String label) =>
+        count > 0 ? compactCount(count, locale) : label;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -853,12 +942,13 @@ class _ContentPage extends StatelessWidget {
                                 : l10n.feedFollow,
                             onTap: () => vm.toggleFollow(content),
                           ),
+                        // Libellé écrit tant que le compteur est à 0.
                         _SideAction(
                           icon: content.liked
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
                           color: content.liked ? c.piment : Colors.white,
-                          label: compactCount(content.likeCount, locale),
+                          label: countOr(content.likeCount, l10n.feedLike),
                           tooltip: l10n.feedLike,
                           onTap: () => vm.toggleLike(content),
                         ),
@@ -867,7 +957,7 @@ class _ContentPage extends StatelessWidget {
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
                           color: content.saved ? c.plantain : Colors.white,
-                          label: compactCount(content.saveCount, locale),
+                          label: countOr(content.saveCount, l10n.feedSaveShort),
                           tooltip: l10n.feedSave,
                           onTap: () => vm.toggleSave(content),
                         ),
@@ -877,13 +967,19 @@ class _ContentPage extends StatelessWidget {
                                 ? Icons.restaurant_rounded
                                 : Icons.restaurant_menu_rounded,
                             color: content.cooked ? c.plantain : Colors.white,
-                            label: compactCount(content.cookCount, locale),
+                            label: countOr(
+                              content.cookCount,
+                              l10n.feedCookedShort,
+                            ),
                             tooltip: l10n.feedCooked,
                             onTap: () => _cooked(context, vm, content),
                           ),
                         _SideAction(
                           icon: Icons.chat_bubble_outline_rounded,
-                          label: compactCount(content.commentCount, locale),
+                          label: countOr(
+                            content.commentCount,
+                            l10n.feedCommentShort,
+                          ),
                           tooltip: l10n.feedComments,
                           onTap: () => showModalBottomSheet<void>(
                             context: context,
@@ -905,6 +1001,7 @@ class _ContentPage extends StatelessWidget {
                         ),
                         _SideAction(
                           icon: Icons.flag_outlined,
+                          label: l10n.reportAction,
                           tooltip: l10n.reportAction,
                           onTap: () async {
                             final reason = await showReportSheet(context);
@@ -917,8 +1014,38 @@ class _ContentPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                // Produits de la vidéo : deux vignettes, « +N », recette.
-                if (products.isNotEmpty || content.hasRecipe) ...[
+                // Recette : « Tout pour la recette » tout de suite (maquette
+                // m6, revue C1) ; les produits un par un dans « N ».
+                // Seulement une vraie recette (des ingrédients) : une vidéo de
+                // produits garde ses vignettes.
+                if (content.ingredients.isNotEmpty) ...[
+                  const SizedBox(height: DymTokenSpace.s3),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DymButton(
+                          label: l10n.recipeAllForIt,
+                          icon: Icons.shopping_basket_outlined,
+                          onPressed: () => _openRecipe(context),
+                        ),
+                      ),
+                      if (products.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          height: DymTokenSize.touchMin,
+                          child: _MorePill(
+                            label: '${products.length}',
+                            icon: Icons.inventory_2_outlined,
+                            tooltip: l10n.feedInThisVideo,
+                            onTap: () => _openProducts(context),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ]
+                // Produits de la vidéo : deux vignettes, « +N ».
+                else if (products.isNotEmpty) ...[
                   const SizedBox(height: DymTokenSpace.s3),
                   SizedBox(
                     // Deux lignes de texte : la hauteur suit le texte agrandi.
@@ -950,15 +1077,6 @@ class _ContentPage extends StatelessWidget {
                             label: '+${products.length - 2}',
                             tooltip: l10n.feedInThisVideo,
                             onTap: () => _openProducts(context),
-                          )
-                        else if (products.isEmpty)
-                          Expanded(
-                            child: DymButton(
-                              label: l10n.recipeAllForIt,
-                              icon: Icons.shopping_basket_outlined,
-                              compact: true,
-                              onPressed: () => _openRecipe(context),
-                            ),
                           ),
                       ],
                     ),
@@ -1061,7 +1179,7 @@ class _SideAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final glyph = Icon(icon, color: color, size: 32, shadows: _shadow);
+    final glyph = Icon(icon, color: color, size: 30, shadows: _shadow);
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -1081,8 +1199,9 @@ class _SideAction extends StatelessWidget {
                 if (label case final l?)
                   Text(
                     l,
+                    maxLines: 1,
                     style: context.dym.text.label.copyWith(
-                      fontSize: 13,
+                      fontSize: 12,
                       color: Colors.white,
                       shadows: _shadow,
                     ),
@@ -1161,11 +1280,19 @@ class _ProductPill extends StatelessWidget {
 }
 
 class _MorePill extends StatelessWidget {
-  const new({required this.label, required this.tooltip, required this.onTap});
+  const new({
+    required this.label,
+    required this.tooltip,
+    required this.onTap,
+    this.icon,
+  });
 
   final String label;
   final String tooltip;
   final VoidCallback onTap;
+
+  /// Icône devant le nombre (produits de la recette).
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -1179,15 +1306,26 @@ class _MorePill extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(DymTokenRadius.field),
-          child: SizedBox(
-            width: 56,
-            child: Center(
-              child: Text(
-                label,
-                style: context.dym.text.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: c.textPrimary,
-                ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 56),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: icon == null ? 0 : 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon case final i?) ...[
+                    Icon(i, size: 20, color: c.textPrimary),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    label,
+                    style: context.dym.text.body.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

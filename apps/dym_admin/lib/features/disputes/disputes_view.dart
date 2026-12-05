@@ -4,6 +4,7 @@ import 'package:dym_admin/features/ops/admin_texts.dart';
 import 'package:dym_admin/features/ops/admin_widgets.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
@@ -218,6 +219,42 @@ class _DetailState extends State<_Detail> {
               style: t.body.copyWith(color: c.textSecondary),
             ),
             const Divider(height: DymTokenSpace.s5),
+            if (dispute.photoKeys.isNotEmpty) ...[
+              Text(
+                l10n.disputePhotosSent,
+                style: t.title.copyWith(fontSize: 14),
+              ),
+              const SizedBox(height: DymTokenSpace.s2),
+              Wrap(
+                spacing: DymTokenSpace.s2,
+                runSpacing: DymTokenSpace.s2,
+                children: [
+                  for (final key in dispute.photoKeys)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+                      child: SizedBox.square(
+                        dimension: 160,
+                        child: switch (vm.photoUrls[key]) {
+                          final url? => Image(
+                            image: dymNetworkImage(url),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) =>
+                                ColoredBox(color: c.muted),
+                          ),
+                          null => ColoredBox(
+                            color: c.muted,
+                            child: Icon(
+                              Icons.photo_outlined,
+                              color: c.textSecondary,
+                            ),
+                          ),
+                        },
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: DymTokenSpace.s4),
+            ],
             for (final m in dispute.messages)
               Padding(
                 padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),

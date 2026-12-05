@@ -2098,7 +2098,7 @@ abstract class DymLocalizations {
   /// Ramassages et délai
   ///
   /// In fr, this message translates to:
-  /// **'{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · {minutes} min'**
+  /// **'{pickups, plural, =0{Retrait sur place} =1{Livraison en {minutes} min environ} other{Livraison en {minutes} min environ · {pickups} boutiques}}'**
   String cartDeliveryMeta(int pickups, int minutes);
 
   /// Modifier la livraison
@@ -2446,7 +2446,7 @@ abstract class DymLocalizations {
   /// Suite de la commande
   ///
   /// In fr, this message translates to:
-  /// **'Les vendeuses vont l\'accepter. Tu seras prévenue.'**
+  /// **'Les vendeuses vont l\'accepter. Tu recevras une notification à chaque étape.'**
   String get orderSentSubtitle;
 
   /// Statut en attente
@@ -2932,7 +2932,7 @@ abstract class DymLocalizations {
   /// Centre vide : explication
   ///
   /// In fr, this message translates to:
-  /// **'Tu seras prévenue à chaque étape de tes commandes.'**
+  /// **'Tu recevras une notification à chaque étape de tes commandes.'**
   String get notificationsEmptyMessage;
 
   /// Compteur de non-lues
@@ -7426,7 +7426,7 @@ abstract class DymLocalizations {
   /// Titre des paniers enregistrés
   ///
   /// In fr, this message translates to:
-  /// **'Mes paniers'**
+  /// **'Paniers gardés'**
   String get basketsTitle;
 
   /// Paniers vides
@@ -7462,7 +7462,7 @@ abstract class DymLocalizations {
   /// Après enregistrement
   ///
   /// In fr, this message translates to:
-  /// **'Panier enregistré : retrouve-le dans « Mes paniers ».'**
+  /// **'Panier gardé : retrouve-le dans « Mes courses ».'**
   String get basketSaved;
 
   /// Remise au panier
@@ -10354,7 +10354,7 @@ abstract class DymLocalizations {
   /// No description provided for @groupBuyProgress.
   ///
   /// In fr, this message translates to:
-  /// **'{committed} sur {min} · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}'**
+  /// **'{committed} / {min} réservés · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}'**
   String groupBuyProgress(int committed, int min, int members);
 
   /// No description provided for @groupBuyUntil.
@@ -14590,7 +14590,7 @@ abstract class DymLocalizations {
   /// No description provided for @cartDeliveryEta.
   ///
   /// In fr, this message translates to:
-  /// **'{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · vers {time}'**
+  /// **'{pickups, plural, =0{Retrait sur place} =1{Livraison vers {time}} other{Livraison vers {time} · {pickups} boutiques}}'**
   String cartDeliveryEta(int pickups, String time);
 
   /// No description provided for @cartWalletBalance.
@@ -14778,6 +14778,287 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 liste} other{{count} listes}}'**
   String accountListsCount(int count);
+
+  /// No description provided for @copilotHintText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris ce que tu veux cuisiner…'**
+  String get copilotHintText;
+
+  /// No description provided for @copilotExamplesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essaie par exemple'**
+  String get copilotExamplesTitle;
+
+  /// No description provided for @copilotExample1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une sauce gombo pour 4 personnes'**
+  String get copilotExample1;
+
+  /// No description provided for @copilotExample2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le petit-déjeuner de la semaine pour 2'**
+  String get copilotExample2;
+
+  /// No description provided for @copilotExample3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un poulet braisé ce soir'**
+  String get copilotExample3;
+
+  /// No description provided for @copilotLineLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un de moins : {name}'**
+  String copilotLineLess(String name);
+
+  /// No description provided for @copilotLineMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un de plus : {name}'**
+  String copilotLineMore(String name);
+
+  /// No description provided for @feedSaveShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get feedSaveShort;
+
+  /// No description provided for @feedCookedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'ai fait'**
+  String get feedCookedShort;
+
+  /// No description provided for @feedCommentShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commenter'**
+  String get feedCommentShort;
+
+  /// No description provided for @feedFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les vidéos'**
+  String get feedFilter;
+
+  /// No description provided for @feedOfflineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion'**
+  String get feedOfflineTitle;
+
+  /// No description provided for @feedOfflineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les vidéos ont besoin d\'internet. Reconnecte-toi, puis réessaie.'**
+  String get feedOfflineMessage;
+
+  /// No description provided for @deliveryOnlyDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison seulement : cette boutique ne propose pas le retrait.'**
+  String get deliveryOnlyDelivery;
+
+  /// No description provided for @deliveryPickupAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'À récupérer à la boutique, {zone}'**
+  String deliveryPickupAt(String zone);
+
+  /// No description provided for @disputePhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos (facultatif)'**
+  String get disputePhotos;
+
+  /// No description provided for @disputePhotosHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à 3 photos de ce qui ne va pas. Seules la boutique et l\'équipe DYM les voient.'**
+  String get disputePhotosHint;
+
+  /// No description provided for @disputePhotoAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get disputePhotoAdd;
+
+  /// No description provided for @disputePhotoRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get disputePhotoRemove;
+
+  /// No description provided for @disputePhotosSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos envoyées'**
+  String get disputePhotosSent;
+
+  /// No description provided for @reviewTagNotFresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas frais'**
+  String get reviewTagNotFresh;
+
+  /// No description provided for @reviewTagBadlyPacked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mal emballé'**
+  String get reviewTagBadlyPacked;
+
+  /// No description provided for @reviewTagLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get reviewTagLate;
+
+  /// No description provided for @reviewTagMissingItems.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manquait des articles'**
+  String get reviewTagMissingItems;
+
+  /// No description provided for @orderEtaEstimate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure estimée, confirmée quand la boutique accepte.'**
+  String get orderEtaEstimate;
+
+  /// No description provided for @paymentNotYetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore reçu ?'**
+  String get paymentNotYetTitle;
+
+  /// No description provided for @paymentNotYetBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si tu as validé sur ton téléphone, vérifie maintenant. Sinon, réessaie ou paie à la livraison.'**
+  String get paymentNotYetBody;
+
+  /// No description provided for @paymentCheckNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get paymentCheckNow;
+
+  /// No description provided for @shoppingListsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes listes'**
+  String get shoppingListsSection;
+
+  /// No description provided for @shoppingListsExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une liste dit ce qu\'il te faut : l\'assistant cherche les produits chez les vendeuses de ton quartier.'**
+  String get shoppingListsExplain;
+
+  /// No description provided for @basketsExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.'**
+  String get basketsExplain;
+
+  /// No description provided for @shoppingCreateSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une liste'**
+  String get shoppingCreateSection;
+
+  /// No description provided for @shoppingQuantityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nombre compte en unités de vente (tas, bouteille, pièce). L\'assistant choisit le produit : tu vérifies avant d\'ajouter.'**
+  String get shoppingQuantityHint;
+
+  /// No description provided for @groupBuyUntilAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert jusqu\'au {date} à {time}'**
+  String groupBuyUntilAt(String date, String time);
+
+  /// No description provided for @groupBuyNothingNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à payer maintenant. Groupe complet : tu mets ta part au panier au prix de groupe. Sinon, rien ne se passe.'**
+  String get groupBuyNothingNow;
+
+  /// No description provided for @membershipNoRenewal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de renouvellement automatique : à la fin, la formule s\'arrête. Tu peux la prolonger quand tu veux, les jours s\'ajoutent.'**
+  String get membershipNoRenewal;
+
+  /// No description provided for @membershipEstimateNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : aucune commande livrée.'**
+  String membershipEstimateNone(int days);
+
+  /// No description provided for @membershipEstimateOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : {orders, plural, =1{1 commande livrée} other{{orders} commandes livrées}}, dont {deliveries, plural, =0{aucune livraison} =1{1 livraison} other{{deliveries} livraisons}} ({fees} de frais).'**
+  String membershipEstimateOrders(
+    int days,
+    int orders,
+    int deliveries,
+    String fees,
+  );
+
+  /// No description provided for @membershipEstimateValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec cette formule, tu aurais récupéré {value}.'**
+  String membershipEstimateValue(String value);
+
+  /// No description provided for @walletTopupFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai, sans argent réel'**
+  String get walletTopupFrom;
+
+  /// No description provided for @walletPeopleFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer, demander'**
+  String get walletPeopleFrom;
+
+  /// No description provided for @walletQrPayFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez une vendeuse'**
+  String get walletQrPayFrom;
+
+  /// No description provided for @walletMoveFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre tes poches'**
+  String get walletMoveFrom;
+
+  /// No description provided for @walletCashTopupFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auprès d\'un livreur DYM'**
+  String get walletCashTopupFrom;
+
+  /// No description provided for @walletWithdrawFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai, sans versement réel'**
+  String get walletWithdrawFrom;
+
+  /// No description provided for @spaceBudgetShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés · reste {left}'**
+  String spaceBudgetShort(String spent, String left);
 }
 
 class _DymLocalizationsDelegate

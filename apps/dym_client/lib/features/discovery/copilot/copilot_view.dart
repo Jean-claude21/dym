@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
@@ -17,7 +18,7 @@ import 'package:stacked/stacked.dart';
 /// par la base ; retrait d'une ligne (rechiffrage), tout ajouter, ou retour
 /// à la recherche classique.
 class CopilotViewModel extends BaseViewModel {
-  new({required this.service, this.ai});
+  new({required this.service, this.ai, this.proposalShown});
 
   final CopilotService service;
 
@@ -35,6 +36,26 @@ class CopilotViewModel extends BaseViewModel {
 
   /// Lignes refusées par le panier (rupture entre-temps).
   List<CopilotLine> refused = const [];
+
+  /// `true` tant qu'une proposition à ajouter est affichée (Cuisine cache
+  /// alors le mini-panier : une seule action verte).
+  final ValueNotifier<bool>? proposalShown;
+
+  /// Rechiffrage en cours (personnes, quantité d'une ligne).
+  bool quoting = false;
+
+  /// Quantités proposées par l'IA pour `baseServings` personnes.
+  Map<String, int> _baseQuantities = const {};
+
+  void _shown() {
+    proposalShown?.value = !(proposal?.isEmpty ?? true);
+  }
+
+  @override
+  void notifyListeners() {
+    _shown();
+    super.notifyListeners();
+  }
 
   Future<void> init({String? initialText}) async {
     config = (await service.countryConfig()).valueOrNull;
@@ -57,6 +78,9 @@ class CopilotViewModel extends BaseViewModel {
     switch (await service.propose(value)) {
       case Ok(:final value):
         proposal = value;
+        _baseQuantities = {
+          for (final l in value.lines) l.variantId: l.quantity,
+        };
       case Err(failure: final f):
         failure = f;
     }
@@ -76,6 +100,46 @@ class CopilotViewModel extends BaseViewModel {
         failure = f;
     }
     removing = null;
+    notifyListeners();
+  }
+
+  /// Quantités ajustées pour [value] personnes, rechiffrées par la base.
+  Future<void> setServings(int value) async {
+    final current = proposal;
+    final base = current?.baseServings;
+    if (current == null || base == null || value < 1) return;
+    await _requote(
+      current
+          .withQuantities({
+            for (final l in current.lines)
+              l.variantId: math.max(
+                1,
+                ((_baseQuantities[l.variantId] ?? l.quantity) * value / base)
+                    .round(),
+              ),
+          })
+          .withServings(value),
+    );
+  }
+
+  /// Quantité d'une ligne, rechiffrée par la base.
+  Future<void> setQuantity(CopilotLine line, int value) async {
+    final current = proposal;
+    if (current == null || value < 1) return;
+    await _requote(current.withQuantities({line.variantId: value}));
+  }
+
+  Future<void> _requote(CopilotProposal next) async {
+    if (quoting) return;
+    quoting = true;
+    notifyListeners();
+    switch (await service.requote(next)) {
+      case Ok(:final value):
+        proposal = value;
+      case Err(failure: final f):
+        failure = f;
+    }
+    quoting = false;
     notifyListeners();
   }
 
@@ -128,7 +192,11 @@ class CopilotView extends StackedView<CopilotViewModel> {
     this.initialText,
     this.title,
     this.embedded = false,
+    this.proposalShown,
   });
+
+  /// Suit l'affichage d'une proposition (voir [CopilotViewModel]).
+  final ValueNotifier<bool>? proposalShown;
 
   /// Dans l'onglet Cuisine (« Composer », maquette de la galerie) : ni
   /// retour ni titre, la saisie en haut.
@@ -150,7 +218,7 @@ class CopilotView extends StackedView<CopilotViewModel> {
 
   @override
   CopilotViewModel viewModelBuilder(BuildContext context) =>
-      CopilotViewModel(service: service, ai: ai);
+      CopilotViewModel(service: service, ai: ai, proposalShown: proposalShown);
 
   @override
   void onViewModelReady(CopilotViewModel viewModel) =>
@@ -227,13 +295,10 @@ class CopilotView extends StackedView<CopilotViewModel> {
                         ),
                       )
                     else
-                      Padding(
-                        padding: const EdgeInsets.only(top: DymTokenSpace.s3),
-                        child: Text(
-                          l10n.copilotExample,
-                          style: t.body.copyWith(color: c.textSecondary),
-                        ),
-                      ),
+                      const SizedBox.shrink(),
+                    // Rien demandé : des exemples à toucher (revue C2).
+                    if (title == null && vm.asked == null && !vm.thinking)
+                      _Examples(onAsk: vm.ask),
                     const SizedBox(height: DymTokenSpace.s3),
                     if (vm.thinking)
                       _Note(
@@ -397,6 +462,37 @@ class _Proposal extends StatelessWidget {
           l10n.copilotSummary(lines.length, p.stores.length),
           style: t.label.copyWith(color: c.textSecondary),
         ),
+        if (p.servings case final servings? when p.baseServings != null) ...[
+          const SizedBox(height: DymTokenSpace.s3),
+          Container(
+            padding: const EdgeInsets.only(left: DymTokenSpace.s3),
+            decoration: BoxDecoration(
+              border: Border.all(color: c.hairline),
+              borderRadius: BorderRadius.circular(DymTokenRadius.field),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.recipeServings(servings), style: t.body),
+                ),
+                if (vm.quoting)
+                  const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                DymQuantityStepper(
+                  quantity: servings,
+                  min: 1,
+                  max: 20,
+                  dense: true,
+                  decreaseLabel: l10n.recipeServingsLess,
+                  increaseLabel: l10n.recipeServingsMore,
+                  onChanged: vm.quoting ? (_) {} : vm.setServings,
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: DymTokenSpace.s2),
         for (final (store, line) in lines)
           _Line(
@@ -464,10 +560,12 @@ class _Line extends StatelessWidget {
     final price = moneyOf(vm.config, line.lineMinor);
     final locale = Localizations.localeOf(context).languageCode;
     final unit = line.variantLabel ?? line.unitLabel?.resolve(locale);
-    final quantity = '${line.quantity}${unit == null ? '' : ' $unit'}';
+    // Le nombre est dans le compteur : ici l'unité de vente et la boutique.
+    final meta = [?unit, store].join(' · ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProductThumb(
             image: switch (line.photoKey) {
@@ -485,7 +583,7 @@ class _Line extends StatelessWidget {
                   style: t.body.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '$quantity · $store',
+                  meta,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.label.copyWith(
@@ -498,10 +596,40 @@ class _Line extends StatelessWidget {
                     copilotReasonLabel(l10n, reason),
                     style: t.label.copyWith(color: c.brandDeep),
                   ),
+                const SizedBox(height: DymTokenSpace.s1),
+                Row(
+                  children: [
+                    DymQuantityStepper(
+                      quantity: line.quantity,
+                      min: 1,
+                      max: 10,
+                      dense: true,
+                      decreaseLabel: l10n.copilotLineLess(line.name),
+                      increaseLabel: l10n.copilotLineMore(line.name),
+                      onChanged: vm.quoting || removing
+                          ? (_) {}
+                          : (q) => vm.setQuantity(line, q),
+                    ),
+                    const SizedBox(width: DymTokenSpace.s2),
+                    if (price != null)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: MoneyText(
+                              price,
+                              size: 15,
+                              color: c.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
-          if (price != null) MoneyText(price, size: 15, color: c.textPrimary),
           IconButton(
             tooltip: l10n.copilotRemove(line.name),
             onPressed: vm.removing == null ? () => vm.remove(line) : null,
@@ -634,7 +762,10 @@ class _InputBarState extends State<_InputBar> {
                 textCapitalization: TextCapitalization.sentences,
                 onSubmitted: (_) => send(),
                 decoration: InputDecoration(
-                  hintText: l10n.copilotHint,
+                  // « Parle » seulement si le micro est là (revue C9).
+                  hintText: vm.aiEnabled
+                      ? l10n.copilotHint
+                      : l10n.copilotHintText,
                   counterText: '',
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
@@ -651,6 +782,78 @@ class _InputBarState extends State<_InputBar> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Demandes d'exemple à toucher quand rien n'est encore demandé.
+class _Examples extends StatelessWidget {
+  const new({required this.onAsk});
+
+  final Future<void> Function(String) onAsk;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final examples = [
+      l10n.copilotExample1,
+      l10n.copilotExample2,
+      l10n.copilotExample3,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: DymTokenSpace.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.copilotExamplesTitle,
+            style: t.label.copyWith(color: c.textSecondary),
+          ),
+          const SizedBox(height: DymTokenSpace.s2),
+          for (final example in examples)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
+              child: Material(
+                color: c.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(DymTokenRadius.field),
+                  side: BorderSide(color: c.hairline),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(DymTokenRadius.field),
+                  onTap: () => unawaited(onAsk(example)),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DymTokenSpace.s3,
+                        vertical: DymTokenSpace.s2,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 18,
+                            color: c.brandDeep,
+                          ),
+                          const SizedBox(width: DymTokenSpace.s2),
+                          Expanded(child: Text(example, style: t.body)),
+                          Icon(
+                            Icons.north_east_rounded,
+                            size: 18,
+                            color: c.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

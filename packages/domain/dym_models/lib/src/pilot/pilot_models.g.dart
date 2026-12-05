@@ -61,6 +61,10 @@ const _$ReviewTagEnumMap = {
   ReviewTag.wellPacked: 'well_packed',
   ReviewTag.fast: 'fast',
   ReviewTag.friendly: 'friendly',
+  ReviewTag.notFresh: 'not_fresh',
+  ReviewTag.badlyPacked: 'badly_packed',
+  ReviewTag.late: 'late',
+  ReviewTag.missingItems: 'missing_items',
   ReviewTag.unknown: 'unknown',
 };
 

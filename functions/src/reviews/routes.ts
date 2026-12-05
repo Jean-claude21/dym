@@ -70,7 +70,21 @@ export function registerReviewRoutes(
       c,
       z.object({
         rating: z.number().int().min(1).max(5),
-        tags: z.array(z.enum(["fresh", "well_packed", "fast", "friendly"])).max(4).default([]),
+        tags: z
+          .array(
+            z.enum([
+              "fresh",
+              "well_packed",
+              "fast",
+              "friendly",
+              "not_fresh",
+              "badly_packed",
+              "late",
+              "missing_items",
+            ]),
+          )
+          .max(4)
+          .default([]),
         comment: z.string().trim().max(500).nullable().optional(),
       }),
     );

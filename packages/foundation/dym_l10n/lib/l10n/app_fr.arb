@@ -1525,7 +1525,7 @@
   "@cartDelivery": {
     "description": "Ligne livraison"
   },
-  "cartDeliveryMeta": "{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · {minutes} min",
+  "cartDeliveryMeta": "{pickups, plural, =0{Retrait sur place} =1{Livraison en {minutes} min environ} other{Livraison en {minutes} min environ · {pickups} boutiques}}",
   "@cartDeliveryMeta": {
     "description": "Ramassages et délai",
     "placeholders": {
@@ -1775,7 +1775,7 @@
   "@orderSentTitle": {
     "description": "Confirmation"
   },
-  "orderSentSubtitle": "Les vendeuses vont l'accepter. Tu seras prévenue.",
+  "orderSentSubtitle": "Les vendeuses vont l'accepter. Tu recevras une notification à chaque étape.",
   "@orderSentSubtitle": {
     "description": "Suite de la commande"
   },
@@ -2161,7 +2161,7 @@
   "@notificationsEmptyTitle": {
     "description": "Centre vide"
   },
-  "notificationsEmptyMessage": "Tu seras prévenue à chaque étape de tes commandes.",
+  "notificationsEmptyMessage": "Tu recevras une notification à chaque étape de tes commandes.",
   "@notificationsEmptyMessage": {
     "description": "Centre vide : explication"
   },
@@ -5550,7 +5550,7 @@
   "@favoritesEmpty": {
     "description": "Favoris vides"
   },
-  "basketsTitle": "Mes paniers",
+  "basketsTitle": "Paniers gardés",
   "@basketsTitle": {
     "description": "Titre des paniers enregistrés"
   },
@@ -5574,7 +5574,7 @@
   "@basketNameHint": {
     "description": "Exemple de nom"
   },
-  "basketSaved": "Panier enregistré : retrouve-le dans « Mes paniers ».",
+  "basketSaved": "Panier gardé : retrouve-le dans « Mes courses ».",
   "@basketSaved": {
     "description": "Après enregistrement"
   },
@@ -7150,7 +7150,7 @@
       }
     }
   },
-  "groupBuyProgress": "{committed} sur {min} · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}",
+  "groupBuyProgress": "{committed} / {min} réservés · {members, plural, =0{personne encore} =1{1 voisin} other{{members} voisins}}",
   "@groupBuyProgress": {
     "placeholders": {
       "committed": {
@@ -10188,7 +10188,7 @@
   "@homeCourierComing": {"placeholders": {"name": {"type": "String"}}},
   "storeClosesIn": "Ferme dans {minutes} min",
   "@storeClosesIn": {"placeholders": {"minutes": {"type": "int"}}},
-  "cartDeliveryEta": "{pickups, plural, =0{Retrait sur place} =1{1 boutique} other{{pickups} boutiques}} · vers {time}",
+  "cartDeliveryEta": "{pickups, plural, =0{Retrait sur place} =1{Livraison vers {time}} other{Livraison vers {time} · {pickups} boutiques}}",
   "@cartDeliveryEta": {"placeholders": {"pickups": {"type": "int"}, "time": {"type": "String"}}},
   "cartWalletBalance": "Solde : {amount}",
   "@cartWalletBalance": {"placeholders": {"amount": {"type": "String"}}},
@@ -10235,5 +10235,59 @@
   "copilotTotalProducts": "Total des produits",
   "savedRecipesEmpty": "Garde une recette depuis une vidéo : elle t'attend ici.",
   "accountListsCount": "{count, plural, =1{1 liste} other{{count} listes}}",
-  "@accountListsCount": {"placeholders": {"count": {"type": "int"}}}
+  "@accountListsCount": {"placeholders": {"count": {"type": "int"}}},
+  "copilotHintText": "Écris ce que tu veux cuisiner…",
+  "copilotExamplesTitle": "Essaie par exemple",
+  "copilotExample1": "Une sauce gombo pour 4 personnes",
+  "copilotExample2": "Le petit-déjeuner de la semaine pour 2",
+  "copilotExample3": "Un poulet braisé ce soir",
+  "copilotLineLess": "Un de moins : {name}",
+  "@copilotLineLess": {"placeholders": {"name": {"type": "String"}}},
+  "copilotLineMore": "Un de plus : {name}",
+  "@copilotLineMore": {"placeholders": {"name": {"type": "String"}}},
+  "feedSaveShort": "Garder",
+  "feedCookedShort": "Je l'ai fait",
+  "feedCommentShort": "Commenter",
+  "feedFilter": "Choisir les vidéos",
+  "feedOfflineTitle": "Pas de connexion",
+  "feedOfflineMessage": "Les vidéos ont besoin d'internet. Reconnecte-toi, puis réessaie.",
+  "deliveryOnlyDelivery": "Livraison seulement : cette boutique ne propose pas le retrait.",
+  "deliveryPickupAt": "À récupérer à la boutique, {zone}",
+  "@deliveryPickupAt": {"placeholders": {"zone": {"type": "String"}}},
+  "disputePhotos": "Photos (facultatif)",
+  "disputePhotosHint": "Jusqu'à 3 photos de ce qui ne va pas. Seules la boutique et l'équipe DYM les voient.",
+  "disputePhotoAdd": "Ajouter",
+  "disputePhotoRemove": "Retirer la photo",
+  "disputePhotosSent": "Photos envoyées",
+  "reviewTagNotFresh": "Pas frais",
+  "reviewTagBadlyPacked": "Mal emballé",
+  "reviewTagLate": "En retard",
+  "reviewTagMissingItems": "Il manquait des articles",
+  "orderEtaEstimate": "Heure estimée, confirmée quand la boutique accepte.",
+  "paymentNotYetTitle": "Pas encore reçu ?",
+  "paymentNotYetBody": "Si tu as validé sur ton téléphone, vérifie maintenant. Sinon, réessaie ou paie à la livraison.",
+  "paymentCheckNow": "Vérifier maintenant",
+  "shoppingListsSection": "Mes listes",
+  "shoppingListsExplain": "Une liste dit ce qu'il te faut : l'assistant cherche les produits chez les vendeuses de ton quartier.",
+  "basketsExplain": "Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.",
+  "shoppingCreateSection": "Créer une liste",
+  "shoppingQuantityHint": "Le nombre compte en unités de vente (tas, bouteille, pièce). L'assistant choisit le produit : tu vérifies avant d'ajouter.",
+  "groupBuyUntilAt": "Ouvert jusqu'au {date} à {time}",
+  "@groupBuyUntilAt": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "groupBuyNothingNow": "Rien à payer maintenant. Groupe complet : tu mets ta part au panier au prix de groupe. Sinon, rien ne se passe.",
+  "membershipNoRenewal": "Pas de renouvellement automatique : à la fin, la formule s'arrête. Tu peux la prolonger quand tu veux, les jours s'ajoutent.",
+  "membershipEstimateNone": "{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : aucune commande livrée.",
+  "@membershipEstimateNone": {"placeholders": {"days": {"type": "int"}}},
+  "membershipEstimateOrders": "{days, plural, =1{Sur ton dernier jour} other{Sur tes {days} derniers jours}} : {orders, plural, =1{1 commande livrée} other{{orders} commandes livrées}}, dont {deliveries, plural, =0{aucune livraison} =1{1 livraison} other{{deliveries} livraisons}} ({fees} de frais).",
+  "@membershipEstimateOrders": {"placeholders": {"days": {"type": "int"}, "orders": {"type": "int"}, "deliveries": {"type": "int"}, "fees": {"type": "String"}}},
+  "membershipEstimateValue": "Avec cette formule, tu aurais récupéré {value}.",
+  "@membershipEstimateValue": {"placeholders": {"value": {"type": "String"}}},
+  "walletTopupFrom": "Essai, sans argent réel",
+  "walletPeopleFrom": "Envoyer, demander",
+  "walletQrPayFrom": "Chez une vendeuse",
+  "walletMoveFrom": "Entre tes poches",
+  "walletCashTopupFrom": "Auprès d'un livreur DYM",
+  "walletWithdrawFrom": "Essai, sans versement réel",
+  "spaceBudgetShort": "{spent} dépensés · reste {left}",
+  "@spaceBudgetShort": {"placeholders": {"spent": {"type": "String"}, "left": {"type": "String"}}}
 }

@@ -14,6 +14,7 @@ class MembershipPlan {
     this.description,
     this.benefits = const {},
     this.activeUntil,
+    this.estimate,
   });
 
   factory fromJson(Map<String, dynamic> json) => MembershipPlan(
@@ -28,6 +29,12 @@ class MembershipPlan {
     benefits: (json['benefits'] as Map?)?.cast<String, Object?>() ?? const {},
     activeUntil: switch (json['active_until']) {
       final String s => DateTime.parse(s),
+      _ => null,
+    },
+    estimate: switch (json['estimate']) {
+      final Map<dynamic, dynamic> e => MembershipEstimate.fromJson(
+        e.cast<String, dynamic>(),
+      ),
       _ => null,
     },
   );
@@ -46,12 +53,42 @@ class MembershipPlan {
   /// Fin de la formule en cours (nulle : pas abonnée).
   final DateTime? activeUntil;
 
+  /// Ce que la formule aurait rendu sur la dernière période (cliente).
+  final MembershipEstimate? estimate;
+
   bool get active => activeUntil != null;
 
   bool flag(String key) => benefits[key] == true;
 
   /// Avantage en points de base (0 : aucun).
   int bps(String key) => (benefits[key] as num?)?.toInt() ?? 0;
+}
+
+/// Calcul de la base sur les `days` derniers jours : commandes livrées,
+/// frais de livraison payés, montant que la formule aurait rendu.
+@immutable
+class MembershipEstimate {
+  const new({
+    required this.days,
+    this.orderCount = 0,
+    this.deliveryCount = 0,
+    this.deliveryFeesMinor = 0,
+    this.valueMinor = 0,
+  });
+
+  factory fromJson(Map<String, dynamic> json) => MembershipEstimate(
+    days: (json['days'] as num?)?.toInt() ?? 0,
+    orderCount: (json['order_count'] as num?)?.toInt() ?? 0,
+    deliveryCount: (json['delivery_count'] as num?)?.toInt() ?? 0,
+    deliveryFeesMinor: minorFromJson(json['delivery_fees_minor'] ?? 0),
+    valueMinor: minorFromJson(json['value_minor'] ?? 0),
+  );
+
+  final int days;
+  final int orderCount;
+  final int deliveryCount;
+  final int deliveryFeesMinor;
+  final int valueMinor;
 }
 
 /// Formules proposées et solde du wallet (`membership_offer()`).

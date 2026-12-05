@@ -87,6 +87,32 @@ void main() {
     vm.dispose();
   });
 
+  test(
+    'relecture bornée : puis « pas encore reçu », vérifier à la main',
+    () async {
+      final (service, purchase) = await _ordered();
+      final settled = <Purchase>[];
+      final vm = PaymentViewModel(
+        service: service,
+        purchase: purchase,
+        onSettled: settled.add,
+        pollEvery: const Duration(milliseconds: 10),
+        pollFor: const Duration(milliseconds: 30),
+        openAtStart: false,
+      );
+      await vm.load();
+      expect(vm.stalled, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(vm.stalled, isTrue, reason: 'la base peut dormir');
+      service.simulatePayment(purchase.id, PaymentAttemptStatus.succeeded);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(settled, isEmpty, reason: 'plus de relecture automatique');
+      await vm.checkNow();
+      expect(settled.single.isPaid, isTrue);
+      vm.dispose();
+    },
+  );
+
   test('échec : écran 40, réessai puis paiement à la livraison', () async {
     final (service, purchase) = await _ordered();
     final settled = <Purchase>[];

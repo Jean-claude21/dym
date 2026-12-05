@@ -601,16 +601,27 @@ class OrderSentViewModel extends _CartLoadingViewModel {
 // ------------------------------------------------------------------ paiement
 
 /// Paiement en ligne (écrans 39 et 40) : ouvre la page du fournisseur, relit
-/// l'état toutes les [pollEvery] et au retour au premier plan, jusqu'à la
-/// réussite (ou le passage au cash), qui mène à l'écran 37.
+/// l'état toutes les [pollEvery] pendant [pollFor] au plus, et au retour au
+/// premier plan, jusqu'à la réussite (ou le passage au cash), qui mène à
+/// l'écran 37. Au-delà de [pollFor] : « Pas encore reçu ? », vérification à
+/// la demande (la base peut dormir, le webhook fait foi).
 class PaymentViewModel extends _CartLoadingViewModel {
   new({
     required CartService service,
     required this._purchase,
     required this.onSettled,
     this.pollEvery = const Duration(seconds: 3),
+    this.pollFor = const Duration(minutes: 3),
     this.openAtStart = true,
   }) : super(service);
+
+  /// Durée de la relecture automatique.
+  final Duration pollFor;
+  late DateTime _pollUntil;
+  bool _stalled = false;
+
+  /// Plus de relecture automatique : la cliente vérifie elle-même (revue O9).
+  bool get stalled => _stalled;
 
   /// Achat payé ou passé au cash.
   final void Function(Purchase purchase) onSettled;
@@ -664,7 +675,24 @@ class PaymentViewModel extends _CartLoadingViewModel {
 
   void _startPolling() {
     _poll?.cancel();
-    _poll = Timer.periodic(pollEvery, (_) => unawaited(check()));
+    _stalled = false;
+    _pollUntil = DateTime.now().add(pollFor);
+    _poll = Timer.periodic(pollEvery, (_) {
+      if (DateTime.now().isAfter(_pollUntil)) {
+        _poll?.cancel();
+        _stalled = true;
+        notifyListeners();
+        return;
+      }
+      unawaited(check());
+    });
+  }
+
+  /// « Vérifier maintenant » : une relecture, puis une nouvelle période.
+  Future<void> checkNow() async {
+    await check();
+    if (!_settled && waiting) _startPolling();
+    notifyListeners();
   }
 
   /// Relit l'état du paiement.

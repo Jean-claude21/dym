@@ -31,6 +31,7 @@ GroupOffer _offer({int committed = 0, int? mine, bool reached = false}) =>
       id: 'g1',
       storeId: 's1',
       storeName: 'Étal de Kodjo',
+      storeZoneName: 'Bè',
       productId: 'p1',
       productName: 'Igname',
       variantId: 'v1',
@@ -105,6 +106,13 @@ void main() {
       expect(find.textContaining('Livraison partagée'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(find.text('Rejoindre le groupe'), findsOneWidget);
+      expect(find.text('Étal de Kodjo · Bè'), findsOneWidget);
+      expect(find.textContaining('Rien à payer maintenant'), findsOneWidget);
+      expect(
+        find.textContaining('vendredi 13 novembre à 00:00'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('2026'), findsNothing, reason: "sans l'année");
     });
   });
 }

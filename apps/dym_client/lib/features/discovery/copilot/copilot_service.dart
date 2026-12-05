@@ -21,6 +21,9 @@ abstract interface class CopilotService {
     String variantId,
   );
 
+  /// Rechiffrage après un changement de quantités (personnes, ligne).
+  Future<Result<CopilotProposal>> requote(CopilotProposal proposal);
+
   /// Ajoute les lignes au panier (règles du panier) ; renvoie les lignes
   /// refusées (rupture entre-temps, autre pays).
   Future<List<CopilotLine>> addAll(CopilotProposal proposal);
@@ -61,6 +64,10 @@ class NeonCopilotService implements CopilotService {
     CopilotProposal proposal,
     String variantId,
   ) => _repository.quote(proposal, removedVariantId: variantId);
+
+  @override
+  Future<Result<CopilotProposal>> requote(CopilotProposal proposal) =>
+      _repository.quote(proposal);
 
   @override
   Future<List<CopilotLine>> addAll(CopilotProposal proposal) async {
@@ -143,6 +150,48 @@ class MemoryCopilotService implements CopilotService {
         totalMinor: total,
         stores: stores,
         missing: proposal.missing,
+        servings: proposal.servings,
+        baseServings: proposal.baseServings,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<CopilotProposal>> requote(CopilotProposal proposal) async {
+    // Rechiffrage de la base, reproduit ici pour la démonstration.
+    final stores = [
+      for (final s in proposal.stores)
+        CopilotStoreLines(
+          id: s.id,
+          name: s.name,
+          lines: [
+            for (final l in s.lines)
+              CopilotLine(
+                variantId: l.variantId,
+                productId: l.productId,
+                name: l.name,
+                quantity: l.quantity,
+                unitPriceMinor: l.unitPriceMinor,
+                lineMinor: l.quantity * l.unitPriceMinor,
+                variantLabel: l.variantLabel,
+                unitLabel: l.unitLabel,
+                photoKey: l.photoKey,
+                need: l.need,
+                reason: l.reason,
+              ),
+          ],
+        ),
+    ];
+    return Ok(
+      CopilotProposal(
+        currencyCode: proposal.currencyCode,
+        totalMinor: stores
+            .expand((s) => s.lines)
+            .fold(0, (sum, l) => sum + l.lineMinor),
+        stores: stores,
+        missing: proposal.missing,
+        servings: proposal.servings,
+        baseServings: proposal.baseServings,
       ),
     );
   }

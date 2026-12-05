@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import {
   cleanNeeds,
+  cleanServings,
   type CopilotDeps,
   type CopilotNeed,
   type CopilotStore,
@@ -50,16 +51,22 @@ describe("copilote", () => {
       {
         store,
         planner: {
-          plan: async () => [
-            { label: " Gombo  frais ", query: "gombo", quantity: 2 },
-            { label: "Huile", query: "x", quantity: 1 },
-          ],
+          plan: async () => ({
+            needs: [
+              { label: " Gombo  frais ", query: "gombo", quantity: 2 },
+              { label: "Huile", query: "x", quantity: 1 },
+            ],
+            servings: 4,
+          }),
         },
       },
       { text: "Une sauce gombo pour 4", zone_id: zone },
     );
     expect(res.status).toBe(200);
     expect(store.picked).toEqual([{ label: "Gombo frais", query: "gombo", quantity: 2 }]);
+    const body = (await res.json()) as { servings?: number; base_servings?: number };
+    expect(body.servings).toBe(4);
+    expect(body.base_servings).toBe(4);
     expect(store.log).toEqual(["proposed"]);
   });
 
@@ -83,7 +90,7 @@ describe("copilote", () => {
   it("flag coupé, texte vide, sans fournisseur", async () => {
     const store = new FakeStore();
     store.enabled = false;
-    expect((await post({ store, planner: { plan: async () => [] } }, { text: "gombo" })).status).toBe(422);
+    expect((await post({ store, planner: { plan: async () => ({ needs: [] }) } }, { text: "gombo" })).status).toBe(422);
     expect((await post({ store: new FakeStore() }, { text: " " })).status).toBe(422);
     expect((await post({ store: new FakeStore() }, { text: "gombo" })).status).toBe(503);
   });
@@ -93,6 +100,15 @@ describe("copilote", () => {
     const cleaned = cleanNeeds(many);
     expect(cleaned).toHaveLength(7);
     expect(cleaned[0]?.quantity).toBe(10);
+  });
+
+  it("personnes : entre 1 et 20, sinon rien", () => {
+    expect(cleanServings(4)).toBe(4);
+    expect(cleanServings(3.6)).toBe(4);
+    expect(cleanServings(0)).toBeNull();
+    expect(cleanServings(50)).toBeNull();
+    expect(cleanServings(null)).toBeNull();
+    expect(cleanServings(undefined)).toBeNull();
   });
 
   it("besoins : plafond réglable (listes de courses)", () => {
@@ -121,7 +137,9 @@ describe("assistant de courses", () => {
         planner: {
           plan: async ({ max }) => {
             asked = max ?? 0;
-            return Array.from({ length: 20 }, (_, i) => ({ label: ` Riz ${i} `, query: "riz", quantity: 3 }));
+            return {
+              needs: Array.from({ length: 20 }, (_, i) => ({ label: ` Riz ${i} `, query: "riz", quantity: 3 })),
+            };
           },
         },
       },

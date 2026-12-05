@@ -303,16 +303,18 @@ PurchaseAddress _$PurchaseAddressFromJson(Map<String, dynamic> json) =>
       return val;
     }, fieldKeyMap: const {'zoneName': 'zone_name', 'cityName': 'city_name'});
 
-OrderStoreRef _$OrderStoreRefFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('OrderStoreRef', json, ($checkedConvert) {
-      final val = OrderStoreRef(
-        id: $checkedConvert('id', (v) => v as String),
-        name: $checkedConvert('name', (v) => v as String),
-        origin: $checkedConvert('origin', (v) => v as String?),
-        zoneName: $checkedConvert('zone_name', (v) => v as String?),
-      );
-      return val;
-    }, fieldKeyMap: const {'zoneName': 'zone_name'});
+OrderStoreRef _$OrderStoreRefFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('OrderStoreRef', json, ($checkedConvert) {
+  final val = OrderStoreRef(
+    id: $checkedConvert('id', (v) => v as String),
+    name: $checkedConvert('name', (v) => v as String),
+    origin: $checkedConvert('origin', (v) => v as String?),
+    zoneName: $checkedConvert('zone_name', (v) => v as String?),
+    portraitKey: $checkedConvert('portrait_key', (v) => v as String?),
+  );
+  return val;
+}, fieldKeyMap: const {'zoneName': 'zone_name', 'portraitKey': 'portrait_key'});
 
 OrderLine _$OrderLineFromJson(Map<String, dynamic> json) => $checkedCreate(
   'OrderLine',
@@ -433,6 +435,10 @@ PurchaseOrder _$PurchaseOrderFromJson(Map<String, dynamic> json) =>
             'scheduled_end',
             (v) => v == null ? null : DateTime.parse(v as String),
           ),
+          etaAt: $checkedConvert(
+            'eta_at',
+            (v) => v == null ? null : DateTime.parse(v as String),
+          ),
         );
         return val;
       },
@@ -443,6 +449,7 @@ PurchaseOrder _$PurchaseOrderFromJson(Map<String, dynamic> json) =>
         'itemCount': 'item_count',
         'scheduledStart': 'scheduled_start',
         'scheduledEnd': 'scheduled_end',
+        'etaAt': 'eta_at',
       },
     );
 

@@ -337,8 +337,8 @@ void main() {
         child: FeedView(service: service, videoBuilder: _video),
       ),
     );
-    await tester.tap(find.text('Tomates fraîches'));
-    await tester.pumpAndSettle();
+    // Recette : le bouton est directement sous la vidéo (maquette m6).
+    expect(find.text('Tomates fraîches'), findsNothing);
     await tester.tap(find.textContaining('Tout pour la recette'));
     await tester.pumpAndSettle();
     expect(find.text(l10n.recipeServings(4)), findsOneWidget);

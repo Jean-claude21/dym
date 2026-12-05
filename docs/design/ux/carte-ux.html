@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#lot5">Lot 5</a><a href="#lot6">Lot 6</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#lot3">Lot 3</a><a href="#lot4">Lot 4</a><a href="#lot5">Lot 5</a><a href="#lot6">Lot 6</a><a href="#revue36">Revue 3 à 6</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -447,6 +447,318 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <tr><td>Déconseillé</td><td>—</td><td>Total « Ajouter · 800 F CFA » pour 2 : ce serait un prix calculé dans l’app (interdit, la base calcule) ; transcription en direct pendant qu’on parle : la transcription n’arrive qu’à l’arrêt ; « arrivé ce matin à 6 h » : l’heure d’arrivée n’existe pas (comme A7)</td><td>Non</td><td>Non, comme convenu</td></tr>
  </table>
  <p class="mute">Aucune donnée nouvelle en base : tout existait déjà. La fiche produit n’avait pas de maquette dans la galerie : elle suit les mêmes règles que m2 et m3, et sa capture tient lieu de maquette (à corriger ici si besoin). Sur la quantité au panier : toucher « 2 » ouvre « − 2 + », qui se referme seul après 3 secondes, pour garder le retrait sans quitter la liste. V1 : la page vocale avait déjà les couleurs « Raffinées » (l’ancienne capture datait d’avant) ; seuls ses textes ont été alignés.</p>
+</section>
+
+<section class="band" id="revue36">
+ <h2>Revue complète des lots 3 à 6 (faite le 5 décembre, après coup)</h2>
+ <p class="lead">J’avais codé les lots 3 à 6 sans cette analyse. La voici, avec la même grille que les lots 1 et 2 : qui arrive, ses trois questions, ce que l’écran répond (vérifié dans le code et sur la capture), ce qui manque. Puis la critique Impeccable : dix heuristiques notées de 0 à 4, personas, et le test « est-ce que j’achète ? » pour les offres.</p>
+ <p class="mute">Méthode Impeccable : revue de design seule (app native, le détecteur web ne s’applique pas). Captures de la vraie app, données de test. Gravité : P0 bloque, P1 gêne fortement, P2 gêne, P3 finition. <span class="pill">Affichage</span> la donnée existe déjà ; <span class="pill">Données / SQL</span> il faut l’ajouter côté serveur ; <span class="pill">Texte</span> seulement les mots.</p>
+
+ <h3>0. Ce que les captures ne montraient pas (vérifié dans le code)</h3>
+ <table>
+  <tr><th>Écran</th><th>Sur la capture</th><th>Dans l’app</th></tr>
+  <tr><td>Composer</td><td>Pas de micro ni d’appareil photo</td><td>Ils s’affichent quand l’IA est active pour le pays. La capture ne branchait pas l’IA.</td></tr>
+  <tr><td>Suivi en route</td><td>Ni carte ni code de remise</td><td>La carte en direct et le code de remise existent ; la capture ne les branchait pas. Leur place exacte reste à voir sur une capture réaliste.</td></tr>
+  <tr><td>Commande envoyée</td><td>Seulement « Retour à l’accueil »</td><td>« Suivre ma commande » existe dans l’app (branché dans la navigation).</td></tr>
+  <tr><td>Livraison</td><td>Pas de « Quand ? »</td><td>Le créneau se choisit dans le panier (carte « Créneau »). Rien ne manque ici.</td></tr>
+ </table>
+ <p>Première tâche avant toute correction : refaire ces captures avec les vraies options branchées (micro, carte, code, photos des produits, recettes gardées, favoris produits).</p>
+
+ <h3>1. Lot 3 · Cuisine</h3>
+ <h4>Composer</h4>
+ <div class="pair"><figure><img src="revue36/cuisine_composer.webp" alt="Composer vide" loading="lazy" width="412" height="915"><figcaption>Composer vide</figcaption></figure><figure><img src="revue36/cuisine_composer_proposition.webp" alt="Composer, proposition" loading="lazy" width="412" height="915"><figcaption>Composer, proposition</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui sait ce qu’elle veut cuisiner, pas ce qu’il faut acheter. Souvent pressée, parfois à l’aise avec la voix plus qu’avec l’écrit.</dd>
+  <dt>Ses trois questions</dt><dd>Qu’est-ce que je peux lui demander ? Il me faut quoi, chez qui, pour combien ? Et si on est 6, pas 4 ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Il me faut quoi, chez qui, combien : lignes claires, boutique sur chaque ligne, total envoyé par le serveur. ✓ Retirer un produit (×). ✗ Que demander : écran vide, aucun exemple (l’exemple existe dans le code mais n’est montré que hors de Cuisine). ✗ Changer le nombre de personnes : la réponse du serveur porte déjà « pour 4 » mais rien ne permet de le changer ici.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>La quantité se lit « 1 le tas » : c’est une faute visible. Deux grands boutons verts empilés (« Tout ajouter » et le mini-panier) se disputent l’attention. Le texte d’aide dit « Écris ou parle » même quand le micro est absent.</dd></dl>
+ </div>
+
+ <h4>Vidéos</h4>
+ <div class="pair"><figure><img src="revue36/cuisine.webp" alt="Vidéo" loading="lazy" width="412" height="915"><figcaption>Vidéo</figcaption></figure><figure><img src="revue36/cuisine_recette.webp" alt="Tout pour la recette" loading="lazy" width="412" height="915"><figcaption>Tout pour la recette</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui fait défiler pour trouver une idée de repas, souvent en 3G, parfois dehors.</dd>
+  <dt>Ses trois questions</dt><dd>Ça me donne envie ? Je peux tout acheter d’un coup ? C’est qui, je peux lui faire confiance ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ La créatrice, « Contenu rémunéré », les produits avec prix. ✓ La feuille « Tout pour la recette » est très bonne : personnes − / +, cases à cocher, total, livraison calculée au panier. ✗ « Tout acheter d’un coup » est caché : il faut d’abord toucher un produit. La maquette m6 met « Tout pour la recette · prix » directement sous la vidéo.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>Le haut empile deux rangées (Composer · Vidéos · Recettes, puis Pour toi · Abonnements · Près de moi) et le bouton grille : sept choix. Le rail de droite a sept actions, dont une fourchette « 0 » (« J’ai cuisiné ») que personne ne comprend sans libellé, et des compteurs à 0. La légende blanche sur photo claire sera dure à lire en plein soleil. Le fil n’a pas de message dédié hors ligne.</dd></dl>
+ </div>
+
+ <h4>Story</h4>
+ <div class="pair"><figure><img src="revue36/story.webp" alt="Story" loading="lazy" width="412" height="915"><figcaption>Story</figcaption></figure><figure class="empty"></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui touche le rond d’une boutique sur l’accueil.</dd>
+  <dt>Ses trois questions</dt><dd>C’est qui ? Qu’est-ce qu’il y a de nouveau ? Je peux le commander ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Le nom et le rond de la boutique, le message. ✓ « Ajouter [produit] » quand la story porte un produit. ? Sans produit, je n’ai pas vérifié si toucher le nom ouvre la boutique.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>À vérifier sur l’app : un chemin vers la boutique depuis toute story.</dd></dl>
+ </div>
+
+ <p><b>Recettes gardées :</b> l’état vide dit comment en garder une (bouton marque-page de la vidéo). L’état rempli n’a pas de capture : à revoir.</p>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Gravité</th><th>Mon avis</th></tr>
+  <tr><td>C1</td><td>Sous la vidéo, le bouton « Tout pour la recette » directement (maquette m6), les produits restant accessibles par « +N ». Sans prix sur le fil pour ne pas appeler le serveur à chaque vidéo en 3G ; le prix est dans la feuille.</td><td><span class="pill">Affichage</span></td><td>P1</td><td>Fort : c’est la promesse de DYM (« Tout pour la faire »).</td></tr>
+  <tr><td>C2</td><td>Composer vide : trois exemples à toucher (« Une sauce gombo pour 4 », « Le petit-déjeuner de la semaine »…) et mes dernières demandes.</td><td><span class="pill">Affichage</span></td><td>P1</td><td>Fort : un écran vide n’apprend rien à Awa.</td></tr>
+  <tr><td>C3</td><td>« 1 le tas » devient « 1 × le tas » (et « 500 g » reste « 1 × 500 g »).</td><td><span class="pill">Texte</span></td><td>P2</td><td>Fort : faute visible, petit travail.</td></tr>
+  <tr><td>C4</td><td>Une seule action verte : le mini-panier se cache tant que la proposition affiche « Tout ajouter ».</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>C5</td><td>Haut des vidéos : une seule rangée (Composer · Vidéos · Recettes). Pour toi / Abonnements / Près de moi passe en une puce « Pour toi ▾ ».</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen : sept choix, c’est trop par-dessus une vidéo.</td></tr>
+  <tr><td>C6</td><td>Rail : libellé sous chaque action, compteurs à 0 masqués, « J’ai cuisiné » lisible.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>C7</td><td>Fil hors ligne : message dédié et vidéos déjà vues gardées.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Fort pour le terrain (3G).</td></tr>
+  <tr><td>C8</td><td>Composer : « Pour 4 personnes − + » sur la proposition.</td><td><span class="pill">Données / SQL</span></td><td>P2</td><td>Moyen : il faut que le copilote accepte un nombre de personnes.</td></tr>
+  <tr><td>C9</td><td>Texte d’aide « Écris ou parle » seulement si le micro est là.</td><td><span class="pill">Texte</span></td><td>P3</td><td>Faible, mais c’est une promesse fausse sinon.</td></tr>
+ </table>
+
+ <table>
+  <tr><th>#</th><th>Heuristique</th><th>Note /4</th><th>Point clé</th></tr>
+  <tr><td>1</td><td>État du système visible</td><td>3</td><td>« Je cherche… », « 5 articles ajoutés » visibles</td></tr>
+  <tr><td>2</td><td>Langage de la cliente</td><td>2</td><td>« 1 le tas », fourchette « 0 »</td></tr>
+  <tr><td>3</td><td>Contrôle et retour</td><td>3</td><td>× pour retirer, cases à cocher ; pas de nombre de personnes dans Composer</td></tr>
+  <tr><td>4</td><td>Cohérence</td><td>2</td><td>deux styles de barre de saisie, puces noires ici et vertes ailleurs</td></tr>
+  <tr><td>5</td><td>Prévention des erreurs</td><td>3</td><td>rien ne part au panier sans geste</td></tr>
+  <tr><td>6</td><td>Reconnaître plutôt que retenir</td><td>2</td><td>rail d’icônes sans libellé</td></tr>
+  <tr><td>7</td><td>Raccourcis</td><td>3</td><td>texte, voix, photo</td></tr>
+  <tr><td>8</td><td>Sobriété</td><td>2</td><td>deux rangées de navigation et sept actions sur la vidéo</td></tr>
+  <tr><td>9</td><td>Erreurs : comprendre et réparer</td><td>2</td><td>fil sans message hors ligne</td></tr>
+  <tr><td>10</td><td>Aide</td><td>3</td><td>phrase d’aide, « Je n’ai pas trouvé : … »</td></tr>
+  <tr><td></td><td><b>Total</b></td><td><b>25/40 · Acceptable</b></td><td></td></tr>
+ </table>
+
+
+ <h3>2. Lot 4 · Commande</h3>
+ <h4>Livraison (feuille)</h4>
+ <div class="pair"><figure><img src="revue36/livraison.webp" alt="Livraison" loading="lazy" width="412" height="915"><figcaption>Livraison</figcaption></figure><figure class="empty"></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui vérifie où et comment elle reçoit avant de commander.</dd>
+  <dt>Ses trois questions</dt><dd>Ça arrive où ? Livré ou je passe prendre ? Ça arrive quand ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Adresse, mode par boutique. ✓ Quand : le créneau est dans le panier. ✗ « 2 boutiques · 50 min » ne se comprend pas (le livreur passe dans deux boutiques). ✗ « Je récupère » ne dit pas où.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>Une boutique sans retrait affiche une seule puce « Livraison » déjà choisie : un faux choix.</dd></dl>
+ </div>
+
+ <h4>Paiement</h4>
+ <div class="pair"><figure><img src="revue36/paiement.webp" alt="Paiement" loading="lazy" width="412" height="915"><figcaption>Paiement</figcaption></figure><figure class="empty"></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui a choisi Mobile Money.</dd>
+  <dt>Ses trois questions</dt><dd>C’est passé ? Combien, quelle référence ? Et si ça ne marche pas ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Montant, référence, « Mobile Money (simulé) » dit honnêtement. ✓ Sortie de secours : payer à la livraison. ✗ Si rien n’arrive, l’écran tourne sans fin : pas de « Pas encore reçu ? ».</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd></dd></dl>
+ </div>
+
+ <h4>Commande envoyée</h4>
+ <div class="pair"><figure><img src="revue36/commande_envoyee.webp" alt="Commande envoyée" loading="lazy" width="412" height="915"><figcaption>Commande envoyée</figcaption></figure><figure class="empty"></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa juste après « Commander ».</dd>
+  <dt>Ses trois questions</dt><dd>C’est bien parti ? Ça arrive quand ? Je suis ça où ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Par boutique : montant, mode, « En attente d’acceptation ». ✓ « Suivre ma commande » existe dans l’app. ✗ Aucune heure : la commande envoyée ne porte pas d’heure estimée (le champ n’existe pas côté serveur à ce moment).</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>« Tu seras prévenue » suppose une femme : tout le monde commande.</dd></dl>
+ </div>
+
+ <h4>Suivi</h4>
+ <div class="pair"><figure><img src="revue36/suivi_en_route.webp" alt="Suivi, en route" loading="lazy" width="412" height="915"><figcaption>Suivi, en route</figcaption></figure><figure class="empty"></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui attend, ou un proche à qui elle a partagé le suivi.</dd>
+  <dt>Ses trois questions</dt><dd>Où en est ma commande ? Quand ça arrive ? Je fais quoi à la porte ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Statut, « Arrive vers 12:30 · dans 20 min », frise horodatée, livreur et « Appeler », cash à préparer. ✓ Carte et code de remise existent (pas sur la capture).</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>À voir sur une capture réaliste : le code de remise doit être visible sans défiler quand la commande est en route.</dd></dl>
+ </div>
+
+ <h4>Mes commandes</h4>
+ <div class="pair"><figure><img src="revue36/mes_commandes.webp" alt="Mes commandes" loading="lazy" width="412" height="915"><figcaption>Mes commandes</figcaption></figure><figure class="empty"></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui revient voir une commande ou en refaire une.</dd>
+  <dt>Ses trois questions</dt><dd>Où en sont mes commandes ? Laquelle est laquelle ? Je refais celle-là ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ En cours / terminées, statut, heure, total. ✗ Le rond est une illustration d’origine, pas la vendeuse : on ne reconnaît pas sa boutique. ✗ Pas de « Recommander » depuis la liste.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>L’en-tête a encore l’ancien style (titre à côté de la flèche) alors que le lot 6 l’a changé partout ailleurs. Les pastilles de statut changent de poids sans raison (« Acceptée » plein, les autres pâles).</dd></dl>
+ </div>
+
+ <h4>Avis et Signaler</h4>
+ <div class="pair"><figure><img src="revue36/avis.webp" alt="Avis" loading="lazy" width="412" height="915"><figcaption>Avis</figcaption></figure><figure><img src="revue36/signaler.webp" alt="Signaler" loading="lazy" width="412" height="915"><figcaption>Signaler</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa après la livraison, contente ou non.</dd>
+  <dt>Ses trois questions</dt><dd>Avis : je note quoi, et ça sert à quoi ? Signaler : on va me rembourser ? Quand ? Je prouve comment ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Avis : étoiles, puces, texte facultatif, bouton actif seulement avec une note, « Plus tard ». ✓ Signaler : six raisons claires, récit, « la boutique et l’équipe DYM vont te répondre ». ✗ Les puces de l’avis sont toutes positives, même à une étoile. ✗ Signaler ne permet pas de joindre une photo, alors que la promesse est « Garantie fraîcheur ».</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>Avis : rien ne rappelle ce qui a été commandé.</dd></dl>
+ </div>
+
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Gravité</th><th>Mon avis</th></tr>
+  <tr><td>O1</td><td>Signaler : joindre une photo (article abîmé, mauvais article).</td><td><span class="pill">Données / SQL</span></td><td>P1</td><td>Fort : sans preuve, la garantie fraîcheur ne tient pas.</td></tr>
+  <tr><td>O2</td><td>« Tu seras prévenue » devient « Tu recevras une notification ».</td><td><span class="pill">Texte</span></td><td>P2</td><td>Fort : petit et juste.</td></tr>
+  <tr><td>O3</td><td>Commande envoyée : heure estimée par boutique.</td><td><span class="pill">Données / SQL</span></td><td>P2</td><td>Moyen : l’heure n’existe qu’après acceptation ; afficher « Heure donnée dès l’acceptation » en attendant est honnête et immédiat.</td></tr>
+  <tr><td>O4</td><td>« 2 boutiques · 50 min » devient « Livré en 50 min environ ».</td><td><span class="pill">Texte</span></td><td>P2</td><td>Fort.</td></tr>
+  <tr><td>O5</td><td>« Je récupère » : afficher le quartier de la boutique.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>O6</td><td>Mes commandes : en-tête unifié, pastilles de statut au même poids.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Fort pour la cohérence, petit travail.</td></tr>
+  <tr><td>O7</td><td>Mes commandes et Suivi : la vraie photo de la vendeuse (le serveur ne l’envoie pas avec la commande).</td><td><span class="pill">Données / SQL</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>O8</td><td>Avis : puces qui suivent la note (à 1–2 étoiles : « Pas frais », « Mal emballé », « En retard »).</td><td><span class="pill">Données / SQL</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>O9</td><td>Paiement : après quelques minutes, « Pas encore reçu ? » avec réessayer ou payer à la livraison.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>O10</td><td>Suivi en route : code de remise visible sans défiler.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>À confirmer sur capture.</td></tr>
+  <tr><td>O11</td><td>Mes commandes : « Recommander » sur une commande livrée.</td><td><span class="pill">Affichage</span></td><td>P3</td><td>Faible : le suivi le propose déjà.</td></tr>
+ </table>
+
+ <table>
+  <tr><th>#</th><th>Heuristique</th><th>Note /4</th><th>Point clé</th></tr>
+  <tr><td>1</td><td>État du système visible</td><td>3</td><td>frise, heure, « vérification automatique » ; pas d’heure après envoi</td></tr>
+  <tr><td>2</td><td>Langage de la cliente</td><td>2</td><td>« 2 boutiques · 50 min », « prévenue »</td></tr>
+  <tr><td>3</td><td>Contrôle et retour</td><td>3</td><td>payer à la livraison, « Plus tard »</td></tr>
+  <tr><td>4</td><td>Cohérence</td><td>2</td><td>en-tête de Mes commandes, pastilles</td></tr>
+  <tr><td>5</td><td>Prévention des erreurs</td><td>3</td><td>« Publier » inactif sans note</td></tr>
+  <tr><td>6</td><td>Reconnaître plutôt que retenir</td><td>3</td><td></td></tr>
+  <tr><td>7</td><td>Raccourcis</td><td>2</td><td>pas de recommander depuis la liste</td></tr>
+  <tr><td>8</td><td>Sobriété</td><td>3</td><td></td></tr>
+  <tr><td>9</td><td>Erreurs : comprendre et réparer</td><td>3</td><td>erreurs hors ligne gérées</td></tr>
+  <tr><td>10</td><td>Aide</td><td>2</td><td>Signaler ne dit pas la suite</td></tr>
+  <tr><td></td><td><b>Total</b></td><td><b>26/40 · Acceptable</b></td><td></td></tr>
+ </table>
+
+
+ <h3>3. Lot 5 · Mes courses</h3>
+ <h4>Mes courses et Liste</h4>
+ <div class="pair"><figure><img src="revue36/listes.webp" alt="Mes courses" loading="lazy" width="412" height="915"><figcaption>Mes courses</figcaption></figure><figure><img src="revue36/liste_edition.webp" alt="Liste" loading="lazy" width="412" height="915"><figcaption>Liste</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui prépare sa semaine ou recommande un panier habituel.</dd>
+  <dt>Ses trois questions</dt><dd>Où sont mes listes ? Quelle différence entre une liste et un panier gardé ? Ça va me coûter combien ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Les listes, leur rappel, « Composer mon panier ». ✓ Les paniers gardés avec le prix d’aujourd’hui et les articles indisponibles. ✗ La différence liste / panier gardé n’est dite nulle part. ✗ Mes listes arrivent après trois lignes de création : ce que je viens chercher est en bas.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>« Mes paniers » se confond avec l’onglet Panier. Dans la liste, « Tomates 2 » : deux quoi ? Les puces de rappel sont noires ici, vertes ailleurs.</dd></dl>
+ </div>
+
+ <p><b>Favoris et Adresses :</b> rien ne manque aux questions (où est ma boutique, est-elle ouverte, où suis-je livrée). Favoris produits : pas de capture, à revoir.</p>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Gravité</th><th>Mon avis</th></tr>
+  <tr><td>M1</td><td>« Mes paniers » devient « Paniers gardés », avec une phrase : une liste, l’assistant choisit les boutiques ; un panier gardé, mêmes produits, mêmes boutiques.</td><td><span class="pill">Texte</span></td><td>P1</td><td>Fort : sinon la fusion du lot 5 crée une confusion.</td></tr>
+  <tr><td>M2</td><td>Mes listes et paniers d’abord ; les trois façons de créer en une rangée compacte au-dessus.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>M3</td><td>Liste : sous la quantité, « l’assistant choisit le format ».</td><td><span class="pill">Texte</span></td><td>P3</td><td>Faible.</td></tr>
+  <tr><td>M4</td><td>Puces de rappel : sélection verte comme partout.</td><td><span class="pill">Affichage</span></td><td>P3</td><td>Faible.</td></tr>
+ </table>
+
+ <table>
+  <tr><th>#</th><th>Heuristique</th><th>Note /4</th><th>Point clé</th></tr>
+  <tr><td>1</td><td>État du système visible</td><td>3</td><td></td></tr>
+  <tr><td>2</td><td>Langage de la cliente</td><td>2</td><td>liste, panier gardé, panier</td></tr>
+  <tr><td>3</td><td>Contrôle et retour</td><td>3</td><td>renommer, supprimer avec confirmation</td></tr>
+  <tr><td>4</td><td>Cohérence</td><td>3</td><td>puces noires</td></tr>
+  <tr><td>5</td><td>Prévention des erreurs</td><td>3</td><td></td></tr>
+  <tr><td>6</td><td>Reconnaître plutôt que retenir</td><td>3</td><td></td></tr>
+  <tr><td>7</td><td>Raccourcis</td><td>3</td><td>liste habituelle, décrire</td></tr>
+  <tr><td>8</td><td>Sobriété</td><td>2</td><td>création avant contenu</td></tr>
+  <tr><td>9</td><td>Erreurs : comprendre et réparer</td><td>3</td><td></td></tr>
+  <tr><td>10</td><td>Aide</td><td>3</td><td>phrase d’intro</td></tr>
+  <tr><td></td><td><b>Total</b></td><td><b>28/40 · Bon</b></td><td></td></tr>
+ </table>
+
+
+ <h3>4. Lot 6 · Argent et ensemble</h3>
+ <h4>Wallet et DYM+</h4>
+ <div class="pair"><figure><img src="revue36/wallet.webp" alt="Wallet" loading="lazy" width="412" height="915"><figcaption>Wallet</figcaption></figure><figure><img src="revue36/dym_plus.webp" alt="DYM+" loading="lazy" width="412" height="915"><figcaption>DYM+</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Wallet : Awa qui découvre son solde. DYM+ : Awa qui hésite à payer 1 500 F.</dd>
+  <dt>Ses trois questions</dt><dd>Wallet : à quoi ça me sert ? Comment je mets de l’argent ? DYM+ : ça me rapporte combien ? Ça se renouvelle tout seul ? Je peux arrêter ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Solde, quatre actions, poches, mouvements. ✓ DYM+ : avantages, prix, payé depuis le wallet, solde. ✗ « Recharger » et « Recharge cash » : la différence n’est pas dite. ✗ DYM+ ne dit pas ce que j’aurais économisé, ni ce qui se passe au bout de 30 jours.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>Test « est-ce que j’achète DYM+ ? » : non, pas en l’état. Je ne sais pas si 1 500 F me rapportent plus qu’ils ne coûtent. Il faut mon propre calcul (mes livraisons des 30 derniers jours, calculé par le serveur) et la règle de fin (la page montre « Prolonger » : à confirmer en SQL que rien n’est renouvelé seul avant de l’écrire).</dd></dl>
+ </div>
+
+ <h4>Achats groupés et Espace famille</h4>
+ <div class="pair"><figure><img src="revue36/achats_groupes.webp" alt="Achats groupés" loading="lazy" width="412" height="915"><figcaption>Achats groupés</figcaption></figure><figure><img src="revue36/espace.webp" alt="Espace famille" loading="lazy" width="412" height="915"><figcaption>Espace famille</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Achats groupés : Awa qui veut le prix de gros. Espace : Awa qui valide et paie, et Mariam qui remplit.</dd>
+  <dt>Ses trois questions</dt><dd>Achats groupés : je paie quand ? Il manque combien ? C’est où ? Espace : on en est où du budget ? Qui a mis quoi ? Je valide où ?</dd>
+  <dt>Ce que l’écran répond</dt><dd>✓ Prix de groupe, livraison partagée, progression, date. ✓ Espace : budget, poche, membres et rôles, « ajouté par Mariam », total. ✗ « 3 sur 5 · 2 voisins » se lit mal. ✗ Rien ne dit qu’on ne paie rien en rejoignant (on met sa part au panier quand le groupe est complet). ✗ « Valider et passer au panier » est sous la ligne de flottaison.</dd>
+  <dt>Déjà là, mal montré ou manquant</dt><dd>DYM+ et Achats groupés : en cas d’erreur, un bouton « Réessayer » seul, sans phrase. « Ouvert jusqu’au 13 nov. 2026 » : l’année ne sert à rien, l’heure manque.</dd></dl>
+ </div>
+
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Gravité</th><th>Mon avis</th></tr>
+  <tr><td>A1</td><td>DYM+ : « Sur tes 30 derniers jours : N livraisons, X F de frais » (calcul serveur), puis la règle de fin.</td><td><span class="pill">Données / SQL</span></td><td>P1</td><td>Fort : sans ça, je ne l’achète pas.</td></tr>
+  <tr><td>A2</td><td>Achats groupés : « 3 / 5 réservés · 2 voisins » et « Rien à payer maintenant : ta part va au panier quand le groupe est complet ».</td><td><span class="pill">Texte</span></td><td>P1</td><td>Fort : la peur de payer pour rien bloque.</td></tr>
+  <tr><td>A3</td><td>Espace : barre fixe en bas « Valider et passer au panier · total » pour qui valide ; pour un membre, « Une personne qui valide passera la commande » au même endroit.</td><td><span class="pill">Affichage</span></td><td>P1</td><td>Fort : c’est la promesse « ma famille remplit, je valide ».</td></tr>
+  <tr><td>A4</td><td>Wallet : sous chaque action, d’où vient l’argent (« Mobile Money », « chez une vendeuse ou un livreur »).</td><td><span class="pill">Texte</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>A5</td><td>DYM+ et Achats groupés : erreurs avec une phrase et « Réessayer », comme ailleurs.</td><td><span class="pill">Affichage</span></td><td>P2</td><td>Moyen.</td></tr>
+  <tr><td>A6</td><td>Achats groupés : heure de fermeture sans l’année, quartier de la vendeuse.</td><td><span class="pill">Affichage</span></td><td>P3</td><td>Faible.</td></tr>
+  <tr><td>A7</td><td>Espace : budget en une ligne courte (« 4 450 F dépensés · reste 45 550 F »).</td><td><span class="pill">Texte</span></td><td>P3</td><td>Faible.</td></tr>
+ </table>
+
+ <table>
+  <tr><th>#</th><th>Heuristique</th><th>Note /4</th><th>Point clé</th></tr>
+  <tr><td>1</td><td>État du système visible</td><td>3</td><td></td></tr>
+  <tr><td>2</td><td>Langage de la cliente</td><td>2</td><td>« 3 sur 5 », « Recharge cash »</td></tr>
+  <tr><td>3</td><td>Contrôle et retour</td><td>3</td><td></td></tr>
+  <tr><td>4</td><td>Cohérence</td><td>3</td><td>après le lot 6</td></tr>
+  <tr><td>5</td><td>Prévention des erreurs</td><td>3</td><td></td></tr>
+  <tr><td>6</td><td>Reconnaître plutôt que retenir</td><td>3</td><td></td></tr>
+  <tr><td>7</td><td>Raccourcis</td><td>2</td><td></td></tr>
+  <tr><td>8</td><td>Sobriété</td><td>3</td><td></td></tr>
+  <tr><td>9</td><td>Erreurs : comprendre et réparer</td><td>2</td><td>« Réessayer » sans phrase</td></tr>
+  <tr><td>10</td><td>Aide</td><td>2</td><td>DYM+ et achats groupés n’expliquent pas la suite</td></tr>
+  <tr><td></td><td><b>Total</b></td><td><b>26/40 · Acceptable</b></td><td></td></tr>
+ </table>
+
+
+ <h3>5. Personas : ce qui casse pour eux</h3>
+ <table>
+  <tr><th>Persona</th><th>Ce qui casse</th></tr>
+  <tr><td>Awa, Android d’entrée de gamme, 3G, plein soleil</td><td>Le fil vidéo sans message hors ligne ; la légende blanche sur photo claire ; « Tout pour la recette » à deux gestes ; la commande envoyée sans heure.</td></tr>
+  <tr><td>Mariam, qui remplit l’espace</td><td>Elle ne voit qu’en bas de page que quelqu’un d’autre validera ; rien ne lui dit quand.</td></tr>
+  <tr><td>Première fois (Jordan)</td><td>La fourchette « 0 » du rail ; liste ou panier gardé ; « 3 sur 5 » ; « Recharger » ou « Recharge cash ».</td></tr>
+  <tr><td>Mobile distrait (Casey)</td><td>Valider l’espace demande de défiler ; deux boutons verts empilés dans Composer.</td></tr>
+  <tr><td>Accessibilité (Sam)</td><td>Le rail d’icônes de la vidéo a des libellés lus, mais pas écrits ; les statuts ont du texte en plus de la couleur (bien).</td></tr>
+ </table>
+
+ <h3>6. Verdict de spécificité</h3>
+ <p>La coque « Raffiné » est cohérente (blanc, un vert, photos, origine). Ce qui est propre à DYM ressort à quelques endroits : « ajouté par Mariam », le cash à préparer pour le livreur, « Contenu rémunéré », l’origine de chaque boutique. Ailleurs (commandes, wallet), l’app pourrait être n’importe quelle app de livraison. Le plus grand manque : le visage de la vendeuse, remplacé par une illustration dans les commandes, alors que la confiance dans DYM passe par elle.</p>
+
+ <h3>7. Récapitulatif à trancher</h3>
+ <table>
+  <tr><th>Paquet</th><th>Codes</th><th>Ce qu’il faut</th><th>Ma recommandation</th></tr>
+  <tr><td>0 · Captures réalistes</td><td>—</td><td>Tests de capture</td><td>Oui, en premier : juger sur de vraies captures</td></tr>
+  <tr><td>1 · Fort, sans serveur</td><td>C1, C2, C3, A2, A3, M1, O2, O4, O6</td><td>Code des apps et textes</td><td>Oui</td></tr>
+  <tr><td>2 · Moyen, sans serveur</td><td>C4, C5, C6, C7, C9, O5, O9, O10, M2, A4, A5</td><td>Code des apps</td><td>Oui, juste après</td></tr>
+  <tr><td>3 · Avec serveur</td><td>O1, A1, C8, O3, O7, O8</td><td>SQL, Functions, tests pgTAP</td><td>Oui pour O1 et A1 (garantie, achat de DYM+) ; les autres ensuite</td></tr>
+  <tr><td>4 · Finition</td><td>O11, M3, M4, A6, A7</td><td>Code et textes</td><td>Avec le paquet 2</td></tr>
+ </table>
+
+ <h3>8. Après les corrections (5 décembre)</h3>
+ <p>Les cinq paquets sont appliqués. Captures refaites avec des données réalistes : photos de produits (gombo, tomates ; les autres produits n’en ont pas, comme une partie des boutiques), micro et photo dans le Composer, code de remise, mouvements du wallet, estimation DYM+. La carte du livreur ne se rend pas dans les captures de test : elle reste à voir sur téléphone.</p>
+ <table>
+  <tr><th>#</th><th>État</th><th>Ce qui a été fait</th></tr>
+  <tr><td>C1</td><td><span class="pill">Fait</span></td><td>« Tout pour la recette » directement sous la vidéo ; les produits restent derrière la pastille du nombre.</td></tr>
+  <tr><td>C2</td><td><span class="pill">En partie</span></td><td>Les trois exemples sont là. « Mes dernières demandes » n’est pas fait : le Composer ne garde aucune demande côté serveur, il faudrait une table dédiée.</td></tr>
+  <tr><td>C3</td><td><span class="pill">Fait</span></td><td>« 2 × le tas » ; rien devant quand la quantité vaut 1.</td></tr>
+  <tr><td>C4</td><td><span class="pill">Fait</span></td><td>Mini-panier caché pendant la proposition. Un défaut trouvé en refaisant les captures : la proposition devenait invisible (taille nulle). Corrigé, avec un test.</td></tr>
+  <tr><td>C5</td><td><span class="pill">Fait</span></td><td>Une rangée Composer · Vidéos · Recettes, puce « Pour toi ▾ ».</td></tr>
+  <tr><td>C6</td><td><span class="pill">Fait</span></td><td>Libellé sous chaque action, compteurs à 0 remplacés par le mot.</td></tr>
+  <tr><td>C7</td><td><span class="pill">En partie</span></td><td>Message hors ligne dédié. Les vidéos ne sont pas gardées : il faudrait les télécharger, trop lourd en 3G.</td></tr>
+  <tr><td>C8</td><td><span class="pill">Fait</span></td><td>« Pour 4 personnes − + » : le serveur renvoie le nombre de personnes, les quantités suivent et le total est rechiffré par le serveur.</td></tr>
+  <tr><td>C9</td><td><span class="pill">Fait</span></td><td>« Écris ou parle » seulement si le micro est là.</td></tr>
+  <tr><td>O1</td><td><span class="pill">Fait</span></td><td>Jusqu’à 3 photos ; la boutique et l’équipe des litiges les voient (contrôlé en SQL).</td></tr>
+  <tr><td>O2</td><td><span class="pill">Fait</span></td><td>« Tu recevras une notification ».</td></tr>
+  <tr><td>O3</td><td><span class="pill">Fait</span></td><td>Heure estimée par boutique dès l’envoi (serveur).</td></tr>
+  <tr><td>O4</td><td><span class="pill">Fait</span></td><td>« Livraison en 50 min environ ».</td></tr>
+  <tr><td>O5</td><td><span class="pill">Fait</span></td><td>Quartier de la boutique sous « Je récupère ».</td></tr>
+  <tr><td>O6</td><td><span class="pill">Fait</span></td><td>En-tête unifié, pastilles au même poids.</td></tr>
+  <tr><td>O7</td><td><span class="pill">Fait</span></td><td>Portrait de la vendeuse renvoyé avec la commande.</td></tr>
+  <tr><td>O8</td><td><span class="pill">Fait</span></td><td>Puces négatives à 1–2 étoiles (« Pas frais », « Mal emballé », « En retard », « Il manquait des articles »).</td></tr>
+  <tr><td>O9</td><td><span class="pill">Fait</span></td><td>Vérification arrêtée après 3 minutes, puis « Pas encore reçu ? » avec « Vérifier » ou payer à la livraison.</td></tr>
+  <tr><td>O10</td><td><span class="pill">Fait</span></td><td>Code de remise juste sous l’état de la commande.</td></tr>
+  <tr><td>O11</td><td><span class="pill">Fait</span></td><td>« Recommander » sur une commande livrée.</td></tr>
+  <tr><td>M1</td><td><span class="pill">Fait</span></td><td>« Paniers gardés » et une phrase pour chaque section (liste ou panier gardé).</td></tr>
+  <tr><td>M2</td><td><span class="pill">Fait</span></td><td>Avec des listes, les trois façons de créer passent en une rangée compacte en haut ; sans liste, elles restent en grand.</td></tr>
+  <tr><td>M3</td><td><span class="pill">Fait</span></td><td>Sous les articles : « Le nombre compte en unités de vente… l’assistant choisit le produit : tu vérifies avant d’ajouter. »</td></tr>
+  <tr><td>M4</td><td><span class="pill">Fait</span></td><td>Puces de rappel vertes, comme partout.</td></tr>
+  <tr><td>A1</td><td><span class="pill">Fait</span></td><td>« Sur tes 30 derniers jours : N commandes livrées, dont N livraisons (X de frais). Avec cette formule, tu aurais récupéré Y », calculé en SQL comme le vrai versement, puis la règle de fin.</td></tr>
+  <tr><td>A2</td><td><span class="pill">Fait</span></td><td>« 3 / 5 réservés · 2 voisins » et « Rien à payer maintenant… Sinon, rien ne se passe. »</td></tr>
+  <tr><td>A3</td><td><span class="pill">Fait</span></td><td>Barre fixe en bas : total et « Valider et passer au panier », ou la phrase pour qui remplit.</td></tr>
+  <tr><td>A4</td><td><span class="pill">Fait</span></td><td>Sous chaque action. « Mobile Money » n’est pas écrit : la recharge en ligne est encore simulée, la tuile dit « Essai, sans argent réel ».</td></tr>
+  <tr><td>A5</td><td><span class="pill">Fait</span></td><td>Phrase et « Réessayer » sur DYM+ et Achats groupés.</td></tr>
+  <tr><td>A6</td><td><span class="pill">Fait</span></td><td>« vendredi 13 novembre à 18:00 », quartier de la vendeuse (serveur).</td></tr>
+  <tr><td>A7</td><td><span class="pill">Fait</span></td><td>« 4 450 F CFA dépensés · reste 45 550 F CFA », montant du budget à droite du titre.</td></tr>
+ </table>
+
+ <h4>Cuisine</h4>
+ <div class="pair"><figure><img src="revue36/cuisine_composer.webp" alt="Composer · avant" loading="lazy" width="412" height="915"><figcaption>Composer · avant</figcaption></figure><figure><img src="revue36/apres/cuisine_composer.webp" alt="Composer · après" loading="lazy" width="412" height="915"><figcaption>Composer · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/cuisine_composer_proposition.webp" alt="Proposition · avant" loading="lazy" width="412" height="915"><figcaption>Proposition · avant</figcaption></figure><figure><img src="revue36/apres/cuisine_composer_proposition.webp" alt="Proposition · après" loading="lazy" width="412" height="915"><figcaption>Proposition · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/cuisine.webp" alt="Vidéo · avant" loading="lazy" width="412" height="915"><figcaption>Vidéo · avant</figcaption></figure><figure><img src="revue36/apres/cuisine.webp" alt="Vidéo · après" loading="lazy" width="412" height="915"><figcaption>Vidéo · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/cuisine_recette.webp" alt="Recette · avant" loading="lazy" width="412" height="915"><figcaption>Recette · avant</figcaption></figure><figure><img src="revue36/apres/cuisine_recette.webp" alt="Recette · après" loading="lazy" width="412" height="915"><figcaption>Recette · après</figcaption></figure></div>
+ <h4>Commande</h4>
+ <div class="pair"><figure><img src="revue36/livraison.webp" alt="Livraison · avant" loading="lazy" width="412" height="915"><figcaption>Livraison · avant</figcaption></figure><figure><img src="revue36/apres/livraison.webp" alt="Livraison · après" loading="lazy" width="412" height="915"><figcaption>Livraison · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/paiement.webp" alt="Paiement · avant" loading="lazy" width="412" height="915"><figcaption>Paiement · avant</figcaption></figure><figure><img src="revue36/apres/paiement.webp" alt="Paiement · après" loading="lazy" width="412" height="915"><figcaption>Paiement · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/commande_envoyee.webp" alt="Commande envoyée · avant" loading="lazy" width="412" height="915"><figcaption>Commande envoyée · avant</figcaption></figure><figure><img src="revue36/apres/commande_envoyee.webp" alt="Commande envoyée · après" loading="lazy" width="412" height="915"><figcaption>Commande envoyée · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/suivi_en_route.webp" alt="Suivi · avant" loading="lazy" width="412" height="915"><figcaption>Suivi · avant</figcaption></figure><figure><img src="revue36/apres/suivi_en_route.webp" alt="Suivi · après" loading="lazy" width="412" height="915"><figcaption>Suivi · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/mes_commandes.webp" alt="Mes commandes · avant" loading="lazy" width="412" height="915"><figcaption>Mes commandes · avant</figcaption></figure><figure><img src="revue36/apres/mes_commandes.webp" alt="Mes commandes · après" loading="lazy" width="412" height="915"><figcaption>Mes commandes · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/avis.webp" alt="Avis · avant" loading="lazy" width="412" height="915"><figcaption>Avis · avant</figcaption></figure><figure><img src="revue36/apres/avis.webp" alt="Avis · après" loading="lazy" width="412" height="915"><figcaption>Avis · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/signaler.webp" alt="Signaler · avant" loading="lazy" width="412" height="915"><figcaption>Signaler · avant</figcaption></figure><figure><img src="revue36/apres/signaler.webp" alt="Signaler · après" loading="lazy" width="412" height="915"><figcaption>Signaler · après</figcaption></figure></div>
+ <h4>Mes courses</h4>
+ <div class="pair"><figure><img src="revue36/listes.webp" alt="Mes courses · avant" loading="lazy" width="412" height="915"><figcaption>Mes courses · avant</figcaption></figure><figure><img src="revue36/apres/listes.webp" alt="Mes courses · après" loading="lazy" width="412" height="915"><figcaption>Mes courses · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/liste_edition.webp" alt="Liste · avant" loading="lazy" width="412" height="915"><figcaption>Liste · avant</figcaption></figure><figure><img src="revue36/apres/liste_edition.webp" alt="Liste · après" loading="lazy" width="412" height="915"><figcaption>Liste · après</figcaption></figure></div>
+ <h4>Argent</h4>
+ <div class="pair"><figure><img src="revue36/wallet.webp" alt="Wallet · avant" loading="lazy" width="412" height="915"><figcaption>Wallet · avant</figcaption></figure><figure><img src="revue36/apres/wallet.webp" alt="Wallet · après" loading="lazy" width="412" height="915"><figcaption>Wallet · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/dym_plus.webp" alt="DYM+ · avant" loading="lazy" width="412" height="915"><figcaption>DYM+ · avant</figcaption></figure><figure><img src="revue36/apres/dym_plus.webp" alt="DYM+ · après" loading="lazy" width="412" height="915"><figcaption>DYM+ · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/achats_groupes.webp" alt="Achats groupés · avant" loading="lazy" width="412" height="915"><figcaption>Achats groupés · avant</figcaption></figure><figure><img src="revue36/apres/achats_groupes.webp" alt="Achats groupés · après" loading="lazy" width="412" height="915"><figcaption>Achats groupés · après</figcaption></figure></div>
+ <div class="pair"><figure><img src="revue36/espace.webp" alt="Espace · avant" loading="lazy" width="412" height="915"><figcaption>Espace · avant</figcaption></figure><figure><img src="revue36/apres/espace.webp" alt="Espace · après" loading="lazy" width="412" height="915"><figcaption>Espace · après</figcaption></figure></div>
+ <dl class="qa"><dt>Est-ce que je l’achète ?</dt><dd>DYM+ : oui quand l’estimation dépasse le prix (dans la capture, 3 640 F récupérés pour 1 500 F) ; non sinon, et l’écran le montre honnêtement. Achat groupé : oui, la peur de payer pour rien est levée. Le reste se juge sur téléphone.</dd></dl>
 </section>
 
 <section class="band" id="lot3">

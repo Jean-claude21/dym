@@ -34,6 +34,9 @@ abstract interface class AdminService {
 
   Future<Result<AdminDispute>> dispute(String id);
 
+  /// Liens signés des photos d'une commande (litige), par clé.
+  Future<Result<Map<String, String>>> orderPhotoUrls(String orderId);
+
   Future<Result<Dispute>> replyDispute(String id, String body);
 
   Future<Result<Dispute>> resolveDispute(
@@ -265,6 +268,10 @@ class NeonAdminService implements AdminService {
 
   @override
   Future<Result<AdminDispute>> dispute(String id) => _admin.dispute(id);
+
+  @override
+  Future<Result<Map<String, String>>> orderPhotoUrls(String orderId) =>
+      _admin.orderPhotoUrls(orderId);
 
   @override
   Future<Result<Dispute>> replyDispute(String id, String body) =>

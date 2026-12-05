@@ -3,6 +3,7 @@ library;
 
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
+import 'package:dym_client/features/discovery/search_ai_service.dart';
 import 'package:dym_client/ui/views/home/cuisine_view.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -23,6 +24,7 @@ CatalogItem _item(String id, String name, int price, String unit) =>
       minPriceMinor: price,
       defaultVariantId: id,
       unitLabel: LocalizedText({'fr': unit}),
+      photoKey: _photo(id),
       store: const CatalogItemStore(
         id: 's1',
         name: "Étal d'Akossiwa",
@@ -39,10 +41,16 @@ CopilotLine _line(String id, String name, int quantity, int unit) =>
       unitPriceMinor: unit,
       lineMinor: unit * quantity,
       unitLabel: const LocalizedText({'fr': 'le tas'}),
+      photoKey: _photo(id),
     );
 
+/// Photos de contrôle : gombo et tomates ; les autres produits n'en ont pas,
+/// comme une partie des boutiques.
+String? _photo(String id) =>
+    const {'gombo', 'tomates'}.contains(id) ? 'products/$id.jpg' : null;
+
 MemoryContentService _service() => MemoryContentService(
-  discovery: memoryDiscovery(),
+  discovery: memoryDiscovery(photos: capturePhoto),
   contents: [
     ContentItem(
       id: 'c1',
@@ -126,11 +134,12 @@ Widget _shell(Widget feed) => Builder(
 Widget _cuisine(CuisineSection section) => _shell(
   CuisineView(
     copilot: MemoryCopilotService(
-      discovery: memoryDiscovery(),
+      discovery: memoryDiscovery(photos: capturePhoto),
       proposal: _proposal(4),
     ),
     content: _service(),
     initial: section,
+    ai: MemorySearchAiService(),
     onAdded: () {},
     videoBuilder: _video,
   ),
@@ -170,7 +179,7 @@ void main() {
       'cuisine_produits',
       _videos(),
       before: (t) async {
-        await t.tap(find.text('Gombo').hitTestable().first);
+        await t.tap(find.text('4').hitTestable().first);
         await t.pump(const Duration(milliseconds: 600));
       },
     );
@@ -181,9 +190,6 @@ void main() {
       'cuisine_recette',
       _videos(),
       before: (t) async {
-        await t.tap(find.text('Gombo').hitTestable().first);
-        await t.pump(const Duration(milliseconds: 600));
-        await t.pump(const Duration(milliseconds: 600));
         await t.tap(find.textContaining('Tout pour la recette'));
         await t.pump(const Duration(milliseconds: 600));
         await t.pump(const Duration(milliseconds: 600));
@@ -196,9 +202,6 @@ void main() {
       'cuisine_ajoute',
       _videos(),
       before: (t) async {
-        await t.tap(find.text('Gombo').hitTestable().first);
-        await t.pump(const Duration(milliseconds: 600));
-        await t.pump(const Duration(milliseconds: 600));
         await t.tap(find.textContaining('Tout pour la recette'));
         await t.pump(const Duration(milliseconds: 600));
         await t.pump(const Duration(milliseconds: 600));

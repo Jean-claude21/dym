@@ -28,14 +28,20 @@ class DisputeRepository {
     }
   }
 
-  /// Signalement. Refus : `dispute_not_allowed`, `dispute_already_open`.
+  /// Signalement, avec jusqu'à 3 photos déjà envoyées (clés de la commande).
+  /// Refus : `dispute_not_allowed`, `dispute_already_open`.
   Future<Result<Dispute>> open(
     String orderId, {
     required DisputeReason reason,
     required String description,
+    List<String> photoKeys = const [],
   }) => _functions.post<Dispute>(
     '/v1/orders/$orderId/disputes',
-    body: {'reason': reason.code, 'description': description},
+    body: {
+      'reason': reason.code,
+      'description': description,
+      'photo_keys': photoKeys,
+    },
     decode: (json) => Dispute.fromJson(json! as Map<String, dynamic>),
   );
 

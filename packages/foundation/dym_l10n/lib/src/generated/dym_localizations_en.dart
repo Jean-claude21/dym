@@ -1216,11 +1216,11 @@ class DymLocalizationsEn extends DymLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       pickups,
       locale: localeName,
-      other: '$pickups shops',
-      one: '1 shop',
+      other: 'Delivery in about $minutes min · $pickups shops',
+      one: 'Delivery in about $minutes min',
       zero: 'Pickup in store',
     );
-    return '$_temp0 · $minutes min';
+    return '$_temp0';
   }
 
   @override
@@ -1406,7 +1406,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get orderSentSubtitle =>
-      'The sellers will accept it. We\'ll let you know.';
+      'The sellers will accept it. You\'ll get a notification at each step.';
 
   @override
   String get orderPending => 'Waiting for acceptance';
@@ -1695,7 +1695,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get notificationsEmptyMessage =>
-      'You\'ll be told at every step of your orders.';
+      'You\'ll get a notification at every step of your orders.';
 
   @override
   String notificationsUnread(int count) {
@@ -4361,7 +4361,7 @@ class DymLocalizationsEn extends DymLocalizations {
       'Tap the heart on a shop or a product to find it here.';
 
   @override
-  String get basketsTitle => 'My baskets';
+  String get basketsTitle => 'Saved baskets';
 
   @override
   String get basketsEmpty =>
@@ -4380,7 +4380,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get basketNameHint => 'E.g. Breakfast';
 
   @override
-  String get basketSaved => 'Basket saved: find it in “My baskets”.';
+  String get basketSaved => 'Basket saved: find it in “My shopping”.';
 
   @override
   String get basketToCart => 'Add back to cart';
@@ -6214,7 +6214,7 @@ class DymLocalizationsEn extends DymLocalizations {
       one: '1 neighbour',
       zero: 'nobody yet',
     );
-    return '$committed of $min · $_temp0';
+    return '$committed / $min reserved · $_temp0';
   }
 
   @override
@@ -8737,11 +8737,11 @@ class DymLocalizationsEn extends DymLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       pickups,
       locale: localeName,
-      other: '$pickups shops',
-      one: '1 shop',
+      other: 'Delivery around $time · $pickups shops',
+      one: 'Delivery around $time',
       zero: 'Pickup in store',
     );
-    return '$_temp0 · around $time';
+    return '$_temp0';
   }
 
   @override
@@ -8922,5 +8922,199 @@ class DymLocalizationsEn extends DymLocalizations {
       one: '1 list',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get copilotHintText => 'Type what you want to cook…';
+
+  @override
+  String get copilotExamplesTitle => 'Try for example';
+
+  @override
+  String get copilotExample1 => 'Okra sauce for 4 people';
+
+  @override
+  String get copilotExample2 => 'This week\'s breakfasts for 2';
+
+  @override
+  String get copilotExample3 => 'Grilled chicken tonight';
+
+  @override
+  String copilotLineLess(String name) {
+    return 'One less: $name';
+  }
+
+  @override
+  String copilotLineMore(String name) {
+    return 'One more: $name';
+  }
+
+  @override
+  String get feedSaveShort => 'Save';
+
+  @override
+  String get feedCookedShort => 'I made it';
+
+  @override
+  String get feedCommentShort => 'Comment';
+
+  @override
+  String get feedFilter => 'Choose videos';
+
+  @override
+  String get feedOfflineTitle => 'No connection';
+
+  @override
+  String get feedOfflineMessage =>
+      'Videos need the internet. Reconnect, then try again.';
+
+  @override
+  String get deliveryOnlyDelivery =>
+      'Delivery only: this shop doesn\'t offer pickup.';
+
+  @override
+  String deliveryPickupAt(String zone) {
+    return 'Pick up at the shop, $zone';
+  }
+
+  @override
+  String get disputePhotos => 'Photos (optional)';
+
+  @override
+  String get disputePhotosHint =>
+      'Up to 3 photos of the problem. Only the shop and the DYM team see them.';
+
+  @override
+  String get disputePhotoAdd => 'Add';
+
+  @override
+  String get disputePhotoRemove => 'Remove photo';
+
+  @override
+  String get disputePhotosSent => 'Photos sent';
+
+  @override
+  String get reviewTagNotFresh => 'Not fresh';
+
+  @override
+  String get reviewTagBadlyPacked => 'Badly packed';
+
+  @override
+  String get reviewTagLate => 'Late';
+
+  @override
+  String get reviewTagMissingItems => 'Items were missing';
+
+  @override
+  String get orderEtaEstimate =>
+      'Estimated time, confirmed when the shop accepts.';
+
+  @override
+  String get paymentNotYetTitle => 'Not received yet?';
+
+  @override
+  String get paymentNotYetBody =>
+      'If you approved it on your phone, check now. Otherwise, try again or pay on delivery.';
+
+  @override
+  String get paymentCheckNow => 'Check now';
+
+  @override
+  String get shoppingListsSection => 'My lists';
+
+  @override
+  String get shoppingListsExplain =>
+      'A list says what you need: the assistant finds the products at sellers in your area.';
+
+  @override
+  String get basketsExplain =>
+      'A saved basket brings back the same products, from the same sellers.';
+
+  @override
+  String get shoppingCreateSection => 'Create a list';
+
+  @override
+  String get shoppingQuantityHint =>
+      'The number counts selling units (heap, bottle, piece). The assistant picks the product: you check before adding.';
+
+  @override
+  String groupBuyUntilAt(String date, String time) {
+    return 'Open until $date at $time';
+  }
+
+  @override
+  String get groupBuyNothingNow =>
+      'Nothing to pay now. Once the group is full, you put your share in the cart at the group price. Otherwise, nothing happens.';
+
+  @override
+  String get membershipNoRenewal =>
+      'No automatic renewal: at the end, the plan stops. You can extend it anytime, the days add up.';
+
+  @override
+  String membershipEstimateNone(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Over your last $days days',
+      one: 'Over your last day',
+    );
+    return '$_temp0: no delivered order.';
+  }
+
+  @override
+  String membershipEstimateOrders(
+    int days,
+    int orders,
+    int deliveries,
+    String fees,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Over your last $days days',
+      one: 'Over your last day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      orders,
+      locale: localeName,
+      other: '$orders delivered orders',
+      one: '1 delivered order',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      deliveries,
+      locale: localeName,
+      other: '$deliveries deliveries',
+      one: '1 delivery',
+      zero: 'no delivery',
+    );
+    return '$_temp0: $_temp1, $_temp2 ($fees in fees).';
+  }
+
+  @override
+  String membershipEstimateValue(String value) {
+    return 'With this plan, you would have got back $value.';
+  }
+
+  @override
+  String get walletTopupFrom => 'Trial, no real money';
+
+  @override
+  String get walletPeopleFrom => 'Send, request';
+
+  @override
+  String get walletQrPayFrom => 'At a seller';
+
+  @override
+  String get walletMoveFrom => 'Between your pockets';
+
+  @override
+  String get walletCashTopupFrom => 'With a DYM courier';
+
+  @override
+  String get walletWithdrawFrom => 'Trial, no real payout';
+
+  @override
+  String spaceBudgetShort(String spent, String left) {
+    return '$spent spent · $left left';
   }
 }

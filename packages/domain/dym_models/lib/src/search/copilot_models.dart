@@ -72,6 +72,21 @@ class CopilotLine {
 
   /// Pourquoi ce produit plutôt qu'un autre (absent : rechiffrage).
   final CopilotReason? reason;
+
+  /// Même ligne, autre quantité (à rechiffrer par la base).
+  CopilotLine withQuantity(int value) => CopilotLine(
+    variantId: variantId,
+    productId: productId,
+    name: name,
+    quantity: value,
+    unitPriceMinor: unitPriceMinor,
+    lineMinor: lineMinor,
+    variantLabel: variantLabel,
+    unitLabel: unitLabel,
+    photoKey: photoKey,
+    need: need,
+    reason: reason,
+  );
 }
 
 /// Lignes d'une même boutique.
@@ -131,6 +146,40 @@ class CopilotProposal {
   final int? baseServings;
 
   List<CopilotLine> get lines => [for (final s in stores) ...s.lines];
+
+  /// Quantités remplacées ligne par ligne (à rechiffrer par la base).
+  CopilotProposal withQuantities(Map<String, int> quantities) =>
+      CopilotProposal(
+        currencyCode: currencyCode,
+        totalMinor: totalMinor,
+        missing: missing,
+        servings: servings,
+        baseServings: baseServings,
+        stores: [
+          for (final s in stores)
+            CopilotStoreLines(
+              id: s.id,
+              name: s.name,
+              lines: [
+                for (final l in s.lines)
+                  switch (quantities[l.variantId]) {
+                    final q? => l.withQuantity(q),
+                    null => l,
+                  },
+              ],
+            ),
+        ],
+      );
+
+  /// Même proposition pour [value] personnes (quantités inchangées).
+  CopilotProposal withServings(int? value, {int? base}) => CopilotProposal(
+    currencyCode: currencyCode,
+    totalMinor: totalMinor,
+    stores: stores,
+    missing: missing,
+    servings: value,
+    baseServings: base ?? baseServings,
+  );
 
   bool get isEmpty => lines.isEmpty;
 

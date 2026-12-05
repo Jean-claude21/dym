@@ -447,6 +447,7 @@ class StackedAppNavigator implements AppNavigator {
       onOpen: toOrder,
       onNotifications: toNotifications,
       onBack: _back,
+      onReordered: toCart,
     ),
   );
 

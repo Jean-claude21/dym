@@ -17,15 +17,20 @@ String reviewTagLabel(DymLocalizations l10n, ReviewTag tag) => switch (tag) {
   ReviewTag.wellPacked => l10n.reviewTagWellPacked,
   ReviewTag.fast => l10n.reviewTagFast,
   ReviewTag.friendly => l10n.reviewTagFriendly,
+  ReviewTag.notFresh => l10n.reviewTagNotFresh,
+  ReviewTag.badlyPacked => l10n.reviewTagBadlyPacked,
+  ReviewTag.late => l10n.reviewTagLate,
+  ReviewTag.missingItems => l10n.reviewTagMissingItems,
   ReviewTag.unknown => '',
 };
 
-const List<ReviewTag> reviewTags = [
-  ReviewTag.fresh,
-  ReviewTag.wellPacked,
-  ReviewTag.fast,
-  ReviewTag.friendly,
-];
+/// Étiquettes proposées selon la note (revue O8) : ce qui n'allait pas
+/// jusqu'à 3 étoiles, ce qui était bien à 4 et 5 ; aucune sans note.
+List<ReviewTag> reviewTagsFor(int rating) => switch (rating) {
+  0 => const [],
+  <= 3 => ReviewTag.negative,
+  _ => ReviewTag.positive,
+};
 
 /// Étoiles (lecture seule, ou tactiles avec [onChanged]).
 class ReviewStars extends StatelessWidget {
@@ -87,6 +92,8 @@ class ReviewFormViewModel extends BaseViewModel {
 
   void setRating(int value) {
     rating = value;
+    // Une étiquette d'un autre ton n'a plus de sens avec la nouvelle note.
+    tags.retainAll(reviewTagsFor(value));
     notifyListeners();
   }
 
@@ -174,7 +181,7 @@ class ReviewFormView extends StackedView<ReviewFormViewModel> {
         runSpacing: DymTokenSpace.s2,
         alignment: WrapAlignment.center,
         children: [
-          for (final tag in reviewTags)
+          for (final tag in reviewTagsFor(vm.rating))
             DymFilterChip(
               label: reviewTagLabel(l10n, tag),
               icon: vm.tags.contains(tag) ? Icons.check_circle_rounded : null,

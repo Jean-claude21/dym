@@ -135,6 +135,10 @@ class ListCopilotService implements CopilotService {
   ) => base.remove(proposal, variantId);
 
   @override
+  Future<Result<CopilotProposal>> requote(CopilotProposal proposal) =>
+      base.requote(proposal);
+
+  @override
   Future<List<CopilotLine>> addAll(CopilotProposal proposal) async {
     final refused = <CopilotLine>[];
     for (final line in proposal.lines) {

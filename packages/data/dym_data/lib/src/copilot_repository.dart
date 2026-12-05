@@ -30,11 +30,12 @@ class CopilotRepository {
       'copilot_quote',
       params: {'p_items': proposal.itemsWithout(removedVariantId)},
     );
+    // Les personnes ne viennent que de l'IA : gardées au rechiffrage.
     return result.map(
       (json) => CopilotProposal.fromJson(
         json! as Map<String, dynamic>,
         missing: proposal.missing,
-      ),
+      ).withServings(proposal.servings, base: proposal.baseServings),
     );
   }
 }

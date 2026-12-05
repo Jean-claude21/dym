@@ -498,6 +498,8 @@ class MemoryCartService implements CartService {
             itemCount: g.itemCount,
             scheduledStart: start,
             scheduledEnd: end,
+            // Heure estimée du serveur : 50 min après l'envoi, hors créneau.
+            etaAt: start == null ? DateTime.utc(2026, 10, 5, 10, 50) : null,
             items: [
               for (final l in g.lines)
                 OrderLine(

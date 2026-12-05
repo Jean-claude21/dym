@@ -28,8 +28,8 @@ beforeAll(async () => {
 
 class FakeDisputes implements DisputeStore {
   calls: unknown[] = [];
-  async open(u: string, o: string, reason: string, description: string) {
-    this.calls.push({ u, o, reason, description });
+  async open(u: string, o: string, reason: string, description: string, photoKeys: string[]) {
+    this.calls.push({ u, o, reason, description, photoKeys });
     return { id: dispute, status: "open" };
   }
   async reply(u: string, d: string, body: string) {
@@ -57,7 +57,25 @@ describe("litiges", () => {
     expect((await post(store, `/v1/orders/${order}/disputes`, { reason: "damaged", description: "a" })).status).toBe(422);
     const ok = await post(store, `/v1/orders/${order}/disputes`, { reason: "damaged", description: " Abîmé " });
     expect(ok.status).toBe(201);
-    expect(store.calls[0]).toEqual({ u: user, o: order, reason: "damaged", description: "Abîmé" });
+    expect(store.calls[0]).toEqual({ u: user, o: order, reason: "damaged", description: "Abîmé", photoKeys: [] });
+  });
+
+  it("ouverture avec photos : 3 au plus, transmises à la base", async () => {
+    const store = new FakeDisputes();
+    const keys = [`orders/${order}/a.jpg`, `orders/${order}/b.jpg`];
+    const ok = await post(store, `/v1/orders/${order}/disputes`, {
+      reason: "damaged",
+      description: "Tomates écrasées",
+      photo_keys: keys,
+    });
+    expect(ok.status).toBe(201);
+    expect((store.calls[0] as { photoKeys: string[] }).photoKeys).toEqual(keys);
+    const many = await post(store, `/v1/orders/${order}/disputes`, {
+      reason: "damaged",
+      description: "Tomates écrasées",
+      photo_keys: ["a", "b", "c", "d"],
+    });
+    expect(many.status).toBe(422);
   });
 
   it("message", async () => {

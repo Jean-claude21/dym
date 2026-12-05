@@ -84,6 +84,42 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
         onRetry: vm.load,
       );
     } else {
+      final compact = vm.lists.isNotEmpty;
+      final actions = [
+        _Action(
+          compact: compact,
+          icon: Icons.add_rounded,
+          title: l10n.shoppingNew,
+          onTap: vm.acting ? null : () => _edit(vm, const ShoppingDraft()),
+        ),
+        _Action(
+          compact: compact,
+          icon: Icons.history_rounded,
+          title: l10n.shoppingFromHabits,
+          subtitle: l10n.shoppingFromHabitsHint,
+          onTap: vm.acting
+              ? null
+              : () async {
+                  final draft = await vm.fromHabits(l10n.shoppingFromHabits);
+                  if (draft != null) await _edit(vm, draft);
+                },
+        ),
+        if (vm.aiEnabled)
+          _Action(
+            compact: compact,
+            icon: Icons.auto_awesome_rounded,
+            title: l10n.shoppingDescribe,
+            subtitle: l10n.shoppingDescribeHint,
+            onTap: vm.acting
+                ? null
+                : () async {
+                    final text = await _describe(context);
+                    if (text == null) return;
+                    final draft = await vm.describe(text);
+                    if (draft != null) await _edit(vm, draft);
+                  },
+          ),
+      ];
       body = RefreshIndicator(
         onRefresh: vm.load,
         child: ListView(
@@ -96,46 +132,22 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
               ),
             ),
             const SizedBox(height: DymTokenSpace.s3),
+            // Listes déjà là : les créations passent en une rangée compacte.
             DymContentWidth.form(
-              child: _Action(
-                icon: Icons.add_rounded,
-                title: l10n.shoppingNew,
-                onTap: vm.acting
-                    ? null
-                    : () => _edit(vm, const ShoppingDraft()),
-              ),
+              child: compact
+                  ? Wrap(
+                      spacing: DymTokenSpace.s2,
+                      runSpacing: DymTokenSpace.s2,
+                      children: actions,
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SectionTitle(title: l10n.shoppingCreateSection),
+                        ...actions,
+                      ],
+                    ),
             ),
-            DymContentWidth.form(
-              child: _Action(
-                icon: Icons.history_rounded,
-                title: l10n.shoppingFromHabits,
-                subtitle: l10n.shoppingFromHabitsHint,
-                onTap: vm.acting
-                    ? null
-                    : () async {
-                        final draft = await vm.fromHabits(
-                          l10n.shoppingFromHabits,
-                        );
-                        if (draft != null) await _edit(vm, draft);
-                      },
-              ),
-            ),
-            if (vm.aiEnabled)
-              DymContentWidth.form(
-                child: _Action(
-                  icon: Icons.auto_awesome_rounded,
-                  title: l10n.shoppingDescribe,
-                  subtitle: l10n.shoppingDescribeHint,
-                  onTap: vm.acting
-                      ? null
-                      : () async {
-                          final text = await _describe(context);
-                          if (text == null) return;
-                          final draft = await vm.describe(text);
-                          if (draft != null) await _edit(vm, draft);
-                        },
-                ),
-              ),
             if (vm.acting)
               const Padding(
                 padding: EdgeInsets.all(DymTokenSpace.s2),
@@ -145,7 +157,13 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
               DymContentWidth.form(
                 child: CartIssue(label: message, blocking: false),
               ),
-            const SizedBox(height: DymTokenSpace.s3),
+            const SizedBox(height: DymTokenSpace.s4),
+            DymContentWidth.form(
+              child: _SectionTitle(
+                title: l10n.shoppingListsSection,
+                explain: l10n.shoppingListsExplain,
+              ),
+            ),
             if (vm.lists.isEmpty)
               DymContentWidth.form(
                 child: DymStateView(
@@ -232,12 +250,41 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
       );
 }
 
+/// Titre de section de « Mes courses », avec sa phrase d'explication.
+class _SectionTitle extends StatelessWidget {
+  const new({required this.title, this.explain});
+
+  final String title;
+  final String? explain;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: t.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          if (explain case final e?)
+            Text(e, style: t.label.copyWith(color: c.textSecondary)),
+        ],
+      ),
+    );
+  }
+}
+
 class _Action extends StatelessWidget {
   const new({
     required this.icon,
     required this.title,
     required this.onTap,
     this.subtitle,
+    this.compact = false,
   });
 
   final IconData icon;
@@ -245,10 +292,51 @@ class _Action extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
 
+  /// Pastille (icône + titre) : listes déjà créées.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final t = context.dym.text;
+    if (compact) {
+      return Tooltip(
+        message: subtitle ?? title,
+        child: Material(
+          color: c.card,
+          shape: StadiumBorder(side: BorderSide(color: c.hairline)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DymTokenSpace.s4,
+                  vertical: DymTokenSpace.s2,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 20, color: c.brandDeep),
+                    const SizedBox(width: DymTokenSpace.s2),
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: t.label.copyWith(
+                          color: c.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
       child: Material(
@@ -496,6 +584,18 @@ class ShoppingEditView extends StackedView<ShoppingEditViewModel> {
                           '${l10n.shoppingItemsCount(vm.items.length)}',
                     ),
                   ),
+                  if (vm.items.isNotEmpty)
+                    DymContentWidth.form(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: DymTokenSpace.s2,
+                        ),
+                        child: Text(
+                          l10n.shoppingQuantityHint,
+                          style: t.label.copyWith(color: c.textSecondary),
+                        ),
+                      ),
+                    ),
                   for (final (i, item) in vm.items.indexed)
                     DymContentWidth.form(
                       child: _ItemRow(vm: vm, index: i, item: item),
@@ -511,11 +611,10 @@ class ShoppingEditView extends StackedView<ShoppingEditViewModel> {
                       runSpacing: DymTokenSpace.s2,
                       children: [
                         for (final p in [null, ...ShoppingPeriod.values])
-                          ChoiceChip(
-                            label: Text(shoppingPeriodLabel(l10n, p)),
+                          DymFilterChip(
+                            label: shoppingPeriodLabel(l10n, p),
                             selected: vm.period == p,
-                            materialTapTargetSize: MaterialTapTargetSize.padded,
-                            onSelected: (_) => vm.setPeriod(p),
+                            onTap: () => vm.setPeriod(p),
                           ),
                       ],
                     ),

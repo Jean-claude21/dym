@@ -51,6 +51,15 @@ class CuisineView extends StatefulWidget {
 class _CuisineViewState extends State<CuisineView> {
   late CuisineSection _section = widget.initial ?? _sections.first;
 
+  /// Proposition affichée : le mini-panier se cache (revue C4).
+  final ValueNotifier<bool> _proposalShown = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _proposalShown.dispose();
+    super.dispose();
+  }
+
   List<CuisineSection> get _sections => [
     if (widget.copilot != null) CuisineSection.compose,
     if (widget.content != null) ...[
@@ -123,10 +132,12 @@ class _CuisineViewState extends State<CuisineView> {
                 children: [
                   if (copilot != null)
                     WithMiniCart(
+                      hidden: _proposalShown,
                       child: CopilotView(
                         service: copilot,
                         ai: widget.ai,
                         embedded: true,
+                        proposalShown: _proposalShown,
                         onBack: () {},
                         onAdded: widget.onAdded,
                         onSearchMyself: widget.onSearchMyself,

@@ -185,6 +185,14 @@ Future<void> configureServices(DymEnvironment environment) async {
         auth: auth,
         delivery: DeliveryRepository(neon.data),
         trackingBase: environment.functionsUrl,
+        // Signaler avec photos (revue O1), portrait de la vendeuse (O7).
+        photos: PluginPhotoPicker(),
+        uploads: OrderAdjustmentRepository(
+          data: neon.data,
+          functions: neon.functions,
+          uploads: neon.uploads,
+        ),
+        media: environment.media,
       ),
     )
     ..registerLazySingleton<ChatService>(() {

@@ -7,6 +7,7 @@ import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -141,17 +142,33 @@ class MiniCart extends StatelessWidget {
 
 /// Écran avec le mini-panier posé en bas du contenu.
 class WithMiniCart extends StatelessWidget {
-  const new({required this.child, super.key});
+  const new({required this.child, super.key, this.hidden});
 
   final Widget child;
 
+  /// `true` : mini-panier caché (une autre action verte est à l'écran).
+  final ValueListenable<bool>? hidden;
+
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Positioned.fill(child: child),
-      const Positioned(left: 16, right: 16, bottom: 12, child: MiniCart()),
-    ],
-  );
+  Widget build(BuildContext context) {
+    const cart = Positioned(left: 16, right: 16, bottom: 12, child: MiniCart());
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        if (hidden case final hidden?)
+          ValueListenableBuilder<bool>(
+            valueListenable: hidden,
+            // Caché : un enfant positionné aussi, sinon la pile prend la
+            // taille de cet enfant vide (0 × 0) et cache l'écran.
+            builder: (context, value, _) => value
+                ? const Positioned(left: 0, bottom: 0, child: SizedBox.shrink())
+                : cart,
+          )
+        else
+          cart,
+      ],
+    );
+  }
 }
 
 /// En-tête des écrans du panier : retour, titre, sous-titre.
@@ -256,23 +273,38 @@ class CartCard extends StatelessWidget {
 /// Rond d'une boutique (maquettes « Raffiné ») : illustration de son
 /// origine, comme dans le panier.
 class StoreAvatar extends StatelessWidget {
-  const new({required this.origin, super.key, this.size = 36});
+  const new({required this.origin, super.key, this.size = 36, this.photo});
 
   final String? origin;
   final double size;
 
+  /// Portrait de la vendeuse (revue O7) ; absent ou en échec : illustration.
+  final ImageProvider? photo;
+
   @override
-  Widget build(BuildContext context) => ClipOval(
-    child: ColoredBox(
-      color: context.dym.colors.muted,
-      child: Image(
-        image: DymSizedImage.sized(context, storeFallback(origin), size),
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
+  Widget build(BuildContext context) {
+    final fallback = Image(
+      image: DymSizedImage.sized(context, storeFallback(origin), size),
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+    );
+    return ClipOval(
+      child: ColoredBox(
+        color: context.dym.colors.muted,
+        child: switch (photo) {
+          final p? => Image(
+            image: p,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => fallback,
+          ),
+          null => fallback,
+        },
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Vignette produit carrée sur menthe (rayon 10) ; icône si pas de photo.

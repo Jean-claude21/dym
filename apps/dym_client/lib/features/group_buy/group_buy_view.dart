@@ -8,6 +8,7 @@ import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:stacked/stacked.dart';
 
 /// Achats groupés de la cliente (spec 051) : remplaçable en test.
@@ -130,12 +131,20 @@ class GroupBuysView extends StackedView<GroupBuysViewModel> {
             Expanded(
               child: offers == null
                   ? Center(
-                      child: vm.failure == null
-                          ? const CircularProgressIndicator()
-                          : TextButton(
-                              onPressed: vm.load,
-                              child: Text(l10n.retry),
-                            ),
+                      child: switch (vm.failure) {
+                        null => const CircularProgressIndicator(),
+                        final f => DymStateView(
+                          kind: f is NetworkFailure
+                              ? DymStateKind.offline
+                              : DymStateKind.error,
+                          title: f is NetworkFailure
+                              ? l10n.errorOffline
+                              : l10n.errorGeneric,
+                          message: '',
+                          actionLabel: l10n.retry,
+                          onAction: vm.load,
+                        ),
+                      },
                     )
                   : RefreshIndicator(
                       onRefresh: vm.load,
@@ -194,8 +203,11 @@ class GroupOfferCard extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    final date = MaterialLocalizations.of(context)
-        .formatShortDate(offer.closesAt.toLocal());
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final closes = offer.closesAt.toLocal();
+    // Sans l'année : l'offre ferme dans les jours qui viennent.
+    final date = DateFormat.MMMMEEEEd(locale).format(closes);
+    final time = DateFormat.Hm(locale).format(closes);
     return Card(
       margin: const EdgeInsets.only(bottom: DymTokenSpace.s3),
       child: Padding(
@@ -204,10 +216,10 @@ class GroupOfferCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(offer.productName, style: t.title),
-            Text(
-              offer.storeName,
-              style: t.label.copyWith(color: c.textSecondary),
-            ),
+            Text(switch (offer.storeZoneName) {
+              final zone? => '${offer.storeName} · $zone',
+              null => offer.storeName,
+            }, style: t.label.copyWith(color: c.textSecondary)),
             const SizedBox(height: DymTokenSpace.s1),
             Text(
               l10n.groupBuyPrice(
@@ -235,13 +247,32 @@ class GroupOfferCard extends StatelessWidget {
               ),
             ),
             Text(
-              offer.reached ? l10n.groupBuyUnlocked : l10n.groupBuyUntil(date),
+              offer.reached
+                  ? l10n.groupBuyUnlocked
+                  : l10n.groupBuyUntilAt(date, time),
               style: t.label.copyWith(
                 color: offer.reached ? c.brandDeep : c.textSecondary,
               ),
             ),
             if (offer.myQuantity case final q?)
               Text(l10n.groupBuyMine(q), style: t.body),
+            // La peur de payer pour un groupe qui ne se fait pas.
+            if (offer.open && !offer.reached) ...[
+              const SizedBox(height: DymTokenSpace.s1),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lock_clock_rounded, size: 18, color: c.brandDeep),
+                  const SizedBox(width: DymTokenSpace.s1),
+                  Expanded(
+                    child: Text(
+                      l10n.groupBuyNothingNow,
+                      style: t.label.copyWith(color: c.brandDeep),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (onDiscuss case final discuss? when offer.joined)
               Align(
                 alignment: Alignment.centerLeft,

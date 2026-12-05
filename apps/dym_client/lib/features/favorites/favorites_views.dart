@@ -353,12 +353,21 @@ class BasketsView extends StackedView<BasketsViewModel> {
                 top: DymTokenSpace.s3,
                 bottom: DymTokenSpace.s2,
               ),
-              child: Text(
-                l10n.basketsTitle,
-                style: t.body.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.basketsTitle,
+                    style: t.body.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    l10n.basketsExplain,
+                    style: t.label.copyWith(color: c.textSecondary),
+                  ),
+                ],
               ),
             ),
           ),

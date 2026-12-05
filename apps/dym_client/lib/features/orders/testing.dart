@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:dym_client/features/orders/orders_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Commandes et notifications en mémoire (tests, galerie) : reproduit
 /// l'annulation avant préparation. Jamais en production.
@@ -206,11 +208,40 @@ class MemoryOrdersService implements OrdersService {
   Future<Result<Dispute?>> dispute(String orderId) async =>
       _fail<Dispute?>() ?? Ok(_disputes[orderId]);
 
+  /// Photos « envoyées » (tests) : une par appel, octets vides.
+  final attached = <String>[];
+
+  /// Photos jointes possibles (tests).
+  bool photosEnabled = true;
+
+  @override
+  bool get canAttachPhotos => photosEnabled;
+
+  @override
+  Future<Result<AttachedPhoto?>> attachPhoto(
+    String orderId,
+    PhotoSource source,
+  ) async {
+    final failed = _fail<AttachedPhoto?>();
+    if (failed != null) return failed;
+    final key = 'orders/$orderId/${attached.length + 1}.jpg';
+    attached.add(key);
+    return Ok(AttachedPhoto(key: key, bytes: _pixel));
+  }
+
+  @override
+  ImageProvider? storePhoto(String? key) => null;
+
+  @override
+  Future<Result<Map<String, String>>> photoUrls(String orderId) async =>
+      const Ok({});
+
   @override
   Future<Result<Dispute>> openDispute(
     String orderId, {
     required DisputeReason reason,
     required String description,
+    List<String> photoKeys = const [],
   }) async {
     final failed = _fail<Dispute>();
     if (failed != null) return failed;
@@ -225,6 +256,7 @@ class MemoryOrdersService implements OrdersService {
         reason: reason,
         description: description,
         status: 'open',
+        photoKeys: photoKeys,
         createdAt: now,
         currencyCode: config.currency.code,
         messages: [
@@ -310,3 +342,77 @@ CustomerOrder copyOrder(CustomerOrder o, {required OrderStatus status}) =>
       address: o.address,
       courier: o.courier,
     );
+
+/// PNG d'un pixel (aperçu des photos jointes dans les tests).
+final _pixel = Uint8List.fromList(const [
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0xF8,
+  0xCF,
+  0xC0,
+  0xF0,
+  0x1F,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0xFF,
+  0x89,
+  0x99,
+  0x3D,
+  0x1D,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+]);

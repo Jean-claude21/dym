@@ -12,6 +12,8 @@ import type { MediaSigner } from "../messaging/routes.js";
 export interface OrderPhotoStore {
   /** `client`, `vendor`, ou nul si la personne n'est pas une partie. */
   party(userId: string, orderId: string): Promise<"client" | "vendor" | null>;
+  /** Lecture : les deux parties, ou `admin` (équipe des litiges) ; nul sinon. */
+  reader(userId: string, orderId: string): Promise<"client" | "vendor" | "admin" | null>;
   photoKeys(userId: string, orderId: string): Promise<string[]>;
 }
 
@@ -29,7 +31,8 @@ const uuid = z.string().uuid();
 /**
  * - `POST /v1/orders/:id/photo-uploads` `{content_type}` → clé `orders/<id>/…` et URL d'envoi ;
  * - `POST /v1/orders/:id/photos` → liens signés courts des photos de la commande.
- * Réservés à la cliente et à la vendeuse de la commande ; la base vérifie la clé à l'usage.
+ * Envoi réservé à la cliente et à la vendeuse ; lecture aussi à l'équipe des litiges. La base
+ * vérifie la clé à l'usage.
  */
 export function registerOrderPhotoRoutes(
   app: Hono<{ Variables: AuthVariables }>,
@@ -37,9 +40,12 @@ export function registerOrderPhotoRoutes(
   deps?: OrderPhotoDeps,
 ) {
   const auth = requireUser(verifyToken);
-  const need = async (userId: string, orderId: string) => {
+  const need = async (userId: string, orderId: string, read = false) => {
     if (!deps?.signer) throw httpErrors.unavailable("stockage non configuré");
-    if (!(await deps.store.party(userId, orderId))) throw httpErrors.notFound("commande introuvable");
+    const allowed = read
+      ? await deps.store.reader(userId, orderId)
+      : await deps.store.party(userId, orderId);
+    if (!allowed) throw httpErrors.notFound("commande introuvable");
     return { store: deps.store, signer: deps.signer };
   };
 
@@ -58,7 +64,7 @@ export function registerOrderPhotoRoutes(
   app.post("/v1/orders/:id/photos", auth, async (c) => {
     const orderId = uuid.parse(c.req.param("id"));
     const userId = c.get("user").id;
-    const { store, signer } = await need(userId, orderId);
+    const { store, signer } = await need(userId, orderId, true);
     const urls: Record<string, string> = {};
     for (const key of await store.photoKeys(userId, orderId)) {
       urls[key] = await signer.presignGet(key, READ_EXPIRES_IN);
@@ -78,6 +84,8 @@ export function pgOrderPhotoStore(pool: pg.Pool): OrderPhotoStore {
   };
   return {
     party: (userId, orderId) => one("select app.order_party($1, $2) as value", [userId, orderId]),
+    reader: (userId, orderId) =>
+      one("select app.order_photo_reader($1, $2) as value", [userId, orderId]),
     photoKeys: async (userId, orderId) =>
       (await one<string[]>("select app.order_photo_keys($1, $2) as value", [userId, orderId])) ?? [],
   };

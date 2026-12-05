@@ -787,6 +787,10 @@ class MemoryAdminService implements AdminService {
   }
 
   @override
+  Future<Result<Map<String, String>>> orderPhotoUrls(String orderId) async =>
+      const Ok({});
+
+  @override
   Future<Result<AdminDispute>> dispute(String id) async =>
       _fail<AdminDispute>() ??
       (_disputes[id] == null
