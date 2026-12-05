@@ -154,7 +154,8 @@ void main() {
             textScale: 1.3,
           );
           expect(tester.takeException(), isNull);
-          expect(find.text("Étal d'Akossiwa"), findsOneWidget);
+          // Boutique sur chaque ligne (« 2 kg · Étal d'Akossiwa »).
+          expect(find.textContaining("Étal d'Akossiwa"), findsWidgets);
         });
         testWidgets('73 rien trouvé · $name', (tester) async {
           await _pump(
@@ -226,6 +227,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Une sauce gombo');
     await tester.tap(find.byTooltip(l10n.copilotSend));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.copilotProposal), findsOneWidget);
+    // Proposition : la demande en titre, puis le total des produits.
+    expect(find.text(l10n.copilotTotalProducts), findsOneWidget);
   });
 }

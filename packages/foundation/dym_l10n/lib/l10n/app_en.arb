@@ -2559,5 +2559,12 @@
   "productGroupOffer": "{group} as a group instead of {price}",
   "aisleSummary": "{products, plural, =1{1 product} other{{products} products}} in {stores, plural, =1{1 store} other{{stores} stores}}",
   "searchRecent": "Your recent searches",
-  "aisleProducts": "{n, plural, =1{1 product} other{{n} products}}"
+  "aisleProducts": "{n, plural, =1{1 product} other{{n} products}}",
+  "cuisineCompose": "Compose",
+  "cuisineVideos": "Videos",
+  "cuisineRecipes": "Recipes",
+  "cuisineSubtitle": "Say what you want to cook, DYM finds it at your stores.",
+  "copilotSummary": "{products, plural, =1{1 product} other{{products} products}} · {stores, plural, =1{1 store} other{{stores} stores}}",
+  "copilotTotalProducts": "Products total",
+  "savedRecipesEmpty": "Save a recipe from a video: it will wait for you here."
 }

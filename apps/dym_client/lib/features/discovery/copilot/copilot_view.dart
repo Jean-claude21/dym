@@ -127,7 +127,12 @@ class CopilotView extends StackedView<CopilotViewModel> {
     this.ai,
     this.initialText,
     this.title,
+    this.embedded = false,
   });
+
+  /// Dans l'onglet Cuisine (« Composer », maquette de la galerie) : ni
+  /// retour ni titre, la saisie en haut.
+  final bool embedded;
 
   final CopilotService service;
   final SearchAiService? ai;
@@ -173,25 +178,29 @@ class CopilotView extends StackedView<CopilotViewModel> {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(gutter, 4, gutter, gutter),
                   children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          tooltip: l10n.authBack,
-                          onPressed: onBack,
-                          icon: Icon(
-                            Icons.arrow_back_rounded,
-                            color: c.textPrimary,
+                    if (embedded) ...[
+                      _InputBar(vm: vm, top: true),
+                      const SizedBox(height: DymTokenSpace.s2),
+                    ] else
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: l10n.authBack,
+                            onPressed: onBack,
+                            icon: Icon(
+                              Icons.arrow_back_rounded,
+                              color: c.textPrimary,
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            title ?? l10n.copilotTitle,
-                            style: t.display.copyWith(fontSize: 26),
+                          Expanded(
+                            child: Text(
+                              title ?? l10n.copilotTitle,
+                              style: t.display.copyWith(fontSize: 26),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    if (title != null)
+                        ],
+                      ),
+                    if (title != null || embedded)
                       const SizedBox.shrink()
                     else if (vm.asked case final asked?)
                       Align(
@@ -253,7 +262,12 @@ class CopilotView extends StackedView<CopilotViewModel> {
                           onPressed: () => search(asked),
                         ),
                     ] else if (p != null)
-                      _Proposal(vm: vm, proposal: p),
+                      _Proposal(
+                        vm: vm,
+                        proposal: p,
+                        // Demande déjà en bulle : titre générique.
+                        askedTitle: embedded || title != null,
+                      ),
                     if (p != null && !p.isEmpty) ...[
                       const SizedBox(height: DymTokenSpace.s3),
                       if (vm.refused.isNotEmpty)
@@ -286,7 +300,7 @@ class CopilotView extends StackedView<CopilotViewModel> {
                   ],
                 ),
               ),
-              if (title == null) _InputBar(vm: vm),
+              if (title == null && !embedded) _InputBar(vm: vm),
             ],
           ),
         ),
@@ -336,11 +350,20 @@ class _Note extends StatelessWidget {
   }
 }
 
+/// Proposition (maquette « Composer ») : l'intention et son décompte, une
+/// ligne par produit avec sa boutique, le total des produits.
 class _Proposal extends StatelessWidget {
-  const new({required this.vm, required this.proposal});
+  const new({
+    required this.vm,
+    required this.proposal,
+    required this.askedTitle,
+  });
 
   final CopilotViewModel vm;
   final CopilotProposal proposal;
+
+  /// La demande sert de titre (Cuisine › Composer, maquette m6).
+  final bool askedTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -358,74 +381,79 @@ class _Proposal extends StatelessWidget {
       );
     }
     final total = moneyOf(vm.config, p.totalMinor);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(DymTokenRadius.card),
-        border: Border.all(color: c.hairline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DymTokenSpace.s3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: c.tintVertTendre,
-                  child: Icon(Icons.auto_awesome_rounded, color: c.brandDeep),
-                ),
-                const SizedBox(width: DymTokenSpace.s2),
-                Expanded(
-                  child: Text(
-                    l10n.copilotProposal,
-                    style: t.title.copyWith(fontSize: 20),
-                  ),
-                ),
-              ],
-            ),
-            for (final store in p.stores) ...[
-              const Divider(height: DymTokenSpace.s4),
-              Text(store.name, style: t.title.copyWith(fontSize: 18)),
-              for (final line in store.lines)
-                _Line(
-                  vm: vm,
-                  line: line,
-                  removing: vm.removing == line.variantId,
-                ),
-            ],
-            if (p.missing.isNotEmpty) ...[
-              const SizedBox(height: DymTokenSpace.s2),
-              _Note(
-                icon: Icons.info_rounded,
-                text: l10n.copilotMissing(p.missing.join(', ')),
-              ),
-            ],
-            const Divider(height: DymTokenSpace.s4),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: DymTokenSpace.s1,
-              children: [
-                if (total != null)
-                  MoneyText(total, size: 26, color: c.brandDeep),
-                Text(
-                  l10n.copilotPlusDelivery,
-                  style: t.title.copyWith(color: c.brandDeep),
-                ),
-              ],
-            ),
-          ],
+    final lines = [
+      for (final store in p.stores)
+        for (final line in store.lines) (store.name, line),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          (askedTitle ? vm.asked : null) ?? l10n.copilotProposal,
+          style: t.title,
         ),
-      ),
+        const SizedBox(height: 2),
+        Text(
+          l10n.copilotSummary(lines.length, p.stores.length),
+          style: t.label.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: DymTokenSpace.s2),
+        for (final (store, line) in lines)
+          _Line(
+            vm: vm,
+            line: line,
+            store: store,
+            removing: vm.removing == line.variantId,
+          ),
+        if (p.missing.isNotEmpty) ...[
+          const SizedBox(height: DymTokenSpace.s2),
+          _Note(
+            icon: Icons.info_rounded,
+            text: l10n.copilotMissing(p.missing.join(', ')),
+          ),
+        ],
+        const SizedBox(height: DymTokenSpace.s2),
+        Container(
+          padding: const EdgeInsets.only(top: DymTokenSpace.s3),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.hairline)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.copilotTotalProducts, style: t.body),
+                    Text(
+                      l10n.copilotPlusDelivery,
+                      style: t.label.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              if (total != null)
+                MoneyText(total, size: 18, color: c.textPrimary),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _Line extends StatelessWidget {
-  const new({required this.vm, required this.line, required this.removing});
+  const new({
+    required this.vm,
+    required this.line,
+    required this.store,
+    required this.removing,
+  });
 
   final CopilotViewModel vm;
   final CopilotLine line;
+  final String store;
   final bool removing;
 
   @override
@@ -436,8 +464,9 @@ class _Line extends StatelessWidget {
     final price = moneyOf(vm.config, line.lineMinor);
     final locale = Localizations.localeOf(context).languageCode;
     final unit = line.variantLabel ?? line.unitLabel?.resolve(locale);
+    final quantity = '${line.quantity}${unit == null ? '' : ' $unit'}';
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s1),
+      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2),
       child: Row(
         children: [
           ProductThumb(
@@ -446,7 +475,7 @@ class _Line extends StatelessWidget {
               null => null,
             },
           ),
-          const SizedBox(width: DymTokenSpace.s2),
+          const SizedBox(width: DymTokenSpace.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,35 +485,23 @@ class _Line extends StatelessWidget {
                   style: t.body.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  [
-                    '${line.quantity}${unit == null ? '' : ' $unit'}',
-                    ?price?.format(),
-                  ].join(' · '),
+                  '$quantity · $store',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: t.label.copyWith(
                     color: c.textSecondary,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
                 if (line.reason case final reason?)
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.lightbulb_outline_rounded,
-                        size: 16,
-                        color: c.textSecondary,
-                      ),
-                      const SizedBox(width: DymTokenSpace.s1),
-                      Flexible(
-                        child: Text(
-                          copilotReasonLabel(l10n, reason),
-                          style: t.label.copyWith(color: c.textSecondary),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    copilotReasonLabel(l10n, reason),
+                    style: t.label.copyWith(color: c.brandDeep),
                   ),
               ],
             ),
           ),
+          if (price != null) MoneyText(price, size: 15, color: c.textPrimary),
           IconButton(
             tooltip: l10n.copilotRemove(line.name),
             onPressed: vm.removing == null ? () => vm.remove(line) : null,
@@ -493,7 +510,7 @@ class _Line extends StatelessWidget {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Icon(Icons.close_rounded, color: c.textSecondary),
+                : Icon(Icons.close_rounded, color: c.textSecondary, size: 20),
           ),
         ],
       ),
@@ -503,9 +520,12 @@ class _Line extends StatelessWidget {
 
 /// Saisie de l'intention : texte, voix et photo (si `ai_search` est actif).
 class _InputBar extends StatefulWidget {
-  const new({required this.vm});
+  const new({required this.vm, this.top = false});
 
   final CopilotViewModel vm;
+
+  /// En haut de « Composer » : contour vert, comme la maquette.
+  final bool top;
 
   @override
   State<_InputBar> createState() => _InputBarState();
@@ -574,14 +594,21 @@ class _InputBarState extends State<_InputBar> {
       unawaited(vm.ask(text));
     }
 
+    final top = widget.top;
     return Padding(
-      padding: EdgeInsets.all(DymLayout.gutter(context) / 2),
+      padding: top
+          ? EdgeInsets.zero
+          : EdgeInsets.all(DymLayout.gutter(context) / 2),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: DymTokenSpace.s1),
         decoration: BoxDecoration(
           color: c.card,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          border: Border.all(color: c.hairline),
+          borderRadius: BorderRadius.circular(
+            top ? DymTokenRadius.field : DymTokenRadius.tile,
+          ),
+          border: top
+              ? Border.all(color: c.brand, width: 1.5)
+              : Border.all(color: c.hairline),
         ),
         child: Row(
           children: [

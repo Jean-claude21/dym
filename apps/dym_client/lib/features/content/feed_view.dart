@@ -245,7 +245,12 @@ class FeedView extends StackedView<FeedViewModel> {
     this.onBack,
     this.onOpenStore,
     this.videoBuilder = networkVideo,
+    this.sections,
   });
+
+  /// Onglets de la Cuisine (Composer · Vidéos · Recettes, maquette m6) à la
+  /// place de « Pour toi · Abonnements · Près de moi », qui passent en puces.
+  final Widget? sections;
 
   final ContentService service;
   final String? productId;
@@ -360,7 +365,12 @@ class FeedView extends StackedView<FeedViewModel> {
                           )
                         else
                           const SizedBox(width: DymTokenSpace.s2),
-                        if (productId == null) ...[
+                        if (productId == null && sections != null) ...[
+                          // Composer · Vidéos · Recettes au centre (m6).
+                          const SizedBox(width: 40),
+                          Expanded(child: Center(child: sections)),
+                          _GridToggle(vm: vm),
+                        ] else if (productId == null) ...[
                           // Onglets défilables : trois onglets tiennent sur
                           // un petit téléphone, texte agrandi compris.
                           Expanded(
@@ -373,14 +383,7 @@ class FeedView extends StackedView<FeedViewModel> {
                                     (true, false, l10n.feedFollowing),
                                     (false, true, l10n.feedNear),
                                   ].indexed) ...[
-                                    if (i > 0)
-                                      const Text(
-                                        '·',
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          shadows: _shadow,
-                                        ),
-                                      ),
+                                    if (i > 0) const _Dot(),
                                     _Tab(
                                       label: label,
                                       selected:
@@ -411,44 +414,62 @@ class FeedView extends StackedView<FeedViewModel> {
                               shadows: _shadow,
                             ),
                           ),
-                          IconButton(
-                            tooltip: vm.grid
-                                ? l10n.feedFullScreen
-                                : l10n.feedGrid,
-                            onPressed: vm.toggleGrid,
-                            icon: Icon(
-                              vm.grid
-                                  ? Icons.view_day_outlined
-                                  : Icons.grid_view_outlined,
-                              color: Colors.white,
-                              shadows: _shadow,
-                            ),
-                          ),
+                          _GridToggle(vm: vm),
                         ],
                       ],
                     ),
-                    if (productId == null && vm.categories.isNotEmpty)
+                    // Sous les onglets : Pour toi · Abonnements · Près de
+                    // moi, puis les catégories s'il y en a.
+                    if (productId == null &&
+                        (vm.categories.isNotEmpty || sections != null))
                       SizedBox(
-                        height: 44,
+                        height: 48,
                         child: ListView(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(
                             horizontal: DymTokenSpace.s2,
                           ),
                           children: [
-                            for (final (slug, label) in [
-                              (null, l10n.feedAllCategories),
-                              for (final cat in vm.categories)
-                                (cat.slug, cat.label.resolve(locale)),
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: _DarkChip(
+                            if (sections != null)
+                              for (final (i, (following, near, label)) in [
+                                (false, false, l10n.feedForYou),
+                                (true, false, l10n.feedFollowing),
+                                (false, true, l10n.feedNear),
+                              ].indexed) ...[
+                                if (i > 0) const _Dot(),
+                                _Tab(
                                   label: label,
-                                  selected: vm.category == slug,
-                                  onTap: () => vm.selectCategory(slug),
+                                  small: true,
+                                  selected:
+                                      vm.following == following &&
+                                      vm.near == near,
+                                  onTap: () => vm.selectTab(
+                                    following: following,
+                                    near: near,
+                                  ),
                                 ),
-                              ),
+                              ],
+                            if (vm.categories.isNotEmpty) ...[
+                              if (sections != null)
+                                const SizedBox(width: DymTokenSpace.s2),
+                              for (final (slug, label) in [
+                                (null, l10n.feedAllCategories),
+                                for (final cat in vm.categories)
+                                  (cat.slug, cat.label.resolve(locale)),
+                              ])
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 6,
+                                    top: 6,
+                                    bottom: 6,
+                                  ),
+                                  child: _DarkChip(
+                                    label: label,
+                                    selected: vm.category == slug,
+                                    onTap: () => vm.selectCategory(slug),
+                                  ),
+                                ),
+                            ],
                           ],
                         ),
                       ),
@@ -505,11 +526,19 @@ class FeedView extends StackedView<FeedViewModel> {
 const _shadow = [Shadow(blurRadius: 8, color: Colors.black54)];
 
 class _Tab extends StatelessWidget {
-  const new({required this.label, required this.selected, required this.onTap});
+  const new({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.small = false,
+  });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Filtre sous les onglets de Cuisine : plus petit.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -529,7 +558,7 @@ class _Tab extends StatelessWidget {
               child: Text(
                 label,
                 style: t.body.copyWith(
-                  fontSize: 16,
+                  fontSize: small ? 14 : 16,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? Colors.white : Colors.white70,
                   shadows: _shadow,
@@ -538,6 +567,41 @@ class _Tab extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Séparateur « · » entre deux onglets posés sur la vidéo.
+class _Dot extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Align(
+    widthFactor: 1,
+    child: Text(
+      '·',
+      style: TextStyle(color: Colors.white70, shadows: _shadow),
+    ),
+  );
+}
+
+/// Plein écran ou grille.
+class _GridToggle extends StatelessWidget {
+  const new({required this.vm});
+
+  final FeedViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = DymLocalizations.of(context);
+    return IconButton(
+      tooltip: vm.grid ? l10n.feedFullScreen : l10n.feedGrid,
+      onPressed: vm.toggleGrid,
+      icon: Icon(
+        vm.grid ? Icons.view_day_outlined : Icons.grid_view_outlined,
+        color: Colors.white,
+        shadows: _shadow,
       ),
     );
   }
@@ -1702,9 +1766,12 @@ class ContentGrid extends StatelessWidget {
 
 /// « Mes recettes » : contenus enregistrés (spec 101).
 class SavedRecipesView extends StatefulWidget {
-  const new({required this.service, super.key});
+  const new({required this.service, super.key, this.embedded = false});
 
   final ContentService service;
+
+  /// Dans l'onglet Cuisine (« Recettes ») : sans barre de titre.
+  final bool embedded;
 
   @override
   State<SavedRecipesView> createState() => _SavedRecipesViewState();
@@ -1727,14 +1794,23 @@ class _SavedRecipesViewState extends State<SavedRecipesView> {
   Widget build(BuildContext context) {
     final l10n = DymLocalizations.of(context);
     final items = _items;
+    final body = items == null
+        ? const Center(child: CircularProgressIndicator())
+        : items.isEmpty
+        ? DymStateView(
+            kind: DymStateKind.empty,
+            icon: Icons.bookmarks_outlined,
+            title: l10n.savedRecipesTitle,
+            message: l10n.savedRecipesEmpty,
+          )
+        : ListView(
+            padding: const EdgeInsets.all(DymTokenSpace.s3),
+            children: [ContentGrid(service: widget.service, items: items)],
+          );
+    if (widget.embedded) return body;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.savedRecipesTitle)),
-      body: items == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(DymTokenSpace.s3),
-              children: [ContentGrid(service: widget.service, items: items)],
-            ),
+      body: body,
     );
   }
 }
