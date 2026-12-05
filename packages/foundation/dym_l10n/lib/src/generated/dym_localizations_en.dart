@@ -8802,4 +8802,77 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get storePortraitChange => 'Change my portrait';
+
+  @override
+  String productFormats(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sizes',
+      one: '1 size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productFromShort => 'from';
+
+  @override
+  String get storeFactDeliveryCaption => 'delivery';
+
+  @override
+  String get storeFactPickupValue => 'Pickup';
+
+  @override
+  String get storeFactPickupCaption => 'available';
+
+  @override
+  String get storeFactNew => 'New';
+
+  @override
+  String productInCart(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Already $n in your cart',
+      one: 'Already 1 in your cart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productGroupOffer(String group, String price) {
+    return '$group as a group instead of $price';
+  }
+
+  @override
+  String aisleSummary(int products, int stores) {
+    String _temp0 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products products',
+      one: '1 product',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      stores,
+      locale: localeName,
+      other: '$stores stores',
+      one: '1 store',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String get searchRecent => 'Your recent searches';
+
+  @override
+  String aisleProducts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
 }

@@ -2548,5 +2548,16 @@
   "notifUpdates": "{count} updates",
   "storePortraitHint": "Your face on your shop and stories: customers know who they buy from.",
   "storePortraitAdd": "Add my portrait",
-  "storePortraitChange": "Change my portrait"
+  "storePortraitChange": "Change my portrait",
+  "productFormats": "{n, plural, =1{1 size} other{{n} sizes}}",
+  "productFromShort": "from",
+  "storeFactDeliveryCaption": "delivery",
+  "storeFactPickupValue": "Pickup",
+  "storeFactPickupCaption": "available",
+  "storeFactNew": "New",
+  "productInCart": "{n, plural, =1{Already 1 in your cart} other{Already {n} in your cart}}",
+  "productGroupOffer": "{group} as a group instead of {price}",
+  "aisleSummary": "{products, plural, =1{1 product} other{{products} products}} in {stores, plural, =1{1 store} other{{stores} stores}}",
+  "searchRecent": "Your recent searches",
+  "aisleProducts": "{n, plural, =1{1 product} other{{n} products}}"
 }

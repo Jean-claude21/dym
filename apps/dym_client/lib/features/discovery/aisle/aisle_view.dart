@@ -53,6 +53,7 @@ class AisleView extends StackedView<AisleViewModel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Maquette m2 : retour, titre et décompte, recherche.
                   Row(
                     children: [
                       IconButton(
@@ -63,7 +64,34 @@ class AisleView extends StackedView<AisleViewModel> {
                           color: c.textPrimary,
                         ),
                       ),
-                      const Spacer(),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(title, style: t.title),
+                            ),
+                            if (vm.ready && vm.total > 0)
+                              Text(
+                                // Boutiques comptées sur la liste entière.
+                                vm.hasMore
+                                    ? l10n.aisleProducts(vm.total)
+                                    : l10n.aisleSummary(
+                                        vm.total,
+                                        {
+                                          for (final p in vm.products)
+                                            p.store.id,
+                                        }.length,
+                                      ),
+                                style: t.label.copyWith(
+                                  color: c.textSecondary,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                       IconButton(
                         tooltip: l10n.searchHint,
                         onPressed: onSearch,
@@ -71,38 +99,13 @@ class AisleView extends StackedView<AisleViewModel> {
                       ),
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                    child: Semantics(
-                      header: true,
-                      child: Text(title, style: t.display),
-                    ),
-                  ),
                 ],
               ),
             ),
-            // Sous-rayons : la catégorie de produit (Tomates, Feuilles…).
-            if (vm.subCategories.isNotEmpty)
-              _ChipRow(
-                chips: [
-                  (
-                    l10n.aisleAll,
-                    vm.subCategoryId == null,
-                    () => vm.selectSubCategory(null),
-                  ),
-                  for (final s in vm.subCategories)
-                    (
-                      s.label.resolve(locale),
-                      vm.subCategoryId == s.id,
-                      () => vm.selectSubCategory(s.id),
-                    ),
-                ],
-              ),
-            // Où acheter : un filtre sur la vendeuse, pas une catégorie.
+            // Une seule rangée d'origine (maquette m2) ; les sous-rayons ne
+            // viennent qu'à partir de deux.
             if (origins.isNotEmpty)
               _ChipRow(
-                lead: l10n.aisleWhere,
-                small: true,
                 chips: [
                   (
                     l10n.aisleAnywhere,
@@ -114,6 +117,23 @@ class AisleView extends StackedView<AisleViewModel> {
                       o.label.resolve(locale),
                       vm.origin == o.code,
                       () => vm.selectOrigin(o.code),
+                    ),
+                ],
+              ),
+            if (vm.subCategories.length >= 2)
+              _ChipRow(
+                small: true,
+                chips: [
+                  (
+                    l10n.aisleAll,
+                    vm.subCategoryId == null,
+                    () => vm.selectSubCategory(null),
+                  ),
+                  for (final s in vm.subCategories)
+                    (
+                      s.label.resolve(locale),
+                      vm.subCategoryId == s.id,
+                      () => vm.selectSubCategory(s.id),
                     ),
                 ],
               ),
@@ -140,10 +160,13 @@ class AisleView extends StackedView<AisleViewModel> {
                         return ListView(
                           padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
                           children: [
-                            ProductGrid(
+                            // Liste (maquette m2) : on compare les prix
+                            // en descendant.
+                            ProductList(
                               items: vm.products,
                               service: vm.service,
                               config: vm.config,
+                              showStore: true,
                               onOpen: onOpenProduct,
                             ),
                             if (vm.hasMore) ...[
@@ -167,37 +190,21 @@ class AisleView extends StackedView<AisleViewModel> {
   }
 }
 
-/// Rangée de puces défilante ; [lead] l'introduit (« Où acheter »).
+/// Rangée de puces défilante.
 class _ChipRow extends StatelessWidget {
-  const new({required this.chips, this.lead, this.small = false});
+  const new({required this.chips, this.small = false});
 
   final List<(String, bool, VoidCallback)> chips;
-  final String? lead;
   final bool small;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
     return SizedBox(
       height: small ? 48 : 56,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: DymLayout.gutter(context)),
         children: [
-          if (lead case final l?)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(right: DymTokenSpace.s2),
-                child: Text(
-                  l,
-                  style: t.label.copyWith(
-                    color: c.textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
           for (final (label, selected, onTap) in chips) ...[
             Center(
               child: DymFilterChip(

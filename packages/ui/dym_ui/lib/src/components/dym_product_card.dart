@@ -1,10 +1,8 @@
 import 'package:dym_core/dym_core.dart';
-import 'package:dym_ui/src/components/dym_add_button.dart';
-import 'package:dym_ui/src/components/dym_quantity_stepper.dart';
+import 'package:dym_ui/src/components/dym_cart_control.dart';
 import 'package:dym_ui/src/foundation/dym_sized_image.dart';
 import 'package:dym_ui/src/foundation/money_text.dart';
 import 'package:dym_ui/src/foundation/store_origin.dart';
-import 'package:dym_ui/src/theme/dym_motion.dart';
 import 'package:dym_ui/src/theme/dym_theme.dart';
 import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +57,9 @@ class DymProductCard extends StatelessWidget {
     this.quantity = 0,
     this.layout = DymProductCardLayout.grid,
     this.addLabel = 'Ajouter',
+    this.decreaseLabel = '−',
+    this.increaseLabel = '+',
+    this.pricePrefix,
     this.onTap,
   });
 
@@ -73,6 +74,9 @@ class DymProductCard extends StatelessWidget {
 
   /// Prix unitaire.
   final Money price;
+
+  /// Avant le prix, ex. « dès » quand il y a plusieurs formats.
+  final String? pricePrefix;
 
   /// Quantité dans le panier (0 : bouton « + »).
   final int quantity;
@@ -97,6 +101,10 @@ class DymProductCard extends StatelessWidget {
   /// Libellé d'accessibilité du bouton d'ajout.
   final String addLabel;
 
+  /// Libellés lus du « − » et du « + » de la quantité.
+  final String decreaseLabel;
+  final String increaseLabel;
+
   /// Ouvre la fiche produit.
   final VoidCallback? onTap;
 
@@ -109,33 +117,13 @@ class DymProductCard extends StatelessWidget {
   Widget _addOrStepper(BuildContext context) {
     final change = onQuantityChanged;
     if (change == null) return const SizedBox(height: DymTokenSize.touchMin);
-    // « + » carré à contour vert, aligné sur le prix (décision 0024).
-    final add = KeyedSubtree(
-      key: const ValueKey('add'),
-      child: DymAddButton(
-        onPressed: () => change(1),
-        semanticLabel: '$addLabel $name',
-      ),
-    );
-    return AnimatedSwitcher(
-      duration: DymMotion.of(context, DymMotion.medium),
-      switchInCurve: DymMotion.emphasized,
-      switchOutCurve: DymMotion.standard,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.6, end: 1).animate(animation),
-          alignment: Alignment.centerRight,
-          child: child,
-        ),
-      ),
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.centerRight,
-        children: [...previous, ?current],
-      ),
-      child: quantity == 0
-          ? add
-          : const SizedBox(key: ValueKey('none'), height: 48),
+    // « + » vide, puis carré plein avec la quantité (maquettes m1, m2).
+    return DymCartControl(
+      quantity: quantity,
+      onChanged: change,
+      addLabel: '$addLabel $name',
+      decreaseLabel: decreaseLabel,
+      increaseLabel: increaseLabel,
     );
   }
 
@@ -158,21 +146,6 @@ class DymProductCard extends StatelessWidget {
                 Icon(Icons.shopping_basket_rounded, color: c.textSecondary),
           ),
           if (badge != null) Positioned(left: 0, top: 0, child: badge!),
-          if (layout == DymProductCardLayout.grid &&
-              quantity > 0 &&
-              onQuantityChanged != null)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Center(
-                child: DymQuantityStepper(
-                  quantity: quantity,
-                  onChanged: onQuantityChanged!,
-                  dense: true,
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -221,7 +194,21 @@ class DymProductCard extends StatelessWidget {
                     child: FittedBox(
                       alignment: Alignment.centerLeft,
                       fit: BoxFit.scaleDown,
-                      child: MoneyText(price, color: c.textPrimary, size: 16),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          if (pricePrefix case final prefix?) ...[
+                            Text(
+                              prefix,
+                              style: t.label.copyWith(color: c.textSecondary),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          MoneyText(price, color: c.textPrimary, size: 16),
+                        ],
+                      ),
                     ),
                   ),
                   _addOrStepper(context),

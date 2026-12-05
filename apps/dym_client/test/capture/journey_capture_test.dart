@@ -18,6 +18,7 @@ import 'package:dym_client/features/spaces/spaces_views.dart';
 import 'package:dym_client/features/spaces/testing.dart';
 import 'package:dym_client/features/wallet/testing.dart';
 import 'package:dym_client/features/wallet/wallet_view.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -139,6 +140,10 @@ void main() {
         storeId: 'esi',
         onBack: _noop,
         onOpenProduct: (_) {},
+        // Comme dans l'app : favori, écrire, avis.
+        favorites: MemoryFavoritesService(),
+        onMessage: _noop,
+        onReviews: _noop,
       ),
     );
   });
@@ -151,6 +156,26 @@ void main() {
         productId: 'bissap',
         onBack: _noop,
         onOpenStore: (_) {},
+        onOpenProduct: (_) {},
+        // Achat groupé ouvert sur ce produit (F2).
+        groupOffers: () async => Ok([
+          GroupOffer(
+            id: 'g1',
+            storeId: 'esi',
+            storeName: "Les jus d'Esi",
+            productId: 'bissap',
+            productName: 'Jus de bissap',
+            variantId: 'v50',
+            groupPriceMinor: 350,
+            priceMinor: 400,
+            minQuantity: 10,
+            closesAt: DateTime(2026, 11, 13, 18),
+            status: 'open',
+            committed: 6,
+            members: 3,
+          ),
+        ]),
+        onGroupOffer: _noop,
       ),
     );
   });
@@ -159,7 +184,9 @@ void main() {
       t,
       'recherche',
       SearchView(
-        service: memoryDiscovery(photos: capturePhoto),
+        // Les plus demandés près d'elle, proposés avant la saisie (Q1).
+        service: memoryDiscovery(photos: capturePhoto)
+          ..feed = HomeFeed(popular: [for (final p in products()) p.item]),
         onBack: _noop,
         onOpenProduct: (_) {},
         onOpenStore: (_) {},

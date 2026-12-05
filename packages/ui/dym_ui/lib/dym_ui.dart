@@ -10,6 +10,7 @@ export 'src/components/dym_avatar.dart';
 export 'src/components/dym_badges.dart';
 export 'src/components/dym_bottom_nav.dart';
 export 'src/components/dym_button.dart';
+export 'src/components/dym_cart_control.dart';
 export 'src/components/dym_code_input.dart';
 export 'src/components/dym_delivery_pill.dart';
 export 'src/components/dym_filter_chip.dart';

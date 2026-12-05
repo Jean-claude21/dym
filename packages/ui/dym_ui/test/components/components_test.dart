@@ -83,7 +83,13 @@ void main() {
     await tester.tap(add);
     await tester.pumpAndSettle();
     expect(quantity, 1);
+    // Compteur dans le carré plein ; un toucher ouvre « − n + ».
+    expect(find.byType(DymQuantityStepper), findsNothing);
+    await tester.tap(find.text('1'));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(DymQuantityStepper), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('DymQuantityStepper : bornes min et max', (tester) async {

@@ -334,10 +334,14 @@ class ProductTile extends StatelessWidget {
           ? storeFallback(item.store.origin)
           : service.photo(item.photoKey!),
       name: item.name,
-      unit: item.variantCount > 1 && price != null
-          ? l10n.productFrom(price.format())
+      // Plusieurs formats : « 2 formats », puis « dès 400 F CFA » (une fois).
+      unit: item.variantCount > 1
+          ? l10n.productFormats(item.variantCount)
           : unit,
+      pricePrefix: item.variantCount > 1 ? l10n.productFromShort : null,
       price: price ?? Money.zero(config!.currency),
+      decreaseLabel: l10n.productStockDecrease,
+      increaseLabel: l10n.productStockIncrease,
       tint: tint,
       onTap: onTap,
       badge: switch ((item.available, item.endOfMarketPercent)) {
@@ -410,23 +414,27 @@ class ProductRow extends StatelessWidget {
     final l10n = DymLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final price = moneyOf(config, item.displayPriceMinor);
-    final unit = item.unitLabel?.resolve(locale);
+    // Plusieurs formats : « 2 formats » à la place de l'unité, « dès » devant
+    // le prix ; le prix et l'unité ne se contredisent plus.
+    final formats = item.variantCount > 1;
+    final unit = formats
+        ? l10n.productFormats(item.variantCount)
+        : item.unitLabel?.resolve(locale);
     final meta = [?unit, if (showStore) item.store.name].join(' · ');
-    // Plusieurs formats : « dès 400 F CFA » à droite, une seule fois.
-    final from = item.variantCount > 1 && price != null;
+    // Maquette m2 : nom, « le tas · boutique », prix ; « + » ou quantité.
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 80),
+        constraints: const BoxConstraints(minHeight: 88),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2),
+          padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s3),
           child: Row(
             children: [
               ProductThumb(
                 image: item.photoKey == null
                     ? null
                     : service.photo(item.photoKey!),
-                size: 64,
+                size: 72,
               ),
               const SizedBox(width: DymTokenSpace.s3),
               Expanded(
@@ -437,7 +445,7 @@ class ProductRow extends StatelessWidget {
                       item.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: t.body.copyWith(fontWeight: FontWeight.w600),
+                      style: t.body.copyWith(fontWeight: FontWeight.w500),
                     ),
                     if (meta.isNotEmpty)
                       Text(
@@ -454,33 +462,36 @@ class ProductRow extends StatelessWidget {
                         l10n.endOfMarketBadge(percent),
                         style: t.label.copyWith(color: c.pimentStrong),
                       ),
+                    if (price != null) ...[
+                      const SizedBox(height: 4),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          if (formats) ...[
+                            Text(
+                              l10n.productFromShort,
+                              style: t.label.copyWith(color: c.textSecondary),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          MoneyText(price, size: 16, color: c.textPrimary),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(width: DymTokenSpace.s2),
-              if (price != null && inCart == 0)
-                if (from)
-                  Text(
-                    l10n.productFrom(price.format()),
-                    style: t.body.copyWith(fontWeight: FontWeight.w600),
-                  )
-                else
-                  MoneyText(price, size: 15, color: c.textPrimary),
-              const SizedBox(width: DymTokenSpace.s1),
               if (!item.available)
                 DymPromoBadge(label: l10n.productOutOfStock)
-              else if (inCart > 0 && onQuantity != null)
-                DymQuantityStepper(
+              else if (onQuantity != null)
+                DymCartControl(
                   quantity: inCart,
-                  dense: true,
+                  onChanged: onQuantity,
+                  addLabel: '${l10n.cartAddShort} ${item.name}',
                   decreaseLabel: l10n.productStockDecrease,
                   increaseLabel: l10n.productStockIncrease,
-                  onChanged: onQuantity,
-                )
-              else if (onQuantity != null)
-                RoundAddButton(
-                  tooltip: l10n.cartAddShort,
-                  onPressed: () => onQuantity(1),
                 ),
             ],
           ),

@@ -80,7 +80,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
  <h1>DYM : ce que le code fait aujourd'hui, ce que je propose</h1>
  <p class="lead">Lu dans le code (navigation et écrans des apps cliente, vendeuse et livreur, branche dev du 17 novembre), puis vérifié sur les captures régénérées le 4 décembre depuis ce même code. Chaque ligne : le nom actuel → le nom proposé.</p>
  <nav class="scroll" aria-label="Sections">
-  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#decisions">Décisions</a>
+  <a href="#notes">Notes</a><a href="#cliente">Cliente</a><a href="#vendeuse">Vendeuse</a><a href="#livreur">Livreur</a><a href="#lot0">Lot 0 · avant / après</a><a href="#lot1">Lot 1 · vraie app</a><a href="#ux-profonde">UX en profondeur</a><a href="#lot2">Lot 2</a><a href="#decisions">Décisions</a>
  </nav>
  <div class="box"><b>Ce que je n'ai pas fait :</b> l'app opérations (admin) n'est pas analysée ici ; elle est sur ordinateur et suit d'autres règles. Les feuilles vertes à la place des photos viennent des données de démonstration des captures, pas d'un défaut d'écran.</div>
 </header>
@@ -368,6 +368,85 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
   <tr><td>4 · À tester ou à écarter</td><td>A7, O2, O3</td><td>Nouvelles données et nouveaux gestes</td><td>A7 à tester plus tard, O2 et O3 non</td><td>Non, comme recommandé</td></tr>
  </table>
  <p class="mute">Après ta validation : maquette des pages retenues dans la galerie, puis code fidèle, puis captures avant / après ici. La même grille sera passée avant chaque lot suivant (2 à 7), pas après.</p>
+</section>
+
+<section class="band" id="lot2">
+ <h2>Lot 2 · Boutique, Produit, Rayon, Recherche, Voix (validé et appliqué le 5 décembre)</h2>
+ <p class="lead">Même grille que le lot 1 : qui arrive, ses trois questions, ce que la base sait déjà sans le montrer, ce qu’on retire. Les maquettes de référence sont celles de la galerie : m3 pour la boutique, m2 pour le rayon. La fiche produit n’a pas de maquette : je la dessine d’abord dans la galerie, puis je code.</p>
+ <p class="mute">Codes : S boutique, F fiche produit, R rayon, Q recherche, V voix. <span class="pill">Affichage</span> la donnée existe déjà. Vérifié dans le code le 5 décembre. Les captures « aujourd’hui » viennent de la vraie app, avec les données de test.</p>
+
+ <h3>1. Boutique</h3>
+ <div class="pair"><figure><img src="lot2/boutique-avant.webp" alt="Boutique, aujourd’hui" loading="lazy" width="412" height="915"><figcaption>Boutique · avant</figcaption></figure><figure><img src="lot2/boutique-apres.webp" alt="Boutique, après le lot 2" loading="lazy" width="412" height="915"><figcaption>Boutique · après</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui connaît la vendeuse, ou qui la découvre depuis l’accueil.</dd>
+  <dt>Ses trois questions</dt><dd>Elle est sérieuse ? Elle me livre quand ? Qu’est-ce qu’elle a aujourd’hui, et j’en ai déjà pris ?</dd>
+  <dt>Déjà là, mal montré</dt><dd>Le cœur, « Écrire » et « Avis » sont là, mais en deux gros boutons dont l’un est coupé (« Écrire à la boutiq… »). Le rond montre un morceau de la couverture, pas la vendeuse. Les quantités déjà au panier ne sont pas visibles.</dd></dl>
+ </div>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>S1</td><td>Le « + » d’un produit déjà au panier devient la quantité (« 2 », bouton plein), comme sur les maquettes m2 et m3. Vaut aussi pour le rayon, la recherche et l’accueil.</td><td><span class="pill">Affichage</span></td><td>Fort : on voit d’un coup d’œil ce qu’on a pris.</td></tr>
+  <tr><td>S2</td><td>Le rond montre le portrait de la vendeuse (spec 113) ; « Écrire » passe en bouton rond sur la photo, à côté du cœur, comme la maquette m3.</td><td><span class="pill">Affichage</span></td><td>Fort : plus de texte coupé, la confiance passe par le visage.</td></tr>
+  <tr><td>S3</td><td>Les trois chiffres de la maquette m3 : « ★ 4,8 · 126 avis » (un toucher ouvre les avis, le gros bouton « Avis » part), « 35 min · livraison », « Retrait possible ». La case « Livraison » seule ne dit rien.</td><td><span class="pill">Affichage</span></td><td>Fort : répond à « elle est sérieuse ? » et libère la place.</td></tr>
+  <tr><td>S4</td><td>Produit à plusieurs formats : « dès 400 F CFA · 2 formats » au lieu de « le litre » sous « dès 400 F CFA ». Le prix et l’unité ne se contredisent plus.</td><td><span class="pill">Affichage</span></td><td>Fort : c’est une erreur visible aujourd’hui.</td></tr>
+ </table>
+
+ <h3>2. Fiche produit</h3>
+ <div class="pair"><figure><img src="lot2/produit-avant.webp" alt="Fiche produit, aujourd’hui" loading="lazy" width="412" height="915"><figcaption>Fiche produit · avant</figcaption></figure><figure><img src="lot2/produit-apres.webp" alt="Fiche produit, après le lot 2" loading="lazy" width="412" height="915"><figcaption>Fiche produit · après</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui hésite sur un produit ou un format.</dd>
+  <dt>Ses trois questions</dt><dd>Combien pour quel format ? Livré quand, par qui ? Est-ce qu’il y a moins cher ?</dd>
+  <dt>Déjà là, pas montré</dt><dd>Un achat groupé ouvert sur ce produit, la note de la boutique, l’heure de fermeture, la quantité déjà au panier.</dd></dl>
+ </div>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>F1</td><td>Le prix et l’unité suivent le format choisi : « 400 F CFA · 50 cl ». Aujourd’hui : « 400 F CFA le litre » avec 50 cl sélectionné.</td><td><span class="pill">Affichage</span></td><td>Fort : erreur de prix apparente.</td></tr>
+  <tr><td>F2</td><td>Achat groupé ouvert sur ce produit : bandeau « 400 F CFA en groupe au lieu de 500 · 7 sur 10 », qui ouvre l’offre.</td><td><span class="pill">Affichage</span></td><td>Fort : fait économiser au bon moment.</td></tr>
+  <tr><td>F3</td><td>Ligne boutique enrichie : « Les jus d’Esi · ★ 4,6 · ouvert jusqu’à 19:00 ».</td><td><span class="pill">Affichage</span></td><td>Utile.</td></tr>
+  <tr><td>F4</td><td>« Déjà 2 dans ton panier » au-dessus du bouton d’ajout.</td><td><span class="pill">Affichage</span></td><td>Utile : évite le doublon.</td></tr>
+  <tr><td>F5</td><td>« De la même boutique » en étagère de produits avec « + » au lieu d’une liste.</td><td><span class="pill">Affichage</span></td><td>Utile : même geste que partout.</td></tr>
+ </table>
+
+ <h3>3. Rayon</h3>
+ <div class="pair"><figure><img src="lot2/rayon-avant.webp" alt="Rayon, aujourd’hui" loading="lazy" width="412" height="915"><figcaption>Rayon · avant</figcaption></figure><figure><img src="lot2/rayon-apres.webp" alt="Rayon, après le lot 2" loading="lazy" width="412" height="915"><figcaption>Rayon · après</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui veut « des légumes » sans savoir chez qui.</dd>
+  <dt>Ses trois questions</dt><dd>Qui en a ? À quel prix, comparé aux autres ? Je peux tout prendre d’ici ?</dd>
+  <dt>Déjà là, pas montré</dt><dd>Le nombre de produits et de boutiques du rayon, les quantités au panier.</dd></dl>
+ </div>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>R1</td><td>Liste de la maquette m2 (photo, nom, « le tas · boutique », prix, « + » ou quantité) au lieu de la grille à deux colonnes : on compare les prix en descendant.</td><td><span class="pill">Affichage</span></td><td>Fort : c’est la maquette validée.</td></tr>
+  <tr><td>R2</td><td>Sous le titre : « 24 produits dans 6 boutiques ».</td><td><span class="pill">Affichage</span></td><td>Utile.</td></tr>
+  <tr><td>R3</td><td>Une seule rangée de filtres (Partout, Au marché, Fait maison, Boutique) ; les sous-rayons (« Tomates ») n’apparaissent que s’il y en a au moins deux.</td><td><span class="pill">Affichage</span></td><td>Utile : deux rangées pour un produit, c’est trop.</td></tr>
+ </table>
+
+ <h3>4. Recherche</h3>
+ <div class="pair"><figure><img src="lot2/recherche-avant.webp" alt="Recherche, aujourd’hui" loading="lazy" width="412" height="915"><figcaption>Recherche · avant</figcaption></figure><figure><img src="lot2/recherche-apres.webp" alt="Recherche, après le lot 2" loading="lazy" width="412" height="915"><figcaption>Recherche · après</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa qui sait ce qu’elle veut.</dd>
+  <dt>Ses trois questions</dt><dd>Où je l’ai déjà cherché ? Qui l’a près de moi ? Le moins cher ?</dd>
+  <dt>Déjà là, pas montré</dt><dd>Les produits les plus demandés près d’elle (fil d’accueil), à proposer avant qu’elle tape.</dd></dl>
+ </div>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>Q1</td><td>Avant la saisie : ses recherches récentes, puis « Les plus demandés près de toi » en pastilles, puis les rayons.</td><td><span class="pill">Affichage</span></td><td>Utile : la plupart des recherches se répètent.</td></tr>
+ </table>
+
+ <h3>5. Recherche vocale</h3>
+ <div class="pair"><figure><img src="lot2/vocal-avant.webp" alt="Recherche vocale, aujourd’hui" loading="lazy" width="412" height="915"><figcaption>Recherche vocale · avant</figcaption></figure><figure><img src="lot2/vocal-apres.webp" alt="Recherche vocale, après le lot 2" loading="lazy" width="412" height="915"><figcaption>Recherche vocale · après</figcaption></figure>
+  <dl class="qa"><dt>Qui arrive</dt><dd>Awa les mains prises, ou qui préfère parler.</dd>
+  <dt>Ses trois questions</dt><dd>Il m’entend ? Il a compris quoi ? Je recommence comment ?</dd>
+  <dt>Déjà là</dt><dd>Exemple de phrase, historique, arrêt.</dd></dl>
+ </div>
+ <table>
+  <tr><th>Code</th><th>Proposition</th><th>Type</th><th>Mon avis</th></tr>
+  <tr><td>V1</td><td>Passer la page au style « Raffiné » (fond blanc, typographie du lot 1) : c’est la dernière page de recherche à l’ancien fond crème.</td><td><span class="pill">Affichage</span></td><td>Fort pour la cohérence, petit travail.</td></tr>
+ </table>
+
+ <h3>Récapitulatif à trancher</h3>
+ <table>
+  <tr><th>Paquet</th><th>Codes</th><th>Ce qu’il faut</th><th>Ma recommandation</th><th>Fait</th></tr>
+  <tr><td>1 · Fort</td><td>S1, S2, S3, S4, F1, F2, R1, V1</td><td>Code des apps</td><td>Oui, en premier</td><td>Oui, codé et testé</td></tr>
+  <tr><td>2 · Utile</td><td>F3, F4, F5, R2, R3, Q1</td><td>Code des apps seulement</td><td>Oui, ensuite</td><td>Oui, codé et testé</td></tr>
+  <tr><td>Déconseillé</td><td>—</td><td>Total « Ajouter · 800 F CFA » pour 2 : ce serait un prix calculé dans l’app (interdit, la base calcule) ; transcription en direct pendant qu’on parle : la transcription n’arrive qu’à l’arrêt ; « arrivé ce matin à 6 h » : l’heure d’arrivée n’existe pas (comme A7)</td><td>Non</td><td>Non, comme convenu</td></tr>
+ </table>
+ <p class="mute">Aucune donnée nouvelle en base : tout existait déjà. La fiche produit n’avait pas de maquette dans la galerie : elle suit les mêmes règles que m2 et m3, et sa capture tient lieu de maquette (à corriger ici si besoin). Sur la quantité au panier : toucher « 2 » ouvre « − 2 + », qui se referme seul après 3 secondes, pour garder le retrait sans quitter la liste. V1 : la page vocale avait déjà les couleurs « Raffinées » (l’ancienne capture datait d’avant) ; seuls ses textes ont été alignés.</p>
 </section>
 
 <section class="band" id="decisions">
