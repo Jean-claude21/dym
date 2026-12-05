@@ -139,6 +139,10 @@ void main() {
         storeId: 'esi',
         onBack: _noop,
         onOpenProduct: (_) {},
+        // Comme dans l'app : favori, écrire, avis.
+        favorites: MemoryFavoritesService(),
+        onMessage: _noop,
+        onReviews: _noop,
       ),
     );
   });
