@@ -8,10 +8,12 @@ import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_client/features/favorites/favorites_service.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/haggle/haggle_sheet.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:stacked/stacked.dart';
 
 /// Écran 28 : fiche produit (photos, boutique, prix, variantes, délai).
@@ -28,7 +30,15 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
     this.favorites,
     this.haggle,
     this.onOpenProduct,
+    this.groupOffers,
+    this.onGroupOffer,
   });
+
+  /// Achats groupés du quartier (spec 051) ; absent : pas de bandeau.
+  final Future<Result<List<GroupOffer>>> Function()? groupOffers;
+
+  /// Ouvre l'achat groupé du produit.
+  final VoidCallback? onGroupOffer;
 
   /// Ouvre un autre produit (« De la même boutique ») ; absent : la boutique.
   final ValueChanged<String>? onOpenProduct;
@@ -55,7 +65,11 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
 
   @override
   ProductPageViewModel viewModelBuilder(BuildContext context) =>
-      ProductPageViewModel(service: service, productId: productId);
+      ProductPageViewModel(
+        service: service,
+        productId: productId,
+        groupOffersLoader: groupOffers,
+      );
 
   @override
   void onViewModelReady(ProductPageViewModel viewModel) => viewModel.load();
@@ -107,27 +121,39 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
     final store = page.store;
     final origin = originOf(store.origin);
     final price = moneyOf(vm.config, vm.priceMinor);
-    final unit = item.unitLabel?.resolve(locale);
     final photos = page.photoKeys.isEmpty
         ? [storeFallback(store.origin)]
         : [for (final k in page.photoKeys) vm.service.photo(k)];
     final showVariants =
         page.variants.length > 1 ||
         (page.variants.length == 1 && page.variants.first.label != null);
+    // L'unité suit le format choisi (« 50 cl »), sinon celle du produit.
+    final unit =
+        (showVariants ? vm.variant?.label : null) ??
+        item.unitLabel?.resolve(locale);
     final delivery = page.zoneName == null
         ? l10n.productDeliveryEstimateShort(store.deliveryMinutes)
         : l10n.productDeliveryEstimate(store.deliveryMinutes, page.zoneName!);
     final variantId = vm.variant?.id;
     final canAdd = CartScope.maybeOf(context) != null && variantId != null;
     final top = MediaQuery.paddingOf(context).top;
+    // Sous le nom : note, origine, quartier et heure de fermeture.
+    final rating = store.rating;
+    final decimals = NumberFormat(
+      '0.0',
+      Localizations.localeOf(context).toString(),
+    );
+    final ratingText = rating == null ? null : '★ ${decimals.format(rating)}';
     final storeLine = [
-      store.name,
+      ?ratingText,
       if (origin != null) originLabel(vm.config, store.origin, locale),
-      store.zoneName,
+      storeMeta(context, store),
     ].join(' · ');
-    final storePhoto = store.coverKey == null
-        ? storeFallback(store.origin)
-        : vm.service.photo(store.coverKey!);
+    // Portrait de la vendeuse (spec 113), sinon la couverture.
+    final storePhoto = switch (store.portraitKey ?? store.coverKey) {
+      final key? => vm.service.photo(key),
+      null => storeFallback(store.origin),
+    };
     Widget info(IconData icon, String text, {Color? color}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2 + 2),
       child: Row(
@@ -186,6 +212,21 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Quantité déjà au panier pour ce format.
+                    ValueListenableBuilder(
+                      valueListenable: CartScope.maybeOf(context)!.service.cart,
+                      builder: (context, view, _) {
+                        final n = cartQuantityOf(view, variantId);
+                        if (n == 0) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            l10n.productInCart(n),
+                            style: t.label.copyWith(color: c.brand),
+                          ),
+                        );
+                      },
+                    ),
                     DymContentWidth.form(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
@@ -335,14 +376,28 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
                             ),
                             const SizedBox(width: DymTokenSpace.s2),
                             Expanded(
-                              child: Text(
-                                storeLine,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.label.copyWith(
-                                  color: c.textSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    store.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.label.copyWith(
+                                      color: c.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    storeLine,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.label.copyWith(
+                                      color: c.textSecondary,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Icon(
@@ -401,6 +456,14 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
                           label: Text(l10n.haggleAction),
                         ),
                       ),
+                    if (vm.groupOffer case final offer?) ...[
+                      const SizedBox(height: DymTokenSpace.s3),
+                      _GroupOfferBanner(
+                        offer: offer,
+                        config: vm.config,
+                        onTap: onGroupOffer,
+                      ),
+                    ],
                     if (showVariants) ...[
                       const SizedBox(height: DymTokenSpace.s3),
                       Text(
@@ -487,15 +550,28 @@ class ProductPageView extends StackedView<ProductPageViewModel> {
                     ),
                     if (vm.related.isNotEmpty) ...[
                       const SizedBox(height: DymTokenSpace.s4),
-                      Text(
-                        l10n.productSameStore,
-                        style: t.body.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      ProductList(
-                        items: vm.related,
-                        service: vm.service,
-                        config: vm.config,
-                        onOpen: onOpenProduct ?? (_) => onOpenStore(store.id),
+                      Text(l10n.productSameStore, style: t.title),
+                      const SizedBox(height: DymTokenSpace.s2),
+                      DymShelf(
+                        height:
+                            256 *
+                            MediaQuery.textScalerOf(context)
+                                .scale(1)
+                                .clamp(1.0, 1.3),
+                        itemCount: vm.related.length,
+                        itemBuilder: (context, i) => SizedBox(
+                          width: 148,
+                          child: ProductTile(
+                            item: vm.related[i],
+                            service: vm.service,
+                            config: vm.config,
+                            showStore: false,
+                            onTap: () =>
+                                (onOpenProduct ?? (_) => onOpenStore(store.id))(
+                                  vm.related[i].id,
+                                ),
+                          ),
+                        ),
                       ),
                     ],
                   ],
@@ -569,6 +645,84 @@ class _VariantTile extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Achat groupé ouvert sur le produit : prix de groupe, prix du jour barré,
+/// jauge des voisins. Un toucher ouvre l'offre.
+class _GroupOfferBanner extends StatelessWidget {
+  const new({required this.offer, required this.config, this.onTap});
+
+  final GroupOffer offer;
+  final CountryConfig? config;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    String money(int minor) => config?.money(minor).format() ?? '';
+    final title = l10n.productGroupOffer(
+      money(offer.groupPriceMinor),
+      money(offer.priceMinor),
+    );
+    final progress = l10n.groupBuyProgress(
+      offer.committed,
+      offer.minQuantity,
+      offer.members,
+    );
+    return Semantics(
+      button: onTap != null,
+      container: true,
+      label: '$title. $progress',
+      excludeSemantics: true,
+      child: Material(
+        color: c.tintVertTendre,
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(DymTokenRadius.card),
+          child: Padding(
+            padding: const EdgeInsets.all(DymTokenSpace.s3),
+            child: Row(
+              children: [
+                Icon(Icons.groups_outlined, color: c.brandDeep),
+                const SizedBox(width: DymTokenSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: t.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: c.brandDeep,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: offer.progress,
+                          minHeight: 4,
+                          color: c.brand,
+                          backgroundColor: c.card,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(progress, style: t.label),
+                    ],
+                  ),
+                ),
+                if (onTap != null)
+                  Icon(Icons.chevron_right_rounded, color: c.brandDeep),
+              ],
             ),
           ),
         ),

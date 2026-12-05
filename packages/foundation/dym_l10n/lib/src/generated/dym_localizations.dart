@@ -14664,6 +14664,72 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Changer mon portrait'**
   String get storePortraitChange;
+
+  /// No description provided for @productFormats.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 format} other{{n} formats}}'**
+  String productFormats(int n);
+
+  /// No description provided for @productFromShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'dès'**
+  String get productFromShort;
+
+  /// No description provided for @storeFactDeliveryCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'livraison'**
+  String get storeFactDeliveryCaption;
+
+  /// No description provided for @storeFactPickupValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrait'**
+  String get storeFactPickupValue;
+
+  /// No description provided for @storeFactPickupCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'possible'**
+  String get storeFactPickupCaption;
+
+  /// No description provided for @storeFactNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle'**
+  String get storeFactNew;
+
+  /// No description provided for @productInCart.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Déjà 1 dans ton panier} other{Déjà {n} dans ton panier}}'**
+  String productInCart(int n);
+
+  /// No description provided for @productGroupOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{group} en groupe au lieu de {price}'**
+  String productGroupOffer(String group, String price);
+
+  /// No description provided for @aisleSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{products, plural, =1{1 produit} other{{products} produits}} dans {stores, plural, =1{1 boutique} other{{stores} boutiques}}'**
+  String aisleSummary(int products, int stores);
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes recherches récentes'**
+  String get searchRecent;
+
+  /// No description provided for @aisleProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 produit} other{{n} produits}}'**
+  String aisleProducts(int n);
 }
 
 class _DymLocalizationsDelegate

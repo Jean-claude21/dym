@@ -411,10 +411,20 @@ class StorePageViewModel extends _LoadingViewModel {
 
 /// Fiche produit (écran 28) : photos, variantes, délai, disponibilité (US4).
 class ProductPageViewModel extends _LoadingViewModel {
-  new({required this._service, required this.productId});
+  new({
+    required this._service,
+    required this.productId,
+    this._groupOffersLoader,
+  });
 
   final DiscoveryService _service;
   final String productId;
+
+  /// Achats groupés du quartier (spec 051) ; absent : pas de bandeau.
+  final Future<Result<List<GroupOffer>>> Function()? _groupOffersLoader;
+
+  /// Achat groupé ouvert sur ce produit, s'il y en a un.
+  GroupOffer? groupOffer;
 
   CountryConfig? _config;
   ProductPageData? _page;
@@ -461,6 +471,12 @@ class ProductPageViewModel extends _LoadingViewModel {
           for (final p in store.valueOrNull?.products ?? const <CatalogItem>[])
             if (p.id != productId) p,
         ].take(4).toList();
+        // Facultatif aussi : sans réponse, pas de bandeau.
+        if (_groupOffersLoader case final loader?) {
+          groupOffer = (await loader()).valueOrNull
+              ?.where((o) => o.productId == productId && o.status == 'open')
+              .firstOrNull;
+        }
         return null;
       case Err(:final failure):
         return failure;
@@ -534,6 +550,10 @@ class SearchViewModel extends BaseViewModel {
   List<SearchHistoryEntry> history = const [];
   List<SearchSuggestion> suggestions = const [];
 
+  /// Produits les plus demandés près d'elle (fil d'accueil), proposés avant
+  /// la saisie ; vide si le fil ne répond pas.
+  List<String> popular = const [];
+
   /// Recherche lancée depuis une photo : vignette et texte reconnu (72).
   ({Uint8List bytes, String query})? photo;
   bool analyzingPhoto = false;
@@ -579,6 +599,9 @@ class SearchViewModel extends BaseViewModel {
     if (ai != null) {
       aiEnabled = await ai.aiEnabled();
       if (await ai.history() case Ok(:final value)) history = value;
+    }
+    if (await _service.homeFeed() case Ok(:final value)) {
+      popular = {for (final p in value.popular) p.name}.take(8).toList();
     }
     notifyListeners();
     if (photo != null) return await searchPhoto(photo);

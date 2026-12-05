@@ -52,7 +52,37 @@ void main() {
     await tester.pump();
     await tester.pump(DymMotion.slow);
     expect(tester.hasRunningAnimations, isFalse);
+    // Maquettes m1, m2 : la quantité dans le carré plein.
+    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(DymQuantityStepper), findsNothing);
+  });
+
+  testWidgets('quantité : un toucher ouvre « − n + », refermé seul', (
+    tester,
+  ) async {
+    var quantity = 2;
+    await pumpDym(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => Center(
+          child: DymCartControl(
+            quantity: quantity,
+            addLabel: 'Ajouter Gombo frais',
+            onChanged: (q) => setState(() => quantity = q),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('2'));
+    await tester.pump(DymMotion.slow);
     expect(find.byType(DymQuantityStepper), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pump(DymMotion.slow);
+    expect(quantity, 3);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(DymMotion.slow); // fondu de fermeture
+    expect(find.byType(DymQuantityStepper), findsNothing);
+    expect(find.text('3'), findsOneWidget);
   });
 
   testWidgets('mini-panier : apparition terminée en ≤ 450 ms', (tester) async {

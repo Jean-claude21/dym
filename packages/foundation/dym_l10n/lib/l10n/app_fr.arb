@@ -10209,5 +10209,21 @@
   "@notifUpdates": {"placeholders": {"count": {"type": "int"}}},
   "storePortraitHint": "Ton visage sur ta boutique et tes stories : les clientes savent chez qui elles achètent.",
   "storePortraitAdd": "Ajouter mon portrait",
-  "storePortraitChange": "Changer mon portrait"
+  "storePortraitChange": "Changer mon portrait",
+  "productFormats": "{n, plural, =1{1 format} other{{n} formats}}",
+  "@productFormats": {"placeholders": {"n": {"type": "int"}}},
+  "productFromShort": "dès",
+  "storeFactDeliveryCaption": "livraison",
+  "storeFactPickupValue": "Retrait",
+  "storeFactPickupCaption": "possible",
+  "storeFactNew": "Nouvelle",
+  "productInCart": "{n, plural, =1{Déjà 1 dans ton panier} other{Déjà {n} dans ton panier}}",
+  "@productInCart": {"placeholders": {"n": {"type": "int"}}},
+  "productGroupOffer": "{group} en groupe au lieu de {price}",
+  "@productGroupOffer": {"placeholders": {"group": {"type": "String"}, "price": {"type": "String"}}},
+  "aisleSummary": "{products, plural, =1{1 produit} other{{products} produits}} dans {stores, plural, =1{1 boutique} other{{stores} boutiques}}",
+  "@aisleSummary": {"placeholders": {"products": {"type": "int"}, "stores": {"type": "int"}}},
+  "searchRecent": "Tes recherches récentes",
+  "aisleProducts": "{n, plural, =1{1 produit} other{{n} produits}}",
+  "@aisleProducts": {"placeholders": {"n": {"type": "int"}}}
 }

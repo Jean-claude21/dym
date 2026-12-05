@@ -8,6 +8,7 @@ import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:stacked/stacked.dart';
 
 /// Écran 04 : page boutique.
@@ -87,8 +88,11 @@ class StorePageView extends StackedView<StorePageViewModel> {
     final cover = store.coverKey == null
         ? fallback
         : vm.service.photo(store.coverKey!);
+    // Portrait de la vendeuse (spec 113) ; sinon la couverture.
+    final portrait = store.portraitKey == null
+        ? cover
+        : vm.service.photo(store.portraitKey!);
     final top = MediaQuery.paddingOf(context).top;
-    final rating = store.rating;
     return Scaffold(
       backgroundColor: c.background,
       body: WithMiniCart(
@@ -128,16 +132,29 @@ class StorePageView extends StackedView<StorePageViewModel> {
                           onPressed: onBack,
                         ),
                       ),
-                      if (favorites case final f?)
-                        Positioned(
-                          top: top + 8,
-                          right: 12,
-                          child: FavoriteButton(
-                            service: f,
-                            kind: FavoriteKind.store,
-                            id: storeId,
-                          ),
+                      // Maquette m3 : écrire et cœur sur la photo.
+                      Positioned(
+                        top: top + 8,
+                        right: 12,
+                        child: Row(
+                          children: [
+                            if (onMessage case final message?)
+                              PhotoButton(
+                                icon: Icons.chat_bubble_outline_rounded,
+                                tooltip: l10n.chatWriteToStore,
+                                onPressed: message,
+                              ),
+                            if (onMessage != null && favorites != null)
+                              const SizedBox(width: DymTokenSpace.s2),
+                            if (favorites case final f?)
+                              FavoriteButton(
+                                service: f,
+                                kind: FavoriteKind.store,
+                                id: storeId,
+                              ),
+                          ],
                         ),
+                      ),
                       Positioned(
                         left: inset,
                         bottom: 0,
@@ -151,7 +168,7 @@ class StorePageView extends StackedView<StorePageViewModel> {
                           ),
                           child: ClipOval(
                             child: Image(
-                              image: cover,
+                              image: portrait,
                               fit: BoxFit.cover,
                               excludeFromSemantics: true,
                               errorBuilder: (_, _, _) => ColoredBox(
@@ -198,41 +215,17 @@ class StorePageView extends StackedView<StorePageViewModel> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      InkWell(
-                        onTap: onReviews,
-                        child: Text.rich(
-                          TextSpan(
-                            style: t.label.copyWith(
-                              color: store.openNow
-                                  ? c.textSecondary
-                                  : c.pimentStrong,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            children: [
-                              TextSpan(text: storeMeta(context, store)),
-                              if (rating != null) ...[
-                                const TextSpan(text: '  ·  '),
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Icon(
-                                    Icons.star_rounded,
-                                    size: 16,
-                                    color: c.plantain,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text:
-                                      ' ${rating.toStringAsFixed(1)} '
-                                      '(${store.reviewCount})',
-                                  style: TextStyle(color: c.textPrimary),
-                                ),
-                              ],
-                            ],
-                          ),
+                      Text(
+                        storeMeta(context, store),
+                        style: t.label.copyWith(
+                          color: store.openNow
+                              ? c.textSecondary
+                              : c.pimentStrong,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                       const SizedBox(height: DymTokenSpace.s3),
-                      _Facts(store: store),
+                      _Facts(store: store, onReviews: onReviews),
                       if (store.offersPickup) ...[
                         const SizedBox(height: DymTokenSpace.s2),
                         // Fait maison : l'adresse n'est jamais publique.
@@ -262,35 +255,6 @@ class StorePageView extends StackedView<StorePageViewModel> {
                         Text(
                           store.description!,
                           style: t.body.copyWith(color: c.textSecondary),
-                        ),
-                      ],
-                      if (onMessage != null || onReviews != null) ...[
-                        const SizedBox(height: DymTokenSpace.s3),
-                        Row(
-                          children: [
-                            if (onMessage case final message?)
-                              Expanded(
-                                child: DymButton(
-                                  label: l10n.chatWriteToStore,
-                                  icon: Icons.chat_bubble_outline_rounded,
-                                  variant: DymButtonVariant.secondary,
-                                  compact: true,
-                                  onPressed: message,
-                                ),
-                              ),
-                            if (onMessage != null && onReviews != null)
-                              const SizedBox(width: DymTokenSpace.s2),
-                            if (onReviews case final reviews?)
-                              Expanded(
-                                child: DymButton(
-                                  label: l10n.reviewCount(store.reviewCount),
-                                  icon: Icons.star_outline_rounded,
-                                  variant: DymButtonVariant.secondary,
-                                  compact: true,
-                                  onPressed: reviews,
-                                ),
-                              ),
-                          ],
                         ),
                       ],
                       const SizedBox(height: DymTokenSpace.s4),
@@ -351,48 +315,72 @@ class StorePageView extends StackedView<StorePageViewModel> {
   }
 }
 
-/// Délai, livraison ou retrait : trois faits séparés par des filets.
+/// Trois chiffres de la maquette m3 : note et avis (ouvre les avis), délai
+/// de livraison, retrait. L'heure de fermeture est déjà sous le nom.
 class _Facts extends StatelessWidget {
-  const new({required this.store});
+  const new({required this.store, this.onReviews});
 
   final PublicStore store;
+  final VoidCallback? onReviews;
 
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    final facts = [
-      (Icons.schedule_outlined, l10n.storeFactMinutes(store.deliveryMinutes)),
-      (Icons.delivery_dining_outlined, l10n.storeFactDelivery),
-      if (store.offersPickup) (Icons.storefront_outlined, l10n.storeFactPickup),
+    final rating = store.rating;
+    final locale = Localizations.localeOf(context).toString();
+    final facts = <(String, String, VoidCallback?)>[
+      (
+        rating == null
+            ? l10n.storeFactNew
+            : '★ ${NumberFormat('0.0', locale).format(rating)}',
+        l10n.reviewCount(store.reviewCount),
+        onReviews,
+      ),
+      (
+        l10n.storeFactMinutes(store.deliveryMinutes),
+        l10n.storeFactDeliveryCaption,
+        null,
+      ),
+      if (store.offersPickup)
+        (l10n.storeFactPickupValue, l10n.storeFactPickupCaption, null),
     ];
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2),
+      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s3),
       decoration: BoxDecoration(
         border: Border.symmetric(horizontal: BorderSide(color: c.hairline)),
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            for (final (i, (icon, label)) in facts.indexed) ...[
-              if (i > 0) VerticalDivider(width: 1, color: c.hairline),
-              Expanded(
-                child: Column(
-                  children: [
-                    Icon(icon, color: c.brandDeep, size: 22),
-                    const SizedBox(height: 4),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: t.label.copyWith(fontWeight: FontWeight.w500),
-                    ),
-                  ],
+      child: Row(
+        children: [
+          for (final (value, caption, onTap) in facts)
+            Expanded(
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(DymTokenRadius.tile),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        value,
+                        style: t.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        caption,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

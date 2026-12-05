@@ -137,6 +137,7 @@ ProductPageData _product(
       unitLabel: LocalizedText.fromJson({'fr': unit, 'en': unit}),
       photoKey: 'stores/${store.id}/products/$id.jpg',
       variantCount: list.length,
+      defaultVariantId: list.first.id,
       available: available,
       store: CatalogItemStore(
         id: store.id,
@@ -170,7 +171,15 @@ List<ProductPageData> products() => [
     ],
   ),
   _product('sirop', 'Sirop de bissap', esi, 'boissons', 2500, available: false),
-  _product('tomates', 'Tomates fraîches', kodjo, 'tomates', 500),
+  // Même variante que le panier de test (« 2 » tas déjà au panier).
+  _product(
+    'tomates',
+    'Tomates fraîches',
+    kodjo,
+    'tomates',
+    500,
+    variants: const [PublicVariant(id: 'tomates', priceMinor: 500)],
+  ),
   _product('epices', 'Épices du marché', kodjo, 'epices', 300),
 ];
 

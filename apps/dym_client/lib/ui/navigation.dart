@@ -344,6 +344,12 @@ class StackedAppNavigator implements AppNavigator {
       onVideos: toProductVideos,
       favorites: _favorites,
       haggle: _haggle,
+      onOpenProduct: toProduct,
+      // Achat groupé ouvert sur ce produit (spec 051).
+      groupOffers: locator.isRegistered<GroupBuyService>()
+          ? locator<GroupBuyService>().near
+          : null,
+      onGroupOffer: toGroupBuys,
     ),
   );
 

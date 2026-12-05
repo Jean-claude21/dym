@@ -219,7 +219,8 @@ class VoiceSearchView extends StackedView<VoiceSearchViewModel> {
               Text(
                 l10n.voiceHint,
                 textAlign: TextAlign.center,
-                style: t.title.copyWith(fontSize: 18),
+                // Discret : l'écoute reste le sujet de la page.
+                style: t.body.copyWith(color: c.textSecondary),
               ),
               const SizedBox(height: DymTokenSpace.s4),
               if (vm.step == VoiceStep.transcribing)
@@ -284,7 +285,10 @@ class VoiceSearchView extends StackedView<VoiceSearchViewModel> {
                 ),
               if (vm.history.isNotEmpty) ...[
                 const SizedBox(height: DymTokenSpace.s5),
-                Text(l10n.searchHistory, style: t.title),
+                Text(
+                  l10n.searchRecent,
+                  style: t.body.copyWith(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: DymTokenSpace.s2),
                 Wrap(
                   spacing: DymTokenSpace.s2,

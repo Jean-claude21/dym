@@ -76,9 +76,7 @@ class SearchView extends StackedView<SearchViewModel> {
         },
       );
     } else if (vm.tooShort) {
-      body = vm.history.isEmpty
-          ? _Start(viewModel: vm)
-          : _History(viewModel: vm);
+      body = _Start(viewModel: vm);
     } else if (vm.isBusy && results == null) {
       body = const DiscoveryState(failure: null, onRetry: _noop);
     } else if (vm.failure != null) {
@@ -225,8 +223,20 @@ class _Start extends StatelessWidget {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final aisles = viewModel.aisles;
-    if (aisles.isEmpty) return _Message(text: l10n.searchPrompt);
+    final vm = viewModel;
+    final aisles = vm.aisles;
+    if (aisles.isEmpty && vm.history.isEmpty && vm.popular.isEmpty) {
+      return _Message(text: l10n.searchPrompt);
+    }
+    Widget chips(Iterable<Widget> children) => Padding(
+      padding: const EdgeInsets.only(top: DymTokenSpace.s2),
+      child: Wrap(
+        spacing: DymTokenSpace.s2,
+        runSpacing: DymTokenSpace.s2,
+        children: [...children],
+      ),
+    );
+    final section = t.body.copyWith(fontWeight: FontWeight.w600);
     return ListView(
       padding: EdgeInsets.fromLTRB(
         DymLayout.gutter(context),
@@ -235,10 +245,44 @@ class _Start extends StatelessWidget {
         DymTokenSpace.s4,
       ),
       children: [
-        Text(
-          l10n.homeAisles,
-          style: t.body.copyWith(fontWeight: FontWeight.w600),
-        ),
+        // Ses recherches récentes d'abord : la plupart se répètent.
+        if (vm.history.isNotEmpty) ...[
+          Row(
+            children: [
+              Expanded(child: Text(l10n.searchRecent, style: section)),
+              TextButton(
+                onPressed: vm.forgetHistory,
+                child: Text(l10n.searchHistoryClear),
+              ),
+            ],
+          ),
+          chips([
+            for (final h in vm.history)
+              ActionChip(
+                avatar: Icon(switch (h.source) {
+                  SearchSource.voice => Icons.mic_rounded,
+                  SearchSource.photo => Icons.photo_camera_rounded,
+                  SearchSource.text => Icons.history_rounded,
+                }, color: c.brandDeep),
+                label: Text(h.query),
+                onPressed: () => vm.searchFor(h.query, SearchSource.text),
+              ),
+          ]),
+          const SizedBox(height: DymTokenSpace.s4),
+        ],
+        if (vm.popular.isNotEmpty) ...[
+          Text(l10n.homePopular, style: section),
+          chips([
+            for (final name in vm.popular)
+              ActionChip(
+                avatar: Icon(Icons.trending_up_rounded, color: c.brandDeep),
+                label: Text(name),
+                onPressed: () => vm.searchFor(name, SearchSource.text),
+              ),
+          ]),
+          const SizedBox(height: DymTokenSpace.s4),
+        ],
+        if (aisles.isNotEmpty) Text(l10n.homeAisles, style: section),
         for (final (i, aisle) in aisles.indexed) ...[
           if (i > 0) Divider(height: 1, color: c.hairline),
           InkWell(
@@ -353,60 +397,6 @@ Future<void> _openVoice(BuildContext context, SearchViewModel vm) async {
   );
   if (chosen case (final text, final source)) {
     await vm.searchFor(text, source);
-  }
-}
-
-/// Dernières recherches (champ vide).
-class _History extends StatelessWidget {
-  const new({required this.viewModel});
-
-  final SearchViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    final l10n = DymLocalizations.of(context);
-    final vm = viewModel;
-    return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: DymLayout.gutter(context),
-        vertical: DymTokenSpace.s3,
-      ),
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(l10n.searchHistory, style: t.title)),
-            TextButton(
-              onPressed: vm.forgetHistory,
-              child: Text(l10n.searchHistoryClear),
-            ),
-          ],
-        ),
-        Wrap(
-          spacing: DymTokenSpace.s2,
-          runSpacing: DymTokenSpace.s2,
-          children: [
-            for (final h in vm.history)
-              ActionChip(
-                avatar: Icon(switch (h.source) {
-                  SearchSource.voice => Icons.mic_rounded,
-                  SearchSource.photo => Icons.photo_camera_rounded,
-                  SearchSource.text => Icons.history_rounded,
-                }, color: c.brandDeep),
-                label: Text(h.query),
-                onPressed: () => vm.searchFor(h.query, SearchSource.text),
-              ),
-          ],
-        ),
-        const SizedBox(height: DymTokenSpace.s4),
-        Text(
-          l10n.searchPrompt,
-          textAlign: TextAlign.center,
-          style: t.body.copyWith(color: c.textSecondary),
-        ),
-      ],
-    );
   }
 }
 
