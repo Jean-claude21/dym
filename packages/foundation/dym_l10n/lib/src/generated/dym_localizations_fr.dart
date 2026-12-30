@@ -44,9 +44,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get navStores => 'Boutiques';
 
   @override
-  String get navSettings => 'Réglages';
-
-  @override
   String get authContinueGoogle => 'Continuer avec Google';
 
   @override
@@ -585,6 +582,15 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get productArchive => 'Archiver';
+
+  @override
+  String get productSaveDraft => 'Enregistrer le brouillon';
+
+  @override
+  String get productChoose => 'Choisir';
+
+  @override
+  String get productChoiceDone => 'Terminé';
 
   @override
   String get productDeleteDraft => 'Supprimer le brouillon';
@@ -1820,9 +1826,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminAddZone => 'Ajouter un quartier';
 
   @override
-  String get adminAfter => 'Après';
-
-  @override
   String get adminAll => 'Toutes';
 
   @override
@@ -1857,9 +1860,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get adminBefore => 'Avant';
-
-  @override
   String get adminBeforeAfter => 'Avant / après';
 
   @override
@@ -1876,10 +1876,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminCloseNoAction => 'Clore sans suite';
-
-  @override
-  String get adminCountryChecklist =>
-      'Avant d\'activer un pays : au moins une ville avec des quartiers, un moyen de paiement et des frais de livraison.';
 
   @override
   String get adminDecision => 'Décision';
@@ -1993,9 +1989,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminNavAudit => 'Journal';
-
-  @override
-  String get adminNavLive => 'En direct';
 
   @override
   String get adminNavConfig => 'Configuration';
@@ -2142,10 +2135,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminSave => 'Enregistrer';
-
-  @override
-  String get adminSettingsSubtitle =>
-      'Ouvrir un pays est une opération de configuration.';
 
   @override
   String get adminStoreActive => 'Active';
@@ -5921,17 +5910,30 @@ class DymLocalizationsFr extends DymLocalizations {
   String get homeSponsoredLabel => 'Sponsorisé';
 
   @override
+  String get opsSettingsTitle => 'Réglages des opérations';
+
+  @override
+  String get adminSettingsMarket => 'Marché';
+
+  @override
+  String get adminSettingsMoney => 'Argent';
+
+  @override
+  String get adminSettingsTeam => 'Équipe et système';
+
+  @override
+  String get adminNoChange => 'Aucune valeur modifiée.';
+
+  @override
+  String adminCountryMissing(String items) {
+    return 'Avant de l\'activer, il manque : $items.';
+  }
+
+  @override
   String get opsTitle => 'Opérations';
 
   @override
-  String get opsSubtitle =>
-      'En direct : commandes, retards, livreurs, cash à recevoir.';
-
-  @override
   String get opsNoCountry => 'Aucun pays dans ton périmètre.';
-
-  @override
-  String get opsLiveTab => 'En direct';
 
   @override
   String get opsSettingsTab => 'Réglages';
@@ -5950,9 +5952,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get opsAlerts => 'Commandes en retard';
-
-  @override
-  String get opsNoAlert => 'Aucune commande en retard.';
 
   @override
   String get opsNoCourier => 'sans livreur';
@@ -5974,9 +5973,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get opsCourierCash => 'Cash des livreurs à recevoir';
-
-  @override
-  String get opsNoCourierCash => 'Aucun cash à recevoir.';
 
   @override
   String get opsCashReceived => 'Cash reçu';
@@ -6083,9 +6079,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get opsFraud => 'Signaux de fraude';
-
-  @override
-  String get opsNoFraud => 'Aucun signal ouvert.';
 
   @override
   String get opsFraudDismiss => 'Écarter';

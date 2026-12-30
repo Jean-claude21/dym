@@ -223,10 +223,7 @@ void main() {
           expect(find.text('Les jus d’Esi'), findsOneWidget);
         });
         testWidgets('réglages · fonctionnalités · $name', (tester) async {
-          await show(
-            tester,
-            AdminSettingsView(service: MemoryAdminService(), onSignOut: () {}),
-          );
+          await show(tester, AdminSettingsView(service: MemoryAdminService()));
           final l10n = await DymLocalizations.delegate.load(locale);
           await tester.ensureVisible(find.text(l10n.adminTabFlags));
           await tester.tap(find.text(l10n.adminTabFlags));

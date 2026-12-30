@@ -141,6 +141,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '500');
     await tester.pumpAndSettle();
     await _tap(tester, find.text('la pièce'));
+    await _tap(tester, find.byType(Switch));
     await _tap(tester, find.byTooltip('Un de plus'));
     await _tap(tester, find.text('Publier le produit'));
 

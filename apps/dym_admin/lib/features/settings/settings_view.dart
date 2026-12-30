@@ -169,16 +169,9 @@ class _SettingDialogState extends State<_SettingDialog> {
 /// Écran 56 : pays, villes et quartiers, paiement, commission, frais,
 /// catégories.
 class AdminSettingsView extends StackedView<AdminSettingsViewModel> {
-  const new({
-    required this.service,
-    super.key,
-    this.onSignOut,
-    this.access,
-    this.mcpEndpoint,
-  });
+  const new({required this.service, super.key, this.access, this.mcpEndpoint});
 
   final AdminService service;
-  final VoidCallback? onSignOut;
 
   /// Rôle de l'admin (spec 085) : sections filtrées.
   final AdminAccess? access;
@@ -212,10 +205,8 @@ class AdminSettingsView extends StackedView<AdminSettingsViewModel> {
         vm.tab != SettingsTab.countries &&
         vm.tab != SettingsTab.categories &&
         vm.tab != SettingsTab.flags;
-    final signOut = onSignOut;
     return AdminPage(
-      title: l10n.navSettings,
-      subtitle: l10n.adminSettingsSubtitle,
+      title: l10n.adminNavConfig,
       actions: [
         if (scoped && vm.countries.isNotEmpty)
           SizedBox(
@@ -234,63 +225,164 @@ class AdminSettingsView extends StackedView<AdminSettingsViewModel> {
               onChanged: vm.selectCountry,
             ),
           ),
-        if (signOut != null)
-          DymButton(
-            label: l10n.accountSignOut,
-            icon: Icons.logout_rounded,
-            variant: DymButtonVariant.secondary,
-            expanded: false,
-            onPressed: signOut,
-          ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: DymTokenSpace.s2,
-            runSpacing: DymTokenSpace.s2,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          String label(SettingsTab t) => switch (t) {
+            SettingsTab.countries => l10n.adminTabCountries,
+            SettingsTab.geography => l10n.adminTabGeography,
+            SettingsTab.payments => l10n.adminColPayment,
+            SettingsTab.commission => l10n.adminTabCommission,
+            SettingsTab.fees => l10n.adminTabFees,
+            SettingsTab.categories => l10n.adminTabCategories,
+            SettingsTab.flags => l10n.adminTabFlags,
+            SettingsTab.search => l10n.adminTabSearch,
+            SettingsTab.admins => l10n.adminTabAdmins,
+            SettingsTab.mcp => l10n.adminTabMcp,
+          };
+          final content = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final t in vm.tabs)
-                DymFilterChip(
-                  label: switch (t) {
-                    SettingsTab.countries => l10n.adminTabCountries,
-                    SettingsTab.geography => l10n.adminTabGeography,
-                    SettingsTab.payments => l10n.adminColPayment,
-                    SettingsTab.commission => l10n.adminTabCommission,
-                    SettingsTab.fees => l10n.adminTabFees,
-                    SettingsTab.categories => l10n.adminTabCategories,
-                    SettingsTab.flags => l10n.adminTabFlags,
-                    SettingsTab.search => l10n.adminTabSearch,
-                    SettingsTab.admins => l10n.adminTabAdmins,
-                    SettingsTab.mcp => l10n.adminTabMcp,
-                  },
-                  selected: vm.tab == t,
-                  onTap: () => vm.selectTab(t),
-                ),
+              if (vm.actionFailure case final failure?)
+                AdminAlert(adminFailureLabel(l10n, failure)),
+              if (vm.tabs.isEmpty)
+                AdminEmpty(l10n.adminSettingsNoneForRole)
+              else if (!vm.ready || vm.isBusy)
+                AdminState(
+                  failure: vm.isBusy ? null : vm.failure,
+                  onRetry: vm.load,
+                )
+              else
+                switch (vm.tab) {
+                  SettingsTab.countries => _Countries(vm: vm),
+                  SettingsTab.geography => _Geography(vm: vm),
+                  SettingsTab.payments => _Payments(vm: vm),
+                  SettingsTab.commission => _Commission(vm: vm),
+                  SettingsTab.fees => _Fees(vm: vm),
+                  SettingsTab.categories => _Categories(vm: vm),
+                  SettingsTab.flags => _Flags(vm: vm),
+                  SettingsTab.search => _Search(vm: vm),
+                  SettingsTab.admins => _Admins(vm: vm),
+                  SettingsTab.mcp => _McpKeys(vm: vm),
+                },
             ],
-          ),
-          const SizedBox(height: DymTokenSpace.s3),
-          if (vm.actionFailure case final failure?)
-            AdminAlert(adminFailureLabel(l10n, failure)),
-          if (vm.tabs.isEmpty)
-            AdminEmpty(l10n.adminSettingsNoneForRole)
-          else if (!vm.ready || vm.isBusy)
-            AdminState(failure: vm.isBusy ? null : vm.failure, onRetry: vm.load)
-          else
-            switch (vm.tab) {
-              SettingsTab.countries => _Countries(vm: vm),
-              SettingsTab.geography => _Geography(vm: vm),
-              SettingsTab.payments => _Payments(vm: vm),
-              SettingsTab.commission => _Commission(vm: vm),
-              SettingsTab.fees => _Fees(vm: vm),
-              SettingsTab.categories => _Categories(vm: vm),
-              SettingsTab.flags => _Flags(vm: vm),
-              SettingsTab.search => _Search(vm: vm),
-              SettingsTab.admins => _Admins(vm: vm),
-              SettingsTab.mcp => _McpKeys(vm: vm),
-            },
+          );
+          // Grand écran : sommaire rangé par sujet, à gauche du contenu.
+          if (box.maxWidth >= 900 && vm.tabs.isNotEmpty) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 220,
+                  child: _Menu(vm: vm, label: label),
+                ),
+                const SizedBox(width: DymTokenSpace.s5),
+                Expanded(child: content),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: DymTokenSpace.s2,
+                runSpacing: DymTokenSpace.s2,
+                children: [
+                  for (final t in vm.tabs)
+                    DymFilterChip(
+                      label: label(t),
+                      selected: vm.tab == t,
+                      onTap: () => vm.selectTab(t),
+                    ),
+                ],
+              ),
+              const SizedBox(height: DymTokenSpace.s3),
+              content,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Sommaire des réglages : marché, argent, équipe et système.
+class _Menu extends StatelessWidget {
+  const new({required this.vm, required this.label});
+
+  final AdminSettingsViewModel vm;
+  final String Function(SettingsTab tab) label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final groups = [
+      (
+        l10n.adminSettingsMarket,
+        const [
+          SettingsTab.countries,
+          SettingsTab.geography,
+          SettingsTab.categories,
+          SettingsTab.search,
         ],
       ),
+      (
+        l10n.adminSettingsMoney,
+        const [SettingsTab.payments, SettingsTab.commission, SettingsTab.fees],
+      ),
+      (
+        l10n.adminSettingsTeam,
+        const [SettingsTab.admins, SettingsTab.mcp, SettingsTab.flags],
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (title, tabs) in groups)
+          if (tabs.any(vm.tabs.contains)) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+              child: Text(
+                title,
+                style: t.label.copyWith(
+                  color: c.textSecondary,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+            for (final tab in tabs)
+              if (vm.tabs.contains(tab))
+                Semantics(
+                  button: true,
+                  selected: vm.tab == tab,
+                  child: Material(
+                    color: vm.tab == tab
+                        ? c.tintVertTendre
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(DymTokenRadius.chip),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(DymTokenRadius.chip),
+                      onTap: () => vm.selectTab(tab),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: Alignment.centerLeft,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          label(tab),
+                          style: t.body.copyWith(
+                            fontWeight: vm.tab == tab
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          ],
+      ],
     );
   }
 }
@@ -303,7 +395,6 @@ class _Countries extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
-    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     String missing(String m) => switch (m) {
@@ -311,79 +402,31 @@ class _Countries extends StatelessWidget {
       'payment_methods' => l10n.adminEntityPaymentMethod,
       _ => l10n.adminTabFees,
     };
-    final pending = [
-      for (final country in vm.countries)
-        if (!country.isActive) country,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (pending.isNotEmpty)
-          AdminCard(
-            color: c.tintPeche,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.adminCountryChecklist,
-                  style: t.title.copyWith(fontSize: 16),
-                ),
-                const SizedBox(height: DymTokenSpace.s2),
-                for (final country in pending)
-                  Wrap(
-                    spacing: DymTokenSpace.s3,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        country.name.resolve(locale),
-                        style: t.title.copyWith(fontSize: 16),
-                      ),
-                      for (final item in const [
-                        'zones',
-                        'payment_methods',
-                        'delivery_fees',
-                      ])
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              country.missing.contains(item)
-                                  ? Icons.close_rounded
-                                  : Icons.check_rounded,
-                              color: country.missing.contains(item)
-                                  ? c.pimentStrong
-                                  : c.brand,
-                            ),
-                            Text(missing(item)),
-                          ],
-                        ),
-                    ],
-                  ),
-              ],
+    return AdminCard(
+      child: Column(
+        children: [
+          for (final (i, country) in vm.countries.indexed) ...[
+            if (i > 0) Divider(height: 1, color: c.hairline),
+            DymSwitchTile(
+              title: country.name.resolve(locale),
+              // Ce qui manque se lit sur la ligne du pays.
+              subtitle: !country.isActive && country.missing.isNotEmpty
+                  ? l10n.adminCountryMissing(
+                      country.missing.map(missing).join(', '),
+                    )
+                  : [
+                      country.currencyCode,
+                      country.dialCode,
+                      country.timezone,
+                    ].join(' · '),
+              value: country.isActive,
+              onChanged: vm.acting
+                  ? null
+                  : (v) => vm.setCountryActive(country.code, active: v),
             ),
-          ),
-        const SizedBox(height: DymTokenSpace.s3),
-        AdminCard(
-          child: Column(
-            children: [
-              for (final country in vm.countries)
-                DymSwitchTile(
-                  title: country.name.resolve(locale),
-                  subtitle: [
-                    country.currencyCode,
-                    country.dialCode,
-                    country.timezone,
-                  ].join(' · '),
-                  value: country.isActive,
-                  onChanged: vm.acting
-                      ? null
-                      : (v) => vm.setCountryActive(country.code, active: v),
-                ),
-            ],
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

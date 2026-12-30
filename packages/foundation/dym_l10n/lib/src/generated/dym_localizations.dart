@@ -164,12 +164,6 @@ abstract class DymLocalizations {
   /// **'Boutiques'**
   String get navStores;
 
-  /// No description provided for @navSettings.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réglages'**
-  String get navSettings;
-
   /// Bouton Google
   ///
   /// In fr, this message translates to:
@@ -1062,6 +1056,24 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Archiver'**
   String get productArchive;
+
+  /// Garder un brouillon incomplet
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le brouillon'**
+  String get productSaveDraft;
+
+  /// Aucune valeur choisie dans la fiche produit
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get productChoose;
+
+  /// Fermer la feuille de choix
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get productChoiceDone;
 
   /// Supprimer un brouillon
   ///
@@ -3163,12 +3175,6 @@ abstract class DymLocalizations {
   /// **'Ajouter un quartier'**
   String get adminAddZone;
 
-  /// Journal : après
-  ///
-  /// In fr, this message translates to:
-  /// **'Après'**
-  String get adminAfter;
-
   /// Filtre : toutes les valeurs
   ///
   /// In fr, this message translates to:
@@ -3223,12 +3229,6 @@ abstract class DymLocalizations {
   /// **'Frais de base {symbol}'**
   String adminBaseFee(String symbol);
 
-  /// Journal : avant
-  ///
-  /// In fr, this message translates to:
-  /// **'Avant'**
-  String get adminBefore;
-
   /// Journal : détail
   ///
   /// In fr, this message translates to:
@@ -3264,12 +3264,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Clore sans suite'**
   String get adminCloseNoAction;
-
-  /// Liste de contrôle d'un pays
-  ///
-  /// In fr, this message translates to:
-  /// **'Avant d\'activer un pays : au moins une ville avec des quartiers, un moyen de paiement et des frais de livraison.'**
-  String get adminCountryChecklist;
 
   /// Carte : décision
   ///
@@ -3456,12 +3450,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Journal'**
   String get adminNavAudit;
-
-  /// Domaine des opérations
-  ///
-  /// In fr, this message translates to:
-  /// **'En direct'**
-  String get adminNavLive;
 
   /// Domaine : référentiels et réglages
   ///
@@ -3738,12 +3726,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer'**
   String get adminSave;
-
-  /// Sous-titre des réglages
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir un pays est une opération de configuration.'**
-  String get adminSettingsSubtitle;
 
   /// Boutique : active
   ///
@@ -9841,29 +9823,53 @@ abstract class DymLocalizations {
   /// **'Sponsorisé'**
   String get homeSponsoredLabel;
 
+  /// No description provided for @opsSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages des opérations'**
+  String get opsSettingsTitle;
+
+  /// No description provided for @adminSettingsMarket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marché'**
+  String get adminSettingsMarket;
+
+  /// No description provided for @adminSettingsMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get adminSettingsMoney;
+
+  /// No description provided for @adminSettingsTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe et système'**
+  String get adminSettingsTeam;
+
+  /// No description provided for @adminNoChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune valeur modifiée.'**
+  String get adminNoChange;
+
+  /// Ce qui manque pour ouvrir un pays
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de l\'activer, il manque : {items}.'**
+  String adminCountryMissing(String items);
+
   /// No description provided for @opsTitle.
   ///
   /// In fr, this message translates to:
   /// **'Opérations'**
   String get opsTitle;
 
-  /// No description provided for @opsSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'En direct : commandes, retards, livreurs, cash à recevoir.'**
-  String get opsSubtitle;
-
   /// No description provided for @opsNoCountry.
   ///
   /// In fr, this message translates to:
   /// **'Aucun pays dans ton périmètre.'**
   String get opsNoCountry;
-
-  /// No description provided for @opsLiveTab.
-  ///
-  /// In fr, this message translates to:
-  /// **'En direct'**
-  String get opsLiveTab;
 
   /// No description provided for @opsSettingsTab.
   ///
@@ -9901,12 +9907,6 @@ abstract class DymLocalizations {
   /// **'Commandes en retard'**
   String get opsAlerts;
 
-  /// No description provided for @opsNoAlert.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune commande en retard.'**
-  String get opsNoAlert;
-
   /// No description provided for @opsNoCourier.
   ///
   /// In fr, this message translates to:
@@ -9936,12 +9936,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Cash des livreurs à recevoir'**
   String get opsCourierCash;
-
-  /// No description provided for @opsNoCourierCash.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun cash à recevoir.'**
-  String get opsNoCourierCash;
 
   /// No description provided for @opsCashReceived.
   ///
@@ -10128,12 +10122,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Signaux de fraude'**
   String get opsFraud;
-
-  /// No description provided for @opsNoFraud.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun signal ouvert.'**
-  String get opsNoFraud;
 
   /// No description provided for @opsFraudDismiss.
   ///

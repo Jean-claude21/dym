@@ -250,15 +250,16 @@ class DashboardFigures extends StatelessWidget {
   }
 }
 
-/// Cellules en trois colonnes, deux sur téléphone.
+/// Cellules en trois colonnes ([columns]), deux sur téléphone.
 class AdminCells extends StatelessWidget {
-  const new({required this.children, super.key});
+  const new({required this.children, super.key, this.columns = 3});
 
   final List<Widget> children;
+  final int columns;
 
   @override
   Widget build(BuildContext context) {
-    final cols = MediaQuery.sizeOf(context).width < 600 ? 2 : 3;
+    final cols = MediaQuery.sizeOf(context).width < 600 ? 2 : columns;
     return Column(
       children: [
         for (var i = 0; i < children.length; i += cols)

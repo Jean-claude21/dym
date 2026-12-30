@@ -35,7 +35,6 @@
   "navHome": "Accueil",
   "navOrders": "Commandes",
   "navStores": "Boutiques",
-  "navSettings": "Réglages",
   "authContinueGoogle": "Continuer avec Google",
   "@authContinueGoogle": {
     "description": "Bouton Google"
@@ -733,6 +732,18 @@
   "productArchive": "Archiver",
   "@productArchive": {
     "description": "Archiver un produit"
+  },
+  "productSaveDraft": "Enregistrer le brouillon",
+  "@productSaveDraft": {
+    "description": "Garder un brouillon incomplet"
+  },
+  "productChoose": "Choisir",
+  "@productChoose": {
+    "description": "Aucune valeur choisie dans la fiche produit"
+  },
+  "productChoiceDone": "Terminé",
+  "@productChoiceDone": {
+    "description": "Fermer la feuille de choix"
   },
   "productDeleteDraft": "Supprimer le brouillon",
   "@productDeleteDraft": {
@@ -2406,10 +2417,6 @@
   "@adminAddZone": {
     "description": "Bouton : quartier"
   },
-  "adminAfter": "Après",
-  "@adminAfter": {
-    "description": "Journal : après"
-  },
   "adminAll": "Toutes",
   "@adminAll": {
     "description": "Filtre : toutes les valeurs"
@@ -2461,10 +2468,6 @@
       }
     }
   },
-  "adminBefore": "Avant",
-  "@adminBefore": {
-    "description": "Journal : avant"
-  },
   "adminBeforeAfter": "Avant / après",
   "@adminBeforeAfter": {
     "description": "Journal : détail"
@@ -2488,10 +2491,6 @@
   "adminCloseNoAction": "Clore sans suite",
   "@adminCloseNoAction": {
     "description": "Décision : sans suite"
-  },
-  "adminCountryChecklist": "Avant d'activer un pays : au moins une ville avec des quartiers, un moyen de paiement et des frais de livraison.",
-  "@adminCountryChecklist": {
-    "description": "Liste de contrôle d'un pays"
   },
   "adminDecision": "Décision",
   "@adminDecision": {
@@ -2646,10 +2645,6 @@
   "adminNavAudit": "Journal",
   "@adminNavAudit": {
     "description": "Onglet : journal"
-  },
-  "adminNavLive": "En direct",
-  "@adminNavLive": {
-    "description": "Domaine des opérations"
   },
   "adminNavConfig": "Configuration",
   "@adminNavConfig": {
@@ -2857,10 +2852,6 @@
   "adminSave": "Enregistrer",
   "@adminSave": {
     "description": "Bouton : enregistrer"
-  },
-  "adminSettingsSubtitle": "Ouvrir un pays est une opération de configuration.",
-  "@adminSettingsSubtitle": {
-    "description": "Sous-titre des réglages"
   },
   "adminStoreActive": "Active",
   "@adminStoreActive": {
@@ -6929,17 +6920,28 @@
   "membershipExtend": "Prolonger",
   "homeSponsored": "À la une",
   "homeSponsoredLabel": "Sponsorisé",
+  "opsSettingsTitle": "Réglages des opérations",
+  "adminSettingsMarket": "Marché",
+  "adminSettingsMoney": "Argent",
+  "adminSettingsTeam": "Équipe et système",
+  "adminNoChange": "Aucune valeur modifiée.",
+  "adminCountryMissing": "Avant de l'activer, il manque : {items}.",
+  "@adminCountryMissing": {
+    "description": "Ce qui manque pour ouvrir un pays",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "opsTitle": "Opérations",
-  "opsSubtitle": "En direct : commandes, retards, livreurs, cash à recevoir.",
   "opsNoCountry": "Aucun pays dans ton périmètre.",
-  "opsLiveTab": "En direct",
   "opsSettingsTab": "Réglages",
   "opsLast24h": "Dernières 24 heures",
   "opsDelivered": "Livré",
   "opsCouriersOnline": "Livreurs en ligne",
   "opsMissionsWaiting": "Livraisons sans livreur",
   "opsAlerts": "Commandes en retard",
-  "opsNoAlert": "Aucune commande en retard.",
   "opsNoCourier": "sans livreur",
   "opsMinutes": "{minutes} min",
   "@opsMinutes": {
@@ -6972,7 +6974,6 @@
     }
   },
   "opsCourierCash": "Cash des livreurs à recevoir",
-  "opsNoCourierCash": "Aucun cash à recevoir.",
   "opsCashReceived": "Cash reçu",
   "opsThresholds": "Seuils d'alerte (minutes)",
   "opsThresholdPending": "En attente de la vendeuse",
@@ -7025,7 +7026,6 @@
   "moderationAiKeep": "à garder",
   "moderationAiUnsure": "incertain",
   "opsFraud": "Signaux de fraude",
-  "opsNoFraud": "Aucun signal ouvert.",
   "opsFraudDismiss": "Écarter",
   "opsFraudConfirm": "Confirmer",
   "fraudClientCancelBurst": "Annulations répétées (cliente)",

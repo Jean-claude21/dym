@@ -35,7 +35,8 @@ void main() {
 
       vm
         ..setPrice('500')
-        ..selectUnit('unit-piece');
+        ..selectUnit('unit-piece')
+        ..setTrackStock(value: true);
       vm.setStock(vm.variants.single.id, 12);
       expect(vm.canPublish, isTrue);
       await vm.publish();

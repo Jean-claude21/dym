@@ -29,6 +29,8 @@ partout ; restructurer, déplacer ou supprimer au besoin ; connexion par Google 
 - **FR-001** Un écran respecte la grille de contrôle de `PRINCIPES.md`.
 - **FR-002** Aucune fonction n'est perdue : ce qui quitte un écran est déplacé (réglages dans « Ma
   fiche », stock faible dans le Catalogue, commission dans une feuille).
+  Un produit existant se modifie sur une seule page ; un nouveau produit ne compte pas son stock
+  d'office (à zéro, il serait en rupture dès sa publication).
 - **FR-003** Un geste grave reste discret jusqu'à sa confirmation avec raison (suspendre, annuler).
 - **FR-004** Les données (droits, montants, statuts) restent décidées par la base ; aucun prix n'est
   calculé dans l'app.

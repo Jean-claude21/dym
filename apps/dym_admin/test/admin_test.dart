@@ -280,7 +280,7 @@ void main() {
       expect(nav.routes, ['signIn:inactive']);
     });
 
-    testWidgets('déconnexion depuis Configuration', (tester) async {
+    testWidgets('déconnexion depuis le compte, en haut', (tester) async {
       final nav = _Navigator();
       final auth = _Auth();
       await _pump(
@@ -293,9 +293,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('Commandes bloquées'), findsOneWidget);
-      await tester.tap(find.text('Configuration').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.byType(PopupMenuButton<void>));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Se déconnecter'));
       await tester.pump();
       expect(nav.routes, ['signIn']);

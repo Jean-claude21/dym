@@ -4,6 +4,7 @@ library;
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:dym_vendor/features/catalog/editor/product_editor_view.dart';
 import 'package:dym_vendor/features/catalog/import/import_products_view.dart';
@@ -398,6 +399,28 @@ void main() {
         onDone: (_) {},
         onCancel: () {},
       ),
+      size: const Size(412, 1500),
+    );
+  });
+  testWidgets('nouveau produit', (t) async {
+    Widget view() => ProductEditorView(
+      service: memoryCatalog(products: const []),
+      initialSource: PhotoSource.camera,
+      onDone: (_) {},
+      onCancel: () {},
+    );
+    await _capture(t, 'nouveau_produit', view());
+    await t.tap(find.text('Continuer'));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/nouveau_produit_prix.png'),
+    );
+    await t.tap(find.text('Catégorie de ma boutique'));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/nouveau_produit_choix.png'),
     );
   });
 }

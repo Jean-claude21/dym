@@ -140,6 +140,34 @@ class MiniCart extends StatelessWidget {
   }
 }
 
+/// Mini-panier sur un pied blanc : rien ne dépasse sous la barre.
+class DockedMiniCart extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = CartScope.maybeOf(context);
+    if (scope == null) return const SizedBox.shrink();
+    final c = context.dym.colors;
+    return ValueListenableBuilder<CartView>(
+      valueListenable: scope.service.cart,
+      child: const MiniCart(),
+      builder: (context, cart, child) => cart.itemCount == 0
+          ? child!
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.background,
+                border: Border(top: BorderSide(color: c.hairline)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                child: child,
+              ),
+            ),
+    );
+  }
+}
+
 /// Écran avec le mini-panier posé en bas du contenu.
 class WithMiniCart extends StatelessWidget {
   const new({required this.child, super.key, this.hidden});
@@ -151,7 +179,12 @@ class WithMiniCart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cart = Positioned(left: 16, right: 16, bottom: 12, child: MiniCart());
+    const cart = Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: DockedMiniCart(),
+    );
     return Stack(
       children: [
         Positioned.fill(child: child),

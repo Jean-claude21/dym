@@ -75,7 +75,10 @@ class ProductEditorViewModel extends BaseViewModel {
   String? categoryId;
   String? unitId;
   String priceText = '';
-  bool trackStock = true;
+
+  /// Compter son stock est un choix : activé d'office à zéro, un nouveau
+  /// produit serait en rupture dès sa publication.
+  bool trackStock = false;
   final List<VariantDraft> variants = [];
   final Set<String> storeCategoryIds = {};
 
@@ -391,6 +394,11 @@ class ProductEditorViewModel extends BaseViewModel {
 
   /// Archive le produit existant (il reste restaurable).
   Future<void> archive() => _close(() => _service.archive(id, archived: true));
+
+  /// Garde un brouillon incomplet (sans prix ni photo) sans le publier.
+  Future<void> saveDraft() async {
+    if (canContinue) await _close(() => _service.saveProduct(_input));
+  }
 
   /// Supprime un brouillon jamais publié.
   Future<void> deleteDraft() async {
