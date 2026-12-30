@@ -182,31 +182,29 @@ class VendorReviewsView extends StackedView<VendorReviewsViewModel> {
         padding: EdgeInsets.all(DymLayout.gutter(context)),
         children: [
           for (final w in <Widget>[
-            Container(
-              padding: const EdgeInsets.all(DymTokenSpace.s3),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(DymTokenRadius.card),
-                border: Border.all(color: c.hairline),
-              ),
-              child: Row(
+            if (data.rating case final rating?)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.star_rounded, color: c.plantain, size: 40),
-                  const SizedBox(width: DymTokenSpace.s2),
-                  Expanded(
-                    child: Text(
-                      data.rating == null
-                          ? l10n.reviewNoneYet
-                          : l10n.reviewSummary(
-                              data.rating!.toStringAsFixed(1),
-                              data.reviewCount,
-                            ),
-                      style: t.title.copyWith(fontSize: 22),
+                  Row(
+                    children: [
+                      Text(
+                        rating.toStringAsFixed(1),
+                        style: t.display.copyWith(fontSize: 40),
+                      ),
+                      const SizedBox(width: DymTokenSpace.s2),
+                      Icon(Icons.star_rounded, color: c.plantain, size: 32),
+                    ],
+                  ),
+                  Text(
+                    l10n.reviewSummary(
+                      rating.toStringAsFixed(1),
+                      data.reviewCount,
                     ),
+                    style: t.body.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),
-            ),
             const SizedBox(height: DymTokenSpace.s3),
             if (vm.replyFailure != null)
               Text(
@@ -222,12 +220,9 @@ class VendorReviewsView extends StackedView<VendorReviewsViewModel> {
               ),
             for (final r in data.reviews)
               Container(
-                margin: const EdgeInsets.only(bottom: DymTokenSpace.s2),
-                padding: const EdgeInsets.all(DymTokenSpace.s3),
+                padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s4),
                 decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-                  border: Border.all(color: c.hairline),
+                  border: Border(top: BorderSide(color: c.hairline)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -270,27 +265,26 @@ class VendorReviewsView extends StackedView<VendorReviewsViewModel> {
                         child: Text(comment, style: t.body),
                       ),
                     if (r.reply case final text?)
-                      Container(
-                        margin: const EdgeInsets.only(top: DymTokenSpace.s2),
-                        padding: const EdgeInsets.all(DymTokenSpace.s2),
-                        decoration: BoxDecoration(
-                          color: c.tintVertTendre,
-                          borderRadius: BorderRadius.circular(
-                            DymTokenRadius.chip,
-                          ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: DymTokenSpace.s2),
+                        child: Text(
+                          l10n.reviewMyReply(text),
+                          style: t.body.copyWith(color: c.textSecondary),
                         ),
-                        child: Text(l10n.reviewMyReply(text), style: t.label),
                       ),
                     const SizedBox(height: DymTokenSpace.s2),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: DymButton(
-                        label: r.reply == null
-                            ? l10n.disputeReply
-                            : l10n.reviewEditReply,
-                        icon: Icons.chat_bubble_outline_rounded,
-                        variant: DymButtonVariant.secondary,
-                        expanded: false,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: Text(
+                          r.reply == null
+                              ? l10n.disputeReply
+                              : l10n.reviewEditReply,
+                        ),
                         onPressed: () => reply(r),
                       ),
                     ),
@@ -304,30 +298,12 @@ class VendorReviewsView extends StackedView<VendorReviewsViewModel> {
     }
     return Scaffold(
       backgroundColor: c.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            DymContentWidth(
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: l10n.authBack,
-                    onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.reviewMine,
-                      style: t.display.copyWith(fontSize: 26),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(child: body),
-          ],
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.reviewMine,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
+      body: SafeArea(child: body),
     );
   }
 }

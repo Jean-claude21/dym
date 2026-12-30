@@ -125,6 +125,11 @@ class ImportProductsView extends StackedView<ImportProductsViewModel> {
     final done = vm.done;
     return Scaffold(
       backgroundColor: c.background,
+      appBar: DymPageAppBar(
+        title: l10n.importTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
+      ),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(DymLayout.gutter(context)),
@@ -133,35 +138,19 @@ class ImportProductsView extends StackedView<ImportProductsViewModel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        tooltip: l10n.authBack,
-                        onPressed: onBack,
-                        icon: const Icon(Icons.arrow_back_rounded),
-                      ),
-                      Expanded(
-                        child: Text(
-                          l10n.importTitle,
-                          style: t.display.copyWith(fontSize: 28),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: DymTokenSpace.s2),
                   Text(l10n.importHelp, style: t.body),
                   const SizedBox(height: DymTokenSpace.s2),
                   Container(
                     padding: const EdgeInsets.all(DymTokenSpace.s3),
                     decoration: BoxDecoration(
-                      color: c.tintVertTendre,
+                      color: c.muted,
                       borderRadius: BorderRadius.circular(DymTokenRadius.tile),
                     ),
                     child: Text(
                       l10n.importExample,
                       style: t.label.copyWith(
-                        color: c.brandDeep,
-                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w500,
                         height: 1.6,
                       ),
                     ),

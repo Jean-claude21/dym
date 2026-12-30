@@ -5189,7 +5189,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String affiliateRateHint(String min) {
-    return 'Paid on each delivered sale brought by a creator\'s content. Country minimum: $min.';
+    return 'Paid to the creator on each delivered sale. Minimum: $min.';
   }
 
   @override
@@ -5738,8 +5738,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get qrChargeTitle => 'Charge by QR';
 
   @override
-  String get qrChargeHint =>
-      'The customer scans the QR (or types the code) and pays from her DYM wallet.';
+  String get qrChargeHint => 'The customer pays from her DYM wallet.';
 
   @override
   String get qrChargeLabel => 'Label (optional)';
@@ -5906,7 +5905,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get eomHint =>
-      'Lower your prices for a few hours to sell today\'s fresh produce. The reduced price shows everywhere and applies to orders.';
+      'The reduced price shows everywhere and applies to orders.';
 
   @override
   String get eomPercent => 'Discount';
@@ -5948,7 +5947,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get wholesaleHint =>
-      'Buy together from a wholesaler: wholesale price, even for small quantities. Payment is made with the wholesaler.';
+      'Together, you pay the wholesale price. You settle with the wholesaler.';
 
   @override
   String get wholesaleOpen => 'Open offers';
@@ -6124,7 +6123,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get hagglingHint =>
-      'Set how far you agree to lower your prices. DYM answers for you, right away; customers never see your limit.';
+      'DYM negotiates for you. Customers never see your limit.';
 
   @override
   String get hagglingStoreLimit => 'Maximum discount';
@@ -6261,7 +6260,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get groupOfferHint =>
-      'Offer a group price to customers in your areas: when the quantity is reached, each of them gets it, with reduced delivery fees if you wish.';
+      'A lower price as soon as the quantity is reached.';
 
   @override
   String get groupOfferEmpty => 'No group offer.';
@@ -7008,7 +7007,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get importHelp =>
-      'Paste your rows from a spreadsheet: one row per product, in the order name, price, unit, aisle, stock. Products arrive as drafts: add photos, then publish.';
+      'One row per product: name, price, unit, aisle, stock. They arrive as drafts.';
 
   @override
   String get importExample =>

@@ -270,6 +270,9 @@ class _HomeViewState extends State<HomeView> {
           onEdit: (product) => _navigator.toProductEditor(product: product),
           onCategories: _navigator.toStoreCategories,
           onImport: _navigator.toImportProducts,
+          onLowStock: _broadcast && (_store?.isOwner ?? false)
+              ? _navigator.toLowStock
+              : null,
           onEndOfMarket: _store?.isOwner ?? false
               ? _navigator.toEndOfMarket
               : null,

@@ -87,7 +87,12 @@ class EndOfMarketView extends StackedView<EndOfMarketViewModel> {
         child: ListView(
           padding: EdgeInsets.all(DymLayout.gutter(context)),
           children: [
-            DymContentWidth.form(child: Text(l10n.eomHint)),
+            DymContentWidth.form(
+              child: Text(
+                l10n.eomHint,
+                style: t.body.copyWith(color: c.textSecondary),
+              ),
+            ),
             const SizedBox(height: DymTokenSpace.s3),
             if (state?.active ?? false) ...[
               DymContentWidth.form(

@@ -145,6 +145,9 @@ class _Navigator implements AppNavigator {
   Future<void> toImportProducts() async {}
 
   @override
+  void toLowStock() => routes.add('lowStock');
+
+  @override
   void toBroadcast() => routes.add('broadcast');
 
   @override

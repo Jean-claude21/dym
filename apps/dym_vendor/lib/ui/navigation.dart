@@ -11,6 +11,7 @@ import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_vendor/app/app.locator.dart';
 import 'package:dym_vendor/app/app.router.dart';
 import 'package:dym_vendor/features/broadcast/broadcast_view.dart';
+import 'package:dym_vendor/features/broadcast/low_stock_sheet.dart';
 import 'package:dym_vendor/features/catalog/catalog_service.dart';
 import 'package:dym_vendor/features/catalog/categories/store_categories_view.dart';
 import 'package:dym_vendor/features/catalog/editor/product_editor_view.dart';
@@ -122,6 +123,9 @@ abstract interface class AppNavigator {
 
   /// Relance des clientes et stock bas (écran 78, spec 021).
   void toBroadcast();
+
+  /// Alerte de stock bas (spec 021).
+  void toLowStock();
 }
 
 /// Navigation Stacked (pile vidée : on ne revient pas en arrière après la
@@ -161,6 +165,14 @@ class StackedAppNavigator implements AppNavigator {
   final SupportService _support;
   final VendorContentService? _contents;
   final VendorBroadcastService? _broadcasts;
+
+  @override
+  void toLowStock() {
+    final broadcasts = _broadcasts;
+    final context = _navigator.context;
+    if (broadcasts == null) return;
+    unawaited(showLowStockSheet(context, broadcasts));
+  }
 
   @override
   void toBroadcast() {

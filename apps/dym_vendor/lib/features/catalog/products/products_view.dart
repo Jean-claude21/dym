@@ -17,9 +17,13 @@ class ProductsView extends StackedView<ProductsViewModel> {
     super.key,
     this.onImport,
     this.offline,
+    this.onLowStock,
     this.onEndOfMarket,
     this.onHaggling,
   });
+
+  /// Alerte de stock bas (spec 021) ; nul : masqué.
+  final VoidCallback? onLowStock;
 
   /// Prix de fin de marché (spec 048) ; nul : masqué.
   final VoidCallback? onEndOfMarket;
@@ -91,6 +95,8 @@ class ProductsView extends StackedView<ProductsViewModel> {
             l10n.categoriesTitle,
             viewModel.manageCategories,
           ),
+          if (onLowStock case final low?)
+            (Icons.notifications_outlined, l10n.lowStockTitle, low),
           if (onEndOfMarket case final eom?)
             (Icons.local_offer_outlined, l10n.eomTitle, eom),
           if (onHaggling case final haggling?)

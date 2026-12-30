@@ -6578,7 +6578,7 @@
       }
     }
   },
-  "affiliateRateHint": "Versée sur chaque vente livrée venue du contenu d'une créatrice. Minimum du pays : {min}.",
+  "affiliateRateHint": "Versée à la créatrice sur chaque vente livrée. Minimum : {min}.",
   "@affiliateRateHint": {
     "placeholders": {
       "min": {
@@ -6814,7 +6814,7 @@
   "actorSystem": "DYM",
   "tillMethodDym": "Wallet DYM (QR)",
   "qrChargeTitle": "Encaisser par QR",
-  "qrChargeHint": "La cliente scanne le QR (ou tape le code) et paie depuis son wallet DYM.",
+  "qrChargeHint": "La cliente paie depuis son wallet DYM.",
   "qrChargeLabel": "Libellé (facultatif)",
   "qrChargeShow": "Afficher le QR",
   "tillErase": "Effacer le dernier chiffre",
@@ -6924,7 +6924,7 @@
     }
   },
   "eomTitle": "Prix de fin de marché",
-  "eomHint": "Baisse tes prix quelques heures pour écouler le frais du jour. Le prix réduit s'affiche partout et s'applique aux commandes.",
+  "eomHint": "Le prix réduit s'affiche partout et s'applique aux commandes.",
   "eomPercent": "Remise",
   "eomDuration": "Pendant",
   "eomHours": "{count, plural, =1{1 heure} other{{count} heures}}",
@@ -6967,7 +6967,7 @@
     }
   },
   "wholesaleTitle": "Achats de gros",
-  "wholesaleHint": "Achetez à plusieurs chez un grossiste : le prix de gros, même pour de petites quantités. Le règlement se fait avec le grossiste.",
+  "wholesaleHint": "À plusieurs, vous payez le prix de gros. Le règlement se fait avec le grossiste.",
   "wholesaleOpen": "Offres en cours",
   "wholesaleNoOffer": "Aucune offre de gros pour le moment.",
   "wholesaleMine": "Mes offres de grossiste",
@@ -7085,7 +7085,7 @@
   "haggleErrorOff": "Cette vendeuse ne marchande pas ce produit.",
   "haggleErrorExpired": "Ce prix n'est plus valable : propose à nouveau.",
   "hagglingTitle": "Marchandage",
-  "hagglingHint": "Fixe jusqu'où tu acceptes de baisser. DYM répond à ta place, tout de suite ; la cliente ne voit jamais ta limite.",
+  "hagglingHint": "DYM négocie à ta place. La cliente ne voit jamais ta limite.",
   "hagglingStoreLimit": "Remise maximale",
   "hagglingOff": "Pas de marchandage",
   "hagglingPercent": "{percent} %",
@@ -7190,7 +7190,7 @@
   "groupBuyClosed": "Cet achat groupé est fermé.",
   "groupBuyLocked": "Le groupe est complet : ta part ne peut plus baisser.",
   "groupOfferTitle": "Offres groupées",
-  "groupOfferHint": "Propose un prix de groupe aux clientes de tes quartiers : quand la quantité est atteinte, chacune l'obtient, avec des frais de livraison réduits si tu veux.",
+  "groupOfferHint": "Un prix plus bas dès que la quantité est atteinte.",
   "groupOfferEmpty": "Aucune offre groupée.",
   "groupOfferNew": "Nouvelle offre groupée",
   "groupOfferPrice": "Prix de groupe à l'unité",
@@ -7958,7 +7958,7 @@
   "@importAction": {
     "description": "Catalogue : ouvrir l'import en masse"
   },
-  "importHelp": "Colle tes lignes depuis un tableur : une ligne par produit, dans l'ordre nom, prix, unité, rayon, stock. Les produits arrivent en brouillon : ajoute les photos, puis publie.",
+  "importHelp": "Une ligne par produit : nom, prix, unité, rayon, stock. Ils arrivent en brouillon.",
   "@importHelp": {
     "description": "Import en masse : explication"
   },
