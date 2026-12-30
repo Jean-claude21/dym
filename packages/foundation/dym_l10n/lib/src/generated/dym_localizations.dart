@@ -15323,6 +15323,78 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Voir les vidéos'**
   String get savedRecipesSeeVideos;
+
+  /// No description provided for @moneyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon argent'**
+  String get moneyTitle;
+
+  /// No description provided for @moneyTabTill.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse'**
+  String get moneyTabTill;
+
+  /// No description provided for @moneyTabCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ardoise'**
+  String get moneyTabCredit;
+
+  /// No description provided for @moneyTabCouriers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreurs'**
+  String get moneyTabCouriers;
+
+  /// No description provided for @storeGroupPromote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire connaître'**
+  String get storeGroupPromote;
+
+  /// No description provided for @storeGroupOffers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres'**
+  String get storeGroupOffers;
+
+  /// No description provided for @storeProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma fiche'**
+  String get storeProfileTitle;
+
+  /// No description provided for @storeProfileHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, adresse, livraison, paiement, horaires'**
+  String get storeProfileHint;
+
+  /// No description provided for @catalogMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Outils du catalogue'**
+  String get catalogMenu;
+
+  /// No description provided for @storePageShopTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta boutique'**
+  String get storePageShopTitle;
+
+  /// No description provided for @storePagePlaceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse et livraison'**
+  String get storePagePlaceTitle;
+
+  /// No description provided for @storePageOpeningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement et horaires'**
+  String get storePageOpeningTitle;
 }
 
 class _DymLocalizationsDelegate

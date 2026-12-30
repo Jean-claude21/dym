@@ -94,7 +94,15 @@ class CourierCashViewModel extends BaseViewModel {
 }
 
 class CourierCashView extends StackedView<CourierCashViewModel> {
-  const new({required this.service, required this.onBack, super.key});
+  const new({
+    required this.service,
+    required this.onBack,
+    super.key,
+    this.header,
+  });
+
+  /// En-tête de « Mon argent » ; nul : la page porte le sien.
+  final PreferredSizeWidget? header;
 
   final CourierCashService service;
   final VoidCallback onBack;
@@ -115,15 +123,13 @@ class CourierCashView extends StackedView<CourierCashViewModel> {
     final lines = vm.lines;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.courierCashTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-      ),
+      appBar:
+          header ??
+          DymPageAppBar(
+            title: l10n.courierCashTitle,
+            onBack: onBack,
+            backLabel: l10n.authBack,
+          ),
       body: SafeArea(
         child: lines == null
             ? Center(

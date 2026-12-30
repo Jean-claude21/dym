@@ -105,10 +105,8 @@ class _Navigator implements AppNavigator {
   void toReviews() => routes.add('reviews');
 
   @override
-  void toCourierCash() => routes.add('courierCash');
-
-  @override
-  void toTill() => routes.add('till');
+  void toMoney({bool till = true, bool courierCash = true}) =>
+      routes.add('money');
 
   @override
   void toCharge() => routes.add('charge');
@@ -120,10 +118,10 @@ class _Navigator implements AppNavigator {
   void toStaff() => routes.add('staff');
 
   @override
-  void toCredit() => routes.add('credit');
+  void toShareStore(String Function(Uri link) message) => routes.add('share');
 
   @override
-  void toStudio() => routes.add('studio');
+  void toEndOfMarket() => routes.add('endOfMarket');
 
   @override
   void toWholesale() => routes.add('wholesale');

@@ -148,7 +148,15 @@ class CreditViewModel extends BaseViewModel {
 }
 
 class CreditView extends StackedView<CreditViewModel> {
-  const new({required this.service, required this.onBack, super.key});
+  const new({
+    required this.service,
+    required this.onBack,
+    super.key,
+    this.header,
+  });
+
+  /// En-tête de « Mon argent » ; nul : la page porte le sien.
+  final PreferredSizeWidget? header;
 
   final CreditService service;
   final VoidCallback onBack;
@@ -175,15 +183,13 @@ class CreditView extends StackedView<CreditViewModel> {
       },
       child: Scaffold(
         backgroundColor: c.background,
-        appBar: AppBar(
-          backgroundColor: c.background,
-          title: Text(open?.customerName ?? l10n.creditTitle),
-          leading: IconButton(
-            tooltip: l10n.authBack,
-            onPressed: open == null ? onBack : vm.close,
-            icon: const Icon(Icons.arrow_back_rounded),
-          ),
-        ),
+        appBar: open == null && header != null
+            ? header
+            : DymPageAppBar(
+                title: open?.customerName ?? l10n.creditTitle,
+                onBack: open == null ? onBack : vm.close,
+                backLabel: l10n.authBack,
+              ),
         body: SafeArea(
           child: credits == null
               ? Center(

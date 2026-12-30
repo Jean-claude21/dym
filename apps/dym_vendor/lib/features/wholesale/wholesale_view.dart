@@ -196,14 +196,10 @@ class WholesaleView extends StackedView<WholesaleViewModel> {
     final board = vm.board;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.wholesaleTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.wholesaleTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
       floatingActionButton: board?.isWholesaler ?? false
           ? FloatingActionButton.extended(

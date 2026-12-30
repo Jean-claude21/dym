@@ -3,9 +3,18 @@ import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 
-/// Bloc blanc d'un formulaire de boutique (titre facultatif).
+/// Section d'un formulaire de boutique (titre facultatif).
 class StoreSection extends StatelessWidget {
-  const new({required this.children, super.key, this.title, this.trailing});
+  const new({
+    required this.children,
+    super.key,
+    this.title,
+    this.trailing,
+    this.divided = true,
+  });
+
+  /// Filet au-dessus (faux pour la première section d'une page).
+  final bool divided;
 
   final String? title;
   final Widget? trailing;
@@ -14,11 +23,11 @@ class StoreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
-    // Section à plat (design « Épuré ») : filet au-dessus, pas de carte.
     return Container(
-      padding: const EdgeInsets.only(top: DymTokenSpace.s3),
+      margin: EdgeInsets.only(top: divided ? DymTokenSpace.s5 : 0),
+      padding: EdgeInsets.only(top: divided ? DymTokenSpace.s4 : 0),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hairline)),
+        border: divided ? Border(top: BorderSide(color: c.hairline)) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -29,13 +38,7 @@ class StoreSection extends StatelessWidget {
                 Expanded(
                   child: title == null
                       ? const SizedBox.shrink()
-                      : Text(
-                          title!,
-                          style: context.dym.text.body.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      : Text(title!, style: context.dym.text.title),
                 ),
                 // Action calée à droite, le titre prend le reste.
                 ?trailing,
@@ -220,15 +223,12 @@ class StoreFieldLabel extends StatelessWidget {
       child: Text.rich(
         TextSpan(
           text: text,
-          style: t.title.copyWith(fontSize: 19),
+          style: t.body.copyWith(fontWeight: FontWeight.w600),
           children: [
             if (suffix != null)
               TextSpan(
                 text: ' $suffix',
-                style: t.label.copyWith(
-                  fontSize: 15,
-                  color: context.dym.colors.textSecondary,
-                ),
+                style: t.body.copyWith(color: context.dym.colors.textSecondary),
               ),
           ],
         ),

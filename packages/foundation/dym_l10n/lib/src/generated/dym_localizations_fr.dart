@@ -9321,4 +9321,40 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get savedRecipesSeeVideos => 'Voir les vidéos';
+
+  @override
+  String get moneyTitle => 'Mon argent';
+
+  @override
+  String get moneyTabTill => 'Caisse';
+
+  @override
+  String get moneyTabCredit => 'Ardoise';
+
+  @override
+  String get moneyTabCouriers => 'Livreurs';
+
+  @override
+  String get storeGroupPromote => 'Faire connaître';
+
+  @override
+  String get storeGroupOffers => 'Offres';
+
+  @override
+  String get storeProfileTitle => 'Ma fiche';
+
+  @override
+  String get storeProfileHint => 'Nom, adresse, livraison, paiement, horaires';
+
+  @override
+  String get catalogMenu => 'Outils du catalogue';
+
+  @override
+  String get storePageShopTitle => 'Ta boutique';
+
+  @override
+  String get storePagePlaceTitle => 'Adresse et livraison';
+
+  @override
+  String get storePageOpeningTitle => 'Paiement et horaires';
 }

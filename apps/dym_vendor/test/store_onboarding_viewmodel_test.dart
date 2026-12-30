@@ -9,22 +9,25 @@ import 'support/store_fixtures.dart';
 
 void main() {
   group('onboarding', () {
-    test('sans boutique : étape 1, quartier du profil proposé', () async {
+    test('sans boutique : page 1, quartier du profil proposé', () async {
       final vm = StoreOnboardingViewModel(
         service: memoryStores(),
         onOpened: (_, _) {},
       );
       await vm.load();
-      expect(vm.step, StoreStep.name);
+      expect(vm.page, StorePage.shop);
       expect(vm.canContinue, isFalse);
       expect(vm.zoneId, 'tokoin');
-      vm.setName('E');
+      vm
+        ..selectOrigin('maison')
+        ..selectCategory('fait-maison')
+        ..setName('E');
       expect(vm.canContinue, isFalse, reason: '2 caractères minimum');
       vm.setName("Les jus d'Esi");
       expect(vm.canContinue, isTrue);
     });
 
-    test('les 7 étapes enregistrées une à une, puis ouverture', () async {
+    test('les 3 pages enregistrées une à une, puis ouverture', () async {
       final stores = memoryStores();
       MyStore? opened;
       final vm = StoreOnboardingViewModel(
@@ -35,38 +38,28 @@ void main() {
 
       vm
         ..setName("Les jus d'Esi")
-        ..setDescription('Jus de bissap préparés chaque matin.');
+        ..selectOrigin('maison');
+      expect(vm.canContinue, isFalse, reason: 'rayon manquant');
+      vm.selectCategory('fait-maison');
       await vm.submit();
-      expect(vm.step, StoreStep.origin);
-
-      vm.selectOrigin('maison');
-      await vm.submit();
-      expect(vm.step, StoreStep.address);
+      expect(vm.page, StorePage.place);
+      expect(stores.current?.onboardingStep, StoreStep.address.number);
       expect(vm.canContinue, isFalse, reason: 'adresse vide');
 
       vm
         ..setAddress('Rue des Hibiscus, maison bleue')
         ..setLandmark('Derrière la pharmacie');
-      await vm.submit();
-      expect(vm.step, StoreStep.category);
-
-      vm.selectCategory('fait-maison');
-      await vm.submit();
-      expect(vm.step, StoreStep.delivery);
       expect(vm.canContinue, isFalse, reason: 'aucun quartier desservi');
-
       vm
         ..selectAllDeliveryZones()
         ..setPrepTime(45)
         ..setPickup(value: true);
       expect(vm.deliveryZoneIds, hasLength(7));
       await vm.submit();
-      expect(vm.step, StoreStep.payment);
+      expect(vm.page, StorePage.opening);
+      expect(stores.current?.onboardingStep, StoreStep.payment.number);
       expect(vm.paymentOptions, hasLength(3));
       expect(vm.paymentMethodIds, {'cash'}, reason: 'cash proposé par défaut');
-
-      await vm.submit();
-      expect(vm.step, StoreStep.hours);
       expect(vm.hours.where((h) => h.open), hasLength(6));
 
       await vm.submit();
@@ -77,7 +70,7 @@ void main() {
       expect(stores.calls.last, 'publish');
     });
 
-    test('reprise : étape enregistrée et valeurs précédentes', () async {
+    test('reprise : page enregistrée et valeurs précédentes', () async {
       final vm = StoreOnboardingViewModel(
         service: memoryStores(
           initial: const MyStore(
@@ -96,26 +89,34 @@ void main() {
         onOpened: (_, _) {},
       );
       await vm.load();
-      expect(vm.step, StoreStep.category);
-      vm.back();
-      expect(vm.step, StoreStep.address);
+      // Ancien parcours arrêté au rayon : il manque sur la première page.
+      expect(vm.page, StorePage.shop);
+      expect(vm.canGoBack, isFalse);
+      expect(vm.origin, 'maison');
+      expect(vm.canContinue, isFalse);
+      vm.selectCategory('fait-maison');
+      await vm.submit();
+      expect(vm.page, StorePage.place);
       expect(vm.address, 'Rue des Hibiscus');
       vm.back();
-      expect(vm.origin, 'maison');
+      expect(vm.page, StorePage.shop);
     });
 
-    test('hors ligne : étape conservée, rien de perdu, réessai', () async {
+    test('hors ligne : page conservée, rien de perdu, réessai', () async {
       final stores = memoryStores();
       final vm = StoreOnboardingViewModel(service: stores, onOpened: (_, _) {});
       await vm.load();
-      vm.setName('Chez Afi');
+      vm
+        ..setName('Chez Afi')
+        ..selectOrigin('marche')
+        ..selectCategory('fait-maison');
       stores.failNext = const NetworkFailure('hors ligne');
       await vm.submit();
-      expect(vm.step, StoreStep.name);
+      expect(vm.page, StorePage.shop);
       expect(vm.offline, isTrue);
       expect(vm.name, 'Chez Afi');
       await vm.submit();
-      expect(vm.step, StoreStep.origin);
+      expect(vm.page, StorePage.place);
       expect(vm.saveFailure, isNull);
     });
 
@@ -136,7 +137,7 @@ void main() {
         onOpened: (_, _) {},
       );
       await vm.load();
-      expect(vm.step, StoreStep.payment);
+      expect(vm.page, StorePage.opening);
       vm.togglePaymentMethod(vm.paymentOptions[1]);
       expect(vm.paymentMethodIds, {'cash'});
     });
@@ -179,7 +180,7 @@ void main() {
       await vm.load();
       await vm.submit();
       expect(vm.incomplete, isTrue);
-      expect(vm.step, StoreStep.hours);
+      expect(vm.page, StorePage.opening);
     });
 
     test("réglage d'une étape : enregistre sans publier", () async {

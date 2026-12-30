@@ -20,19 +20,105 @@ import 'package:flutter/material.dart';
   StoreStep.hours => (l10n.storeHoursTitle, l10n.storeHoursSubtitle),
 };
 
-/// Contenu d'une étape.
-List<Widget> storeStepBody(BuildContext context, StoreOnboardingViewModel vm) =>
-    switch (vm.step) {
-      StoreStep.name => [_NameStep(vm: vm)],
-      StoreStep.origin => [_OriginStep(vm: vm)],
-      StoreStep.address => [_AddressStep(vm: vm)],
-      StoreStep.category => [_CategoryStep(vm: vm)],
-      StoreStep.delivery => [_DeliveryStep(vm: vm)],
-      StoreStep.payment => [_PaymentStep(vm: vm)],
-      StoreStep.hours => [_HoursStep(vm: vm)],
+/// Titre d'une page de l'ouverture.
+String storePageTitle(DymLocalizations l10n, StorePage page) => switch (page) {
+  StorePage.shop => l10n.storePageShopTitle,
+  StorePage.place => l10n.storePagePlaceTitle,
+  StorePage.opening => l10n.storePageOpeningTitle,
+};
+
+/// Contenu d'un réglage.
+Widget storeStepBody(StoreOnboardingViewModel vm, StoreStep step) =>
+    switch (step) {
+      StoreStep.name => _NameStep(vm: vm),
+      StoreStep.origin => _OriginStep(vm: vm),
+      StoreStep.address => _AddressStep(vm: vm),
+      StoreStep.category => _CategoryStep(vm: vm),
+      StoreStep.delivery => _DeliveryStep(vm: vm),
+      StoreStep.payment => _PaymentStep(vm: vm),
+      StoreStep.hours => _HoursStep(vm: vm),
     };
 
 const _gap = SizedBox(height: DymTokenSpace.s4);
+
+/// Choix en ligne à filet : titre, précision, coche verte.
+class _ChoiceRow extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.selected,
+    required this.onTap,
+    required this.first,
+    this.hint,
+    this.multiple = false,
+  });
+
+  final String title;
+  final String? hint;
+  final bool selected;
+
+  /// Nul : choix pas encore proposé.
+  final VoidCallback? onTap;
+  final bool first;
+  final bool multiple;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final ink = onTap == null ? c.textSecondary : c.textPrimary;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      selected: selected,
+      label: [title, ?hint].join('. '),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s3),
+          decoration: BoxDecoration(
+            border: first ? null : Border(top: BorderSide(color: c.hairline)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: t.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: ink,
+                      ),
+                    ),
+                    if (hint case final text? when text.isNotEmpty)
+                      Text(
+                        text,
+                        style: t.label.copyWith(
+                          color: c.textSecondary,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DymTokenSpace.s3),
+              if (onTap != null)
+                Icon(switch ((multiple, selected)) {
+                  (true, true) => Icons.check_box_rounded,
+                  (true, false) => Icons.check_box_outline_blank_rounded,
+                  (false, true) => Icons.radio_button_checked_rounded,
+                  (false, false) => Icons.radio_button_unchecked_rounded,
+                }, color: selected ? c.brand : c.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 // ---------------------------------------------------------- 1. nom
 
@@ -44,10 +130,8 @@ class _NameStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
-    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final showInvalid = vm.name.isNotEmpty && !vm.nameValid;
-    final name = vm.name.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -59,65 +143,26 @@ class _NameStep extends StatelessWidget {
           status: showInvalid ? DymFieldStatus.error : DymFieldStatus.none,
           message: showInvalid ? l10n.storeNameInvalid : null,
         ),
-        _gap,
-        StoreSection(
-          title: l10n.storeDescriptionLabel,
-          children: [
-            StoreTextField(
-              label: l10n.storeDescriptionLabel,
-              hint: l10n.storeDescriptionHint,
-              initialValue: vm.description,
-              onChanged: vm.setDescription,
-              maxLength: StoreOnboardingViewModel.descriptionMax,
-              minLines: 3,
-              maxLines: 5,
-            ),
-            const SizedBox(height: DymTokenSpace.s2),
-            Text(
-              l10n.storeCharCount(
-                vm.description.length,
-                StoreOnboardingViewModel.descriptionMax,
-              ),
-              textAlign: TextAlign.end,
-              style: t.label.copyWith(color: c.textSecondary, fontSize: 14),
-            ),
-          ],
-        ),
-        if (name.isNotEmpty) ...[
+        // La description, facultative, se remplit ensuite dans « Ma fiche ».
+        if (vm.isEditing) ...[
           _gap,
-          StoreSection(
-            title: l10n.storePreviewTitle,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 34,
-                    backgroundColor: c.tintPeche,
-                    child: Text(
-                      name.characters.first.toUpperCase(),
-                      style: t.display.copyWith(
-                        fontSize: 30,
-                        color: c.originMaisonFg,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: DymTokenSpace.s4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(name, style: t.title.copyWith(fontSize: 22)),
-                        if (vm.zoneName != null)
-                          Text(
-                            l10n.storePreviewPlace(vm.zoneName!),
-                            style: t.body.copyWith(color: c.textSecondary),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          StoreTextField(
+            label: l10n.storeDescriptionLabel,
+            hint: l10n.storeDescriptionHint,
+            initialValue: vm.description,
+            onChanged: vm.setDescription,
+            maxLength: StoreOnboardingViewModel.descriptionMax,
+            minLines: 3,
+            maxLines: 5,
+          ),
+          const SizedBox(height: DymTokenSpace.s2),
+          Text(
+            l10n.storeCharCount(
+              vm.description.length,
+              StoreOnboardingViewModel.descriptionMax,
+            ),
+            textAlign: TextAlign.end,
+            style: context.dym.text.label.copyWith(color: c.textSecondary),
           ),
         ],
       ],
@@ -134,25 +179,18 @@ class _OriginStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = DymLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final origins = vm.config?.storeOrigins ?? const <StoreOriginInfo>[];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final origin in origins) ...[
-          DymSelectableCard(
-            image:
-                DymIllustrations.origin(origin.code) ??
-                DymIllustrations.storeOpened,
+        for (final (i, origin) in origins.indexed)
+          _ChoiceRow(
+            first: i == 0,
             title: origin.label.resolve(locale),
-            description: origin.description?.resolve(locale) ?? '',
+            hint: origin.description?.resolve(locale),
             selected: vm.origin == origin.code,
             onTap: () => vm.selectOrigin(origin.code),
-            footer: StorePrivacyNote(text: l10n.storeOriginPrivacy),
           ),
-          const SizedBox(height: 14),
-        ],
       ],
     );
   }
@@ -169,7 +207,8 @@ class _AddressStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = DymLocalizations.of(context);
     final zones = vm.config?.zones ?? const <Zone>[];
-    return StoreSection(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StoreFieldLabel(l10n.storeZoneLabel, suffix: l10n.storeZoneVisible),
         Wrap(
@@ -200,7 +239,7 @@ class _AddressStep extends StatelessWidget {
           onChanged: vm.setLandmark,
           maxLength: StoreOnboardingViewModel.addressMax,
         ),
-        _gap,
+        const SizedBox(height: DymTokenSpace.s3),
         StorePrivacyNote(text: l10n.storeAddressPrivacy),
       ],
     );
@@ -218,137 +257,17 @@ class _CategoryStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final categories = vm.config?.topCategories ?? const <Category>[];
-    return LayoutBuilder(
-      builder: (context, box) {
-        const spacing = DymTokenSpace.s3;
-        final columns = DymLayout.columns(
-          box.maxWidth,
-          minTileWidth: 150,
-          spacing: spacing,
-          min: 2,
-          max: 4,
-        );
-        final width = (box.maxWidth - spacing * (columns - 1)) / columns;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final category in categories)
-              SizedBox(
-                width: width,
-                child: _CategoryTile(
-                  label: category.label.resolve(locale),
-                  image: DymIllustrations.aisle(category.icon),
-                  selected: vm.categoryId == category.id,
-                  onTap: () => vm.selectCategory(category.id),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.image,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final ImageProvider? image;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final picture = image;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: DymMotion.of(context, DymMotion.fast),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          border: Border.all(
-            color: selected ? c.brand : Colors.transparent,
-            width: 2.5,
+    return Wrap(
+      spacing: DymTokenSpace.s2,
+      runSpacing: DymTokenSpace.s2,
+      children: [
+        for (final category in categories)
+          DymFilterChip(
+            label: category.label.resolve(locale),
+            selected: vm.categoryId == category.id,
+            onTap: () => vm.selectCategory(category.id),
           ),
-          boxShadow: const [DymTokenShadows.card],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-            child: Padding(
-              padding: const EdgeInsets.all(DymTokenSpace.s2),
-              child: Column(
-                children: [
-                  AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: c.tintVertTendre,
-                            borderRadius: BorderRadius.circular(
-                              DymTokenRadius.button,
-                            ),
-                          ),
-                          child: picture == null
-                              ? Icon(
-                                  Icons.storefront_rounded,
-                                  size: 48,
-                                  color: c.brandDeep,
-                                )
-                              : Padding(
-                                  padding: const EdgeInsets.all(6),
-                                  child: Image(
-                                    image: picture,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                        ),
-                        if (selected)
-                          Positioned(
-                            top: 4,
-                            right: 4,
-                            child: CircleAvatar(
-                              radius: 16,
-                              backgroundColor: c.brand,
-                              child: Icon(
-                                Icons.check_rounded,
-                                color: c.onBrand,
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: DymTokenSpace.s2),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.dym.text.title.copyWith(fontSize: 16),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -363,51 +282,46 @@ class _DeliveryStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = DymLocalizations.of(context);
-    final zones = vm.cityZones;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StoreSection(
-          title: l10n.storeDeliveryZonesTitle,
-          trailing: TextButton(
-            onPressed: vm.selectAllDeliveryZones,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(DymTokenSize.touchMin, 48),
-            ),
-            child: Text(l10n.storeSelectAll),
-          ),
+        Row(
           children: [
-            Wrap(
-              runSpacing: DymTokenSpace.s2,
-              spacing: DymTokenSpace.s2,
-              children: [
-                for (final zone in zones)
-                  DymFilterChip(
-                    label: zone.name,
-                    multiple: true,
-                    selected: vm.deliveryZoneIds.contains(zone.id),
-                    onTap: () => vm.toggleDeliveryZone(zone.id),
-                  ),
-              ],
+            Expanded(child: StoreFieldLabel(l10n.storeDeliveryZonesTitle)),
+            TextButton(
+              onPressed: vm.selectAllDeliveryZones,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(DymTokenSize.touchMin, 48),
+              ),
+              child: Text(l10n.storeSelectAll),
             ),
           ],
         ),
-        _gap,
-        StoreSection(
-          title: l10n.storePrepTitle,
+        Wrap(
+          runSpacing: DymTokenSpace.s2,
+          spacing: DymTokenSpace.s2,
           children: [
-            Wrap(
-              runSpacing: DymTokenSpace.s2,
-              spacing: DymTokenSpace.s2,
-              children: [
-                for (final minutes in vm.prepChoices)
-                  DymFilterChip(
-                    label: prepLabel(l10n, minutes),
-                    selected: vm.prepTimeMinutes == minutes,
-                    onTap: () => vm.setPrepTime(minutes),
-                  ),
-              ],
-            ),
+            for (final zone in vm.cityZones)
+              DymFilterChip(
+                label: zone.name,
+                multiple: true,
+                selected: vm.deliveryZoneIds.contains(zone.id),
+                onTap: () => vm.toggleDeliveryZone(zone.id),
+              ),
+          ],
+        ),
+        _gap,
+        StoreFieldLabel(l10n.storePrepTitle),
+        Wrap(
+          runSpacing: DymTokenSpace.s2,
+          spacing: DymTokenSpace.s2,
+          children: [
+            for (final minutes in vm.prepChoices)
+              DymFilterChip(
+                label: prepLabel(l10n, minutes),
+                selected: vm.prepTimeMinutes == minutes,
+                onTap: () => vm.setPrepTime(minutes),
+              ),
           ],
         ),
         _gap,
@@ -431,151 +345,26 @@ class _PaymentStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final l10n = DymLocalizations.of(context);
-    final soon = vm.paymentOptions.any((o) => !o.isAvailable);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final option in vm.paymentOptions) ...[
-          _PaymentCard(
-            option: option,
-            selected: vm.paymentMethodIds.contains(option.id),
-            onTap: () => vm.togglePaymentMethod(option),
-          ),
-          const SizedBox(height: DymTokenSpace.s3),
-        ],
-        if (soon)
-          Text(
-            l10n.storePaymentMomoNote,
-            textAlign: TextAlign.center,
-            style: context.dym.text.label.copyWith(
-              color: c.textSecondary,
-              fontSize: 14,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _PaymentCard extends StatelessWidget {
-  const new({
-    required this.option,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final PaymentOption option;
-  final bool selected;
-  final VoidCallback onTap;
-
-  IconData get _icon => switch (option.kind) {
-    'cash' => Icons.payments_rounded,
-    'mobile_money' => Icons.phone_android_rounded,
-    'card' => Icons.credit_card_rounded,
-    _ => Icons.language_rounded,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final available = option.isAvailable;
-    final title = option.label.resolve(locale);
-    final subtitle = !available
-        ? l10n.storePaymentSoonHint
-        : option.kind == 'cash'
-        ? l10n.storePaymentCashHint
-        : null;
-    final ink = available ? c.textPrimary : c.textSecondary;
-    return Semantics(
-      button: available,
-      selected: selected,
-      enabled: available,
-      label: [title, ?subtitle].join('. '),
-      excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: DymMotion.of(context, DymMotion.fast),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(DymTokenRadius.card),
-          border: Border.all(
-            color: selected ? c.brand : c.textSecondary.withValues(alpha: 0.15),
-            width: selected ? 2.5 : 1,
+    return Column(
+      children: [
+        for (final (i, option) in vm.paymentOptions.indexed)
+          _ChoiceRow(
+            first: i == 0,
+            multiple: true,
+            title: option.label.resolve(locale),
+            hint: !option.isAvailable
+                ? l10n.storePaymentSoon
+                : option.kind == 'cash'
+                ? l10n.storePaymentCashHint
+                : null,
+            selected: vm.paymentMethodIds.contains(option.id),
+            onTap: option.isAvailable
+                ? () => vm.togglePaymentMethod(option)
+                : null,
           ),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: available ? onTap : null,
-            borderRadius: BorderRadius.circular(DymTokenRadius.card),
-            child: Padding(
-              padding: const EdgeInsets.all(DymTokenSpace.s3),
-              child: Row(
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: available
-                          ? c.tintVertTendre
-                          : c.textSecondary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-                    ),
-                    child: Icon(
-                      _icon,
-                      size: 34,
-                      color: available ? c.brandDeep : c.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: DymTokenSpace.s3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: DymTokenSpace.s2,
-                          runSpacing: DymTokenSpace.s1,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              title,
-                              style: t.title.copyWith(fontSize: 19, color: ink),
-                            ),
-                            if (!available)
-                              DymPromoBadge(
-                                label: l10n.storePaymentSoon,
-                                tone: DymPromoTone.info,
-                              ),
-                          ],
-                        ),
-                        if (subtitle != null)
-                          Text(
-                            subtitle,
-                            style: t.body.copyWith(color: c.textSecondary),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: DymTokenSpace.s2),
-                  Icon(
-                    selected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 32,
-                    color: selected
-                        ? c.brand
-                        : c.textSecondary.withValues(alpha: 0.6),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -595,18 +384,16 @@ class _HoursStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StoreSection(
-          children: [
-            for (final day in vm.hours) ...[
-              if (day.weekday > 1)
-                Divider(
-                  height: DymTokenSpace.s3,
-                  color: c.textSecondary.withValues(alpha: 0.12),
-                ),
-              _DayRow(vm: vm, day: day),
-            ],
+        ...[
+          for (final day in vm.hours) ...[
+            if (day.weekday > 1)
+              Divider(
+                height: DymTokenSpace.s3,
+                color: c.textSecondary.withValues(alpha: 0.12),
+              ),
+            _DayRow(vm: vm, day: day),
           ],
-        ),
+        ],
         if (invalid) ...[
           const SizedBox(height: DymTokenSpace.s3),
           Semantics(
@@ -703,7 +490,10 @@ class _DayRow extends StatelessWidget {
         onChanged: (open) => vm.setDayOpen(day.weekday, open: open),
       ),
     );
-    final title = Text(name, style: t.title.copyWith(fontSize: 18));
+    final title = Text(
+      name,
+      style: t.body.copyWith(fontWeight: FontWeight.w600),
+    );
     return LayoutBuilder(
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -757,7 +547,7 @@ class _TimeButton extends StatelessWidget {
       label: '$label $value',
       excludeSemantics: true,
       child: Material(
-        color: error ? c.tintPimentClair : c.background,
+        color: error ? c.tintPimentClair : c.muted,
         borderRadius: BorderRadius.circular(DymTokenRadius.button),
         child: InkWell(
           onTap: onTap,
@@ -772,8 +562,8 @@ class _TimeButton extends StatelessWidget {
                 ),
                 child: Text(
                   value,
-                  style: context.dym.text.title.copyWith(
-                    fontSize: 17,
+                  style: context.dym.text.body.copyWith(
+                    fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                     color: error ? c.pimentStrong : c.textPrimary,
                   ),

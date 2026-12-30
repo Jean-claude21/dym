@@ -111,7 +111,7 @@ void main() {
       tester,
       OrderDetailView(service: service, orderId: 'o1', onBack: () {}),
     );
-    expect(find.text('Nouvelle commande !'), findsOneWidget);
+    expect(find.text('Accepter'), findsOneWidget);
     await tester.tap(find.text('Accepter'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

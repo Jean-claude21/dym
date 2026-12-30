@@ -17,7 +17,15 @@ class ProductsView extends StackedView<ProductsViewModel> {
     super.key,
     this.onImport,
     this.offline,
+    this.onEndOfMarket,
+    this.onHaggling,
   });
+
+  /// Prix de fin de marché (spec 048) ; nul : masqué.
+  final VoidCallback? onEndOfMarket;
+
+  /// Marchandage (spec 050) ; nul : masqué.
+  final VoidCallback? onHaggling;
 
   final CatalogService service;
   final Future<void> Function(Product? product) onEdit;
@@ -71,6 +79,41 @@ class ProductsView extends StackedView<ProductsViewModel> {
               ),
       );
     }
+    // Les outils du catalogue, nommés, dans un seul menu.
+    final menu = PopupMenuButton<VoidCallback>(
+      tooltip: l10n.catalogMenu,
+      icon: Icon(Icons.more_vert_rounded, color: c.textPrimary),
+      onSelected: (run) => run(),
+      itemBuilder: (_) => [
+        for (final (icon, label, run) in [
+          (
+            Icons.sell_outlined,
+            l10n.categoriesTitle,
+            viewModel.manageCategories,
+          ),
+          if (onEndOfMarket case final eom?)
+            (Icons.local_offer_outlined, l10n.eomTitle, eom),
+          if (onHaggling case final haggling?)
+            (Icons.handshake_outlined, l10n.hagglingTitle, haggling),
+          if (viewModel.canImport)
+            (
+              Icons.upload_file_outlined,
+              l10n.importTitle,
+              viewModel.importProducts,
+            ),
+        ])
+          PopupMenuItem<VoidCallback>(
+            value: run,
+            child: Row(
+              children: [
+                Icon(icon, color: c.textPrimary),
+                const SizedBox(width: DymTokenSpace.s3),
+                Flexible(child: Text(label)),
+              ],
+            ),
+          ),
+      ],
+    );
     final add = DymContentWidth.form(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -93,13 +136,14 @@ class ProductsView extends StackedView<ProductsViewModel> {
             child: viewModel.isEmpty && !viewModel.showArchived
                 ? _Header(
                     viewModel: viewModel,
+                    menu: menu,
                     child: DymStateView(
                       kind: DymStateKind.empty,
                       title: l10n.productsEmpty,
                       message: l10n.productsEmptyHint,
                     ),
                   )
-                : _List(viewModel: viewModel),
+                : _List(viewModel: viewModel, menu: menu),
           ),
           add,
         ],
@@ -109,14 +153,15 @@ class ProductsView extends StackedView<ProductsViewModel> {
 }
 
 class _Header extends StatelessWidget {
-  const new({required this.viewModel, this.child});
+  const new({required this.viewModel, required this.menu, this.child});
+
+  final Widget menu;
 
   final ProductsViewModel viewModel;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final header = Padding(
@@ -134,17 +179,7 @@ class _Header extends StatelessWidget {
                     child: Text(l10n.navCatalog, style: t.display),
                   ),
                 ),
-                if (viewModel.canImport)
-                  IconButton(
-                    tooltip: l10n.importTitle,
-                    onPressed: viewModel.importProducts,
-                    icon: Icon(Icons.upload_file_rounded, color: c.textPrimary),
-                  ),
-                IconButton(
-                  tooltip: l10n.categoriesTitle,
-                  onPressed: viewModel.manageCategories,
-                  icon: Icon(Icons.sell_outlined, color: c.textPrimary),
-                ),
+                menu,
               ],
             ),
           ],
@@ -162,7 +197,9 @@ class _Header extends StatelessWidget {
 }
 
 class _List extends StatelessWidget {
-  const new({required this.viewModel});
+  const new({required this.viewModel, required this.menu});
+
+  final Widget menu;
 
   final ProductsViewModel viewModel;
 
@@ -187,7 +224,7 @@ class _List extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.only(bottom: DymTokenSpace.s4),
           children: [
-            _Header(viewModel: viewModel),
+            _Header(viewModel: viewModel, menu: menu),
             const SizedBox(height: DymTokenSpace.s3),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

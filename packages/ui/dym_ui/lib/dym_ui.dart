@@ -53,6 +53,7 @@ export 'src/pages/dym_flow_page.dart';
 export 'src/pages/dym_immersive_page.dart';
 export 'src/pages/dym_list_page.dart';
 export 'src/pages/dym_page_frame.dart';
+export 'src/pages/dym_page_header.dart';
 export 'src/pages/dym_settings_page.dart';
 export 'src/pages/dym_showcase_page.dart';
 export 'src/theme/dym_colors.dart';

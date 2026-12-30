@@ -211,8 +211,8 @@ abstract final class DymTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: c.card,
-        // Design « Raffiné » : le filtre choisi est noir, texte blanc.
-        selectedColor: c.textPrimary,
+        // Un seul vert (décision 0026) : comme `DymFilterChip`.
+        selectedColor: c.brand,
         disabledColor: c.muted,
         checkmarkColor: c.card,
         // La puce résout la couleur du libellé selon son état.

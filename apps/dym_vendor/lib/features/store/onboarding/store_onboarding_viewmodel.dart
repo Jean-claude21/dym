@@ -4,7 +4,8 @@ import 'package:dym_vendor/features/store/store_format.dart';
 import 'package:dym_vendor/features/store/store_service.dart';
 import 'package:stacked/stacked.dart';
 
-/// Les 7 étapes de l'onboarding (spec 006, US1).
+/// Les 7 réglages d'une boutique (spec 006, US1), réunis en trois pages à
+/// l'ouverture ([StorePage]) et modifiables un par un ensuite.
 enum StoreStep {
   name,
   origin,
@@ -14,10 +15,27 @@ enum StoreStep {
   payment,
   hours;
 
-  /// Numéro affiché (1 à 7), aussi `stores.onboarding_step`.
+  /// Valeur de `stores.onboarding_step` (1 à 7).
   int get number => index + 1;
 
   static StoreStep of(int number) => values[(number - 1).clamp(0, 6)];
+}
+
+/// Les trois pages de l'ouverture.
+enum StorePage {
+  shop([StoreStep.name, StoreStep.origin, StoreStep.category]),
+  place([StoreStep.address, StoreStep.delivery]),
+  opening([StoreStep.payment, StoreStep.hours]);
+
+  new(this.steps);
+
+  final List<StoreStep> steps;
+
+  /// Numéro affiché (1 à 3).
+  int get number => index + 1;
+
+  static StorePage of(StoreStep step) =>
+      values.firstWhere((page) => page.steps.contains(step));
 }
 
 /// Horaires d'un jour dans le formulaire (fermé : non envoyé).
@@ -38,7 +56,7 @@ class DayHours {
   bool get isValid => !open || opensAt.compareTo(closesAt) < 0;
 }
 
-/// Onboarding de la boutique : une étape à la fois, chaque étape enregistrée
+/// Onboarding de la boutique : une page à la fois, chaque page enregistrée
 /// en base avant de passer à la suivante (reprise après interruption, US2).
 ///
 /// [editStep] : réglage d'une seule étape depuis « Ma boutique » (US4).
@@ -52,7 +70,7 @@ class StoreOnboardingViewModel extends BaseViewModel {
 
   final StoreService _service;
 
-  /// Boutique ouverte (fin de l'étape 7).
+  /// Boutique ouverte (fin de la dernière page).
   final void Function(MyStore store, CountryConfig config) _onOpened;
 
   /// Réglage enregistré (mode [editStep]).
@@ -71,7 +89,7 @@ class StoreOnboardingViewModel extends BaseViewModel {
   Failure? _loadFailure;
   Failure? _saveFailure;
   bool _incomplete = false;
-  StoreStep _step = StoreStep.name;
+  StorePage _page = StorePage.shop;
 
   String name = '';
   String description = '';
@@ -91,7 +109,13 @@ class StoreOnboardingViewModel extends BaseViewModel {
 
   CountryConfig? get config => _config;
   MyStore? get store => _store;
-  StoreStep get step => _step;
+  StorePage get page => _page;
+
+  /// Réglages affichés : ceux de la page, ou le seul modifié.
+  List<StoreStep> get steps => switch (editStep) {
+    final step? => [step],
+    null => _page.steps,
+  };
   bool get isEditing => editStep != null;
 
   /// Chargement initial impossible.
@@ -107,7 +131,7 @@ class StoreOnboardingViewModel extends BaseViewModel {
   bool get ready => _config != null;
 
   /// Retour possible vers l'étape précédente.
-  bool get canGoBack => !isEditing && _step != StoreStep.name;
+  bool get canGoBack => !isEditing && _page != StorePage.shop;
 
   /// Quartiers de la ville de la boutique (étape 5), ou de la première
   /// ville du pays tant que le quartier n'est pas choisi.
@@ -131,8 +155,10 @@ class StoreOnboardingViewModel extends BaseViewModel {
   bool get hoursValid =>
       hours.any((h) => h.open) && hours.every((h) => h.isValid);
 
-  /// L'étape courante peut être enregistrée (bouton actif).
-  bool get canContinue => switch (_step) {
+  /// La page courante peut être enregistrée (bouton actif).
+  bool get canContinue => steps.every(_complete);
+
+  bool _complete(StoreStep step) => switch (step) {
     StoreStep.name => nameValid && description.length <= descriptionMax,
     StoreStep.origin => origin != null,
     StoreStep.address =>
@@ -155,11 +181,11 @@ class StoreOnboardingViewModel extends BaseViewModel {
       case (Ok(value: final cfg), Ok(value: final current)):
         _config = cfg;
         _apply(current);
-        _step =
-            editStep ??
-            StoreStep.of(current?.onboardingStep ?? StoreStep.name.number);
+        _page = StorePage.of(
+          StoreStep.of(current?.onboardingStep ?? StoreStep.name.number),
+        );
         zoneId ??= _service.profileZoneId;
-        if (_step == StoreStep.payment) await _loadPaymentOptions();
+        if (steps.contains(StoreStep.payment)) await _loadPaymentOptions();
       case (Err(:final failure), _) || (_, Err(:final failure)):
         _loadFailure = failure;
     }
@@ -279,41 +305,53 @@ class StoreOnboardingViewModel extends BaseViewModel {
 
   void back() {
     if (!canGoBack) return;
-    _step = StoreStep.values[_step.index - 1];
+    _page = StorePage.values[_page.index - 1];
     _saveFailure = null;
     notifyListeners();
   }
 
-  /// Enregistre l'étape puis passe à la suivante (ou ouvre la boutique).
+  /// Enregistre la page puis passe à la suivante (ou ouvre la boutique). Un
+  /// échec s'arrête au réglage concerné ; le réessai reprend toute la page.
   Future<void> submit() async {
     if (!canContinue || isBusy) return;
     _saveFailure = null;
     _incomplete = false;
     setBusy(true);
-    final result = await _save(_step);
-    switch (result) {
-      case Ok(:final value) when value != null:
-        _store = value;
-        if (isEditing) {
-          _onSaved?.call(value);
-        } else if (_step == StoreStep.hours) {
-          _onOpened(value, _config!);
-        } else {
-          _step = StoreStep.values[_step.index + 1];
-          if (_step == StoreStep.payment) await _loadPaymentOptions();
-        }
-      case Ok():
-        _saveFailure = const ServerFailure('boutique introuvable');
-      case Err(:final failure):
-        _saveFailure = failure;
-        _incomplete = failure is ValidationFailure && _step == StoreStep.hours;
+    MyStore? saved;
+    for (final step in steps) {
+      switch (await _save(step)) {
+        case Ok(:final value) when value != null:
+          saved = value;
+        case Ok():
+          _saveFailure = const ServerFailure('boutique introuvable');
+        case Err(:final failure):
+          _saveFailure = failure;
+          _incomplete = failure is ValidationFailure && step == StoreStep.hours;
+      }
+      if (_saveFailure != null) break;
+    }
+    if (saved != null && _saveFailure == null) {
+      _store = saved;
+      if (isEditing) {
+        _onSaved?.call(saved);
+      } else if (_page == StorePage.values.last) {
+        _onOpened(saved, _config!);
+      } else {
+        _page = StorePage.values[_page.index + 1];
+        if (steps.contains(StoreStep.payment)) await _loadPaymentOptions();
+      }
     }
     setBusy(false);
   }
 
-  /// Étape suivante enregistrée avec la saisie (sauf en réglage).
+  /// Reprise : la page suivante est notée avec le dernier réglage de la page.
   Map<String, Object?> _next(StoreStep step) =>
-      isEditing ? const {} : {'onboarding_step': step.number + 1};
+      isEditing || step != _page.steps.last
+      ? const {}
+      : {
+          'onboarding_step':
+              StorePage.values[_page.index + 1].steps.first.number,
+        };
 
   Future<Result<MyStore?>> _save(StoreStep step) async {
     switch (step) {
@@ -334,8 +372,7 @@ class StoreOnboardingViewModel extends BaseViewModel {
             landmark: landmark.trim().isEmpty ? null : landmark.trim(),
           ),
         );
-        if (saved is Err || isEditing) return saved;
-        return await _service.update(_next(step));
+        return saved;
       case StoreStep.category:
         return await _service.update({
           'main_category_id': categoryId,
@@ -353,8 +390,7 @@ class StoreOnboardingViewModel extends BaseViewModel {
         final methods = await _service.setPaymentMethods(
           paymentMethodIds.toList(),
         );
-        if (methods is Err || isEditing) return methods;
-        return await _service.update(_next(step));
+        return methods;
       case StoreStep.hours:
         final saved = await _service.setHours([
           for (final day in hours.where((h) => h.open))

@@ -79,7 +79,11 @@ class StoreCouriersView extends StackedView<StoreCouriersViewModel> {
     final c = context.dym.colors;
     final couriers = vm.couriers;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.storeCouriersTitle)),
+      appBar: DymPageAppBar(
+        title: l10n.storeCouriersTitle,
+        onBack: () => Navigator.of(context).pop(),
+        backLabel: l10n.authBack,
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context, vm),
         icon: const Icon(Icons.person_add_alt_1_rounded),
@@ -219,7 +223,11 @@ class _PickupScanPage extends StatelessWidget {
     final l10n = DymLocalizations.of(context);
     final manual = _ManualCode(onCode: (c) => Navigator.pop(context, c));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.pickupScanTitle)),
+      appBar: DymPageAppBar(
+        title: l10n.pickupScanTitle,
+        onBack: () => Navigator.of(context).pop(),
+        backLabel: l10n.authBack,
+      ),
       body: Column(
         children: [
           Expanded(

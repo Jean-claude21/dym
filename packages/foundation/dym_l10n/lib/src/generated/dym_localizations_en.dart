@@ -9263,4 +9263,40 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get savedRecipesSeeVideos => 'See the videos';
+
+  @override
+  String get moneyTitle => 'My money';
+
+  @override
+  String get moneyTabTill => 'Till';
+
+  @override
+  String get moneyTabCredit => 'Credit';
+
+  @override
+  String get moneyTabCouriers => 'Couriers';
+
+  @override
+  String get storeGroupPromote => 'Get known';
+
+  @override
+  String get storeGroupOffers => 'Offers';
+
+  @override
+  String get storeProfileTitle => 'My shop details';
+
+  @override
+  String get storeProfileHint => 'Name, address, delivery, payment, hours';
+
+  @override
+  String get catalogMenu => 'Catalogue tools';
+
+  @override
+  String get storePageShopTitle => 'Your shop';
+
+  @override
+  String get storePagePlaceTitle => 'Address and delivery';
+
+  @override
+  String get storePageOpeningTitle => 'Payment and hours';
 }

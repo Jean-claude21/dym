@@ -115,14 +115,10 @@ class QrChargeView extends StackedView<QrChargeViewModel> {
     final request = vm.request;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.qrChargeTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onDone,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.qrChargeTitle,
+        onBack: onDone,
+        backLabel: l10n.authBack,
       ),
       body: SafeArea(
         child: ListView(

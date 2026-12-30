@@ -10339,5 +10339,17 @@
   "authResetSentTo": "Si un compte existe pour {email}, un code vient de partir.",
   "@authResetSentTo": {"placeholders": {"email": {"type": "String"}}},
   "authResetAction": "Enregistrer et entrer",
-  "savedRecipesSeeVideos": "Voir les vidéos"
+  "savedRecipesSeeVideos": "Voir les vidéos",
+  "moneyTitle": "Mon argent",
+  "moneyTabTill": "Caisse",
+  "moneyTabCredit": "Ardoise",
+  "moneyTabCouriers": "Livreurs",
+  "storeGroupPromote": "Faire connaître",
+  "storeGroupOffers": "Offres",
+  "storeProfileTitle": "Ma fiche",
+  "storeProfileHint": "Nom, adresse, livraison, paiement, horaires",
+  "catalogMenu": "Outils du catalogue",
+  "storePageShopTitle": "Ta boutique",
+  "storePagePlaceTitle": "Adresse et livraison",
+  "storePageOpeningTitle": "Paiement et horaires"
 }

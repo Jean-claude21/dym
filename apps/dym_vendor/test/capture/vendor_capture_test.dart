@@ -15,6 +15,7 @@ import 'package:dym_vendor/features/orders/new_order_alert.dart';
 import 'package:dym_vendor/features/orders/orders_views.dart';
 import 'package:dym_vendor/features/orders/testing.dart';
 import 'package:dym_vendor/features/store/my_store/my_store_view.dart';
+import 'package:dym_vendor/features/store/open_tile/store_open_tile.dart';
 import 'package:dym_vendor/features/till/qr_charge_view.dart';
 import 'package:dym_vendor/features/till/till_service.dart';
 import 'package:flutter/material.dart';
@@ -251,6 +252,7 @@ void main() {
       DashboardView(
         service: _Dashboard(),
         greeting: 'Bonjour Fatou',
+        openTile: StoreOpenTile(service: memoryStores(initial: openStore())),
         onOrders: () {},
         onProducts: () {},
         onMessages: () {},
@@ -266,6 +268,7 @@ void main() {
       DashboardView(
         service: _DashboardPlus(),
         greeting: 'Bonjour Fatou',
+        openTile: StoreOpenTile(service: memoryStores(initial: openStore())),
         onOrders: () {},
         onProducts: () {},
         onCharge: () {},
@@ -313,6 +316,7 @@ void main() {
         service: _orders(),
         orderId: 'o1',
         onBack: () {},
+        onCall: (_) {},
         clock: _respondClock,
       ),
     );
@@ -364,10 +368,13 @@ void main() {
         // Portrait de la propriétaire (spec 113).
         uploadPortrait: (_) async => const Ok(null),
         onEdit: (_) async {},
-        onTill: () {},
-        onCredit: () {},
-        onCourierCash: () {},
-        onHaggling: () {},
+        onMoney: ({till = true, courierCash = true}) {},
+        onShare: () {},
+        onContents: () {},
+        onBroadcast: () {},
+        onWholesale: () {},
+        onStaff: () {},
+        onCouriers: () {},
         onGroupOffers: () {},
         onReviews: () {},
         onAccount: () {},

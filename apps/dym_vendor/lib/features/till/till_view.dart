@@ -173,7 +173,11 @@ class TillView extends StackedView<TillViewModel> {
     required this.onBack,
     super.key,
     this.onQr,
+    this.header,
   });
+
+  /// En-tête de « Mon argent » ; nul : la page porte le sien.
+  final PreferredSizeWidget? header;
 
   final TillService service;
   final VoidCallback onBack;
@@ -196,15 +200,13 @@ class TillView extends StackedView<TillViewModel> {
     final till = vm.till;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.tillTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-      ),
+      appBar:
+          header ??
+          DymPageAppBar(
+            title: l10n.tillTitle,
+            onBack: onBack,
+            backLabel: l10n.authBack,
+          ),
       body: SafeArea(
         child: till == null
             ? Center(

@@ -2663,5 +2663,17 @@
   "authResetSentTo": "If an account exists for {email}, a code has just been sent.",
   "@authResetSentTo": {"placeholders": {"email": {"type": "String"}}},
   "authResetAction": "Save and sign in",
-  "savedRecipesSeeVideos": "See the videos"
+  "savedRecipesSeeVideos": "See the videos",
+  "moneyTitle": "My money",
+  "moneyTabTill": "Till",
+  "moneyTabCredit": "Credit",
+  "moneyTabCouriers": "Couriers",
+  "storeGroupPromote": "Get known",
+  "storeGroupOffers": "Offers",
+  "storeProfileTitle": "My shop details",
+  "storeProfileHint": "Name, address, delivery, payment, hours",
+  "catalogMenu": "Catalogue tools",
+  "storePageShopTitle": "Your shop",
+  "storePagePlaceTitle": "Address and delivery",
+  "storePageOpeningTitle": "Payment and hours"
 }
