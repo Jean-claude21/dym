@@ -287,19 +287,13 @@ class _OrderRow extends StatelessWidget {
             ],
           );
     return Material(
-      color: row.stuck ? c.tintPimentClair : Colors.transparent,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(
-                color: row.stuck ? c.pimentStrong : Colors.transparent,
-                width: 4,
-              ),
-              bottom: BorderSide(color: c.background),
-            ),
+            border: Border(bottom: BorderSide(color: c.hairline)),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: DymTokenSpace.s4,
@@ -875,10 +869,8 @@ class _ActionsState extends State<_Actions> {
           ],
           if (o.canCancel) ...[
             const SizedBox(height: DymTokenSpace.s3),
-            DymButton(
+            AdminQuietDanger(
               label: paid ? l10n.adminCancelRefund : l10n.adminCancelOrder,
-              icon: Icons.delete_outline_rounded,
-              variant: DymButtonVariant.destructive,
               onPressed: vm.acting ? null : cancel,
             ),
           ],

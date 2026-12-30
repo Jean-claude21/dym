@@ -2677,5 +2677,11 @@
   "storePagePlaceTitle": "Address and delivery",
   "storePageOpeningTitle": "Payment and hours",
   "missionThen": "Then",
-  "missionPickedUpAt": "Picked up at"
+  "missionPickedUpAt": "Picked up at",
+  "adminTopAisles": "Best-selling aisles",
+  "adminActiveStoresCount": "{count} active stores",
+  "adminDeltaPoints": "{value} pts",
+  "adminAutoRelaunches": "Automatic reminders",
+  "adminFiguresTitle": "The figures",
+  "adminAutoRefusals": "Automatic refusals"
 }

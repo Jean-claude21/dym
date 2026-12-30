@@ -9362,4 +9362,26 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get missionPickedUpAt => 'Récupérée chez';
+
+  @override
+  String get adminTopAisles => 'Rayons les plus vendus';
+
+  @override
+  String adminActiveStoresCount(int count) {
+    return '$count boutiques actives';
+  }
+
+  @override
+  String adminDeltaPoints(String value) {
+    return '$value pts';
+  }
+
+  @override
+  String get adminAutoRelaunches => 'Relances automatiques';
+
+  @override
+  String get adminFiguresTitle => 'Les chiffres';
+
+  @override
+  String get adminAutoRefusals => 'Refus automatiques';
 }

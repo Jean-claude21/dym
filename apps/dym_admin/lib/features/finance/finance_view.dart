@@ -1,3 +1,4 @@
+import 'package:dym_admin/features/ops/admin_metric.dart';
 import 'package:dym_admin/features/ops/admin_service.dart';
 import 'package:dym_admin/features/ops/admin_texts.dart';
 import 'package:dym_admin/features/ops/admin_widgets.dart';
@@ -376,89 +377,43 @@ class _Revenue extends StatelessWidget {
         ? '—'
         : [for (final r in totals) vm.money(pick(r), r.currencyCode)]
               .join(' · ');
-    Widget tile(
-      IconData icon,
-      String label,
-      String value, {
-      bool alert = false,
-    }) => Container(
-      width: 260,
-      padding: const EdgeInsets.all(DymTokenSpace.s3),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        border: Border.all(color: c.hairline),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: alert ? c.tintPimentClair : c.tintVertTendre,
-            child: Icon(icon, color: alert ? c.pimentStrong : c.brandDeep),
+    Widget figure(String label, String value) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: t.label.copyWith(
+            color: c.textSecondary,
+            fontWeight: FontWeight.w400,
           ),
-          const SizedBox(width: DymTokenSpace.s2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: t.label),
-                Text(
-                  value,
-                  style: t.title.copyWith(
-                    fontSize: 20,
-                    color: alert ? c.pimentStrong : c.brandDeep,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        Text(value, style: t.display.copyWith(fontSize: 26)),
+      ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: DymTokenSpace.s2,
-          runSpacing: DymTokenSpace.s2,
-          children: [
-            for (final (p, label) in [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: AdminSegmented(
+            options: [
               ('month', l10n.adminThisMonth),
               ('last_month', l10n.adminLastMonth),
               ('30d', l10n.admin30Days),
-            ])
-              DymFilterChip(
-                label: label,
-                selected: vm.period == p,
-                onTap: () => vm.selectPeriod(p),
-              ),
-          ],
+            ],
+            selected: vm.period,
+            onSelect: vm.selectPeriod,
+          ),
         ),
         const SizedBox(height: DymTokenSpace.s3),
         Wrap(
-          spacing: DymTokenSpace.s3,
+          spacing: DymTokenSpace.s6,
           runSpacing: DymTokenSpace.s3,
           children: [
-            tile(
-              Icons.bar_chart_rounded,
-              l10n.adminSalesCollected,
-              sum((r) => r.salesMinor),
-            ),
-            tile(
-              Icons.savings_rounded,
-              l10n.adminCommission,
-              sum((r) => r.commissionMinor),
-            ),
-            tile(
-              Icons.person_rounded,
-              l10n.adminVendorNet,
-              sum((r) => r.netMinor),
-            ),
-            tile(
-              Icons.undo_rounded,
-              l10n.adminRefunds,
-              sum((r) => r.refundsMinor),
-              alert: true,
-            ),
+            figure(l10n.adminSalesCollected, sum((r) => r.salesMinor)),
+            figure(l10n.adminCommission, sum((r) => r.commissionMinor)),
+            figure(l10n.adminVendorNet, sum((r) => r.netMinor)),
+            figure(l10n.adminRefunds, sum((r) => r.refundsMinor)),
           ],
         ),
         const SizedBox(height: DymTokenSpace.s3),

@@ -26,11 +26,8 @@ abstract final class AdminPalette {
   static const ink3 = Color(0xFF858C88);
 
   /// Familles de chiffres : (couleur, fond teinté).
-  static const green = (Color(0xFF2E7D5B), Color(0xFFE7F1EC));
-  static const blue = (Color(0xFF2F6FD6), Color(0xFFE8F0FC));
-  static const teal = (Color(0xFF1F9A8A), Color(0xFFE2F4F1));
-  static const orange = (Color(0xFFD9622A), Color(0xFFFCEDE4));
-  static const rose = (Color(0xFFD6456E), Color(0xFFFBE8EE));
+  static const green = (Color(0xFF0E4632), Color(0xFFE7F1EC));
+  static const rose = (Color(0xFFB3261E), Color(0xFFFBEAE8));
   static const amber = (Color(0xFFB57C0F), Color(0xFFFBF2DC));
 }
 
@@ -93,13 +90,15 @@ ThemeData adminTheme() {
       color: AdminPalette.panel,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
         side: const BorderSide(color: AdminPalette.line),
       ),
     ),
     dialogTheme: base.dialogTheme.copyWith(
       backgroundColor: AdminPalette.panel,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
+      ),
     ),
     extensions: [colors, text],
   );

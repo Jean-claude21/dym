@@ -137,19 +137,12 @@ class AdminModerationView extends StackedView<AdminModerationViewModel> {
                     if (items.isEmpty) AdminEmpty(l10n.moderationEmpty),
                     for (final item in items)
                       Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: DymTokenSpace.s2,
-                        ),
+                        padding: const EdgeInsets.only(),
                         child: Material(
                           color: item.targetId == vm.selectedId
-                              ? c.tintPimentClair
+                              ? c.tintVertTendre
                               : c.card,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              DymTokenRadius.tile,
-                            ),
-                            side: BorderSide(color: c.hairline),
-                          ),
+                          shape: Border(bottom: BorderSide(color: c.hairline)),
                           clipBehavior: Clip.antiAlias,
                           child: ListTile(
                             minTileHeight: 64,

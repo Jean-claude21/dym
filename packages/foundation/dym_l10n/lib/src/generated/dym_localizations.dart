@@ -15407,6 +15407,42 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Récupérée chez'**
   String get missionPickedUpAt;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Rayons les plus vendus'**
+  String get adminTopAisles;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} boutiques actives'**
+  String adminActiveStoresCount(int count);
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} pts'**
+  String adminDeltaPoints(String value);
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Relances automatiques'**
+  String get adminAutoRelaunches;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Les chiffres'**
+  String get adminFiguresTitle;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Refus automatiques'**
+  String get adminAutoRefusals;
 }
 
 class _DymLocalizationsDelegate

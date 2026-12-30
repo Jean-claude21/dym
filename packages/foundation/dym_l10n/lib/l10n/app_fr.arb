@@ -10353,5 +10353,17 @@
   "storePagePlaceTitle": "Adresse et livraison",
   "storePageOpeningTitle": "Paiement et horaires",
   "missionThen": "Ensuite",
-  "missionPickedUpAt": "Récupérée chez"
+  "missionPickedUpAt": "Récupérée chez",
+  "adminTopAisles": "Rayons les plus vendus",
+  "@adminTopAisles": {"description": "Pilotage"},
+  "adminActiveStoresCount": "{count} boutiques actives",
+  "@adminActiveStoresCount": {"description": "Pilotage", "placeholders": {"count": {"type": "int"}}},
+  "adminDeltaPoints": "{value} pts",
+  "@adminDeltaPoints": {"description": "Pilotage", "placeholders": {"value": {"type": "String"}}},
+  "adminAutoRelaunches": "Relances automatiques",
+  "@adminAutoRelaunches": {"description": "Pilotage"},
+  "adminFiguresTitle": "Les chiffres",
+  "@adminFiguresTitle": {"description": "Pilotage"},
+  "adminAutoRefusals": "Refus automatiques",
+  "@adminAutoRefusals": {"description": "Pilotage"}
 }
