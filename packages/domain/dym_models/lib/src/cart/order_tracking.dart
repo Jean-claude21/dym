@@ -131,6 +131,7 @@ class CustomerOrder {
     this.nextStatuses = const [],
     this.address,
     this.courier,
+    this.photoKeys = const [],
   });
 
   factory fromJson(Map<String, dynamic> json) => _$CustomerOrderFromJson(json);
@@ -175,6 +176,9 @@ class CustomerOrder {
   final PaymentMethod? paymentMethod;
   final OrderStoreRef store;
   final List<OrderLine> items;
+
+  /// Photos des articles dans « Mes commandes » (0105, 4 au plus).
+  final List<String> photoKeys;
   final List<OrderStatusEvent> history;
 
   /// Gestes permis à la cliente maintenant (annulation).

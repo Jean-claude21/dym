@@ -47,7 +47,8 @@ class _StoriesRowState extends State<StoriesRow> {
       container: true,
       label: l10n.storiesTitle,
       child: SizedBox(
-        height: 108,
+        // Cercle, puis un nom sur deux lignes, à la taille de texte choisie.
+        height: 84 + MediaQuery.textScalerOf(context).scale(36),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 14),

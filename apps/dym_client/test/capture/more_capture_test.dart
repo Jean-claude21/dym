@@ -4,6 +4,7 @@ library;
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_view.dart';
 import 'package:dym_client/features/discovery/search_ai_service.dart';
+import 'package:dym_client/features/favorites/baskets_view.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/favorites/testing.dart';
 import 'package:dym_client/features/shopping/shopping_views.dart';
@@ -117,17 +118,37 @@ void main() {
     );
   });
   testWidgets('listes', (t) async {
+    final discovery = memoryDiscovery(photos: capturePhoto);
     final service = MemoryShoppingService(
-      copilot: MemoryCopilotService(discovery: memoryDiscovery()),
+      copilot: MemoryCopilotService(discovery: discovery),
+    );
+    await service.save(
+      name: 'Petit-déjeuner',
+      items: const [
+        ShoppingItem(label: 'Bissap', photoKey: 'bissap'),
+        ShoppingItem(label: 'Tomates', photoKey: 'tomate'),
+      ],
     );
     await service.save(
       name: 'Courses du samedi',
       items: const [
-        ShoppingItem(label: 'Tomates', quantity: 2),
-        ShoppingItem(label: 'Gombo'),
+        ShoppingItem(label: 'Tomates', quantity: 2, photoKey: 'tomate'),
+        ShoppingItem(label: 'Gombo', photoKey: 'gombo'),
+        ShoppingItem(label: 'Jus de bissap', photoKey: 'bissap'),
         ShoppingItem(label: 'Poisson fumé'),
+        ShoppingItem(label: 'Huile rouge'),
       ],
       period: ShoppingPeriod.weekly,
+      startsOn: DateTime(2026, 11, 14),
+    );
+    SavedBasketItem line(String name, String photo) => SavedBasketItem(
+      variantId: name,
+      productId: name,
+      name: name,
+      quantity: 1,
+      unitPriceMinor: 500,
+      available: true,
+      photoKey: photo,
     );
     await capture(
       t,
@@ -137,34 +158,41 @@ void main() {
         onBack: () {},
         onEdit: (_) async => false,
         onOpen: (_) {},
-        // Paniers gardés sous les listes, comme dans l'app (lot 5).
+        // Paniers gardés sous les listes, comme dans l'app.
         saved: BasketsView(
           service: MemoryFavoritesService(
-            baskets: const [
+            baskets: [
               SavedBasket(
                 id: 'b1',
-                name: 'Petit-déjeuner',
+                name: 'Sauce gombo',
                 currencyCode: 'XOF',
-                totalMinor: 1000,
-                availableCount: 1,
+                totalMinor: 1500,
+                availableCount: 3,
                 items: [
-                  SavedBasketItem(
-                    variantId: 'v1',
-                    productId: 'p1',
-                    name: 'Tomates',
-                    quantity: 2,
-                    unitPriceMinor: 500,
-                    available: true,
-                  ),
+                  line('Gombo', 'gombo'),
+                  line('Tomates', 'tomate'),
+                  line('Bissap', 'bissap'),
                 ],
               ),
             ],
           ),
-          discovery: memoryDiscovery(),
-          embedded: true,
-          onBack: () {},
+          discovery: discovery,
           onAdded: () {},
         ),
+      ),
+    );
+  });
+  testWidgets('listes : vide', (t) async {
+    await capture(
+      t,
+      'listes_vide',
+      ShoppingListsView(
+        service: MemoryShoppingService(
+          copilot: MemoryCopilotService(discovery: memoryDiscovery()),
+        ),
+        onBack: () {},
+        onEdit: (_) async => false,
+        onOpen: (_) {},
       ),
     );
   });

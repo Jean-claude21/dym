@@ -10289,5 +10289,14 @@
   "walletCashTopupFrom": "Auprès d'un livreur DYM",
   "walletWithdrawFrom": "Essai, sans versement réel",
   "spaceBudgetShort": "{spent} dépensés · reste {left}",
-  "@spaceBudgetShort": {"placeholders": {"spent": {"type": "String"}, "left": {"type": "String"}}}
+  "@spaceBudgetShort": {"placeholders": {"spent": {"type": "String"}, "left": {"type": "String"}}},
+  "shoppingComposeShort": "Composer",
+  "basketToCartShort": "Remettre",
+  "trackSeeSteps": "Les étapes",
+  "orderTrackAction": "Suivre ma commande",
+  "walletTopupOnline": "En ligne",
+  "walletTopupCash": "En cash, auprès d'un livreur",
+  "membershipWouldGet": "Tu aurais récupéré",
+  "addressEditHint": "Modifier {name}",
+  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -223,8 +223,6 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Kofi arrive'), findsOneWidget);
-    expect(find.text('~7 min'), findsOneWidget);
     expect(engine.last!.pins.map((p) => p.id), ['store', 'door', 'courier']);
     vm.dispose();
   });
@@ -366,8 +364,14 @@ void main() {
       tester,
       TrackingView(service: service, orderId: 'o2', onBack: () {}),
     );
-    expect(find.text('Confirmée'), findsOneWidget);
+    // La réponse en titre ; les étapes sont repliées en bas.
     expect(find.textContaining('Arrive vers'), findsOneWidget);
+    expect(find.text('Confirmée'), findsNothing);
+    await tester.ensureVisible(find.text('Les étapes'));
+    await tester.tap(find.text('Les étapes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirmée'), findsOneWidget);
+    await tester.ensureVisible(find.text('Annuler la commande'));
     expect(find.text('À payer à la livraison'), findsOneWidget);
     await tester.tap(find.text('Annuler la commande'));
     await tester.pumpAndSettle();

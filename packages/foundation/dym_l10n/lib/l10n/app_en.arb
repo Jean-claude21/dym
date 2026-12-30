@@ -2613,5 +2613,14 @@
   "walletMoveFrom": "Between your pockets",
   "walletCashTopupFrom": "With a DYM courier",
   "walletWithdrawFrom": "Trial, no real payout",
-  "spaceBudgetShort": "{spent} spent · {left} left"
+  "spaceBudgetShort": "{spent} spent · {left} left",
+  "shoppingComposeShort": "Build",
+  "basketToCartShort": "Add back",
+  "trackSeeSteps": "The steps",
+  "orderTrackAction": "Track my order",
+  "walletTopupOnline": "Online",
+  "walletTopupCash": "In cash, with a courier",
+  "membershipWouldGet": "You would have got back",
+  "addressEditHint": "Edit {name}",
+  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}}
 }

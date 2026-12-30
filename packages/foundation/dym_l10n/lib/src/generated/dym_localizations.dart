@@ -15059,6 +15059,54 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{spent} dépensés · reste {left}'**
   String spaceBudgetShort(String spent, String left);
+
+  /// No description provided for @shoppingComposeShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Composer'**
+  String get shoppingComposeShort;
+
+  /// No description provided for @basketToCartShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre'**
+  String get basketToCartShort;
+
+  /// No description provided for @trackSeeSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les étapes'**
+  String get trackSeeSteps;
+
+  /// No description provided for @orderTrackAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre ma commande'**
+  String get orderTrackAction;
+
+  /// No description provided for @walletTopupOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get walletTopupOnline;
+
+  /// No description provided for @walletTopupCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cash, auprès d\'un livreur'**
+  String get walletTopupCash;
+
+  /// No description provided for @membershipWouldGet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu aurais récupéré'**
+  String get membershipWouldGet;
+
+  /// No description provided for @addressEditHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier {name}'**
+  String addressEditHint(String name);
 }
 
 class _DymLocalizationsDelegate

@@ -131,7 +131,7 @@ class MiniCart extends StatelessWidget {
         return DymMiniCartBar(
           itemCount: cart.itemCount,
           total: Money(cart.totalMinor, currency),
-          summary: l10n.cartMiniSummary(cart.storeCount, cart.itemCount),
+          summary: l10n.shoppingItemsCount(cart.itemCount),
           actionLabel: l10n.cartView,
           onTap: scope.onOpenCart,
         );

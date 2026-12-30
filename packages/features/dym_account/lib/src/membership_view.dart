@@ -98,54 +98,6 @@ List<String> membershipBenefits(DymLocalizations l10n, MembershipPlan plan) => [
   if (plan.flag('sponsored')) l10n.membershipSponsored,
 ];
 
-/// Calcul serveur sur la dernière période : ce que la formule aurait rendu.
-class _Estimate extends StatelessWidget {
-  const new({required this.estimate, required this.money});
-
-  final MembershipEstimate estimate;
-  final String Function(int minor) money;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    final l10n = DymLocalizations.of(context);
-    final e = estimate;
-    return Container(
-      margin: const EdgeInsets.only(top: DymTokenSpace.s2),
-      padding: const EdgeInsets.all(DymTokenSpace.s3),
-      decoration: BoxDecoration(
-        color: c.tintVertTendre,
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            e.orderCount == 0
-                ? l10n.membershipEstimateNone(e.days)
-                : l10n.membershipEstimateOrders(
-                    e.days,
-                    e.orderCount,
-                    e.deliveryCount,
-                    money(e.deliveryFeesMinor),
-                  ),
-            style: t.body,
-          ),
-          if (e.orderCount > 0)
-            Text(
-              l10n.membershipEstimateValue(money(e.valueMinor)),
-              style: t.body.copyWith(
-                color: c.brandDeep,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class MembershipView extends StackedView<MembershipViewModel> {
   const new({
     required this.service,
@@ -202,24 +154,8 @@ class MembershipView extends StackedView<MembershipViewModel> {
                       },
                     )
                   : ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        DymLayout.gutter(context),
-                        DymTokenSpace.s2,
-                        DymLayout.gutter(context),
-                        DymTokenSpace.s6,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                       children: [
-                        DymContentWidth(
-                          child: Text(switch (offer.storeBalanceMinor) {
-                            final store? => l10n.membershipStoreBalance(
-                              vm.money(store),
-                              vm.money(offer.walletBalanceMinor),
-                            ),
-                            null => l10n.membershipWallet(
-                              vm.money(offer.walletBalanceMinor),
-                            ),
-                          }, style: t.label.copyWith(color: c.textSecondary)),
-                        ),
                         if (vm.problem case final p?)
                           DymContentWidth(
                             child: Text(switch (p) {
@@ -239,109 +175,156 @@ class MembershipView extends StackedView<MembershipViewModel> {
                               style: t.body.copyWith(color: c.textSecondary),
                             ),
                           ),
-                        for (final plan in offer.plans)
-                          DymContentWidth(
-                            child: Card(
-                              margin: const EdgeInsets.only(
-                                bottom: DymTokenSpace.s3,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(DymTokenSpace.s3),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.workspace_premium_rounded,
-                                          color: c.brand,
-                                        ),
-                                        const SizedBox(width: DymTokenSpace.s2),
-                                        Expanded(
-                                          child: Text(
-                                            plan.name.resolve(locale),
-                                            style: t.title,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (plan.description case final d?)
-                                      Text(d.resolve(locale)),
-                                    const SizedBox(height: DymTokenSpace.s2),
-                                    for (final b in membershipBenefits(
-                                      l10n,
-                                      plan,
-                                    ))
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Icon(
-                                            Icons.check_rounded,
-                                            size: 18,
-                                            color: c.brand,
-                                          ),
-                                          const SizedBox(
-                                            width: DymTokenSpace.s1,
-                                          ),
-                                          Expanded(child: Text(b)),
-                                        ],
-                                      ),
-                                    if (plan.estimate case final e?)
-                                      _Estimate(estimate: e, money: vm.money),
-                                    const SizedBox(height: DymTokenSpace.s2),
-                                    Text(
-                                      l10n.membershipPrice(
-                                        vm.money(plan.priceMinor),
-                                        plan.periodDays,
-                                      ),
-                                      style: t.title.copyWith(
-                                        color: c.brandDeep,
-                                      ),
-                                    ),
-                                    if (plan.activeUntil case final until?)
-                                      Text(
-                                        l10n.membershipActiveUntil(
-                                          MaterialLocalizations.of(
-                                            context,
-                                          ).formatMediumDate(until.toLocal()),
-                                        ),
-                                        style: t.label.copyWith(
-                                          color: c.brandDeep,
-                                        ),
-                                      ),
-                                    // Règle de fin : vraie pour toutes les
-                                    // formules (aucun prélèvement automatique).
-                                    Text(
-                                      l10n.membershipNoRenewal,
-                                      style: t.label.copyWith(
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: DymTokenSpace.s2),
-                                    DymButton(
-                                      label: plan.active
-                                          ? l10n.membershipExtend
-                                          : l10n.membershipSubscribe,
-                                      icon:
-                                          Icons.account_balance_wallet_rounded,
-                                      loading: vm.busy(plan.id),
-                                      onPressed: vm.busy(plan.id)
-                                          ? null
-                                          : () => vm.subscribe(plan),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                        for (final (i, plan) in offer.plans.indexed) ...[
+                          if (i > 0)
+                            DymContentWidth.form(
+                              child: Divider(height: 48, color: c.hairline),
+                            ),
+                          DymContentWidth.form(
+                            child: _Plan(
+                              plan: plan,
+                              vm: vm,
+                              // La page porte déjà le nom de sa formule.
+                              named: plan.name.resolve(locale) != title,
+                              primary: i == 0,
                             ),
                           ),
+                        ],
+                        if (offer.plans.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          DymContentWidth.form(
+                            child: Text(
+                              // Règle de fin : vraie pour toutes les formules
+                              // (aucun prélèvement automatique).
+                              [
+                                _source(l10n, vm, offer),
+                                l10n.membershipNoRenewal,
+                              ].join('\n'),
+                              style: t.label.copyWith(color: c.textSecondary),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// D'où l'argent sera pris.
+String _source(
+  DymLocalizations l10n,
+  MembershipViewModel vm,
+  MembershipOffer offer,
+) {
+  final wallet = vm.money(offer.walletBalanceMinor);
+  return switch (offer.storeBalanceMinor) {
+    final store? => l10n.membershipStoreBalance(vm.money(store), wallet),
+    null => l10n.membershipWallet(wallet),
+  };
+}
+
+/// Une formule : ce qu'elle rend (calcul du serveur sur la dernière période),
+/// ses avantages, son prix.
+class _Plan extends StatelessWidget {
+  const new({
+    required this.plan,
+    required this.vm,
+    required this.named,
+    required this.primary,
+  });
+
+  final MembershipPlan plan;
+  final MembershipViewModel vm;
+  final bool named;
+
+  /// Une seule action forte par page.
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final small = t.label.copyWith(color: c.textSecondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (named) Text(plan.name.resolve(locale), style: t.title),
+        if (plan.description case final d?)
+          Text(d.resolve(locale), style: small),
+        if (plan.estimate case final e?) ...[
+          if (named) const SizedBox(height: 12),
+          if (e.orderCount == 0)
+            Text(l10n.membershipEstimateNone(e.days), style: small)
+          else ...[
+            Text(l10n.membershipWouldGet, style: t.body),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                vm.money(e.valueMinor),
+                style: t.display.copyWith(
+                  fontSize: 44,
+                  letterSpacing: -1,
+                  color: c.brand,
+                ),
+              ),
+            ),
+            Text(
+              l10n.membershipEstimateOrders(
+                e.days,
+                e.orderCount,
+                e.deliveryCount,
+                vm.money(e.deliveryFeesMinor),
+              ),
+              style: small,
+            ),
+          ],
+        ],
+        const SizedBox(height: 20),
+        for (final b in membershipBenefits(l10n, plan))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.check_rounded, size: 22, color: c.brand),
+                const SizedBox(width: 12),
+                Expanded(child: Text(b, style: t.body)),
+              ],
+            ),
+          ),
+        const SizedBox(height: 12),
+        Text(
+          l10n.membershipPrice(vm.money(plan.priceMinor), plan.periodDays),
+          style: t.title,
+        ),
+        if (plan.activeUntil case final until?)
+          Text(
+            l10n.membershipActiveUntil(
+              MaterialLocalizations.of(context)
+                  .formatMediumDate(until.toLocal()),
+            ),
+            style: t.label.copyWith(
+              color: c.brand,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        const SizedBox(height: 12),
+        DymButton(
+          label: plan.active ? l10n.membershipExtend : l10n.membershipSubscribe,
+          variant: primary
+              ? DymButtonVariant.primary
+              : DymButtonVariant.secondary,
+          loading: vm.busy(plan.id),
+          onPressed: vm.busy(plan.id) ? null : () => vm.subscribe(plan),
+        ),
+      ],
     );
   }
 }

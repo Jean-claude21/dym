@@ -64,7 +64,7 @@ class DymStoryAvatar extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: context.dym.text.label.copyWith(

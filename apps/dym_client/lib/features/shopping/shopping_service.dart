@@ -34,6 +34,9 @@ abstract interface class ShoppingService {
 
   /// Proposition d'une liste, affichée par l'écran du copilote.
   CopilotService copilotFor(ShoppingList list);
+
+  /// Photo publique d'un produit.
+  ImageProvider photo(String objectKey);
 }
 
 /// Implémentation Neon.
@@ -82,6 +85,9 @@ class NeonShoppingService implements ShoppingService {
   @override
   Future<Result<List<ShoppingItem>>> suggest(String text) =>
       _repository.suggest(text);
+
+  @override
+  ImageProvider photo(String objectKey) => _copilot.photo(objectKey);
 
   @override
   CopilotService copilotFor(ShoppingList list) => ListCopilotService(

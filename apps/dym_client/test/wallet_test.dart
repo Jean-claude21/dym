@@ -96,7 +96,7 @@ void main() {
       expect(find.text('Mes poches'), findsOneWidget);
     });
 
-    testWidgets('écran : recharge masquée hors test', (tester) async {
+    testWidgets('écran : hors test, seule la recharge en cash', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: DymTheme.light(),
@@ -110,7 +110,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Recharger'), findsNothing);
+      await tester.tap(find.text('Recharger'));
+      await tester.pumpAndSettle();
+      expect(find.text('En ligne'), findsNothing);
+      expect(
+        find.text("Recharger en cash auprès d'un livreur"),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
+import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/orders/order_texts.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
+import 'package:dym_client/features/orders/tracking/order_progress.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
@@ -72,35 +73,6 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
     }
   }
 
-  /// Étapes du suivi (mêmes que l'écran de suivi) et nombre de franchies.
-  (int, int) _steps(CustomerOrder order) {
-    const sequence = [
-      OrderStatus.pending,
-      OrderStatus.accepted,
-      OrderStatus.preparing,
-      OrderStatus.ready,
-      OrderStatus.outForDelivery,
-      OrderStatus.delivered,
-    ];
-    final steps = order.fulfillment == Fulfillment.pickup
-        ? const [
-            OrderStatus.pending,
-            OrderStatus.accepted,
-            OrderStatus.ready,
-            OrderStatus.delivered,
-          ]
-        : const [
-            OrderStatus.pending,
-            OrderStatus.accepted,
-            OrderStatus.ready,
-            OrderStatus.outForDelivery,
-            OrderStatus.delivered,
-          ];
-    final reached = sequence.indexOf(order.status);
-    final done = steps.where((s) => sequence.indexOf(s) <= reached).length;
-    return (done, steps.length);
-  }
-
   @override
   Widget build(BuildContext context) {
     final order = _order;
@@ -125,7 +97,6 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
       order.store.name,
       if (eta != null) l10n.orderEtaAt(shortTime(context, eta)),
     ].join(' · ');
-    final (done, total) = _steps(order);
     final code = _code;
     final spaced = code?.split('').join(' ') ?? '';
     final courier = order.courier;
@@ -158,20 +129,10 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
                 padding: const EdgeInsets.fromLTRB(16, 16, 12, 0),
                 child: Row(
                   children: [
-                    ClipOval(
-                      child: ColoredBox(
-                        color: c.muted,
-                        child: Image(
-                          image: DymSizedImage.sized(
-                            context,
-                            storeFallback(order.store.origin),
-                            44,
-                          ),
-                          width: 44,
-                          height: 44,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                    StoreAvatar(
+                      origin: order.store.origin,
+                      size: 44,
+                      photo: widget.service.storePhoto(order.store.portraitKey),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -205,25 +166,7 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Semantics(
-              label: '$done / $total',
-              child: Row(
-                children: [
-                  for (var i = 0; i < total; i++) ...[
-                    if (i > 0) const SizedBox(width: 4),
-                    Expanded(
-                      child: Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: i < done ? c.brand : c.hairline,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            child: OrderSegments(order: order),
           ),
           if (code != null || canCall)
             Padding(

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/content/share_content.dart';
 import 'package:dym_client/features/orders/orders_viewmodels.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -10,7 +9,7 @@ import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 
 /// Suivi en direct (spec 096) : boutique, porte et livreur sur la carte,
-/// minutes restantes, partage du lien par n'importe quelle messagerie.
+/// sur une carte seule.
 class LiveMapCard extends StatelessWidget {
   const new({required this.vm, super.key});
 
@@ -39,7 +38,6 @@ class LiveMapCard extends StatelessWidget {
     final live = vm.live;
     if (live == null || !vm.showMap) return const SizedBox.shrink();
     final c = context.dym.colors;
-    final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     DymLatLng? at(TrackPoint? p) =>
         p == null ? null : DymLatLng(p.latitude, p.longitude);
@@ -53,67 +51,26 @@ class LiveMapCard extends StatelessWidget {
         DymMapPin(id: 'courier', point: courier, style: 'courier'),
     ];
     final bounds = DymBounds.around([for (final p in pins) p.point]);
-    final eta = live.etaMinutes;
-    final name = live.courier?.name;
-    return CartCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.route_rounded, color: c.brand),
-              const SizedBox(width: DymTokenSpace.s2),
-              Expanded(
-                child: Text(
-                  courier == null
-                      ? l10n.trackLiveWaiting
-                      : (name == null || name.isEmpty
-                            ? l10n.trackLiveTitle
-                            : l10n.trackLiveCourier(name)),
-                  style: t.title,
-                ),
-              ),
-              if (eta != null && eta > 0)
-                Text(
-                  l10n.trackLiveEta(eta),
-                  style: t.title.copyWith(color: c.brand),
-                ),
-            ],
-          ),
-          const SizedBox(height: DymTokenSpace.s2),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(DymTokenRadius.card),
-            child: SizedBox(
-              height: 220,
-              child: DymMap(
-                initialCenter: courier ?? store ?? door!,
-                initialZoom: 14,
-                pins: pins,
-                pinStyles: styles(c),
-                semanticLabel: l10n.trackLiveTitle,
-                onReady: (controls) {
-                  if (bounds != null && pins.length > 1) {
-                    unawaited(controls.fit(bounds));
-                  }
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: DymTokenSpace.s1),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: vm.sharing ? null : () => _share(context),
-              icon: const Icon(Icons.ios_share_rounded),
-              label: Text(l10n.trackShare),
-            ),
-          ),
-        ],
+    // La carte seule : l'heure, le livreur et le partage sont dans la page.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(DymTokenRadius.card),
+      child: SizedBox(
+        height: 220,
+        child: DymMap(
+          initialCenter: courier ?? store ?? door!,
+          initialZoom: 14,
+          pins: pins,
+          pinStyles: styles(c),
+          semanticLabel: l10n.trackLiveTitle,
+          onReady: (controls) {
+            if (bounds != null && pins.length > 1) {
+              unawaited(controls.fit(bounds));
+            }
+          },
+        ),
       ),
     );
   }
-
-  Future<void> _share(BuildContext context) => shareLiveTracking(context, vm);
 }
 
 /// WhatsApp s'ouvre avec le lien du suivi ; sinon le texte est copié, prêt à

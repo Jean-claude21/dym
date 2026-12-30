@@ -9175,4 +9175,30 @@ class DymLocalizationsFr extends DymLocalizations {
   String spaceBudgetShort(String spent, String left) {
     return '$spent dépensés · reste $left';
   }
+
+  @override
+  String get shoppingComposeShort => 'Composer';
+
+  @override
+  String get basketToCartShort => 'Remettre';
+
+  @override
+  String get trackSeeSteps => 'Les étapes';
+
+  @override
+  String get orderTrackAction => 'Suivre ma commande';
+
+  @override
+  String get walletTopupOnline => 'En ligne';
+
+  @override
+  String get walletTopupCash => 'En cash, auprès d\'un livreur';
+
+  @override
+  String get membershipWouldGet => 'Tu aurais récupéré';
+
+  @override
+  String addressEditHint(String name) {
+    return 'Modifier $name';
+  }
 }

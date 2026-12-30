@@ -52,7 +52,8 @@ CustomerOrder _order(
     totalMinor: 2300,
     subtotalMinor: 1800,
     deliveryFeeMinor: 500,
-    itemCount: 2,
+    itemCount: 4,
+    photoKeys: const ['bissap', 'tomate'],
     etaAt: DateTime.utc(2026, 11, 10, 11, 30),
     store: OrderStoreRef(id: 's-$id', name: store, origin: 'maison'),
     paymentMethod: _cash,
@@ -60,10 +61,21 @@ CustomerOrder _order(
       OrderLine(
         productId: 'p1',
         variantId: 'v1',
-        name: 'Bissap',
-        unitPriceMinor: 900,
+        name: 'Jus de bissap',
+        variantLabel: '50 cl',
+        unitPriceMinor: 400,
         quantity: 2,
-        amountMinor: 1800,
+        amountMinor: 800,
+        photoKey: 'bissap',
+      ),
+      OrderLine(
+        productId: 'p2',
+        variantId: 'v2',
+        name: 'Tomates fraîches',
+        unitPriceMinor: 500,
+        quantity: 2,
+        amountMinor: 1000,
+        photoKey: 'tomate',
       ),
     ],
     history: [
@@ -93,6 +105,7 @@ AppNotification _notif(String id, String kind, {bool read = false}) =>
 
 MemoryOrdersService _orders() => MemoryOrdersService(
   config: togoConfig(),
+  photos: capturePhoto,
   orders: [
     _order('o1', OrderStatus.preparing, "Les jus d'Esi"),
     _order('o2', OrderStatus.accepted, "Étal d'Akossiwa"),
@@ -243,7 +256,12 @@ void main() {
     await capture(
       t,
       'commande_envoyee',
-      OrderSentView(service: memoryCart(), purchase: purchase, onHome: _noop),
+      OrderSentView(
+        service: memoryCart(),
+        purchase: purchase,
+        onHome: _noop,
+        onTrack: _noop,
+      ),
     );
   });
   testWidgets('mes commandes', (t) async {
@@ -255,6 +273,7 @@ void main() {
         onOpen: (_) {},
         onNotifications: _noop,
         onBack: _noop,
+        onReordered: _noop,
       ),
     );
   });

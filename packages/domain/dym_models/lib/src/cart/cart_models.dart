@@ -348,6 +348,7 @@ class OrderLine {
     required this.amountMinor,
     this.variantLabel,
     this.unitLabel,
+    this.photoKey,
   });
 
   factory fromJson(Map<String, dynamic> json) => _$OrderLineFromJson(json);
@@ -355,6 +356,9 @@ class OrderLine {
   final String productId;
   final String variantId;
   final String name;
+
+  /// Photo du produit aujourd'hui (0105) ; nulle : pas de photo.
+  final String? photoKey;
   final String? variantLabel;
   @NullableLocalizedTextConverter()
   final LocalizedText? unitLabel;

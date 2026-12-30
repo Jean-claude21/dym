@@ -46,6 +46,23 @@ class ShoppingListsViewModel extends BaseViewModel {
 
   List<ShoppingList> lists = const [];
   bool ready = false;
+
+  /// La liste à faire en premier : l'échéance la plus proche, sinon la plus
+  /// ancienne ; nulle sans liste.
+  ShoppingList? get next {
+    final due = lists.where((l) => l.nextDueOn != null).toList()
+      ..sort((a, b) => a.nextDueOn!.compareTo(b.nextDueOn!));
+    return due.firstOrNull ?? lists.firstOrNull;
+  }
+
+  List<ShoppingList> get others {
+    final first = next;
+    return [
+      for (final l in lists)
+        if (l.id != first?.id) l,
+    ];
+  }
+
   bool aiEnabled = false;
   Failure? failure;
 

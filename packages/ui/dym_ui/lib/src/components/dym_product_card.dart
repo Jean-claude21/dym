@@ -135,17 +135,17 @@ class DymProductCard extends StatelessWidget {
         color: tint ?? c.muted,
         borderRadius: BorderRadius.circular(DymTokenRadius.image),
       ),
-      padding: const EdgeInsets.all(DymTokenSpace.s2 + 2),
+      clipBehavior: Clip.antiAlias,
       child: Stack(
         fit: StackFit.expand,
         children: [
           DymSizedImage(
+            // La photo remplit sa case : un seul fond, jamais deux cadres.
             image: image,
-            fit: BoxFit.contain,
             errorBuilder: (_, _, _) =>
                 Icon(Icons.shopping_basket_rounded, color: c.textSecondary),
           ),
-          if (badge != null) Positioned(left: 0, top: 0, child: badge!),
+          if (badge != null) Positioned(left: 8, top: 8, child: badge!),
         ],
       ),
     );
