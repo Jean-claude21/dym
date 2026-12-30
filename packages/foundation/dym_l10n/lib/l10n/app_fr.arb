@@ -10298,5 +10298,9 @@
   "walletTopupCash": "En cash, auprès d'un livreur",
   "membershipWouldGet": "Tu aurais récupéré",
   "addressEditHint": "Modifier {name}",
-  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}}
+  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}},
+  "shoppingUnitsHint": "En unités de vente : tas, bouteille, pièce…",
+  "spaceBudgetLeft": "Reste {left} sur {budget} ce mois",
+  "spaceJoinWithCode": "Rejoindre avec un code",
+  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}}
 }

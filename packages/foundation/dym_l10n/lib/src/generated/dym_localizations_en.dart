@@ -9143,4 +9143,15 @@ class DymLocalizationsEn extends DymLocalizations {
   String addressEditHint(String name) {
     return 'Edit $name';
   }
+
+  @override
+  String get shoppingUnitsHint => 'In selling units: pile, bottle, piece…';
+
+  @override
+  String spaceBudgetLeft(String left, String budget) {
+    return '$left left of $budget this month';
+  }
+
+  @override
+  String get spaceJoinWithCode => 'Join with a code';
 }

@@ -9201,4 +9201,15 @@ class DymLocalizationsFr extends DymLocalizations {
   String addressEditHint(String name) {
     return 'Modifier $name';
   }
+
+  @override
+  String get shoppingUnitsHint => 'En unités de vente : tas, bouteille, pièce…';
+
+  @override
+  String spaceBudgetLeft(String left, String budget) {
+    return 'Reste $left sur $budget ce mois';
+  }
+
+  @override
+  String get spaceJoinWithCode => 'Rejoindre avec un code';
 }

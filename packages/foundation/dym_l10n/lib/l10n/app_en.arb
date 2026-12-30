@@ -2622,5 +2622,9 @@
   "walletTopupCash": "In cash, with a courier",
   "membershipWouldGet": "You would have got back",
   "addressEditHint": "Edit {name}",
-  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}}
+  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}},
+  "shoppingUnitsHint": "In selling units: pile, bottle, piece…",
+  "spaceBudgetLeft": "{left} left of {budget} this month",
+  "spaceJoinWithCode": "Join with a code",
+  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}}
 }

@@ -146,43 +146,6 @@ Future<String?> askShoppingDescription(BuildContext context) =>
       builder: (_) => const _DescribeSheet(),
     );
 
-/// Confirmation d'une suppression, en feuille du bas.
-Future<bool> confirmShoppingDelete(
-  BuildContext context, {
-  required String title,
-  required String action,
-}) async =>
-    await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: DymTokenLayout.formMax),
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(title, style: sheet.dym.text.title),
-              const SizedBox(height: 16),
-              DymButton(
-                label: action,
-                variant: DymButtonVariant.destructive,
-                onPressed: () => Navigator.pop(sheet, true),
-              ),
-              const SizedBox(height: 8),
-              DymButton(
-                label: DymLocalizations.of(sheet).cancel,
-                variant: DymButtonVariant.secondary,
-                onPressed: () => Navigator.pop(sheet, false),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ) ??
-    false;
-
 class _DescribeSheet extends StatefulWidget {
   const new();
 

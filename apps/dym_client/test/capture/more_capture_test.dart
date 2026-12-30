@@ -53,11 +53,12 @@ Space _space() => const Space(
     SpaceItem(
       variantId: 'v2',
       productId: 'p2',
-      name: 'Riz parfumé',
+      name: 'Tomates fraîches',
       quantity: 1,
-      unitPriceMinor: 1500,
+      unitPriceMinor: 500,
       available: true,
       addedBy: 'Kofi',
+      photoKey: 'tomate',
     ),
   ],
 );

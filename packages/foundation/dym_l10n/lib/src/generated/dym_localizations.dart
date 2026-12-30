@@ -15107,6 +15107,24 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier {name}'**
   String addressEditHint(String name);
+
+  /// No description provided for @shoppingUnitsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'En unités de vente : tas, bouteille, pièce…'**
+  String get shoppingUnitsHint;
+
+  /// No description provided for @spaceBudgetLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {left} sur {budget} ce mois'**
+  String spaceBudgetLeft(String left, String budget);
+
+  /// No description provided for @spaceJoinWithCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre avec un code'**
+  String get spaceJoinWithCode;
 }
 
 class _DymLocalizationsDelegate

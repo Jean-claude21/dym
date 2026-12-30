@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dym_client/features/group_buy/group_buy_view.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -50,6 +52,9 @@ GroupOffer _offer({int committed = 0, int? mine, bool reached = false}) =>
 class _Groups implements GroupBuyService {
   List<GroupOffer> state = [_offer()];
   final calls = <String>[];
+
+  @override
+  ImageProvider photo(String objectKey) => MemoryImage(Uint8List(0));
 
   @override
   Future<Result<CountryConfig>> countryConfig() async => Ok(_togo());

@@ -111,7 +111,7 @@ void main() {
       // Calcul serveur sur les 30 derniers jours, puis la règle de fin.
       expect(find.textContaining('3 commandes livrées'), findsOneWidget);
       expect(find.textContaining('2 livraisons'), findsOneWidget);
-      expect(find.textContaining('tu aurais récupéré'), findsOneWidget);
+      expect(find.text('Tu aurais récupéré'), findsOneWidget);
       expect(find.textContaining('Pas de renouvellement'), findsOneWidget);
       await tester.tap(find.text('Prendre la formule'));
       await tester.pumpAndSettle();

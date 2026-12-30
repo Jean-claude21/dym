@@ -5,7 +5,6 @@ import 'package:dym_client/features/cart/widgets/product_photos.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_client/features/favorites/favorites_service.dart';
-import 'package:dym_client/features/shopping/shopping_create_sheet.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
@@ -199,8 +198,9 @@ class BasketsView extends StackedView<BasketsViewModel> {
           if (rename) {
             final name = await askBasketName(context, initial: basket.name);
             if (name != null) await vm.rename(basket, name);
-          } else if (await confirmShoppingDelete(
+          } else if (await showDymConfirmSheet(
             context,
+            cancel: l10n.cancel,
             title: l10n.basketDeleteConfirm(basket.name),
             action: l10n.basketDelete,
           )) {
@@ -223,65 +223,25 @@ class BasketsView extends StackedView<BasketsViewModel> {
 }
 
 /// Nom d'un panier, en feuille du bas ; `null` : fermée.
-Future<String?> askBasketName(BuildContext context, {String initial = ''}) =>
-    showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _NameSheet(initial: initial),
-    );
-
-class _NameSheet extends StatefulWidget {
-  const new({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_NameSheet> createState() => _NameSheetState();
-}
-
-class _NameSheetState extends State<_NameSheet> {
-  late final _text = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _done() {
-    if (_text.text.trim().isNotEmpty) Navigator.of(context).pop(_text.text);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = DymLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
+Future<String?> askBasketName(
+  BuildContext context, {
+  String initial = '',
+}) async {
+  final l10n = DymLocalizations.of(context);
+  final values = await showDymInputSheet(
+    context,
+    title: l10n.basketName,
+    action: l10n.basketSaveAction,
+    fields: [
+      DymSheetField(
+        label: l10n.basketName,
+        hint: l10n.basketNameHint,
+        initial: initial,
+        maxLength: SavedBasket.maxNameLength,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DymTextField(
-            label: l10n.basketName,
-            hint: l10n.basketNameHint,
-            controller: _text,
-            autofocus: true,
-            maxLength: SavedBasket.maxNameLength,
-            textCapitalization: TextCapitalization.sentences,
-            onSubmitted: (_) => _done(),
-          ),
-          const SizedBox(height: 16),
-          DymButton(label: l10n.basketSaveAction, onPressed: _done),
-        ],
-      ),
-    );
-  }
+    ],
+  );
+  return values?.first;
 }
 
 /// « Enregistrer ce panier » depuis le panier : nom, puis message.

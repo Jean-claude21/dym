@@ -84,8 +84,9 @@ class ShoppingListsView extends StackedView<ShoppingListsViewModel> {
       list: list,
       onEdit: vm.acting ? null : () => _edit(vm, ShoppingDraft(list: list)),
       onDelete: () async {
-        if (await confirmShoppingDelete(
+        if (await showDymConfirmSheet(
           context,
+          cancel: l10n.cancel,
           title: l10n.shoppingDeleteConfirm(list.name),
           action: l10n.shoppingDelete,
         )) {

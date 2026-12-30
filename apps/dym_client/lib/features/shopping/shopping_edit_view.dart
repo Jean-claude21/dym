@@ -49,16 +49,12 @@ class ShoppingEditView extends StackedView<ShoppingEditViewModel> {
             CartHeader(title: l10n.shoppingEditTitle, onBack: onBack),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
                   DymContentWidth.form(child: _NameField(vm: vm)),
                   const SizedBox(height: DymTokenSpace.s4),
                   DymContentWidth.form(
-                    child: DymSectionHeader(
-                      title:
-                          '${l10n.shoppingItemsTitle} · '
-                          '${l10n.shoppingItemsCount(vm.items.length)}',
-                    ),
+                    child: DymSectionHeader(title: l10n.shoppingItemsTitle),
                   ),
                   if (vm.items.isNotEmpty)
                     DymContentWidth.form(
@@ -67,7 +63,7 @@ class ShoppingEditView extends StackedView<ShoppingEditViewModel> {
                           bottom: DymTokenSpace.s2,
                         ),
                         child: Text(
-                          l10n.shoppingQuantityHint,
+                          l10n.shoppingUnitsHint,
                           style: t.label.copyWith(color: c.textSecondary),
                         ),
                       ),
@@ -140,23 +136,18 @@ class ShoppingEditView extends StackedView<ShoppingEditViewModel> {
                       child: CartIssue(label: shoppingErrorLabel(l10n, e)),
                     ),
                   ],
-                  const SizedBox(height: DymTokenSpace.s4),
-                  DymContentWidth.form(
-                    child: DymButton(
-                      label: l10n.shoppingSave,
-                      icon: Icons.check_rounded,
-                      loading: vm.saving,
-                      onPressed: vm.saving
-                          ? null
-                          : () async {
-                              if (await vm.save() case final saved?) {
-                                onSaved(saved);
-                              }
-                            },
-                    ),
-                  ),
                 ],
               ),
+            ),
+            // Toujours visible, même avec une longue liste.
+            DymBottomAction(
+              label: l10n.shoppingSave,
+              loading: vm.saving,
+              onPressed: vm.saving
+                  ? null
+                  : () async {
+                      if (await vm.save() case final saved?) onSaved(saved);
+                    },
             ),
           ],
         ),
@@ -206,27 +197,29 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: DymTokenSpace.s1),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
+          if (item.photoKey case final key?) ...[
+            ProductThumb(image: vm.service.photo(key), size: 44),
+            const SizedBox(width: 12),
+          ],
           Expanded(child: Text(item.label, style: t.body)),
+          // « − » à 1 retire l'article : un seul geste à apprendre.
           DymQuantityStepper(
             quantity: item.quantity,
-            min: ShoppingItem.minQuantity,
             max: ShoppingItem.maxQuantity,
             dense: true,
-            decreaseLabel: l10n.shoppingLess(item.label),
+            decreaseLabel: item.quantity > ShoppingItem.minQuantity
+                ? l10n.shoppingLess(item.label)
+                : l10n.shoppingRemoveItem(item.label),
             increaseLabel: l10n.shoppingMoreQty(item.label),
-            onChanged: (q) => vm.setQuantity(index, q),
-          ),
-          IconButton(
-            tooltip: l10n.shoppingRemoveItem(item.label),
-            onPressed: () => vm.remove(index),
-            icon: Icon(Icons.close_rounded, color: c.textSecondary),
+            onChanged: (q) => q < ShoppingItem.minQuantity
+                ? vm.remove(index)
+                : vm.setQuantity(index, q),
           ),
         ],
       ),
@@ -278,7 +271,7 @@ class _AddItemState extends State<_AddItem> {
           padding: const EdgeInsets.only(top: DymTokenSpace.s1),
           child: DymButton(
             label: l10n.shoppingAddItem,
-            icon: Icons.add_rounded,
+            variant: DymButtonVariant.secondary,
             expanded: false,
             compact: true,
             onPressed: _add,
