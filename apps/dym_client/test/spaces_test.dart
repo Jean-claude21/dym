@@ -141,7 +141,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Budget du mois'), findsOneWidget);
+      expect(find.textContaining('ce mois'), findsOneWidget);
       expect(find.text('Ce panier dépasse le budget du mois.'), findsOneWidget);
 
       await tester.dragUntilVisible(
@@ -185,7 +185,7 @@ void main() {
         app(SpacesView(service: service, onBack: () {}, onOpen: (_) async {})),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining("Pas encore d'espace"), findsOneWidget);
+      expect(find.textContaining('Un espace réunit'), findsOneWidget);
 
       service.stored.add(home());
       await tester.pumpWidget(

@@ -30,6 +30,8 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
     this.initialEmail = '',
     this.onBrowse,
     this.whatsApp,
+    this.legalBase,
+    this.localePreference,
   });
 
   final AuthService service;
@@ -51,6 +53,12 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
   /// Connexion WhatsApp (spec 105) ; nulle : pas proposée.
   final WhatsAppSignIn? whatsApp;
 
+  /// Adresse des pages légales (Functions) ; nulle : liens masqués.
+  final Uri? legalBase;
+
+  /// Langue de l'app ; nulle : pas de choix sur l'écran d'entrée.
+  final LocalePreference? localePreference;
+
   @override
   AuthFlowViewModel viewModelBuilder(BuildContext context) => AuthFlowViewModel(
     service: service,
@@ -58,6 +66,7 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
     onBrowse: onBrowse,
     whatsApp: whatsApp,
     locale: Localizations.localeOf(context).languageCode,
+    chosenLocale: () => localePreference?.chosen,
     supportedLocales: [
       for (final l in DymLocalizations.supportedLocales) l.languageCode,
     ],
@@ -79,17 +88,31 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
   ) {
     final step = switch (viewModel.step) {
       AuthStep.welcome => switch (variant) {
-        AuthVariant.vendor => VendorWelcomeStep(viewModel: viewModel),
+        AuthVariant.vendor => VendorWelcomeStep(
+          viewModel: viewModel,
+          legalBase: legalBase,
+          localePreference: localePreference,
+        ),
         AuthVariant.delivery => VendorWelcomeStep(
           viewModel: viewModel,
           delivery: true,
+          legalBase: legalBase,
+          localePreference: localePreference,
         ),
-        AuthVariant.client => WelcomeStep(viewModel: viewModel),
+        AuthVariant.client => WelcomeStep(
+          viewModel: viewModel,
+          legalBase: legalBase,
+          localePreference: localePreference,
+        ),
       },
       AuthStep.email => EmailStep(viewModel: viewModel),
       AuthStep.phone => PhoneStep(viewModel: viewModel),
       AuthStep.code => CodeStep(viewModel: viewModel),
-      AuthStep.profile => ProfileStep(viewModel: viewModel),
+      AuthStep.reset => ResetStep(viewModel: viewModel),
+      AuthStep.profile => ProfileStep(
+        viewModel: viewModel,
+        legalBase: legalBase,
+      ),
     };
     return PopScope(
       // Ouverte par-dessus l'app (visiteuse, spec 093) : retour possible

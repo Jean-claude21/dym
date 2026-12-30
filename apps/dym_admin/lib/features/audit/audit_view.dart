@@ -104,7 +104,6 @@ class AdminAuditView extends StackedView<AdminAuditViewModel> {
     final l10n = DymLocalizations.of(context);
     final vm = viewModel;
     final page = vm.page;
-    final wide = DymWindowClass.of(context) >= DymWindowClass.expanded;
     final filters = Wrap(
       spacing: DymTokenSpace.s2,
       runSpacing: DymTokenSpace.s2,
@@ -155,53 +154,73 @@ class AdminAuditView extends StackedView<AdminAuditViewModel> {
         ),
       ],
     );
+    final dates = MaterialLocalizations.of(context);
+    bool newDay(int i, List<AdminAuditEntry> all) =>
+        i == 0 ||
+        !DateUtils.isSameDay(
+          all[i].occurredAt.toLocal(),
+          all[i - 1].occurredAt.toLocal(),
+        );
     Widget entry(AdminAuditEntry e) {
-      final cells = [
-        (dateTimeLabel(context, e.occurredAt), 2),
-        (e.actorFirstName ?? '', 2),
-        (auditActionLabel(l10n, e.action), 3),
-        ([auditEntityLabel(l10n, e.entityType), ?e.entityId].join(' '), 3),
-        (e.reason ?? '—', 3),
-      ];
       final selected = vm.selected == e;
-      return Material(
-        color: selected ? c.tintVertTendre : Colors.transparent,
-        child: InkWell(
-          onTap: () => vm.open(e),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(
-              horizontal: DymTokenSpace.s3,
-              vertical: DymTokenSpace.s2,
-            ),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.background)),
-            ),
-            child: wide
-                ? Row(
-                    children: [
-                      for (final (text, flex) in cells)
-                        Expanded(
-                          flex: flex,
-                          child: Text(text, style: t.body),
+      final quiet = t.label.copyWith(
+        color: c.textSecondary,
+        fontWeight: FontWeight.w400,
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => vm.open(selected ? null : e),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DymTokenSpace.s4,
+                vertical: DymTokenSpace.s3,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          auditActionLabel(l10n, e.action),
+                          style: t.body.copyWith(fontWeight: FontWeight.w600),
                         ),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                        Text(
+                          [
+                            [
+                              auditEntityLabel(l10n, e.entityType),
+                              ?e.entityId,
+                            ].join(' '),
+                            ?e.reason,
+                          ].join(' · '),
+                          style: quiet,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: DymTokenSpace.s3),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        '${cells[2].$1} · ${cells[3].$1}',
-                        style: t.title.copyWith(fontSize: 15),
-                      ),
-                      Text(
-                        '${cells[0].$1} · ${cells[1].$1} · ${cells[4].$1}',
-                        style: t.label.copyWith(color: c.textSecondary),
-                      ),
+                      Text(e.actorFirstName ?? '—', style: t.label),
+                      Text(timeLabel(context, e.occurredAt), style: quiet),
                     ],
                   ),
+                  const SizedBox(width: DymTokenSpace.s2),
+                  Icon(
+                    selected
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    color: c.textSecondary,
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
+          if (selected) _Changes(entry: e),
+        ],
       );
     }
 
@@ -213,10 +232,27 @@ class AdminAuditView extends StackedView<AdminAuditViewModel> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (page.entries.isEmpty) AdminEmpty(l10n.adminNoAudit),
-                for (final e in page.entries) entry(e),
+                for (final (i, e) in page.entries.indexed) ...[
+                  if (newDay(i, page.entries))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        DymTokenSpace.s4,
+                        DymTokenSpace.s3,
+                        DymTokenSpace.s4,
+                        0,
+                      ),
+                      child: Text(
+                        dates.formatFullDate(e.occurredAt.toLocal()),
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                    )
+                  else
+                    Divider(height: 1, color: c.hairline),
+                  entry(e),
+                ],
                 Row(
                   children: [
-                    const SizedBox(width: DymTokenSpace.s3),
+                    const SizedBox(width: DymTokenSpace.s4),
                     Expanded(
                       child: Text(
                         l10n.adminPageRange(
@@ -242,7 +278,6 @@ class AdminAuditView extends StackedView<AdminAuditViewModel> {
               ],
             ),
           );
-    final selected = vm.selected;
     return AdminPage(
       title: l10n.adminAuditTitle,
       subtitle: l10n.adminAuditSubtitle,
@@ -251,14 +286,6 @@ class AdminAuditView extends StackedView<AdminAuditViewModel> {
         children: [
           filters,
           const SizedBox(height: DymTokenSpace.s3),
-          if (selected != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-              child: _BeforeAfter(
-                entry: selected,
-                onClose: () => vm.open(null),
-              ),
-            ),
           table,
         ],
       ),
@@ -266,50 +293,68 @@ class AdminAuditView extends StackedView<AdminAuditViewModel> {
   }
 }
 
-class _BeforeAfter extends StatelessWidget {
-  const new({required this.entry, required this.onClose});
+/// Ce que l'action a changé, champ par champ : avant, puis après.
+class _Changes extends StatelessWidget {
+  const new({required this.entry});
 
   final AdminAuditEntry entry;
-  final VoidCallback onClose;
+
+  static String _text(Object? value) => switch (value) {
+    null => '—',
+    Map() || List() => jsonEncode(value),
+    _ => '$value',
+  };
 
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    const encoder = JsonEncoder.withIndent('  ');
-    Widget block(String title, Map<String, dynamic>? data) => Container(
-      constraints: const BoxConstraints(minWidth: 260),
-      padding: const EdgeInsets.all(DymTokenSpace.s3),
-      decoration: BoxDecoration(
-        color: c.background,
-        borderRadius: BorderRadius.circular(DymTokenRadius.chip),
+    final before = entry.before ?? const <String, dynamic>{};
+    final after = entry.after ?? const <String, dynamic>{};
+    final keys = [
+      for (final k in {...before.keys, ...after.keys})
+        if (_text(before[k]) != _text(after[k])) k,
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DymTokenSpace.s4,
+        0,
+        DymTokenSpace.s4,
+        DymTokenSpace.s4,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title, style: t.title.copyWith(fontSize: 18)),
-          SelectableText(
-            data == null ? '—' : encoder.convert(data),
-            style: t.label.copyWith(fontFamily: 'monospace'),
+          Text(
+            l10n.adminBeforeAfter,
+            style: t.label.copyWith(color: c.textSecondary),
           ),
-        ],
-      ),
-    );
-    return AdminCard(
-      title: l10n.adminBeforeAfter,
-      trailing: IconButton(
-        tooltip: l10n.adminClose,
-        onPressed: onClose,
-        icon: const Icon(Icons.close_rounded),
-      ),
-      child: Wrap(
-        spacing: DymTokenSpace.s3,
-        runSpacing: DymTokenSpace.s3,
-        children: [
-          block(l10n.adminBefore, entry.before),
-          block(l10n.adminAfter, entry.after),
+          if (keys.isEmpty) Text(l10n.adminNoChange, style: t.body),
+          for (final k in keys)
+            Padding(
+              padding: const EdgeInsets.only(top: DymTokenSpace.s1),
+              child: SelectableText.rich(
+                TextSpan(
+                  style: t.body,
+                  children: [
+                    TextSpan(
+                      text: '$k : ',
+                      style: TextStyle(color: c.textSecondary),
+                    ),
+                    TextSpan(text: _text(before[k])),
+                    TextSpan(
+                      text: '  →  ',
+                      style: TextStyle(color: c.textSecondary),
+                    ),
+                    TextSpan(
+                      text: _text(after[k]),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

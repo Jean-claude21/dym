@@ -159,7 +159,6 @@ class StoreRow extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final locale = Localizations.localeOf(context).languageCode;
-    final origin = originOf(store.origin) ?? StoreOrigin.marche;
     final fallback = storeFallback(store.origin);
     final photo = store.coverKey == null
         ? fallback
@@ -202,27 +201,15 @@ class StoreRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: t.body.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: DymTokenSpace.s2,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        DymOriginBadge(
-                          origin: origin,
-                          label: originLabel(config, store.origin, locale),
-                          dense: true,
-                        ),
-                        Text(
-                          storeMeta(context, store),
-                          style: t.label.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: store.openNow
-                                ? c.textSecondary
-                                : c.pimentStrong,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      [
+                        originLabel(config, store.origin, locale),
+                        storeMeta(context, store),
+                      ].join(' · '),
+                      style: t.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: store.openNow ? c.textSecondary : c.pimentStrong,
+                      ),
                     ),
                   ],
                 ),

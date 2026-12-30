@@ -10,6 +10,9 @@ class NeonAuthPaths {
     this.sendEmailOtp = '/email-otp/send-verification-otp',
     this.signInEmailOtp = '/sign-in/email-otp',
     this.signInEmail = '/sign-in/email',
+    this.signUpEmail = '/sign-up/email',
+    this.requestPasswordReset = '/email-otp/request-password-reset',
+    this.resetPassword = '/email-otp/reset-password',
     this.signInSocial = '/sign-in/social',
     this.session = '/get-session',
     this.token = '/token',
@@ -20,8 +23,13 @@ class NeonAuthPaths {
   final String sendEmailOtp;
   final String signInEmailOtp;
 
-  /// Email + mot de passe (comptes de test, sans vérification d'email).
+  /// Email + mot de passe.
   final String signInEmail;
+  final String signUpEmail;
+
+  /// Mot de passe oublié : code par email, puis nouveau mot de passe.
+  final String requestPasswordReset;
+  final String resetPassword;
   final String signInSocial;
   final String session;
   final String token;

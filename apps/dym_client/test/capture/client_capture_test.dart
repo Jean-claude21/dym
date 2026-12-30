@@ -14,6 +14,7 @@ import 'package:dym_client/ui/views/home/home_view.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/cart_fixtures.dart';
@@ -105,6 +106,9 @@ List<StoryGroup> _stories() => [
 
 /// Achat groupé ouvert près d'Awa (spec 051).
 class _Groups implements GroupBuyService {
+  @override
+  ImageProvider photo(String objectKey) => capturePhoto(objectKey);
+
   @override
   Future<Result<CountryConfig>> countryConfig() async => Ok(togoConfig());
 

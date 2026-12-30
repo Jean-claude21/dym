@@ -19,13 +19,15 @@ void main() {
       'liste_edition',
       ShoppingEditView(
         service: MemoryShoppingService(
-          copilot: MemoryCopilotService(discovery: memoryDiscovery()),
+          copilot: MemoryCopilotService(
+            discovery: memoryDiscovery(photos: capturePhoto),
+          ),
         ),
         draft: const ShoppingDraft(
           name: 'Samedi',
           items: [
-            ShoppingItem(label: 'Tomates', quantity: 2),
-            ShoppingItem(label: 'Gombo'),
+            ShoppingItem(label: 'Tomates', quantity: 2, photoKey: 'tomate'),
+            ShoppingItem(label: 'Gombo', photoKey: 'gombo'),
           ],
         ),
         today: DateTime(2026, 11, 10),

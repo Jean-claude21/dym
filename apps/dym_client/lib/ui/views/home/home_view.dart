@@ -282,12 +282,7 @@ class _HomeViewState extends State<HomeView> {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     final hasCart = CartScope.maybeOf(context) != null;
-    final miniCart = hasCart
-        ? const Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: MiniCart(),
-          )
-        : null;
+    final miniCart = hasCart ? const DockedMiniCart() : null;
     // Pastille du panier sur l'onglet (maquettes m1 à m6).
     Widget scaffold(int cartCount) => DymAdaptiveScaffold(
       backgroundColor: c.background,
@@ -325,12 +320,7 @@ class _HomeViewState extends State<HomeView> {
           onShoppingLists: _navigator.toShoppingLists,
           onInbox: _visitor ? _signIn : _openInbox,
           inboxUnread: _inbox,
-          floating: hasCart
-              ? const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: MiniCart(),
-                )
-              : null,
+          floating: hasCart ? const DockedMiniCart() : null,
           activeOrder: switch (_visitor ? null : _orders) {
             final orders? => ActiveOrderBanner(
               service: orders,
@@ -384,6 +374,9 @@ class _HomeViewState extends State<HomeView> {
               : const SizedBox.shrink(),
         ClientTab.me => AccountView(
           service: _service,
+          legalBase: locator.isRegistered<DymEnvironment>()
+              ? locator<DymEnvironment>().functionsUrl
+              : null,
           onSignedOut: _navigator.toSignIn,
           ordersValue: _activeOrders > 0
               ? l10n.accountOrdersActive(_activeOrders)

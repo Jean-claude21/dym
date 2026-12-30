@@ -9,11 +9,14 @@ import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
+import 'package:dym_vendor/features/money/money_view.dart';
+import 'package:dym_vendor/features/orders/courier_cash_view.dart';
 import 'package:dym_vendor/features/till/end_of_market_view.dart';
 import 'package:dym_vendor/features/till/till_service.dart';
-import 'package:dym_vendor/features/till/till_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/store_fixtures.dart';
 
 CountryConfig _togo() => CountryConfig(
   country: Country.fromJson(const {
@@ -232,7 +235,15 @@ Future<void> _capture(WidgetTester tester, String name, Widget child) async {
 
 void main() {
   testWidgets('till', (tester) async {
-    await _capture(tester, 'v_till', TillView(service: _Till(), onBack: () {}));
+    await _capture(
+      tester,
+      'v_till',
+      MoneyView(
+        till: _Till(),
+        couriers: MemoryCourierCashService(config: togoConfig()),
+        onBack: () {},
+      ),
+    );
   });
   testWidgets('fin de marché', (tester) async {
     await _capture(

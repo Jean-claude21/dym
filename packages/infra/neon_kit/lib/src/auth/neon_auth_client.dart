@@ -67,6 +67,53 @@ class NeonAuthClient {
     'password': password,
   });
 
+  /// Crée un compte avec un mot de passe. Aucune session n'est ouverte ici :
+  /// l'email se prouve ensuite par un code ([sendEmailOtp]).
+  /// Email déjà inscrit : [ConflictFailure].
+  Future<Result<void>> signUpWithPassword(String email, String password) async {
+    final address = email.trim().toLowerCase();
+    final result = await _guard<void>(() async {
+      await _dio.post<Object?>(
+        _paths.signUpEmail,
+        data: {
+          'name': address.split('@').first,
+          'email': address,
+          'password': password,
+        },
+      );
+    });
+    return switch (result) {
+      Err(failure: ValidationFailure(:final message))
+          when message.toLowerCase().contains('already exists') =>
+        Err(ConflictFailure(message)),
+      _ => result,
+    };
+  }
+
+  /// Envoie le code du mot de passe oublié.
+  Future<Result<void>> requestPasswordReset(String email) => _guard(() async {
+    await _dio.post<Object?>(
+      _paths.requestPasswordReset,
+      data: {'email': email.trim().toLowerCase()},
+    );
+  });
+
+  /// Remplace le mot de passe avec le code reçu.
+  Future<Result<void>> resetPassword({
+    required String email,
+    required String otp,
+    required String password,
+  }) => _guard(() async {
+    await _dio.post<Object?>(
+      _paths.resetPassword,
+      data: {
+        'email': email.trim().toLowerCase(),
+        'otp': otp.trim(),
+        'password': password,
+      },
+    );
+  });
+
   /// Restaure la session enregistrée au démarrage de l'app.
   ///
   /// Session révoquée → `Ok(null)` (déconnecté). Réseau indisponible → la

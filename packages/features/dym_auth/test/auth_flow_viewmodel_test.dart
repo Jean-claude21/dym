@@ -18,11 +18,6 @@ void main() {
 
   tearDown(() => vm.dispose());
 
-  test('bienvenue : passer mène au dernier écran', () {
-    vm.skipWelcome();
-    expect(vm.welcomePage, AuthFlowViewModel.welcomePages - 1);
-  });
-
   test('email mal formé : aucune requête', () async {
     vm
       ..chooseEmail()
@@ -54,7 +49,8 @@ void main() {
 
     vm
       ..setFirstName(' Awa ')
-      ..selectZone('z-be');
+      ..selectZone('z-be')
+      ..setTermsAccepted(accepted: true);
     expect(vm.canSubmitProfile, isTrue);
     await vm.submitProfile();
     expect(service.calls.last, 'profile:Awa:z-be:fr');
@@ -119,6 +115,65 @@ void main() {
     expect(vm.authError, AuthError.googleNoAccount);
   });
 
+  test('inscription : mot de passe court ou différent, rien envoyé', () async {
+    vm
+      ..chooseEmail()
+      ..setEmail('awa@exemple.com')
+      ..setPassword('court')
+      ..setPasswordAgain('court');
+    await vm.submitSignUp();
+    expect(vm.authError, AuthError.passwordTooShort);
+    vm
+      ..setPassword('bissap-glace')
+      ..setPasswordAgain('bissap-chaud');
+    await vm.submitSignUp();
+    expect(vm.authError, AuthError.passwordsDiffer);
+    expect(service.calls, isEmpty);
+    vm.setPasswordAgain('bissap-glace');
+    await vm.submitSignUp();
+    expect(service.calls.single, 'signUp:awa@exemple.com');
+    expect(vm.step, AuthStep.code);
+  });
+
+  test('inscription : email déjà connu, on passe à la connexion', () async {
+    service.signUpResult = const Err(ConflictFailure('déjà'));
+    vm
+      ..chooseEmail()
+      ..setEmail('awa@exemple.com')
+      ..setPassword('bissap-glace')
+      ..setPasswordAgain('bissap-glace');
+    await vm.submitSignUp();
+    expect(vm.step, AuthStep.email);
+    expect(vm.creating, isFalse);
+    expect(vm.authError, AuthError.accountExists);
+  });
+
+  test('mot de passe oublié : code, nouveau mot de passe, connexion', () async {
+    vm
+      ..chooseEmail()
+      ..setEmail('awa@exemple.com');
+    await vm.requestReset();
+    expect(vm.step, AuthStep.reset);
+    vm
+      ..setPassword('bissap-glace')
+      ..setPasswordAgain('bissap-glace');
+    await vm.submitReset();
+    expect(vm.authError, AuthError.codeWrong, reason: 'code manquant');
+    vm.setResetCode('482913');
+    await vm.submitReset();
+    expect(service.calls, contains('reset:awa@exemple.com:482913'));
+  });
+
+  test('profil : conditions non acceptées, aucune requête', () async {
+    await vm.startProfile();
+    vm
+      ..setFirstName('Awa')
+      ..selectZone('z-be');
+    await vm.submitProfile();
+    expect(vm.authError, AuthError.termsRequired);
+    expect(service.calls.where((c) => c.startsWith('profile:')), isEmpty);
+  });
+
   test('profil : prénom ou quartier manquant refusés sans requête', () async {
     await vm.startProfile();
     await vm.submitProfile();
@@ -134,7 +189,8 @@ void main() {
     await vm.startProfile();
     vm
       ..setFirstName('Awa')
-      ..selectZone('z-be');
+      ..selectZone('z-be')
+      ..setTermsAccepted(accepted: true);
     await vm.submitProfile();
     expect(vm.authError, AuthError.sessionExpired);
     expect(vm.step, AuthStep.email);
@@ -227,7 +283,8 @@ void main() {
     await vm.startProfile();
     vm
       ..setFirstName('Awa')
-      ..selectZone(vm.zones.first.id);
+      ..selectZone(vm.zones.first.id)
+      ..setTermsAccepted(accepted: true);
     await vm.submitProfile();
     expect(service.calls.last, endsWith(':fr'), reason: 'téléphone en anglais');
 

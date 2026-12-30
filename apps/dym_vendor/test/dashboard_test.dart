@@ -149,8 +149,8 @@ void main() {
         expect(tester.takeException(), isNull);
         final action = find.text(
           locale.languageCode == 'fr'
-              ? '2 nouvelles commandes'
-              : '2 new orders',
+              ? '2 commandes attendent ta réponse'
+              : '2 orders are waiting for your reply',
         );
         await tester.ensureVisible(action);
         await tester.pump();

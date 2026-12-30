@@ -1,3 +1,4 @@
+import 'package:dym_client/features/favorites/baskets_view.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/favorites/testing.dart';
 import 'package:dym_core/dym_core.dart';
@@ -109,7 +110,6 @@ void main() {
           BasketsView(
             service: service,
             discovery: memoryDiscovery(),
-            onBack: () {},
             onAdded: () => added++,
           ),
         ),
@@ -117,7 +117,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Petit-déjeuner'), findsOneWidget);
       expect(find.text('1 article indisponible'), findsOneWidget);
-      await tester.tap(find.text('Remettre au panier'));
+      await tester.tap(find.text('Remettre'));
       await tester.pumpAndSettle();
       expect(service.reordered, ['b1']);
       expect(find.textContaining('Pas ajouté'), findsOneWidget);
@@ -131,13 +131,12 @@ void main() {
           BasketsView(
             service: MemoryFavoritesService(baskets: [breakfast]),
             discovery: memoryDiscovery(),
-            onBack: () {},
             onAdded: () => added++,
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Remettre au panier'));
+      await tester.tap(find.text('Remettre'));
       await tester.pumpAndSettle();
       expect(added, 1);
     });

@@ -45,7 +45,7 @@ class _State extends StatelessWidget {
   }
 }
 
-/// « Paiement confirmé » (vert) ou « Cash à la livraison » (crème).
+/// « Paiement confirmé » ou « Cash à la livraison » : icône et texte.
 class PaymentPill extends StatelessWidget {
   const new({required this.paid, super.key});
 
@@ -55,35 +55,22 @@ class PaymentPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DymTokenSpace.s2,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: paid ? c.tintVertTendre : c.tintPlantainClair,
-        borderRadius: BorderRadius.circular(DymTokenRadius.chip),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            paid ? Icons.check_circle_rounded : Icons.payments_rounded,
-            size: 18,
-            color: c.brandDeep,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          paid ? Icons.check_circle_outline_rounded : Icons.payments_outlined,
+          size: 18,
+          color: c.textPrimary,
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            paid ? l10n.paymentConfirmed : l10n.paymentCashOnDelivery,
+            style: context.dym.text.label.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(width: DymTokenSpace.s1),
-          Flexible(
-            child: Text(
-              paid ? l10n.paymentConfirmed : l10n.paymentCashOnDelivery,
-              style: context.dym.text.label.copyWith(
-                fontWeight: FontWeight.w700,
-                color: c.brandDeep,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -171,7 +158,7 @@ String _title(DymLocalizations l10n, VendorOrder o) =>
 String _time(BuildContext context, DateTime at) =>
     TimeOfDay.fromDateTime(at.toLocal()).format(context);
 
-/// Pastille « Réponds avant 13:35 · 18 min restantes » (spec 075) ; rouge
+/// « Réponds avant 13:35 · 18 min restantes » (spec 075) ; rouge
 /// sous 5 minutes.
 class RespondCountdown extends StatelessWidget {
   const new({required this.respondBy, required this.minutesLeft, super.key});
@@ -186,15 +173,9 @@ class RespondCountdown extends StatelessWidget {
     final l10n = DymLocalizations.of(context);
     final left = minutesLeft;
     final urgent = left != null && left <= 5;
-    final (bg, fg) = urgent
-        ? (c.tintPimentClair, c.pimentStrong)
-        : (c.tintPeche, c.originMaisonFg);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(DymTokenRadius.chip),
-      ),
+    final fg = urgent ? c.pimentStrong : c.originMaisonFg;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -318,18 +299,20 @@ class OrdersView extends StackedView<OrdersViewModel> {
                   message: l10n.ordersEmptyMessage,
                 ),
               ),
-            for (final o in vm.orders)
+            for (final (i, o) in vm.orders.indexed) ...[
+              if (i > 0)
+                DymContentWidth.form(
+                  child: Divider(height: 1, color: c.hairline),
+                ),
               DymContentWidth.form(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-                  child: _OrderCard(
-                    order: o,
-                    total: vm.money(o.totalMinor),
-                    now: vm.clock(),
-                    onTap: () => onOpen(o.id),
-                  ),
+                child: _OrderCard(
+                  order: o,
+                  total: vm.money(o.totalMinor),
+                  now: vm.clock(),
+                  onTap: () => onOpen(o.id),
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -371,56 +354,40 @@ class _OrderCard extends StatelessWidget {
           _time(context, end),
         ),
     ].join(' · ');
-    return Material(
-      color: c.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        side: BorderSide(color: c.hairline),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        child: Padding(
-          padding: const EdgeInsets.all(DymTokenSpace.s3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      _title(l10n, order),
-                      style: t.title.copyWith(fontSize: 18),
-                    ),
-                  ),
-                  if (total != null)
-                    MoneyText(total!, size: 18, color: c.brandDeep),
-                ],
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Une réponse attendue se lit en premier.
+            if (order.respondBy case final by?)
+              RespondCountdown(
+                respondBy: by,
+                minutesLeft: order.minutesToRespond(now),
               ),
-              Text(
-                [place, vendorStatusLabel(l10n, order)].join(' · '),
-                style: t.label.copyWith(color: c.textSecondary),
-              ),
-              Text(
-                '${l10n.orderItems(order.itemCount)} · $mode',
-                style: t.label.copyWith(color: c.textSecondary),
-              ),
-              const SizedBox(height: DymTokenSpace.s2),
-              Wrap(
-                spacing: DymTokenSpace.s2,
-                runSpacing: DymTokenSpace.s1,
-                children: [
-                  PaymentPill(paid: order.isPaid),
-                  if (order.respondBy case final by?)
-                    RespondCountdown(
-                      respondBy: by,
-                      minutesLeft: order.minutesToRespond(now),
-                    ),
-                ],
-              ),
-            ],
-          ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text(_title(l10n, order), style: t.title)),
+                if (total != null)
+                  MoneyText(total!, size: 18, color: c.textPrimary),
+              ],
+            ),
+            Text(
+              [
+                l10n.orderItems(order.itemCount),
+                mode,
+                if (order.status != OrderStatus.pending)
+                  vendorStatusLabel(l10n, order),
+              ].join(' · '),
+              style: t.body.copyWith(color: c.textSecondary),
+            ),
+            Text(place, style: t.label.copyWith(color: c.textSecondary)),
+            const SizedBox(height: DymTokenSpace.s1),
+            PaymentPill(paid: order.isPaid),
+          ],
         ),
       ),
     );
@@ -440,7 +407,11 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
     this.adjustments,
     this.live,
     this.onOrderChat,
+    this.onCall,
   });
+
+  /// Appelle la cliente ou le livreur ; nul : le numéro seul.
+  final ValueChanged<String>? onCall;
 
   /// Remplacement validé par photo (spec 034) ; absent : masqué.
   final VendorAdjustmentsService? adjustments;
@@ -477,54 +448,18 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
     final locale = Localizations.localeOf(context).languageCode;
     final vm = viewModel;
     final order = vm.order;
-    final header = DymContentWidth(
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: l10n.authBack,
-            onPressed: onBack,
-            icon: Icon(Icons.arrow_back_rounded, color: c.textPrimary),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  order == null ? l10n.navOrders : _title(l10n, order),
-                  style: t.display.copyWith(fontSize: 24),
-                ),
-                if (order != null)
-                  Text(
-                    l10n.vendorOrderReceivedAt(_time(context, order.createdAt)),
-                    style: t.label.copyWith(color: c.textSecondary),
-                  ),
-                if ((order?.scheduledStart, order?.scheduledEnd) case (
-                  final start?,
-                  final end?,
-                ))
-                  Text(
-                    l10n.vendorOrderScheduled(
-                      MaterialLocalizations.of(context)
-                          .formatShortDate(start.toLocal()),
-                      _time(context, start),
-                      _time(context, end),
-                    ),
-                    style: t.label.copyWith(color: c.brandDeep),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 48),
-        ],
-      ),
+    final header = DymPageAppBar(
+      title: order == null ? l10n.navOrders : _title(l10n, order),
+      onBack: onBack,
+      backLabel: l10n.authBack,
     );
     if (!vm.ready || order == null) {
       return Scaffold(
         backgroundColor: c.background,
+        appBar: header,
         body: SafeArea(
           child: Column(
             children: [
-              header,
               Expanded(
                 child: _State(
                   failure: vm.isBusy ? null : vm.failure,
@@ -616,23 +551,29 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
     }
     final payment = order.payment;
     final delivery = order.delivery;
-    Widget card(String title, List<Widget> children) => Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(DymTokenSpace.s3),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        border: Border.all(color: c.hairline),
-      ),
+    Widget card(String title, List<Widget> children) => Padding(
+      padding: const EdgeInsets.only(top: DymTokenSpace.s4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: t.title.copyWith(fontSize: 20)),
-          const SizedBox(height: DymTokenSpace.s2),
+          Divider(height: 1, color: c.hairline),
+          const SizedBox(height: DymTokenSpace.s4),
+          Text(title, style: t.title),
+          const SizedBox(height: DymTokenSpace.s1),
           ...children,
         ],
       ),
     );
+    Widget call(String phone) => switch (onCall) {
+      final onCall? => DymButton(
+        label: l10n.vendorCall,
+        icon: Icons.phone_outlined,
+        variant: DymButtonVariant.secondary,
+        expanded: false,
+        onPressed: () => onCall(phone),
+      ),
+      null => SelectableText(phone, style: t.body),
+    };
     Widget row(String label, String value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -676,66 +617,65 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
         ),
         const SizedBox(height: DymTokenSpace.s3),
       ],
-      if (pending) ...[
+      // Combien, comment c'est payé, et jusqu'à quand répondre.
+      Text(total, style: t.display.copyWith(fontSize: 36)),
+      const SizedBox(height: 2),
+      PaymentPill(paid: order.isPaid),
+      const SizedBox(height: DymTokenSpace.s1),
+      Text(
+        order.isPaid
+            ? l10n.vendorPaidBody
+            : (order.courier?.isDym ?? false)
+            // Livreur DYM : c'est lui qui encaisse (spec 068).
+            ? l10n.vendorCashBodyCourier(
+                total,
+                vm.money(order.subtotalMinor)?.format() ?? '',
+              )
+            : l10n.vendorCashBody(total),
+        style: t.body.copyWith(color: c.textSecondary),
+      ),
+      Text(
+        [
+          l10n.vendorOrderReceivedAt(_time(context, order.createdAt)),
+          if ((order.scheduledStart, order.scheduledEnd) case (
+            final start?,
+            final end?,
+          ))
+            l10n.vendorOrderScheduled(
+              MaterialLocalizations.of(context)
+                  .formatShortDate(start.toLocal()),
+              _time(context, start),
+              _time(context, end),
+            ),
+        ].join(' · '),
+        style: t.label.copyWith(color: c.textSecondary),
+      ),
+      const SizedBox(height: DymTokenSpace.s3),
+      if (order.respondBy case final by? when pending)
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(DymTokenSpace.s3),
-          // Nouvelle commande : menthe, sans aplat foncé (design « Épuré »).
           decoration: BoxDecoration(
-            color: c.tintVertTendre,
+            color: c.tintPeche,
             borderRadius: BorderRadius.circular(DymTokenRadius.tile),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.notifications_active_outlined,
-                color: c.brandDeep,
-                size: 28,
+              RespondCountdown(
+                respondBy: by,
+                minutesLeft: order.minutesToRespond(vm.clock()),
               ),
-              const SizedBox(width: DymTokenSpace.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.notifNewOrderTitle,
-                      style: t.body.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: c.brandDeep,
-                      ),
-                    ),
-                    Text(
-                      l10n.vendorReplyQuickly,
-                      style: t.label.copyWith(
-                        color: c.brandDeep,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    if (order.respondBy case final by?) ...[
-                      const SizedBox(height: DymTokenSpace.s2),
-                      RespondCountdown(
-                        respondBy: by,
-                        minutesLeft: order.minutesToRespond(vm.clock()),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.vendorAutoRefuseAt(_time(context, by)),
-                        style: t.label.copyWith(
-                          fontSize: 12,
-                          color: c.brandDeep,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ],
+              Text(
+                l10n.vendorAutoRefuseAt(_time(context, by)),
+                style: t.label.copyWith(
+                  color: c.originMaisonFg,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: DymTokenSpace.s3),
-      ],
       if (order.status == OrderStatus.refused)
         _Note(
           text: l10n.vendorOrderRefusedReason(
@@ -752,54 +692,6 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
         _Note(text: l10n.vendorRefundDue, icon: Icons.info_rounded),
       if (order.cashCollectedAt != null)
         _Note(text: l10n.vendorCashCollected, icon: Icons.verified_rounded),
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(DymTokenSpace.s4),
-        decoration: BoxDecoration(
-          color: order.isPaid ? c.brandDeep : c.tintPlantainClair,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              order.isPaid ? Icons.verified_rounded : Icons.payments_rounded,
-              size: 36,
-              color: order.isPaid ? c.onBrand : c.brandDeep,
-            ),
-            const SizedBox(width: DymTokenSpace.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    order.isPaid ? l10n.vendorPaidTitle : l10n.vendorCashTitle,
-                    style: t.title.copyWith(
-                      fontSize: 20,
-                      color: order.isPaid ? c.onBrand : c.brandDeep,
-                    ),
-                  ),
-                  Text(
-                    order.isPaid
-                        ? l10n.vendorPaidBody
-                        : (order.courier?.isDym ?? false)
-                        // Livreur DYM : c'est lui qui encaisse (spec 068).
-                        ? l10n.vendorCashBodyCourier(
-                            total,
-                            vm.money(order.subtotalMinor)?.format() ?? '',
-                          )
-                        : l10n.vendorCashBody(total),
-                    style: t.label.copyWith(
-                      fontSize: 15,
-                      color: order.isPaid ? c.onBrand : c.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: DymTokenSpace.s3),
       card(l10n.vendorItems, [
         for (final line in order.items)
           Padding(
@@ -809,16 +701,15 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
                 Expanded(
                   child: Text(
                     [
-                      line.name,
+                      '${line.quantity} × ${line.name}',
                       ?line.variantLabel,
                       ?line.unitLabel?.resolve(locale),
-                      l10n.vendorQuantity(line.quantity),
                     ].join(' · '),
-                    style: t.label.copyWith(fontSize: 15),
+                    style: t.body,
                   ),
                 ),
                 if (vm.money(line.amountMinor) case final amount?)
-                  MoneyText(amount, size: 15, color: c.brandDeep),
+                  MoneyText(amount, size: 15, color: c.textPrimary),
               ],
             ),
           ),
@@ -829,59 +720,27 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
           service: service,
           order: order,
         ),
-      const SizedBox(height: DymTokenSpace.s3),
-      card(l10n.vendorPayment, [
-        row(
-          l10n.vendorPaymentMethod,
-          order.paymentMethod.label.resolve(locale),
-        ),
-        row(l10n.paymentAmount, total),
-        if (payment?.completedAt case final at?)
-          row(
-            l10n.vendorPaymentDate,
-            '${MaterialLocalizations.of(context).formatShortDate(at.toLocal())}'
-            ' · ${_time(context, at)}',
-          ),
-        if (payment != null) row(l10n.paymentReference, payment.reference),
-      ]),
-      const SizedBox(height: DymTokenSpace.s3),
       card(
         order.fulfillment == Fulfillment.delivery
             ? l10n.vendorDelivery
             : l10n.vendorPickup,
         [
           if (delivery != null) ...[
-            Row(
-              children: [
-                Icon(Icons.location_on_rounded, color: c.brand),
-                const SizedBox(width: DymTokenSpace.s2),
-                Expanded(
-                  child: Text(
-                    [?delivery.zoneName, ?delivery.cityName].join(', '),
-                    style: t.title.copyWith(fontSize: 17),
-                  ),
-                ),
-              ],
+            Text(
+              [?delivery.zoneName, ?delivery.cityName].join(', '),
+              style: t.body.copyWith(fontWeight: FontWeight.w600),
             ),
             if (delivery.landmark case final landmark?)
               Text(
                 l10n.vendorLandmark(landmark),
-                style: t.label.copyWith(fontSize: 15),
+                style: t.body.copyWith(color: c.textSecondary),
               ),
             if (delivery.phone case final phone?)
               Padding(
-                padding: const EdgeInsets.only(top: DymTokenSpace.s1),
-                child: Row(
-                  children: [
-                    Icon(Icons.phone_rounded, size: 20, color: c.brandDeep),
-                    const SizedBox(width: DymTokenSpace.s1),
-                    Flexible(
-                      child: SelectableText(
-                        phone,
-                        style: t.title.copyWith(fontSize: 16),
-                      ),
-                    ),
-                  ],
+                padding: const EdgeInsets.only(top: DymTokenSpace.s2),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: call(phone),
                 ),
               ),
           ],
@@ -891,7 +750,7 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
               padding: const EdgeInsets.only(top: DymTokenSpace.s3),
               child: Row(
                 children: [
-                  Icon(Icons.two_wheeler_rounded, color: c.brand),
+                  Icon(Icons.two_wheeler_outlined, color: c.textPrimary),
                   const SizedBox(width: DymTokenSpace.s2),
                   Expanded(
                     child: Column(
@@ -901,12 +760,18 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
                           courier.isDym
                               ? l10n.vendorCourierDym(courier.name)
                               : l10n.vendorCourierExternal(courier.name),
-                          style: t.title.copyWith(fontSize: 16),
+                          style: t.body.copyWith(fontWeight: FontWeight.w600),
                         ),
                         SelectableText(
                           courier.phone,
                           style: t.label.copyWith(fontSize: 15),
                         ),
+                        if (onCall case final onCall?)
+                          IconButton.outlined(
+                            tooltip: l10n.vendorCall,
+                            onPressed: () => onCall(courier.phone),
+                            icon: const Icon(Icons.phone_outlined),
+                          ),
                       ],
                     ),
                   ),
@@ -936,6 +801,22 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
           ],
         ),
       ],
+      if (payment != null)
+        card(l10n.vendorPayment, [
+          row(
+            l10n.vendorPaymentMethod,
+            order.paymentMethod.label.resolve(locale),
+          ),
+          if (payment.completedAt case final at?)
+            row(
+              l10n.vendorPaymentDate,
+              [
+                MaterialLocalizations.of(context).formatShortDate(at.toLocal()),
+                _time(context, at),
+              ].join(' · '),
+            ),
+          row(l10n.paymentReference, payment.reference),
+        ]),
       if (order.history.isNotEmpty) ...[
         const SizedBox(height: DymTokenSpace.s4),
         DymSectionHeader(title: l10n.orderTimeline),
@@ -957,13 +838,13 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
     ];
     return Scaffold(
       backgroundColor: c.background,
+      appBar: header,
       body: SafeArea(
         child: Column(
           children: [
-            header,
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
                   for (final w in children) DymContentWidth.form(child: w),
                 ],
@@ -972,7 +853,7 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
             if (actions.isNotEmpty)
               DymContentWidth.form(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -196,25 +196,21 @@ class WholesaleView extends StackedView<WholesaleViewModel> {
     final board = vm.board;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.wholesaleTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.wholesaleTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
-      floatingActionButton: board?.isWholesaler ?? false
-          ? FloatingActionButton.extended(
+      bottomNavigationBar: board?.isWholesaler ?? false
+          ? DymBottomAction(
+              label: l10n.wholesaleNewOffer,
+              icon: Icons.add_rounded,
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
                 showDragHandle: true,
                 builder: (_) => _NewOffer(vm: vm),
               ),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.wholesaleNewOffer),
             )
           : null,
       body: SafeArea(
@@ -231,10 +227,15 @@ class WholesaleView extends StackedView<WholesaleViewModel> {
                     DymLayout.gutter(context),
                     DymTokenSpace.s2,
                     DymLayout.gutter(context),
-                    96,
+                    DymTokenSpace.s4,
                   ),
                   children: [
-                    DymContentWidth(child: Text(l10n.wholesaleHint)),
+                    DymContentWidth(
+                      child: Text(
+                        l10n.wholesaleHint,
+                        style: t.body.copyWith(color: c.textSecondary),
+                      ),
+                    ),
                     if (vm.problem case final p?)
                       DymContentWidth(
                         child: Text(
@@ -305,84 +306,81 @@ class _OfferCard extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-      child: Padding(
-        padding: const EdgeInsets.all(DymTokenSpace.s3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(offer.productName, style: t.title),
-            Text(
-              [
-                offer.storeName,
-                l10n.wholesaleUnitPrice(vm.money(offer.unitPriceMinor)),
-              ].join(' · '),
-              style: t.label.copyWith(color: c.textSecondary),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s4),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.hairline)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(offer.productName, style: t.title),
+          Text(
+            [
+              offer.storeName,
+              l10n.wholesaleUnitPrice(vm.money(offer.unitPriceMinor)),
+            ].join(' · '),
+            style: t.label.copyWith(color: c.textSecondary),
+          ),
+          if (offer.note case final note?) Text(note),
+          const SizedBox(height: DymTokenSpace.s2),
+          // Jauge déjà dite en texte.
+          ExcludeSemantics(
+            child: LinearProgressIndicator(value: offer.progress, minHeight: 4),
+          ),
+          const SizedBox(height: DymTokenSpace.s1),
+          Text(
+            l10n.wholesaleProgress(
+              offer.committed,
+              offer.minQuantity,
+              offer.buyers,
             ),
-            if (offer.note case final note?) Text(note),
+          ),
+          Text(_status(context, offer), style: t.label),
+          if (offer.myQuantity case final q?)
+            Text(l10n.wholesaleMyQuantity(q), style: t.body),
+          for (final b in offer.commitments)
+            Text('${b.storeName} · ${b.quantity}'),
+          if (offer.open && !offer.mine) ...[
             const SizedBox(height: DymTokenSpace.s2),
-            // Jauge déjà dite en texte.
-            ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: offer.progress,
-                minHeight: 8,
+            DymButton(
+              label: offer.myQuantity == null
+                  ? l10n.wholesaleCommit
+                  : l10n.wholesaleChange,
+              variant: DymButtonVariant.secondary,
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (_) => _Quantity(vm: vm, offer: offer),
               ),
             ),
-            const SizedBox(height: DymTokenSpace.s1),
-            Text(
-              l10n.wholesaleProgress(
-                offer.committed,
-                offer.minQuantity,
-                offer.buyers,
-              ),
-            ),
-            Text(_status(context, offer), style: t.label),
-            if (offer.myQuantity case final q?)
-              Text(l10n.wholesaleMyQuantity(q), style: t.body),
-            for (final b in offer.commitments)
-              Text('${b.storeName} · ${b.quantity}'),
-            if (offer.open && !offer.mine) ...[
-              const SizedBox(height: DymTokenSpace.s2),
-              DymButton(
-                label: offer.myQuantity == null
-                    ? l10n.wholesaleCommit
-                    : l10n.wholesaleChange,
-                icon: Icons.shopping_cart_checkout_rounded,
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) => _Quantity(vm: vm, offer: offer),
-                ),
-              ),
-            ],
-            if (offer.open && offer.mine) ...[
-              const SizedBox(height: DymTokenSpace.s2),
-              Row(
-                children: [
-                  Expanded(
-                    child: DymButton(
-                      label: l10n.wholesaleConfirm,
-                      icon: Icons.check_rounded,
-                      onPressed: offer.reached
-                          ? () => vm.decide(offer, confirm: true)
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: DymTokenSpace.s2),
-                  Expanded(
-                    child: DymButton(
-                      label: l10n.wholesaleCancel,
-                      variant: DymButtonVariant.secondary,
-                      onPressed: () => vm.decide(offer, confirm: false),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ],
-        ),
+          if (offer.open && offer.mine) ...[
+            const SizedBox(height: DymTokenSpace.s2),
+            Row(
+              children: [
+                Expanded(
+                  child: DymButton(
+                    label: l10n.wholesaleConfirm,
+                    icon: Icons.check_rounded,
+                    onPressed: offer.reached
+                        ? () => vm.decide(offer, confirm: true)
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: DymTokenSpace.s2),
+                Expanded(
+                  child: DymButton(
+                    label: l10n.wholesaleCancel,
+                    variant: DymButtonVariant.secondary,
+                    onPressed: () => vm.decide(offer, confirm: false),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

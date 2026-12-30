@@ -22,8 +22,23 @@ CountryConfig _togo() => CountryConfig(
     'timezone': 'Africa/Lome',
   }),
   currency: Currency.xof,
-  cities: const [],
-  zones: const [],
+  cities: [
+    City.fromJson(const {
+      'id': 'lome',
+      'country_code': 'TG',
+      'name': 'Lomé',
+      'slug': 'lome',
+    }),
+  ],
+  zones: [
+    for (final name in const ['Bè', 'Tokoin', 'Adawlato', 'Hédzranawoé'])
+      Zone.fromJson({
+        'id': name,
+        'city_id': 'lome',
+        'name': name,
+        'slug': name,
+      }),
+  ],
   categories: const [],
   storeOrigins: const [],
   units: const [],
@@ -36,9 +51,11 @@ Mission _mission(
   String id,
   String store, {
   List<StorageHint> storage = const [],
+  String status = 'ready',
+  List<String> next = const ['out_for_delivery'],
 }) => Mission(
   orderId: id,
-  status: 'ready',
+  status: status,
   createdAt: DateTime(2026, 11, 11, 9),
   deliveryFeeMinor: 500,
   currencyCode: 'XOF',
@@ -47,7 +64,7 @@ Mission _mission(
   scheduledStart: DateTime(2026, 11, 12, 8),
   scheduledEnd: DateTime(2026, 11, 12, 10),
   storage: storage,
-  next: const ['out_for_delivery'],
+  next: next,
   store: MissionPlace(
     name: store,
     zoneName: 'Bè',
@@ -167,6 +184,62 @@ void main() {
           onRoute: (_, _) {},
         ),
       ),
+    );
+  });
+  testWidgets('proposees', (t) async {
+    await _capture(
+      t,
+      'proposees',
+      MissionsView(
+        service: MemoryMissionsService(
+          config: _togo(),
+          current: _kofi,
+          open: [
+            _mission('o1', 'Chez Fatou', storage: const [StorageHint.cool]),
+            _mission('o2', "Étal d'Akossiwa"),
+          ],
+        ),
+        onAccepted: () {},
+      ),
+    );
+  });
+  testWidgets('livraison', (t) async {
+    final service = await _service();
+    await service.advance(_mission('o1', 'Chez Fatou'), 'out_for_delivery');
+    await _capture(
+      t,
+      'livraison',
+      MissionsView(
+        service: service,
+        onAccepted: () {},
+        active: MyRunsView(
+          service: service,
+          onCall: (_) {},
+          onRoute: (_, _) {},
+        ),
+      ),
+    );
+  });
+  testWidgets('historique', (t) async {
+    await _capture(
+      t,
+      'historique',
+      ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          for (final store in ['Chez Fatou', "Étal d'Akossiwa"])
+            MissionCard(
+              mission: _mission(
+                store,
+                store,
+                status: 'delivered',
+                next: const [],
+              ),
+              money: (minor) => Money(minor, Currency.xof).format(),
+            ),
+        ],
+      ),
+      tab: 1,
     );
   });
   testWidgets('remise', (t) async {

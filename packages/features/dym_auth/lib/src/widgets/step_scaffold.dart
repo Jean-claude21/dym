@@ -9,8 +9,8 @@ class StepScaffold extends StatelessWidget {
   const new({
     required this.title,
     required this.children,
-    required this.action,
     super.key,
+    this.action,
     this.subtitle,
     this.onBack,
     this.backgroundColor,
@@ -19,7 +19,7 @@ class StepScaffold extends StatelessWidget {
   final String title;
   final Widget? subtitle;
   final List<Widget> children;
-  final Widget action;
+  final Widget? action;
   final VoidCallback? onBack;
   final Color? backgroundColor;
 
@@ -48,6 +48,9 @@ class AuthErrorBanner extends StatelessWidget {
         AuthError.generic => l10n.errorGeneric,
         AuthError.codeWrong => l10n.authCodeWrong,
         AuthError.passwordWrong => l10n.authPasswordWrong,
+        AuthError.passwordTooShort => l10n.authPasswordTooShort,
+        AuthError.passwordsDiffer => l10n.authPasswordsDiffer,
+        AuthError.accountExists => l10n.authAccountExists,
         AuthError.sessionExpired => l10n.errorSessionExpired,
         AuthError.emailInvalid => l10n.authEmailInvalid,
         AuthError.firstNameInvalid => l10n.authFirstNameInvalid,
@@ -56,6 +59,7 @@ class AuthErrorBanner extends StatelessWidget {
         AuthError.googleNoAccount => l10n.authGoogleNoAccount,
         AuthError.phoneInvalid => l10n.authPhoneInvalid,
         AuthError.tooManyCodes => l10n.authTooManyCodes,
+        AuthError.termsRequired => l10n.authTermsRequired,
       };
 
   @override

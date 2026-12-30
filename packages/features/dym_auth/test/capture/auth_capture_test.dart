@@ -17,6 +17,7 @@ void main() {
     String name,
     Widget child, {
     Size size = const Size(412, 915),
+    String? tap,
   }) async {
     tester.view
       ..physicalSize = size * 2
@@ -46,6 +47,10 @@ void main() {
         await precacheImage(image, element);
       }
     });
+    if (tap != null) {
+      await tester.ensureVisible(find.text(tap));
+      await tester.tap(find.text(tap));
+    }
     await tester.pump(const Duration(milliseconds: 600));
     await expectLater(
       find.byType(MaterialApp),
@@ -60,6 +65,8 @@ void main() {
     initialStep: step,
     initialEmail: step == AuthStep.welcome ? '' : 'awa@exemple.com',
     startWithProfile: step == AuthStep.profile,
+    legalBase: Uri.parse('https://fn.test'),
+    localePreference: LocalePreference(),
   );
 
   for (final variant in AuthVariant.values) {
@@ -71,7 +78,20 @@ void main() {
       );
     });
   }
-  for (final step in [AuthStep.email, AuthStep.code, AuthStep.profile]) {
+  testWidgets('se connecter', (tester) async {
+    await capture(
+      tester,
+      'step_login',
+      flow(AuthVariant.client, AuthStep.email),
+      tap: 'Déjà un compte ? Se connecter',
+    );
+  });
+  for (final step in [
+    AuthStep.email,
+    AuthStep.code,
+    AuthStep.reset,
+    AuthStep.profile,
+  ]) {
     testWidgets('étape ${step.name}', (tester) async {
       await capture(
         tester,

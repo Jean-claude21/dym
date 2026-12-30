@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dym_account/src/account_viewmodel.dart';
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -27,6 +29,7 @@ class AccountView extends StackedView<AccountViewModel> {
     this.onMembership,
     this.onOrders,
     this.onDataSaver,
+    this.legalBase,
     this.banner,
     this.ordersValue,
     this.walletValue,
@@ -74,6 +77,9 @@ class AccountView extends StackedView<AccountViewModel> {
 
   /// Mes commandes (app cliente, design « Épuré ») ; absent : ligne masquée.
   final VoidCallback? onOrders;
+
+  /// Pages légales (Functions) ; nulle : ligne masquée.
+  final Uri? legalBase;
 
   /// Bandeau en tête ; nul : rien.
   final Widget? banner;
@@ -190,6 +196,16 @@ class AccountView extends StackedView<AccountViewModel> {
           ),
           row(Icons.data_saver_on_outlined, l10n.accountDataSaver, onDataSaver),
           row(Icons.help_outline_rounded, l10n.accountHelp, onHelp),
+          row(
+            Icons.description_outlined,
+            l10n.accountLegal,
+            switch (legalBase) {
+              final base? => () => unawaited(
+                openLegalPage(context, base, LegalPage.terms),
+              ),
+              null => null,
+            },
+          ),
         ],
       ),
     ];

@@ -232,6 +232,7 @@ inscription, onboarding compris) : une page n'est terminée que propre et confor
 | `admin-refonte` | Admin refondue en console : menu groupé avec compteurs, tableau de bord en six cartes, boutiques en tableau avec fiche latérale, connexion dans le même style, déployée | 6 h | ✅ Spec 091 |
 | `suivi-erreurs` | Erreurs du serveur attrapées par les apps (5xx, réponse illisible, erreur inconnue) signalées à Sentry par lieu, sans donnée personnelle ; branchement vérifié dans les quatre projets | 1 h | ✅ Spec 092 |
 | `last-pages` | Grille de relecture des captures (`REVUE_CAPTURES.md`), espacements, jaune des moments forts, cartes produit identiques, rayon et accueil resserrés ; toutes les captures relues et corrigées | 4 h | ✅ Spec 064 |
+| `reponse-d-abord` | Refonte UX et UI des quatre apps selon `docs/design/PRINCIPES.md` : pages restructurées, éléments déplacés ou supprimés ; entrée Google d'abord, mot de passe, code ; pages légales et choix de langue | 30 h | 🟡 Spec 114 (code et captures faits ; restent le déploiement staging et l'essai sur téléphone) |
 
 Gate : les huit parcours rejoués sur un Android d'entrée de gamme en plein soleil, 60 images/s au
 défilement, ouverture en moins de 3 s, validés par le porteur produit. La phase s'ouvre quand le

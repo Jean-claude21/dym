@@ -86,7 +86,7 @@ void main() {
         DymTokenLayout.floatingMax,
         lessThanOrEqualTo(DymTokenLayout.formMax),
       );
-      expect(DymTokenLayout.gutterCompact, DymTokenSpace.s4);
+      expect(DymTokenLayout.gutterCompact, 20);
     });
   });
 

@@ -93,34 +93,6 @@ class StoreCategoriesView extends StackedView<StoreCategoriesViewModel> {
           return ListView(
             padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
             children: [
-              Row(
-                children: [
-                  Material(
-                    color: c.card,
-                    shape: const CircleBorder(),
-                    elevation: 0.5,
-                    child: IconButton(
-                      tooltip: l10n.authBack,
-                      onPressed: onBack,
-                      icon: Icon(
-                        Icons.arrow_back_rounded,
-                        color: c.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DymTokenSpace.s3),
-              Semantics(
-                header: true,
-                child: Text(l10n.categoriesTitle, style: t.display),
-              ),
-              const SizedBox(height: DymTokenSpace.s1),
-              Text(
-                l10n.categoriesSubtitle,
-                style: t.body.copyWith(color: c.textSecondary),
-              ),
-              const SizedBox(height: DymTokenSpace.s4),
               if (vm.active.isEmpty && vm.archived.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: DymTokenSpace.s4),
@@ -132,6 +104,7 @@ class StoreCategoriesView extends StackedView<StoreCategoriesViewModel> {
                 )
               else
                 StoreSection(
+                  divided: false,
                   children: [
                     ReorderableListView(
                       shrinkWrap: true,
@@ -209,6 +182,11 @@ class StoreCategoriesView extends StackedView<StoreCategoriesViewModel> {
     }
     return Scaffold(
       backgroundColor: c.background,
+      appBar: DymPageAppBar(
+        title: l10n.categoriesTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
+      ),
       body: SafeArea(child: body),
     );
   }

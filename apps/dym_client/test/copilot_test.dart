@@ -248,6 +248,6 @@ void main() {
     await tester.tap(find.byTooltip(l10n.copilotSend));
     await tester.pumpAndSettle();
     // Proposition : la demande en titre, puis le total des produits.
-    expect(find.text(l10n.copilotTotalProducts), findsOneWidget);
+    expect(find.textContaining(l10n.copilotTotalProducts), findsOneWidget);
   });
 }

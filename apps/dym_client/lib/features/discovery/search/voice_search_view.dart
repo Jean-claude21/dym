@@ -292,7 +292,6 @@ class VoiceSearchView extends StackedView<VoiceSearchViewModel> {
                 const SizedBox(height: DymTokenSpace.s2),
                 Wrap(
                   spacing: DymTokenSpace.s2,
-                  runSpacing: DymTokenSpace.s2,
                   children: [
                     for (final h in vm.history)
                       ActionChip(

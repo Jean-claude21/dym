@@ -92,26 +92,16 @@ class ReportProblemView extends StackedView<ReportProblemViewModel> {
               DisputeReason.notDelivered,
               DisputeReason.other,
             ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: DymTokenSpace.s1),
-                child: Material(
-                  color: c.card,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-                    side: BorderSide(
-                      color: vm.reason == r ? c.brand : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                  child: RadioListTile<DisputeReason>(
-                    value: r,
-                    activeColor: c.brand,
-                    controlAffinity: ListTileControlAffinity.trailing,
-                    secondary: Icon(_reasonIcon(r), color: c.brandDeep),
-                    title: Text(
-                      disputeReasonLabel(l10n, r),
-                      style: t.title.copyWith(fontSize: 16),
-                    ),
+              RadioListTile<DisputeReason>(
+                value: r,
+                activeColor: c.brand,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.trailing,
+                secondary: Icon(_reasonIcon(r), color: c.textPrimary),
+                title: Text(
+                  disputeReasonLabel(l10n, r),
+                  style: t.body.copyWith(
+                    fontWeight: vm.reason == r ? FontWeight.w600 : null,
                   ),
                 ),
               ),
@@ -250,7 +240,7 @@ class ReportProblemView extends StackedView<ReportProblemViewModel> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 children: [
                   for (final w in children) DymContentWidth.form(child: w),
                 ],
@@ -258,7 +248,7 @@ class ReportProblemView extends StackedView<ReportProblemViewModel> {
             ),
             DymContentWidth.form(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                 child: DymButton(
                   label: l10n.disputeSend,
                   icon: Icons.send_rounded,
@@ -473,7 +463,7 @@ class _ThreadState extends State<_Thread> {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             children: [
               for (final w in children) DymContentWidth.form(child: w),
             ],
@@ -482,7 +472,7 @@ class _ThreadState extends State<_Thread> {
         if (d.isOpen)
           DymContentWidth.form(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: Row(
                 children: [
                   Expanded(

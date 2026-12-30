@@ -1,4 +1,5 @@
 import 'package:dym_auth/dym_auth.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_vendor/app/app.locator.dart';
 import 'package:dym_vendor/ui/navigation.dart';
 import 'package:flutter/widgets.dart';
@@ -19,6 +20,12 @@ class SignInView extends StatelessWidget {
         : null,
     variant: AuthVariant.vendor,
     startWithProfile: startWithProfile,
+    legalBase: locator.isRegistered<DymEnvironment>()
+        ? locator<DymEnvironment>().functionsUrl
+        : null,
+    localePreference: locator.isRegistered<LocalePreference>()
+        ? locator<LocalePreference>()
+        : null,
     onReady: (_) => StackedAppNavigator().toStartup(),
   );
 }

@@ -44,7 +44,8 @@ Future<void> configureServices(DymEnvironment environment) async {
   await setupLocator();
   final neon = createNeonClient(environment);
   final reference = ReferenceRepository(neon.data);
-  final locale = LocalePreference();
+  final locale = LocalePreference(store: const DeviceLocaleStore());
+  await locale.load();
   final auth = NeonAuthService(
     neon: neon,
     account: AccountRepository(neon.data),

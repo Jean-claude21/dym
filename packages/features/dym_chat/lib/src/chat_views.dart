@@ -394,7 +394,6 @@ class _FilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     final filters = [
       (ConversationFilter.all, l10n.chatFilterAll),
@@ -409,14 +408,10 @@ class _FilterChips extends StatelessWidget {
         spacing: DymTokenSpace.s1,
         children: [
           for (final (filter, label) in filters)
-            ChoiceChip(
-              label: Text(label),
+            DymFilterChip(
+              label: label,
               selected: vm.filter == filter,
-              showCheckmark: false,
-              side: BorderSide(
-                color: vm.filter == filter ? c.textPrimary : c.lineStrong,
-              ),
-              onSelected: (_) => vm.setFilter(filter),
+              onTap: () => vm.setFilter(filter),
             ),
         ],
       ),
@@ -1057,19 +1052,20 @@ class _OrderBanner extends StatelessWidget {
     final l10n = DymLocalizations.of(context);
     final amount = total;
     return Material(
-      color: c.muted,
+      color: c.background,
+      shape: Border(bottom: BorderSide(color: c.hairline)),
       child: InkWell(
         onTap: onOpen,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: DymTokenSize.touchMin),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: DymTokenSpace.s3,
+              horizontal: DymTokenSpace.s4,
               vertical: DymTokenSpace.s2,
             ),
             child: Row(
               children: [
-                Icon(Icons.receipt_long_rounded, color: c.brandDeep),
+                Icon(Icons.receipt_long_outlined, color: c.textPrimary),
                 const SizedBox(width: DymTokenSpace.s2),
                 Expanded(
                   child: Column(
@@ -1089,7 +1085,7 @@ class _OrderBanner extends StatelessWidget {
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.body.copyWith(fontWeight: FontWeight.w700),
+                        style: t.body.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),

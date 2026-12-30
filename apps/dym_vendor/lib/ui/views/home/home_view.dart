@@ -19,6 +19,7 @@ import 'package:dym_vendor/features/orders/new_order_alert.dart';
 import 'package:dym_vendor/features/orders/orders_service.dart';
 import 'package:dym_vendor/features/orders/orders_views.dart';
 import 'package:dym_vendor/features/store/my_store/my_store_view.dart';
+import 'package:dym_vendor/features/store/open_tile/store_open_tile.dart';
 import 'package:dym_vendor/features/store/store_service.dart';
 import 'package:dym_vendor/ui/navigation.dart';
 import 'package:flutter/material.dart';
@@ -244,6 +245,7 @@ class _HomeViewState extends State<HomeView> {
                   onTap: () => _openInbox(context),
                 )
               : null,
+          openTile: StoreOpenTile(service: _stores),
           service: _dashboard,
           greeting: name == null || name.isEmpty
               ? null
@@ -252,7 +254,7 @@ class _HomeViewState extends State<HomeView> {
           onProducts: () => _select(HomeTab.products),
           onMessages: () => _select(HomeTab.messages),
           onCharge: _navigator.toCharge,
-          onTill: _navigator.toTill,
+          onTill: _navigator.toMoney,
           onPublish: _contents ? _navigator.toPublishStatus : null,
         ),
         HomeTab.messages => ConversationsView(
@@ -268,6 +270,15 @@ class _HomeViewState extends State<HomeView> {
           onEdit: (product) => _navigator.toProductEditor(product: product),
           onCategories: _navigator.toStoreCategories,
           onImport: _navigator.toImportProducts,
+          onLowStock: _broadcast && (_store?.isOwner ?? false)
+              ? _navigator.toLowStock
+              : null,
+          onEndOfMarket: _store?.isOwner ?? false
+              ? _navigator.toEndOfMarket
+              : null,
+          onHaggling: _store?.can('offers') ?? false
+              ? _navigator.toHaggling
+              : null,
           offline: locator.isRegistered<OfflineQueue>()
               ? locator<OfflineQueue>()
               : null,
@@ -291,14 +302,13 @@ class _HomeViewState extends State<HomeView> {
           photo: _catalog.photo,
           onEdit: _navigator.toStoreSetting,
           onReviews: _navigator.toReviews,
-          onCourierCash: _navigator.toCourierCash,
-          onCredit: _navigator.toCredit,
-          onStudio: _navigator.toStudio,
+          onMoney: _navigator.toMoney,
+          onShare: () => _navigator.toShareStore(
+            (link) => l10n.studioShareText(link.toString()),
+          ),
           onWholesale: _navigator.toWholesale,
-          onHaggling: _navigator.toHaggling,
           onGroupOffers: _navigator.toGroupOffers,
           onMembership: _navigator.toMembership,
-          onTill: _navigator.toTill,
           onContents: _contents ? _navigator.toContents : null,
           onBroadcast: _broadcast ? _navigator.toBroadcast : null,
           onAccount: _navigator.toAccount,

@@ -89,19 +89,25 @@ class MemoryAdminService implements AdminService {
     _ => 1000,
   };
 
-  void _log(String action, String type, String id, {String? reason}) =>
-      _audit.insert(
-        0,
-        AdminAuditEntry(
-          id: _audit.length + 1,
-          occurredAt: now,
-          actorFirstName: 'Mawuena',
-          action: action,
-          entityType: type,
-          entityId: id,
-          reason: reason,
-        ),
-      );
+  void _log(
+    String action,
+    String type,
+    String id, {
+    String? reason,
+  }) => _audit.insert(
+    0,
+    AdminAuditEntry(
+      id: _audit.length + 1,
+      occurredAt: now,
+      actorFirstName: 'Mawuena',
+      action: action,
+      entityType: type,
+      entityId: id,
+      reason: reason,
+      before: action == 'store_suspended' ? const {'status': 'active'} : null,
+      after: action == 'store_suspended' ? const {'status': 'suspended'} : null,
+    ),
+  );
 
   // ---------------------------------------------------------------- données
 

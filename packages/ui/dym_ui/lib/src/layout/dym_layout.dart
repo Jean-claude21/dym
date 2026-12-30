@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 /// Règles de mise en page adaptative (tokens `layout.*`).
 abstract final class DymLayout {
-  /// Marge latérale d'une classe de fenêtre : 16 / 24 / 32 / 32.
+  /// Marge latérale d'une classe de fenêtre : 20 / 24 / 32 / 32.
   static double gutterFor(DymWindowClass windowClass) => switch (windowClass) {
     DymWindowClass.compact => DymTokenLayout.gutterCompact,
     DymWindowClass.medium => DymTokenLayout.gutterMedium,

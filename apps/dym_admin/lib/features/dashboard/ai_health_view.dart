@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dym_admin/features/dashboard/dashboard_cards.dart';
 import 'package:dym_admin/features/ops/admin_service.dart';
 import 'package:dym_admin/features/ops/admin_widgets.dart';
 import 'package:dym_core/dym_core.dart';
@@ -61,39 +62,30 @@ class AdminAiHealthView extends StackedView<AdminAiHealthViewModel> {
     final dates = MaterialLocalizations.of(context);
     String percent(int? p) => p == null ? '—' : l10n.adminPercent(p);
     Widget tile(
-      IconData icon,
       String label,
       String value, {
       String? note,
       AdminTone tone = AdminTone.neutral,
     }) {
-      final (bg, fg) = switch (tone) {
-        AdminTone.danger => (c.tintPimentClair, c.pimentStrong),
-        AdminTone.warning => (c.tintPeche, c.originMaisonFg),
-        AdminTone.success => (c.tintVertTendre, c.brandDeep),
-        AdminTone.neutral => (c.card, c.textPrimary),
+      // Une couleur seulement quand quelque chose demande un regard.
+      final color = switch (tone) {
+        AdminTone.danger => c.pimentStrong,
+        AdminTone.warning => c.originMaisonFg,
+        _ => c.textPrimary,
       };
-      return Container(
-        width: 240,
-        padding: const EdgeInsets.all(DymTokenSpace.s3),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        ),
-        child: Row(
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: t.label.copyWith(color: fg)),
-                  Text(value, style: t.title.copyWith(fontSize: 26, color: fg)),
-                  if (note != null)
-                    Text(note, style: t.label.copyWith(color: fg)),
-                ],
+            Text(value, style: t.display.copyWith(fontSize: 26, color: color)),
+            Text(
+              [label, ?note].join(' · '),
+              style: t.label.copyWith(
+                color: c.textSecondary,
+                fontWeight: FontWeight.w400,
               ),
             ),
-            Icon(icon, color: fg),
           ],
         ),
       );
@@ -105,12 +97,10 @@ class AdminAiHealthView extends StackedView<AdminAiHealthViewModel> {
       children: [
         if (d.paymentsAlert)
           AdminAlert(l10n.aiPaymentsAlert(percent(d.paymentsPercent))),
-        Wrap(
-          spacing: DymTokenSpace.s3,
-          runSpacing: DymTokenSpace.s3,
+        AdminCells(
+          columns: 4,
           children: [
             tile(
-              Icons.chat_rounded,
               l10n.aiUnderstood,
               percent(understood),
               note: l10n.ai24h,
@@ -119,7 +109,6 @@ class AdminAiHealthView extends StackedView<AdminAiHealthViewModel> {
                   : AdminTone.warning,
             ),
             tile(
-              Icons.schedule_rounded,
               l10n.aiLatency,
               d.latencyMs == null ? '—' : l10n.aiSeconds(d.latencyMs! / 1000),
               tone: (d.latencyMs ?? 0) > 3000
@@ -127,7 +116,6 @@ class AdminAiHealthView extends StackedView<AdminAiHealthViewModel> {
                   : AdminTone.neutral,
             ),
             tile(
-              Icons.search_rounded,
               l10n.aiFallback,
               percent(d.fallbackPercent),
               tone: (d.fallbackPercent ?? 0) > 20
@@ -135,7 +123,6 @@ class AdminAiHealthView extends StackedView<AdminAiHealthViewModel> {
                   : AdminTone.neutral,
             ),
             tile(
-              Icons.credit_card_rounded,
               l10n.adminPaymentsSucceeded1h,
               percent(d.paymentsPercent),
               note: l10n.ai1h,
@@ -174,9 +161,10 @@ class AdminAiHealthView extends StackedView<AdminAiHealthViewModel> {
                                   0.02,
                                   1,
                                 ),
+                                widthFactor: 0.4,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: c.brand.withValues(alpha: 0.6),
+                                    color: c.brand,
                                     borderRadius: const BorderRadius.vertical(
                                       top: Radius.circular(3),
                                     ),

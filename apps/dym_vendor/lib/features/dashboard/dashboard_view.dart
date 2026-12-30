@@ -20,7 +20,11 @@ class DashboardView extends StackedView<DashboardViewModel> {
     this.onPublish,
     this.greeting,
     this.bell,
+    this.openTile,
   });
+
+  /// « Ouverte / Fermée », sous le salut ; nul : masqué.
+  final Widget? openTile;
 
   /// Cloche des notifications (spec 097) ; nulle : masquée.
   final Widget? bell;
@@ -70,30 +74,25 @@ class DashboardView extends StackedView<DashboardViewModel> {
       );
     }
     final summary = vm.summary!;
+    // Seulement ce qui demande un geste : une ligne à zéro ne dit rien.
     final todo = <Widget>[
-      _Row(
-        icon: Icons.shopping_cart_outlined,
-        title: l.dashboardNewOrders(summary.pendingOrders),
-        alert: summary.pendingOrders > 0 || summary.criticalNotifications > 0,
-        onTap: onOrders,
-      ),
-      _Row(
-        icon: Icons.inventory_2_outlined,
-        title: l.dashboardActiveOrders(summary.activeOrders),
-        onTap: onOrders,
-      ),
-      _Row(
-        icon: Icons.remove_shopping_cart_outlined,
-        title: l.dashboardStock(summary.outOfStock),
-        alert: summary.outOfStock > 0,
-        onTap: onProducts,
-      ),
-      if (onMessages case final messages?)
+      if (summary.activeOrders > 0)
+        _Row(
+          icon: Icons.inventory_2_outlined,
+          title: l.dashboardActiveOrders(summary.activeOrders),
+          onTap: onOrders,
+        ),
+      if (onMessages case final messages? when vm.unreadMessages > 0)
         _Row(
           icon: Icons.chat_bubble_outline_rounded,
           title: l.dashboardUnreadMessages(vm.unreadMessages),
-          alert: vm.unreadMessages > 0,
           onTap: messages,
+        ),
+      if (summary.outOfStock > 0)
+        _Row(
+          icon: Icons.remove_shopping_cart_outlined,
+          title: l.dashboardStock(summary.outOfStock),
+          onTap: onProducts,
         ),
     ];
     return SafeArea(
@@ -123,6 +122,7 @@ class DashboardView extends StackedView<DashboardViewModel> {
                       ?bell,
                     ],
                   ),
+                  ?openTile,
                   // Commandes en attente : d'abord, et en couleur (spec 076).
                   if (summary.pendingOrders > 0) ...[
                     const SizedBox(height: DymTokenSpace.s3),
@@ -176,9 +176,15 @@ class DashboardView extends StackedView<DashboardViewModel> {
                         style: t.label.copyWith(color: c.textSecondary),
                       ),
                     ),
-                  const SizedBox(height: DymTokenSpace.s4),
-                  Divider(height: 1, color: c.hairline),
-                  const SizedBox(height: DymTokenSpace.s3),
+                  if (todo.isNotEmpty) ...[
+                    const SizedBox(height: DymTokenSpace.s4),
+                    Text(l.dashboardToDo, style: t.title),
+                    for (final (i, row) in todo.indexed) ...[
+                      if (i > 0) Divider(height: 1, color: c.hairline),
+                      row,
+                    ],
+                  ],
+                  const SizedBox(height: DymTokenSpace.s5),
                   _Periods(vm: vm),
                   const SizedBox(height: DymTokenSpace.s3),
                   Text(
@@ -234,17 +240,6 @@ class DashboardView extends StackedView<DashboardViewModel> {
                       money: (minor) => vm.config?.money(minor).format() ?? '',
                       onProducts: onProducts,
                     ),
-                  const SizedBox(height: DymTokenSpace.s4),
-                  Text(
-                    l.dashboardToDo,
-                    style: t.body.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  for (final (i, row) in todo.indexed) ...[
-                    if (i == 0) const SizedBox(height: DymTokenSpace.s1),
-                    Divider(height: 1, color: c.hairline),
-                    row,
-                  ],
-                  Divider(height: 1, color: c.hairline),
                   const SizedBox(height: DymTokenSpace.s3),
                   Text(
                     l.dashboardRecapHint,
@@ -343,29 +338,17 @@ class _Delta extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l = DymLocalizations.of(context);
-    final up = change > 0;
-    final (bg, fg) = change == 0
-        ? (c.muted, c.textSecondary)
-        : up
-        ? (c.tintVertTendre, c.brandDeep)
-        : (c.tintPimentClair, c.pimentStrong);
+    final fg = change < 0 ? c.pimentStrong : c.brandDeep;
     return Wrap(
       spacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            [
-              if (change > 0) '▲' else if (change < 0) '▼' else '=',
-              l.adminPercent(change.abs()),
-            ].join(' '),
-            style: t.label.copyWith(color: fg, fontWeight: FontWeight.w700),
-          ),
+        Text(
+          [
+            if (change > 0) '+' else if (change < 0) '−',
+            l.adminPercent(change.abs()),
+          ].join(),
+          style: t.label.copyWith(color: fg, fontWeight: FontWeight.w700),
         ),
         Text(vs, style: t.label.copyWith(color: c.textSecondary)),
       ],
@@ -401,19 +384,13 @@ class _Periods extends StatelessWidget {
   }
 }
 
-/// Ligne « À traiter » : icône au trait, texte, point rouge si urgent.
+/// Ligne « À traiter » : icône au trait et texte.
 class _Row extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.alert = false,
-  });
+  const new({required this.icon, required this.title, required this.onTap});
 
   final IconData icon;
   final String title;
   final VoidCallback onTap;
-  final bool alert;
 
   @override
   Widget build(BuildContext context) {
@@ -428,16 +405,6 @@ class _Row extends StatelessWidget {
             Icon(icon, color: c.textPrimary),
             const SizedBox(width: DymTokenSpace.s3),
             Expanded(child: Text(title, style: t.body)),
-            if (alert)
-              Container(
-                width: 10,
-                height: 10,
-                margin: const EdgeInsets.only(right: DymTokenSpace.s2),
-                decoration: BoxDecoration(
-                  color: c.piment,
-                  shape: BoxShape.circle,
-                ),
-              ),
             Icon(Icons.chevron_right_rounded, color: c.textSecondary),
           ],
         ),
@@ -476,27 +443,17 @@ class _Insights extends StatelessWidget {
       ),
       child: Text(title, style: t.body.copyWith(fontWeight: FontWeight.w600)),
     );
-    Widget tile(IconData icon, String value, String label) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(DymTokenSpace.s3),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          border: Border.all(color: c.hairline),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: c.brand, size: 20),
-            const SizedBox(height: DymTokenSpace.s1),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(value, style: t.title),
-            ),
-            Text(label, style: t.label.copyWith(color: c.textSecondary)),
-          ],
-        ),
+    Widget tile(String value, String label) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: t.title),
+          ),
+          Text(label, style: t.label.copyWith(color: c.textSecondary)),
+        ],
       ),
     );
     return Column(
@@ -549,22 +506,19 @@ class _Insights extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: DymTokenSpace.s3),
-        Row(
-          children: [
-            tile(
-              Icons.shopping_basket_outlined,
-              money(insights.averageBasketMinor),
-              l.insightsAverageBasket,
-            ),
-            const SizedBox(width: DymTokenSpace.s2),
-            tile(
-              Icons.people_outline_rounded,
-              '${insights.customers}',
-              l.insightsCustomers(insights.newCustomers),
-            ),
-          ],
-        ),
+        if (insights.customers > 0) ...[
+          const SizedBox(height: DymTokenSpace.s4),
+          Row(
+            children: [
+              tile(money(insights.averageBasketMinor), l.insightsAverageBasket),
+              const SizedBox(width: DymTokenSpace.s2),
+              tile(
+                '${insights.customers}',
+                l.insightsCustomers(insights.newCustomers),
+              ),
+            ],
+          ),
+        ],
         if (insights.lowStock.isNotEmpty) ...[
           section(l.insightsLowStock),
           for (final item in insights.lowStock.take(5))

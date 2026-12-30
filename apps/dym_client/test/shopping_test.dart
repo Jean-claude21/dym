@@ -182,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(edited!.list, isNull);
       expect(find.text('Courses du samedi'), findsOneWidget);
-      expect(find.text('· Chaque semaine'), findsOneWidget);
+      expect(find.textContaining('Prochain rappel'), findsOneWidget);
 
       await tester.tap(find.text('Composer mon panier'));
       expect(opened!.name, 'Courses du samedi');

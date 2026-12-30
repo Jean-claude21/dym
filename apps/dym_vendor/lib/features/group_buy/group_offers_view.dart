@@ -178,24 +178,20 @@ class GroupOffersView extends StackedView<GroupOffersViewModel> {
     final offers = vm.offers;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.groupOfferTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.groupOfferTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      bottomNavigationBar: DymBottomAction(
+        label: l10n.groupOfferNew,
+        icon: Icons.add_rounded,
         onPressed: () => showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
           showDragHandle: true,
           builder: (_) => _NewGroupOffer(vm: vm),
         ),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.groupOfferNew),
       ),
       body: SafeArea(
         child: offers == null
@@ -211,10 +207,15 @@ class GroupOffersView extends StackedView<GroupOffersViewModel> {
                     DymLayout.gutter(context),
                     DymTokenSpace.s2,
                     DymLayout.gutter(context),
-                    96,
+                    DymTokenSpace.s4,
                   ),
                   children: [
-                    DymContentWidth(child: Text(l10n.groupOfferHint)),
+                    DymContentWidth(
+                      child: Text(
+                        l10n.groupOfferHint,
+                        style: t.body.copyWith(color: c.textSecondary),
+                      ),
+                    ),
                     if (vm.problem case final p?)
                       DymContentWidth(
                         child: Text(
@@ -232,69 +233,71 @@ class GroupOffersView extends StackedView<GroupOffersViewModel> {
                       ),
                     for (final o in offers)
                       DymContentWidth(
-                        child: Card(
-                          margin: const EdgeInsets.only(
-                            bottom: DymTokenSpace.s3,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: DymTokenSpace.s4,
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(DymTokenSpace.s3),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(o.productName, style: t.title),
-                                Text(
-                                  l10n.groupBuyPrice(
-                                    vm.money(o.groupPriceMinor),
-                                    vm.money(o.priceMinor),
-                                  ),
-                                ),
-                                if (o.memberDeliveryFeeMinor case final fee?)
-                                  Text(
-                                    l10n.groupBuySharedDelivery(vm.money(fee)),
-                                  ),
-                                const SizedBox(height: DymTokenSpace.s2),
-                                // Jauge déjà dite en texte.
-                                ExcludeSemantics(
-                                  child: LinearProgressIndicator(
-                                    value: o.progress,
-                                    minHeight: 8,
-                                  ),
-                                ),
-                                Text(
-                                  l10n.groupBuyProgress(
-                                    o.committed,
-                                    o.minQuantity,
-                                    o.members,
-                                  ),
-                                ),
-                                Text(switch (o.status) {
-                                  'cancelled' => l10n.groupOfferCancelled,
-                                  'closed' => l10n.groupBuyClosed,
-                                  _ when o.reached => l10n.groupBuyUnlocked,
-                                  _ => l10n.groupBuyUntil(
-                                    MaterialLocalizations.of(context)
-                                        .formatShortDate(o.closesAt.toLocal()),
-                                  ),
-                                }, style: t.label),
-                                Wrap(
-                                  alignment: WrapAlignment.spaceBetween,
-                                  children: [
-                                    if (onDiscuss case final discuss?
-                                        when o.members > 0)
-                                      TextButton.icon(
-                                        onPressed: () => discuss(o.id),
-                                        icon: const Icon(Icons.forum_rounded),
-                                        label: Text(l10n.chatGroupDiscuss),
-                                      ),
-                                    if (o.open)
-                                      TextButton(
-                                        onPressed: () => vm.cancel(o),
-                                        child: Text(l10n.groupOfferCancel),
-                                      ),
-                                  ],
-                                ),
-                              ],
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(color: c.hairline),
                             ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(o.productName, style: t.title),
+                              Text(
+                                l10n.groupBuyPrice(
+                                  vm.money(o.groupPriceMinor),
+                                  vm.money(o.priceMinor),
+                                ),
+                              ),
+                              if (o.memberDeliveryFeeMinor case final fee?)
+                                Text(
+                                  l10n.groupBuySharedDelivery(vm.money(fee)),
+                                ),
+                              const SizedBox(height: DymTokenSpace.s2),
+                              // Jauge déjà dite en texte.
+                              ExcludeSemantics(
+                                child: LinearProgressIndicator(
+                                  value: o.progress,
+                                  minHeight: 4,
+                                ),
+                              ),
+                              Text(
+                                l10n.groupBuyProgress(
+                                  o.committed,
+                                  o.minQuantity,
+                                  o.members,
+                                ),
+                              ),
+                              Text(switch (o.status) {
+                                'cancelled' => l10n.groupOfferCancelled,
+                                'closed' => l10n.groupBuyClosed,
+                                _ when o.reached => l10n.groupBuyUnlocked,
+                                _ => l10n.groupBuyUntil(
+                                  MaterialLocalizations.of(context)
+                                      .formatShortDate(o.closesAt.toLocal()),
+                                ),
+                              }, style: t.label),
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                children: [
+                                  if (onDiscuss case final discuss?
+                                      when o.members > 0)
+                                    TextButton.icon(
+                                      onPressed: () => discuss(o.id),
+                                      icon: const Icon(Icons.forum_rounded),
+                                      label: Text(l10n.chatGroupDiscuss),
+                                    ),
+                                  if (o.open)
+                                    TextButton(
+                                      onPressed: () => vm.cancel(o),
+                                      child: Text(l10n.groupOfferCancel),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ),

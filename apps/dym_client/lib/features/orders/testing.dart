@@ -14,12 +14,16 @@ class MemoryOrdersService implements OrdersService {
     required this.config,
     List<CustomerOrder> orders = const [],
     List<AppNotification> notifications = const [],
+    this.photos,
   }) : _orders = [...orders],
        _notifications = [...notifications] {
     _unread.value = _notifications.where((n) => n.unread).length;
   }
 
   final CountryConfig config;
+
+  /// Photos par clé (captures) ; absent : illustrations.
+  final ImageProvider Function(String key)? photos;
   final List<CustomerOrder> _orders;
   final List<AppNotification> _notifications;
 
@@ -230,7 +234,8 @@ class MemoryOrdersService implements OrdersService {
   }
 
   @override
-  ImageProvider? storePhoto(String? key) => null;
+  ImageProvider? storePhoto(String? key) =>
+      key == null ? null : photos?.call(key);
 
   @override
   Future<Result<Map<String, String>>> photoUrls(String orderId) async =>
@@ -326,6 +331,7 @@ CustomerOrder copyOrder(CustomerOrder o, {required OrderStatus status}) =>
       paymentStatus: o.paymentStatus,
       paymentMethod: o.paymentMethod,
       items: o.items,
+      photoKeys: o.photoKeys,
       history: [
         ...o.history,
         if (status != o.status)

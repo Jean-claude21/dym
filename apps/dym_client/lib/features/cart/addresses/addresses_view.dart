@@ -52,7 +52,7 @@ class AddressesView extends StackedView<AddressesViewModel> {
       );
     } else {
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
           if (vm.addresses.isEmpty)
             DymContentWidth.form(
@@ -63,25 +63,31 @@ class AddressesView extends StackedView<AddressesViewModel> {
                 message: l10n.addressesEmptyMessage,
               ),
             ),
-          for (final a in vm.addresses)
+          for (final (i, a) in vm.addresses.indexed) ...[
+            if (i > 0)
+              DymContentWidth.form(
+                child: Divider(height: 1, color: c.hairline),
+              ),
             DymContentWidth.form(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-                child: _AddressCard(
-                  address: a,
-                  onEdit: () => edit(a),
-                  onSetDefault: () => vm.setDefault(a.id),
-                  onDelete: () => vm.delete(a.id),
-                ),
+              child: _AddressRow(
+                address: a,
+                onEdit: () => edit(a),
+                onSetDefault: () => vm.setDefault(a.id),
+                onDelete: () => vm.delete(a.id),
               ),
             ),
+          ],
+          const SizedBox(height: 20),
           if (vm.actionFailure != null)
             DymContentWidth.form(child: CartIssue(label: l10n.errorGeneric)),
           DymContentWidth.form(
             child: DymButton(
               label: l10n.deliveryAddAddress,
               icon: Icons.add_rounded,
-              variant: DymButtonVariant.secondary,
+              // Sans adresse, c'est la seule chose à faire.
+              variant: vm.addresses.isEmpty
+                  ? DymButtonVariant.primary
+                  : DymButtonVariant.secondary,
               onPressed: () => edit(null),
             ),
           ),
@@ -104,7 +110,8 @@ class AddressesView extends StackedView<AddressesViewModel> {
 
 enum _Action { edit, setDefault, delete }
 
-class _AddressCard extends StatelessWidget {
+/// Une adresse : la toucher la modifie.
+class _AddressRow extends StatelessWidget {
   const new({
     required this.address,
     required this.onEdit,
@@ -122,110 +129,94 @@ class _AddressCard extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    return CartCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(addressIcon(address.kind), color: c.brandDeep, size: 32),
-          const SizedBox(width: DymTokenSpace.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: DymTokenSpace.s2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+    final small = t.label.copyWith(color: c.textSecondary);
+    final title = addressTitle(l10n, address.kind, address.label);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            hint: l10n.addressEditHint(title),
+            child: InkWell(
+              onTap: onEdit,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      addressTitle(l10n, address.kind, address.label),
-                      style: t.title.copyWith(fontSize: 19),
+                    Icon(
+                      addressIcon(address.kind),
+                      color: c.textPrimary,
+                      size: 24,
                     ),
-                    if (address.isDefault)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: DymTokenSpace.s2,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: c.brand,
-                          borderRadius: BorderRadius.circular(
-                            DymTokenRadius.chip,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                title,
+                                style: t.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (address.isDefault)
+                                Text(
+                                  l10n.addressDefault,
+                                  style: t.label.copyWith(
+                                    color: c.brand,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
-                        child: Text(
-                          l10n.addressDefault,
-                          style: t.label.copyWith(
-                            color: c.onBrand,
-                            fontWeight: FontWeight.w700,
+                          Text(
+                            '${address.landmark} · '
+                            '${address.zoneName}, ${address.cityName}',
+                            style: small,
                           ),
-                        ),
+                          Text(address.phone, style: small),
+                          if (address.hasPosition)
+                            Text(l10n.addressPositionSaved, style: small),
+                        ],
                       ),
+                    ),
                   ],
                 ),
-                Text(
-                  '${address.zoneName}, ${address.cityName}',
-                  style: t.label.copyWith(color: c.textSecondary, fontSize: 15),
-                ),
-                Text(
-                  address.landmark,
-                  style: t.label.copyWith(color: c.textSecondary, fontSize: 15),
-                ),
-                Text(
-                  address.phone,
-                  style: t.label.copyWith(color: c.textSecondary, fontSize: 15),
-                ),
-                if (address.hasPosition)
-                  Padding(
-                    padding: const EdgeInsets.only(top: DymTokenSpace.s1),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.my_location_rounded,
-                          size: 18,
-                          color: c.brand,
-                        ),
-                        const SizedBox(width: DymTokenSpace.s1),
-                        Flexible(
-                          child: Text(
-                            l10n.addressPositionSaved,
-                            style: t.label.copyWith(
-                              color: c.brandDeep,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
-          PopupMenuButton<_Action>(
-            tooltip: l10n.addressMenu,
-            icon: const Icon(Icons.more_vert_rounded),
-            onSelected: (action) => switch (action) {
-              _Action.edit => onEdit(),
-              _Action.setDefault => onSetDefault(),
-              _Action.delete => onDelete(),
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: _Action.edit, child: Text(l10n.addressEdit)),
-              if (!address.isDefault)
-                PopupMenuItem(
-                  value: _Action.setDefault,
-                  child: Text(l10n.addressSetDefault),
-                ),
+        ),
+        PopupMenuButton<_Action>(
+          tooltip: l10n.addressMenu,
+          icon: const Icon(Icons.more_vert_rounded),
+          onSelected: (action) => switch (action) {
+            _Action.edit => onEdit(),
+            _Action.setDefault => onSetDefault(),
+            _Action.delete => onDelete(),
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: _Action.edit, child: Text(l10n.addressEdit)),
+            if (!address.isDefault)
               PopupMenuItem(
-                value: _Action.delete,
-                child: Text(
-                  l10n.addressDelete,
-                  style: TextStyle(color: c.pimentStrong),
-                ),
+                value: _Action.setDefault,
+                child: Text(l10n.addressSetDefault),
               ),
-            ],
-          ),
-        ],
-      ),
+            PopupMenuItem(
+              value: _Action.delete,
+              child: Text(
+                l10n.addressDelete,
+                style: TextStyle(color: c.pimentStrong),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

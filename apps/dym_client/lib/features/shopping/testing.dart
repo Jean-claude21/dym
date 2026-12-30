@@ -2,6 +2,7 @@ import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
 import 'package:dym_client/features/shopping/shopping_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:flutter/widgets.dart';
 
 /// Assistant de courses en mémoire (tests, galerie). Jamais en production.
 class MemoryShoppingService implements ShoppingService {
@@ -76,6 +77,9 @@ class MemoryShoppingService implements ShoppingService {
         final items? => Ok(items),
         null => const Err(ServerFailure('assistant en échec')),
       };
+
+  @override
+  ImageProvider photo(String objectKey) => copilot.photo(objectKey);
 
   @override
   CopilotService copilotFor(ShoppingList list) => copilot;

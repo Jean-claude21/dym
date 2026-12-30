@@ -19,6 +19,9 @@ abstract interface class GroupBuyService {
   Future<Result<List<GroupOffer>>> near();
 
   Future<Result<GroupOffer>> join(GroupOffer offer, int quantity);
+
+  /// Photo publique d'un produit.
+  ImageProvider photo(String objectKey);
 }
 
 class NeonGroupBuyService implements GroupBuyService {
@@ -37,6 +40,9 @@ class NeonGroupBuyService implements GroupBuyService {
   @override
   Future<Result<GroupOffer>> join(GroupOffer offer, int quantity) =>
       _repository.join(offer.id, quantity);
+
+  @override
+  ImageProvider photo(String objectKey) => _discovery.photo(objectKey);
 }
 
 String groupBuyProblem(DymLocalizations l10n, String code) => switch (code) {
@@ -149,37 +155,37 @@ class GroupBuysView extends StackedView<GroupBuysViewModel> {
                   : RefreshIndicator(
                       onRefresh: vm.load,
                       child: ListView(
-                        padding: EdgeInsets.fromLTRB(
-                          DymLayout.gutter(context),
-                          DymTokenSpace.s2,
-                          DymLayout.gutter(context),
-                          DymTokenSpace.s6,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                         children: [
-                          DymContentWidth(child: Text(l10n.groupBuyHint)),
-                          if (vm.problem case final p?)
-                            DymContentWidth(
-                              child: Text(
+                          for (final block in [
+                            if (vm.problem case final p?)
+                              Text(
                                 groupBuyProblem(l10n, p),
                                 style: t.body.copyWith(color: c.pimentStrong),
                               ),
-                            ),
-                          const SizedBox(height: DymTokenSpace.s3),
-                          if (offers.isEmpty)
-                            DymContentWidth(
-                              child: Text(
+                            if (offers.isEmpty)
+                              Text(
                                 l10n.groupBuyEmpty,
                                 style: t.body.copyWith(color: c.textSecondary),
                               ),
-                            ),
-                          for (final o in offers)
-                            DymContentWidth(
-                              child: GroupOfferCard(
+                            for (final (i, o) in offers.indexed) ...[
+                              if (i > 0) Divider(height: 1, color: c.hairline),
+                              GroupOfferRow(
                                 vm: vm,
                                 offer: o,
                                 onDiscuss: onDiscuss,
+                                primary: i == 0,
                               ),
-                            ),
+                            ],
+                            // La peur de payer pour un groupe qui ne se fait
+                            // pas : dite une fois pour toute la page.
+                            if (offers.any((o) => o.open && !o.reached))
+                              Text(
+                                l10n.groupBuyNothingNow,
+                                style: t.label.copyWith(color: c.textSecondary),
+                              ),
+                          ])
+                            DymContentWidth.form(child: block),
                         ],
                       ),
                     ),
@@ -191,12 +197,22 @@ class GroupBuysView extends StackedView<GroupBuysViewModel> {
   }
 }
 
-class GroupOfferCard extends StatelessWidget {
-  const new({required this.vm, required this.offer, super.key, this.onDiscuss});
+/// Un achat groupé : le produit, ce qu'on gagne, ce qu'il manque.
+class GroupOfferRow extends StatelessWidget {
+  const new({
+    required this.vm,
+    required this.offer,
+    required this.primary,
+    super.key,
+    this.onDiscuss,
+  });
 
   final GroupBuysViewModel vm;
   final GroupOffer offer;
   final ValueChanged<String>? onDiscuss;
+
+  /// Une seule action forte par page : celle de la première offre.
+  final bool primary;
 
   @override
   Widget build(BuildContext context) {
@@ -208,111 +224,124 @@ class GroupOfferCard extends StatelessWidget {
     // Sans l'année : l'offre ferme dans les jours qui viennent.
     final date = DateFormat.MMMMEEEEd(locale).format(closes);
     final time = DateFormat.Hm(locale).format(closes);
-    return Card(
-      margin: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-      child: Padding(
-        padding: const EdgeInsets.all(DymTokenSpace.s3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(offer.productName, style: t.title),
-            Text(switch (offer.storeZoneName) {
-              final zone? => '${offer.storeName} · $zone',
-              null => offer.storeName,
-            }, style: t.label.copyWith(color: c.textSecondary)),
-            const SizedBox(height: DymTokenSpace.s1),
-            Text(
-              l10n.groupBuyPrice(
-                vm.money(offer.groupPriceMinor),
-                vm.money(offer.priceMinor),
+    final small = t.label.copyWith(color: c.textSecondary);
+    final strong = primary
+        ? DymButtonVariant.primary
+        : DymButtonVariant.secondary;
+    final canCart = offer.canOrder && CartScope.maybeOf(context) != null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ProductThumb(
+                image: switch (offer.photoKey) {
+                  final key? => vm.service.photo(key),
+                  null => null,
+                },
+                size: 88,
               ),
-              style: t.title.copyWith(color: c.brandDeep),
-            ),
-            if (offer.memberDeliveryFeeMinor case final fee?)
-              Text(l10n.groupBuySharedDelivery(vm.money(fee))),
-            const SizedBox(height: DymTokenSpace.s2),
-            // Jauge déjà dite en texte.
-            ExcludeSemantics(
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(offer.productName, style: t.title),
+                    Text(switch (offer.storeZoneName) {
+                      final zone? => '${offer.storeName} · $zone',
+                      null => offer.storeName,
+                    }, style: small),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.groupBuyPrice(
+                        vm.money(offer.groupPriceMinor),
+                        vm.money(offer.priceMinor),
+                      ),
+                      style: t.body.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    if (offer.memberDeliveryFeeMinor case final fee?)
+                      Text(
+                        l10n.groupBuySharedDelivery(vm.money(fee)),
+                        style: small,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // Jauge déjà dite en texte.
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
                 value: offer.progress,
-                minHeight: 8,
+                minHeight: 4,
+                color: c.brand,
+                backgroundColor: c.hairline,
               ),
             ),
-            const SizedBox(height: DymTokenSpace.s1),
-            Text(
+          ),
+          const SizedBox(height: 8),
+          Text(
+            [
               l10n.groupBuyProgress(
                 offer.committed,
                 offer.minQuantity,
                 offer.members,
               ),
-            ),
-            Text(
-              offer.reached
-                  ? l10n.groupBuyUnlocked
-                  : l10n.groupBuyUntilAt(date, time),
-              style: t.label.copyWith(
-                color: offer.reached ? c.brandDeep : c.textSecondary,
+              if (offer.myQuantity case final q?) l10n.groupBuyMine(q),
+            ].join(' · '),
+            style: t.label,
+          ),
+          Text(
+            offer.reached
+                ? l10n.groupBuyUnlocked
+                : l10n.groupBuyUntilAt(date, time),
+            style: offer.reached
+                ? small.copyWith(color: c.brand, fontWeight: FontWeight.w600)
+                : small,
+          ),
+          if (canCart) ...[
+            const SizedBox(height: 14),
+            DymButton(
+              label: l10n.groupBuyAddToCart,
+              variant: strong,
+              onPressed: () => addToCart(
+                context,
+                offer.variantId,
+                quantity: offer.myQuantity!,
+                confirm: true,
               ),
             ),
-            if (offer.myQuantity case final q?)
-              Text(l10n.groupBuyMine(q), style: t.body),
-            // La peur de payer pour un groupe qui ne se fait pas.
-            if (offer.open && !offer.reached) ...[
-              const SizedBox(height: DymTokenSpace.s1),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.lock_clock_rounded, size: 18, color: c.brandDeep),
-                  const SizedBox(width: DymTokenSpace.s1),
-                  Expanded(
-                    child: Text(
-                      l10n.groupBuyNothingNow,
-                      style: t.label.copyWith(color: c.brandDeep),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (onDiscuss case final discuss? when offer.joined)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => discuss(offer.id),
-                  icon: const Icon(Icons.forum_rounded),
-                  label: Text(l10n.chatGroupDiscuss),
-                ),
-              ),
-            if (offer.canOrder && CartScope.maybeOf(context) != null) ...[
-              const SizedBox(height: DymTokenSpace.s2),
-              DymButton(
-                label: l10n.groupBuyAddToCart,
-                icon: Icons.add_shopping_cart_rounded,
-                onPressed: () => addToCart(
-                  context,
-                  offer.variantId,
-                  quantity: offer.myQuantity!,
-                  confirm: true,
-                ),
-              ),
-            ],
-            if (offer.open && !offer.ordered) ...[
-              const SizedBox(height: DymTokenSpace.s3),
-              DymButton(
-                label: offer.joined ? l10n.groupBuyChange : l10n.groupBuyJoin,
-                icon: Icons.group_add_rounded,
-                variant: offer.canOrder
-                    ? DymButtonVariant.secondary
-                    : DymButtonVariant.primary,
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) => _JoinSheet(vm: vm, offer: offer),
-                ),
-              ),
-            ],
           ],
-        ),
+          if (offer.open && !offer.ordered) ...[
+            SizedBox(height: canCart ? 8 : 14),
+            DymButton(
+              label: offer.joined ? l10n.groupBuyChange : l10n.groupBuyJoin,
+              variant: offer.joined ? DymButtonVariant.secondary : strong,
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (_) => _JoinSheet(vm: vm, offer: offer),
+              ),
+            ),
+          ],
+          if (onDiscuss case final discuss? when offer.joined)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => discuss(offer.id),
+                icon: const Icon(Icons.forum_outlined),
+                label: Text(l10n.chatGroupDiscuss),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -346,10 +375,10 @@ class _JoinSheetState extends State<_JoinSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          DymTokenSpace.s4,
+          20,
           0,
-          DymTokenSpace.s4,
-          DymTokenSpace.s4 + MediaQuery.viewInsetsOf(context).bottom,
+          20,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

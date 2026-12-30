@@ -8,7 +8,7 @@ import 'package:dym_vendor/features/store/widgets/store_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
-/// Onboarding de la boutique en 7 étapes (écrans 16 à 21), ou réglage d'une
+/// Onboarding de la boutique en trois pages (écrans 16 à 21), ou réglage d'une
 /// étape depuis « Ma boutique » ([editStep]).
 class StoreOnboardingView extends StackedView<StoreOnboardingViewModel> {
   const new({
@@ -73,14 +73,18 @@ class StoreOnboardingView extends StackedView<StoreOnboardingViewModel> {
         ),
       );
     }
-    final step = viewModel.step;
-    final (title, subtitle) = storeStepTexts(l10n, step);
-    final last = step == StoreStep.hours && !viewModel.isEditing;
+    final page = viewModel.page;
+    final steps = viewModel.steps;
+    final editing = viewModel.isEditing;
+    final last = page == StorePage.values.last && !editing;
+    final (title, subtitle) = editing
+        ? storeStepTexts(l10n, steps.single)
+        : (storePageTitle(l10n, page), null);
     return DymFormScaffold(
-      // Une étape = un écran : le défilement repart du haut.
-      key: ValueKey(step),
+      // Une page = un écran : le défilement repart du haut.
+      key: ValueKey(page),
       title: title,
-      subtitle: Text(subtitle),
+      subtitle: subtitle == null ? null : Text(subtitle),
       backLabel: l10n.authBack,
       onBack: viewModel.canGoBack
           ? viewModel.back
@@ -90,9 +94,9 @@ class StoreOnboardingView extends StackedView<StoreOnboardingViewModel> {
       progress: viewModel.isEditing
           ? null
           : DymStepProgress(
-              current: step.number,
-              total: StoreStep.values.length,
-              label: l10n.storeStepLabel(step.number, StoreStep.values.length),
+              current: page.number,
+              total: StorePage.values.length,
+              label: l10n.storeStepLabel(page.number, StorePage.values.length),
             ),
       action: Column(
         mainAxisSize: MainAxisSize.min,
@@ -114,15 +118,14 @@ class StoreOnboardingView extends StackedView<StoreOnboardingViewModel> {
           ),
         ],
       ),
-      // Une clé par étape : les champs repartent des valeurs du viewmodel.
       children: [
-        KeyedSubtree(
-          key: ValueKey(step),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: storeStepBody(context, viewModel),
+        for (final (i, step) in steps.indexed)
+          StoreSection(
+            key: ValueKey(step),
+            divided: i > 0,
+            title: editing ? null : storeStepTexts(l10n, step).$1,
+            children: [storeStepBody(viewModel, step)],
           ),
-        ),
       ],
     );
   }

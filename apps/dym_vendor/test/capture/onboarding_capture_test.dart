@@ -108,7 +108,7 @@ Future<void> _capture(WidgetTester tester, String name, Widget child) async {
 }
 
 void main() {
-  for (final step in [3, 4, 5, 6, 7]) {
+  for (final step in [3, 6]) {
     testWidgets('étape $step', (tester) async {
       await _capture(
         tester,

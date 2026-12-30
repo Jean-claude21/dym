@@ -260,6 +260,7 @@ class Conversation {
   bool get isGroupBuy => kind == 'group_buy';
 
   final String id;
+
   /// Vide pour un groupe famille (spec 112) : pas de boutique.
   @JsonKey(defaultValue: '')
   final String storeId;

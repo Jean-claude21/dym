@@ -61,182 +61,187 @@ const _$OrderStatusEnumMap = {
   OrderStatus.unknown: 'unknown',
 };
 
-CustomerOrder _$CustomerOrderFromJson(Map<String, dynamic> json) =>
-    $checkedCreate(
-      'CustomerOrder',
-      json,
-      ($checkedConvert) {
-        final val = CustomerOrder(
-          id: $checkedConvert('id', (v) => v as String),
-          purchaseId: $checkedConvert('purchase_id', (v) => v as String),
-          status: $checkedConvert(
-            'status',
-            (v) => $enumDecode(
-              _$OrderStatusEnumMap,
+CustomerOrder _$CustomerOrderFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate(
+  'CustomerOrder',
+  json,
+  ($checkedConvert) {
+    final val = CustomerOrder(
+      id: $checkedConvert('id', (v) => v as String),
+      purchaseId: $checkedConvert('purchase_id', (v) => v as String),
+      status: $checkedConvert(
+        'status',
+        (v) => $enumDecode(
+          _$OrderStatusEnumMap,
+          v,
+          unknownValue: OrderStatus.unknown,
+        ),
+      ),
+      fulfillment: $checkedConvert(
+        'fulfillment',
+        (v) => $enumDecode(_$FulfillmentEnumMap, v),
+      ),
+      createdAt: $checkedConvert(
+        'created_at',
+        (v) => DateTime.parse(v as String),
+      ),
+      currencyCode: $checkedConvert('currency_code', (v) => v as String),
+      totalMinor: $checkedConvert('total_minor', (v) => minorFromJson(v)),
+      store: $checkedConvert(
+        'store',
+        (v) => OrderStoreRef.fromJson(v as Map<String, dynamic>),
+      ),
+      subtotalMinor: $checkedConvert(
+        'subtotal_minor',
+        (v) => v == null ? 0 : minorFromJson(v),
+      ),
+      deliveryFeeMinor: $checkedConvert(
+        'delivery_fee_minor',
+        (v) => v == null ? 0 : minorFromJson(v),
+      ),
+      itemCount: $checkedConvert(
+        'item_count',
+        (v) => (v as num?)?.toInt() ?? 0,
+      ),
+      etaAt: $checkedConvert(
+        'eta_at',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      scheduledStart: $checkedConvert(
+        'scheduled_start',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      scheduledEnd: $checkedConvert(
+        'scheduled_end',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      adjustments: $checkedConvert(
+        'adjustments',
+        (v) => v == null ? const [] : adjustmentsFromJson(v),
+      ),
+      acceptedAt: $checkedConvert(
+        'accepted_at',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      deliveredAt: $checkedConvert(
+        'delivered_at',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      cancelledAt: $checkedConvert(
+        'cancelled_at',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      refusedAt: $checkedConvert(
+        'refused_at',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      cancelledBy: $checkedConvert('cancelled_by', (v) => v as String?),
+      statusReason: $checkedConvert(
+        'status_reason',
+        (v) => $enumDecodeNullable(
+          _$RefusalReasonEnumMap,
+          v,
+          unknownValue: RefusalReason.unknown,
+        ),
+      ),
+      cashCollectedAt: $checkedConvert(
+        'cash_collected_at',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      refundDue: $checkedConvert('refund_due', (v) => v as bool? ?? false),
+      paymentStatus: $checkedConvert(
+        'payment_status',
+        (v) =>
+            $enumDecodeNullable(
+              _$PaymentStatusEnumMap,
               v,
-              unknownValue: OrderStatus.unknown,
-            ),
-          ),
-          fulfillment: $checkedConvert(
-            'fulfillment',
-            (v) => $enumDecode(_$FulfillmentEnumMap, v),
-          ),
-          createdAt: $checkedConvert(
-            'created_at',
-            (v) => DateTime.parse(v as String),
-          ),
-          currencyCode: $checkedConvert('currency_code', (v) => v as String),
-          totalMinor: $checkedConvert('total_minor', (v) => minorFromJson(v)),
-          store: $checkedConvert(
-            'store',
-            (v) => OrderStoreRef.fromJson(v as Map<String, dynamic>),
-          ),
-          subtotalMinor: $checkedConvert(
-            'subtotal_minor',
-            (v) => v == null ? 0 : minorFromJson(v),
-          ),
-          deliveryFeeMinor: $checkedConvert(
-            'delivery_fee_minor',
-            (v) => v == null ? 0 : minorFromJson(v),
-          ),
-          itemCount: $checkedConvert(
-            'item_count',
-            (v) => (v as num?)?.toInt() ?? 0,
-          ),
-          etaAt: $checkedConvert(
-            'eta_at',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          scheduledStart: $checkedConvert(
-            'scheduled_start',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          scheduledEnd: $checkedConvert(
-            'scheduled_end',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          adjustments: $checkedConvert(
-            'adjustments',
-            (v) => v == null ? const [] : adjustmentsFromJson(v),
-          ),
-          acceptedAt: $checkedConvert(
-            'accepted_at',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          deliveredAt: $checkedConvert(
-            'delivered_at',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          cancelledAt: $checkedConvert(
-            'cancelled_at',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          refusedAt: $checkedConvert(
-            'refused_at',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          cancelledBy: $checkedConvert('cancelled_by', (v) => v as String?),
-          statusReason: $checkedConvert(
-            'status_reason',
-            (v) => $enumDecodeNullable(
-              _$RefusalReasonEnumMap,
-              v,
-              unknownValue: RefusalReason.unknown,
-            ),
-          ),
-          cashCollectedAt: $checkedConvert(
-            'cash_collected_at',
-            (v) => v == null ? null : DateTime.parse(v as String),
-          ),
-          refundDue: $checkedConvert('refund_due', (v) => v as bool? ?? false),
-          paymentStatus: $checkedConvert(
-            'payment_status',
-            (v) =>
-                $enumDecodeNullable(
-                  _$PaymentStatusEnumMap,
-                  v,
-                  unknownValue: PaymentStatus.unknown,
-                ) ??
-                PaymentStatus.cashOnDelivery,
-          ),
-          paymentMethod: $checkedConvert(
-            'payment_method',
-            (v) => v == null
-                ? null
-                : PaymentMethod.fromJson(v as Map<String, dynamic>),
-          ),
-          items: $checkedConvert(
-            'items',
-            (v) =>
-                (v as List<dynamic>?)
-                    ?.map((e) => OrderLine.fromJson(e as Map<String, dynamic>))
-                    .toList() ??
-                const [],
-          ),
-          history: $checkedConvert(
-            'history',
-            (v) =>
-                (v as List<dynamic>?)
-                    ?.map(
-                      (e) =>
-                          OrderStatusEvent.fromJson(e as Map<String, dynamic>),
-                    )
-                    .toList() ??
-                const [],
-          ),
-          nextStatuses: $checkedConvert(
-            'next_statuses',
-            (v) =>
-                (v as List<dynamic>?)
-                    ?.map(
-                      (e) => $enumDecode(
-                        _$OrderStatusEnumMap,
-                        e,
-                        unknownValue: OrderStatus.unknown,
-                      ),
-                    )
-                    .toList() ??
-                const [],
-          ),
-          address: $checkedConvert(
-            'address',
-            (v) => v == null
-                ? null
-                : PurchaseAddress.fromJson(v as Map<String, dynamic>),
-          ),
-          courier: $checkedConvert(
-            'courier',
-            (v) => v == null
-                ? null
-                : OrderCourier.fromJson(v as Map<String, dynamic>),
-          ),
-        );
-        return val;
-      },
-      fieldKeyMap: const {
-        'purchaseId': 'purchase_id',
-        'createdAt': 'created_at',
-        'currencyCode': 'currency_code',
-        'totalMinor': 'total_minor',
-        'subtotalMinor': 'subtotal_minor',
-        'deliveryFeeMinor': 'delivery_fee_minor',
-        'itemCount': 'item_count',
-        'etaAt': 'eta_at',
-        'scheduledStart': 'scheduled_start',
-        'scheduledEnd': 'scheduled_end',
-        'acceptedAt': 'accepted_at',
-        'deliveredAt': 'delivered_at',
-        'cancelledAt': 'cancelled_at',
-        'refusedAt': 'refused_at',
-        'cancelledBy': 'cancelled_by',
-        'statusReason': 'status_reason',
-        'cashCollectedAt': 'cash_collected_at',
-        'refundDue': 'refund_due',
-        'paymentStatus': 'payment_status',
-        'paymentMethod': 'payment_method',
-        'nextStatuses': 'next_statuses',
-      },
+              unknownValue: PaymentStatus.unknown,
+            ) ??
+            PaymentStatus.cashOnDelivery,
+      ),
+      paymentMethod: $checkedConvert(
+        'payment_method',
+        (v) => v == null
+            ? null
+            : PaymentMethod.fromJson(v as Map<String, dynamic>),
+      ),
+      items: $checkedConvert(
+        'items',
+        (v) =>
+            (v as List<dynamic>?)
+                ?.map((e) => OrderLine.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            const [],
+      ),
+      history: $checkedConvert(
+        'history',
+        (v) =>
+            (v as List<dynamic>?)
+                ?.map(
+                  (e) => OrderStatusEvent.fromJson(e as Map<String, dynamic>),
+                )
+                .toList() ??
+            const [],
+      ),
+      nextStatuses: $checkedConvert(
+        'next_statuses',
+        (v) =>
+            (v as List<dynamic>?)
+                ?.map(
+                  (e) => $enumDecode(
+                    _$OrderStatusEnumMap,
+                    e,
+                    unknownValue: OrderStatus.unknown,
+                  ),
+                )
+                .toList() ??
+            const [],
+      ),
+      address: $checkedConvert(
+        'address',
+        (v) => v == null
+            ? null
+            : PurchaseAddress.fromJson(v as Map<String, dynamic>),
+      ),
+      courier: $checkedConvert(
+        'courier',
+        (v) =>
+            v == null ? null : OrderCourier.fromJson(v as Map<String, dynamic>),
+      ),
+      photoKeys: $checkedConvert(
+        'photo_keys',
+        (v) =>
+            (v as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
+      ),
     );
+    return val;
+  },
+  fieldKeyMap: const {
+    'purchaseId': 'purchase_id',
+    'createdAt': 'created_at',
+    'currencyCode': 'currency_code',
+    'totalMinor': 'total_minor',
+    'subtotalMinor': 'subtotal_minor',
+    'deliveryFeeMinor': 'delivery_fee_minor',
+    'itemCount': 'item_count',
+    'etaAt': 'eta_at',
+    'scheduledStart': 'scheduled_start',
+    'scheduledEnd': 'scheduled_end',
+    'acceptedAt': 'accepted_at',
+    'deliveredAt': 'delivered_at',
+    'cancelledAt': 'cancelled_at',
+    'refusedAt': 'refused_at',
+    'cancelledBy': 'cancelled_by',
+    'statusReason': 'status_reason',
+    'cashCollectedAt': 'cash_collected_at',
+    'refundDue': 'refund_due',
+    'paymentStatus': 'payment_status',
+    'paymentMethod': 'payment_method',
+    'nextStatuses': 'next_statuses',
+    'photoKeys': 'photo_keys',
+  },
+);
 
 const _$FulfillmentEnumMap = {
   Fulfillment.delivery: 'delivery',

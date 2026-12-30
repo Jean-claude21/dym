@@ -97,12 +97,12 @@ class AdminSignInView extends StackedView<AdminSignInViewModel> {
               ),
               if (viewModel.usePassword) ...[
                 const SizedBox(height: DymTokenSpace.s4),
-                DymTextField(
+                DymPasswordField(
                   label: l10n.authPasswordLabel,
-                  obscureText: true,
+                  showLabel: l10n.passwordShow,
+                  hideLabel: l10n.passwordHide,
                   onChanged: viewModel.setPassword,
                   onSubmitted: (_) => viewModel.signInWithPassword(),
-                  autofillHints: const [AutofillHints.password],
                 ),
               ],
               const SizedBox(height: DymTokenSpace.s4),

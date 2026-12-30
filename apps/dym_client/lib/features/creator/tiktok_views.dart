@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/creator/creator_service.dart';
+import 'package:dym_client/features/creator/ingredient_picker.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -160,155 +161,91 @@ class TikTokImportView extends StackedView<TikTokImportViewModel> {
             CartHeader(title: l10n.tiktokImportTitle, onBack: onBack),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                 children: [
-                  // Compte déclaré, pas encore prouvé (décision 0015).
-                  DymContentWidth.form(
-                    child: Container(
-                      padding: const EdgeInsets.all(DymTokenSpace.s3),
-                      decoration: BoxDecoration(
-                        color: c.tintVertTendre,
-                        borderRadius: BorderRadius.circular(
-                          DymTokenRadius.tile,
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline_rounded,
-                            size: 18,
-                            color: c.brandDeep,
-                          ),
-                          const SizedBox(width: DymTokenSpace.s2),
-                          Expanded(
-                            child: Text(
-                              l10n.tiktokUnverified,
-                              style: t.label.copyWith(
-                                color: c.brandDeep,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: DymTokenSpace.s3),
-                  if (video == null) ...[
-                    DymContentWidth.form(
-                      child: DymTextField(
+                  for (final block in [
+                    if (video == null) ...[
+                      DymTextField(
                         label: l10n.tiktokLink,
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.done,
                         onChanged: (v) => vm.url = v,
                         onSubmitted: (_) => vm.import(),
                       ),
-                    ),
-                    const SizedBox(height: DymTokenSpace.s4),
-                    DymContentWidth.form(
-                      child: DymButton(
-                        label: l10n.tiktokImport,
-                        icon: Icons.download_rounded,
-                        loading: vm.working,
-                        onPressed: vm.working ? null : vm.import,
+                      const SizedBox(height: 12),
+                      // Compte déclaré, pas encore prouvé (décision 0015).
+                      Text(
+                        l10n.tiktokUnverified,
+                        style: t.label.copyWith(color: c.textSecondary),
                       ),
-                    ),
-                  ] else ...[
-                    if (video.upload case final upload?)
-                      DymContentWidth.form(
-                        child: _Cover(image: service.photo(upload.objectKey)),
-                      )
-                    else if (vm.cover case final cover?)
-                      DymContentWidth.form(
-                        child: _Cover(image: service.preview(cover)),
-                      )
-                    else
-                      DymContentWidth.form(
-                        child: Text(
+                    ] else ...[
+                      if (video.upload case final upload?)
+                        _Cover(image: service.photo(upload.objectKey))
+                      else if (vm.cover case final cover?)
+                        _Cover(image: service.preview(cover))
+                      else
+                        Text(
                           l10n.tiktokNoCover,
                           style: t.body.copyWith(color: c.textSecondary),
                         ),
-                      ),
-                    if (vm.needsCover) ...[
-                      const SizedBox(height: DymTokenSpace.s3),
-                      DymContentWidth.form(
-                        child: DymButton(
+                      if (vm.needsCover) ...[
+                        const SizedBox(height: 12),
+                        DymButton(
                           label: l10n.tiktokPickCover,
-                          icon: Icons.photo_library_rounded,
                           variant: DymButtonVariant.secondary,
                           onPressed: vm.pickCover,
                         ),
-                      ),
-                    ],
-                    const SizedBox(height: DymTokenSpace.s3),
-                    DymContentWidth.form(
-                      child: DymTextField(
+                      ],
+                      const SizedBox(height: 20),
+                      DymTextField(
                         label: l10n.creatorCaption,
                         controller: vm.captionController,
                         maxLines: 4,
                         onChanged: (v) => vm.caption = v,
                       ),
-                    ),
-                    const SizedBox(height: DymTokenSpace.s3),
-                    DymContentWidth.form(
-                      child: DymSectionHeader(
-                        title: l10n.recipeIngredients,
-                        actionLabel: vm.findingIngredients
-                            ? null
-                            : l10n.recipeFindIngredients,
-                        onAction: vm.findingIngredients
-                            ? null
-                            : vm.findIngredients,
+                      const SizedBox(height: 20),
+                      IngredientPicker(
+                        items: vm.ingredients,
+                        finding: vm.findingIngredients,
+                        onFind: vm.findIngredients,
+                        onRemove: vm.removeIngredient,
                       ),
-                    ),
-                    DymContentWidth.form(
-                      child: Wrap(
-                        spacing: DymTokenSpace.s2,
-                        runSpacing: DymTokenSpace.s2,
-                        children: [
-                          for (final (i, item) in vm.ingredients.indexed)
-                            InputChip(
-                              label: Text('${item.label} × ${item.quantity}'),
-                              onDeleted: () => vm.removeIngredient(i),
-                              deleteButtonTooltipMessage: l10n
-                                  .shoppingRemoveItem(item.label),
-                            ),
-                        ],
+                    ],
+                    if (vm.problem case final problem?) ...[
+                      const SizedBox(height: 12),
+                      CartIssue(
+                        label: switch (problem) {
+                          TikTokImportError.handleRequired =>
+                            l10n.tiktokHandleRequired,
+                          TikTokImportError.notOwner => l10n.tiktokNotOwner,
+                          TikTokImportError.notFound => l10n.tiktokNotFound,
+                          TikTokImportError.invalidUrl => l10n.tiktokInvalidUrl,
+                          TikTokImportError.offline => l10n.errorOffline,
+                          TikTokImportError.generic => l10n.errorGeneric,
+                        },
                       ),
-                    ),
-                    const SizedBox(height: DymTokenSpace.s4),
-                    DymContentWidth.form(
-                      child: DymButton(
-                        label: l10n.creatorPublish,
-                        icon: Icons.send_rounded,
-                        loading: vm.working,
-                        onPressed:
-                            vm.working || (vm.needsCover && vm.cover == null)
-                            ? null
-                            : () async {
-                                if (await vm.publish()) onPublished();
-                              },
-                      ),
-                    ),
-                  ],
-                  if (vm.problem case final problem?) ...[
-                    const SizedBox(height: DymTokenSpace.s3),
-                    DymContentWidth.form(
-                      child: Text(switch (problem) {
-                        TikTokImportError.handleRequired =>
-                          l10n.tiktokHandleRequired,
-                        TikTokImportError.notOwner => l10n.tiktokNotOwner,
-                        TikTokImportError.notFound => l10n.tiktokNotFound,
-                        TikTokImportError.invalidUrl => l10n.tiktokInvalidUrl,
-                        TikTokImportError.offline => l10n.errorOffline,
-                        TikTokImportError.generic => l10n.errorGeneric,
-                      }, style: t.body.copyWith(color: c.pimentStrong)),
-                    ),
-                  ],
+                    ],
+                  ])
+                    DymContentWidth.form(child: block),
                 ],
               ),
             ),
+            if (video == null)
+              DymBottomAction(
+                label: l10n.tiktokImport,
+                loading: vm.working,
+                onPressed: vm.working ? null : vm.import,
+              )
+            else
+              DymBottomAction(
+                label: l10n.creatorPublish,
+                loading: vm.working,
+                onPressed: vm.working || (vm.needsCover && vm.cover == null)
+                    ? null
+                    : () async {
+                        if (await vm.publish()) onPublished();
+                      },
+              ),
           ],
         ),
       ),
@@ -325,7 +262,7 @@ class _Cover extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(DymTokenRadius.card),
     child: AspectRatio(
-      aspectRatio: 3 / 4,
+      aspectRatio: 4 / 5,
       child: Image(image: image, fit: BoxFit.cover),
     ),
   );

@@ -232,7 +232,6 @@ class _AdminHomeViewState extends State<AdminHomeView> {
       ),
       AdminTab.settings => AdminSettingsView(
         service: _admin,
-        onSignOut: _signOut,
         access: _access,
         mcpEndpoint: _mcpEndpoint,
       ),

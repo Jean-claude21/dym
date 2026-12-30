@@ -193,41 +193,51 @@ class BroadcastView extends StackedView<BroadcastViewModel> {
     final vm = viewModel;
     final audience = vm.audience;
     final attached = vm.products.where((p) => p.id == vm.productId).firstOrNull;
-    Widget card({
-      required IconData icon,
-      required String title,
-      required Widget child,
-    }) => Card(
-      margin: const EdgeInsets.only(bottom: DymTokenSpace.s3),
-      child: Padding(
-        padding: const EdgeInsets.all(DymTokenSpace.s3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: c.brandDeep),
-                const SizedBox(width: DymTokenSpace.s2),
-                Expanded(child: Text(title, style: t.title)),
-              ],
-            ),
-            const SizedBox(height: DymTokenSpace.s2),
-            child,
-          ],
-        ),
-      ),
+    Widget section(String title, Widget child) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: t.title),
+        const SizedBox(height: DymTokenSpace.s2),
+        child,
+        const SizedBox(height: DymTokenSpace.s5),
+      ],
     );
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.broadcastTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.broadcastTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
+      bottomNavigationBar: audience == null
+          ? null
+          : DymBottomAction(
+              leading: Semantics(
+                liveRegion: true,
+                child: Text(
+                  switch ((vm.sendFailure, vm.sent)) {
+                    (final f?, _) => broadcastFailureLabel(l10n, f),
+                    (_, final n?) => l10n.broadcastSent(n),
+                    _ => l10n.broadcastRules,
+                  },
+                  textAlign: TextAlign.center,
+                  style: t.label.copyWith(
+                    color: vm.sendFailure != null
+                        ? c.pimentStrong
+                        : vm.sent != null
+                        ? c.brandDeep
+                        : c.textSecondary,
+                    fontWeight: vm.sent == null
+                        ? FontWeight.w400
+                        : FontWeight.w600,
+                  ),
+                ),
+              ),
+              label: l10n.broadcastSend(vm.recipients),
+              icon: Icons.send_rounded,
+              loading: vm.sending,
+              onPressed: vm.canSend ? vm.send : null,
+            ),
       body: SafeArea(
         child: DymContentWidth(
           child: audience == null
@@ -239,10 +249,9 @@ class BroadcastView extends StackedView<BroadcastViewModel> {
               : ListView(
                   padding: EdgeInsets.all(DymLayout.gutter(context)),
                   children: [
-                    card(
-                      icon: Icons.groups_rounded,
-                      title: l10n.broadcastAudience,
-                      child: RadioGroup<BroadcastSegment>(
+                    section(
+                      l10n.broadcastAudience,
+                      RadioGroup<BroadcastSegment>(
                         groupValue: vm.segment,
                         onChanged: (s) {
                           if (s != null) vm.selectSegment(s);
@@ -252,6 +261,9 @@ class BroadcastView extends StackedView<BroadcastViewModel> {
                             for (final s in BroadcastSegment.values)
                               RadioListTile<BroadcastSegment>(
                                 value: s,
+                                contentPadding: EdgeInsets.zero,
+                                controlAffinity:
+                                    ListTileControlAffinity.trailing,
                                 title: Text(
                                   '${broadcastSegmentLabel(l10n, s)} · '
                                   '${audience.count(s)}',
@@ -264,10 +276,9 @@ class BroadcastView extends StackedView<BroadcastViewModel> {
                         ),
                       ),
                     ),
-                    card(
-                      icon: Icons.chat_rounded,
-                      title: l10n.broadcastMessage,
-                      child: Column(
+                    section(
+                      l10n.broadcastMessage,
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           DymTextField(
@@ -318,93 +329,6 @@ class BroadcastView extends StackedView<BroadcastViewModel> {
                                       const SizedBox.shrink(),
                                 ),
                               ),
-                            ),
-                          const SizedBox(height: DymTokenSpace.s2),
-                          Container(
-                            padding: const EdgeInsets.all(DymTokenSpace.s2),
-                            decoration: BoxDecoration(
-                              color: c.tintVertTendre,
-                              borderRadius: BorderRadius.circular(
-                                DymTokenRadius.tile,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.info_outline, color: c.brandDeep),
-                                const SizedBox(width: DymTokenSpace.s2),
-                                Expanded(
-                                  child: Text(
-                                    l10n.broadcastRules,
-                                    style: t.label,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (vm.sendFailure case final f?)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: DymTokenSpace.s2,
-                              ),
-                              child: Text(
-                                broadcastFailureLabel(l10n, f),
-                                style: t.body.copyWith(color: c.pimentStrong),
-                              ),
-                            ),
-                          if (vm.sent case final n?)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: DymTokenSpace.s2,
-                              ),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  l10n.broadcastSent(n),
-                                  style: t.body.copyWith(color: c.brandDeep),
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: DymTokenSpace.s2),
-                          DymButton(
-                            label: l10n.broadcastSend(vm.recipients),
-                            icon: Icons.send_rounded,
-                            loading: vm.sending,
-                            onPressed: vm.canSend ? vm.send : null,
-                          ),
-                        ],
-                      ),
-                    ),
-                    card(
-                      icon: Icons.notifications_active_rounded,
-                      title: l10n.lowStockTitle,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DymSwitchTile(
-                            title: l10n.lowStockEnabled,
-                            value: audience.lowStockThreshold != null,
-                            onChanged: (on) => vm.setThreshold(on ? 5 : null),
-                          ),
-                          if (audience.lowStockThreshold case final n?)
-                            DropdownButtonFormField<int>(
-                              initialValue: n,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.lowStockThreshold,
-                              ),
-                              items: [
-                                for (final v in {
-                                  ...BroadcastViewModel.thresholds,
-                                  n,
-                                })
-                                  DropdownMenuItem(
-                                    value: v,
-                                    child: Text(l10n.lowStockUnder(v)),
-                                  ),
-                              ],
-                              onChanged: (v) {
-                                if (v != null) unawaited(vm.setThreshold(v));
-                              },
                             ),
                         ],
                       ),

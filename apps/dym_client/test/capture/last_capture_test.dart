@@ -9,6 +9,7 @@ import 'package:dym_client/features/orders/testing.dart';
 import 'package:dym_client/features/reviews/review_views.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/cart_fixtures.dart';
@@ -28,7 +29,8 @@ class _Groups implements GroupBuyService {
       storeName: 'Chez Fatou',
       storeZoneName: 'Bè',
       productId: 'p1',
-      productName: 'Riz parfumé',
+      productName: 'Gombo frais',
+      photoKey: 'gombo',
       variantId: 'v1',
       groupPriceMinor: 1600,
       priceMinor: 1950,
@@ -39,7 +41,29 @@ class _Groups implements GroupBuyService {
       committed: 3,
       members: 2,
     ),
+    GroupOffer(
+      id: 'g2',
+      storeId: 's2',
+      storeName: "Étal d'Akossiwa",
+      storeZoneName: 'Bè',
+      productId: 'p2',
+      productName: 'Tomates fraîches',
+      photoKey: 'tomate',
+      variantId: 'v2',
+      groupPriceMinor: 400,
+      priceMinor: 500,
+      minQuantity: 10,
+      closesAt: DateTime(2026, 11, 12, 18),
+      status: 'open',
+      committed: 10,
+      members: 4,
+      myQuantity: 2,
+      reached: true,
+    ),
   ]);
+
+  @override
+  ImageProvider photo(String objectKey) => capturePhoto(objectKey);
 
   @override
   Future<Result<GroupOffer>> join(GroupOffer offer, int quantity) async =>

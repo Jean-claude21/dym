@@ -99,14 +99,10 @@ class HagglingView extends StackedView<HagglingViewModel> {
     };
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.hagglingTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.hagglingTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
       body: SafeArea(
         child: s == null
@@ -125,7 +121,12 @@ class HagglingView extends StackedView<HagglingViewModel> {
                     DymTokenSpace.s6,
                   ),
                   children: [
-                    DymContentWidth(child: Text(l10n.hagglingHint)),
+                    DymContentWidth(
+                      child: Text(
+                        l10n.hagglingHint,
+                        style: t.body.copyWith(color: c.textSecondary),
+                      ),
+                    ),
                     const SizedBox(height: DymTokenSpace.s3),
                     DymContentWidth(
                       child: DymSectionHeader(title: l10n.hagglingStoreLimit),
@@ -149,11 +150,11 @@ class HagglingView extends StackedView<HagglingViewModel> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: DymTokenSpace.s2),
+                    const SizedBox(height: DymTokenSpace.s4),
                     DymContentWidth(
                       child: Text(
                         l10n.hagglingWeek(s.concludedWeek),
-                        style: t.title.copyWith(color: c.brandDeep),
+                        style: t.body.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                     if (s.storePercent != null && s.products.isNotEmpty) ...[

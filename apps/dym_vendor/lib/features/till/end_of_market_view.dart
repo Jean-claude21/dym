@@ -78,35 +78,21 @@ class EndOfMarketView extends StackedView<EndOfMarketViewModel> {
     final state = vm.state;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
-        backgroundColor: c.background,
-        title: Text(l10n.studioTitle),
-        leading: IconButton(
-          tooltip: l10n.authBack,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+      appBar: DymPageAppBar(
+        title: l10n.eomTitle,
+        onBack: onBack,
+        backLabel: l10n.authBack,
       ),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(DymLayout.gutter(context)),
           children: [
             DymContentWidth.form(
-              child: DymSectionHeader(title: l10n.studioShareTitle),
-            ),
-            DymContentWidth.form(child: Text(l10n.studioShareHint)),
-            const SizedBox(height: DymTokenSpace.s2),
-            DymContentWidth.form(
-              child: DymButton(
-                label: l10n.studioShare,
-                icon: Icons.share_rounded,
-                onPressed: () =>
-                    vm.share((link) => l10n.studioShareText(link.toString())),
+              child: Text(
+                l10n.eomHint,
+                style: t.body.copyWith(color: c.textSecondary),
               ),
             ),
-            const SizedBox(height: DymTokenSpace.s5),
-            DymContentWidth.form(child: DymSectionHeader(title: l10n.eomTitle)),
-            DymContentWidth.form(child: Text(l10n.eomHint)),
             const SizedBox(height: DymTokenSpace.s3),
             if (state?.active ?? false) ...[
               DymContentWidth.form(

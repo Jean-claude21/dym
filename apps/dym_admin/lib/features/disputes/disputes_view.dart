@@ -107,51 +107,41 @@ class _DisputeTile extends StatelessWidget {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final late = now.difference(row.createdAt) > const Duration(hours: 24);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
-      child: Material(
-        color: selected ? c.tintVertTendre : c.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          side: BorderSide(
-            color: selected ? c.brand : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(DymTokenSpace.s3),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: late ? c.tintPimentClair : c.tintPeche,
-                  child: Icon(
-                    _reasonIcon(row.reason),
-                    color: late ? c.pimentStrong : c.textPrimary,
-                  ),
+    return Material(
+      color: selected ? c.tintVertTendre : Colors.transparent,
+      shape: Border(bottom: BorderSide(color: c.hairline)),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(DymTokenSpace.s3),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: late ? c.tintPimentClair : c.tintPeche,
+                child: Icon(
+                  _reasonIcon(row.reason),
+                  color: late ? c.pimentStrong : c.textPrimary,
                 ),
-                const SizedBox(width: DymTokenSpace.s2),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        disputeReasonLabel(l10n, row.reason),
-                        style: t.title.copyWith(fontSize: 16),
-                      ),
-                      Text(
-                        '${row.storeName} · '
-                        '${agoLabel(l10n, row.createdAt, now)}',
-                        style: t.label.copyWith(color: c.textSecondary),
-                      ),
-                    ],
-                  ),
+              ),
+              const SizedBox(width: DymTokenSpace.s2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      disputeReasonLabel(l10n, row.reason),
+                      style: t.title.copyWith(fontSize: 16),
+                    ),
+                    Text(
+                      '${row.storeName} · '
+                      '${agoLabel(l10n, row.createdAt, now)}',
+                      style: t.label.copyWith(color: c.textSecondary),
+                    ),
+                  ],
                 ),
-                if (late) AdminPill(l10n.adminOver24h, tone: AdminTone.danger),
-              ],
-            ),
+              ),
+              if (late) AdminPill(l10n.adminOver24h, tone: AdminTone.danger),
+            ],
           ),
         ),
       ),

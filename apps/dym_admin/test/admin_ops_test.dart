@@ -180,10 +180,7 @@ void main() {
           expect(tester.takeException(), isNull);
         });
         testWidgets('56 · $name', (tester) async {
-          await show(
-            tester,
-            AdminSettingsView(service: MemoryAdminService(), onSignOut: () {}),
-          );
+          await show(tester, AdminSettingsView(service: MemoryAdminService()));
           final l10n = await DymLocalizations.delegate.load(locale);
           for (final tab in [
             l10n.adminTabGeography,

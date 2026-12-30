@@ -123,7 +123,7 @@ class _ProductsSheetState extends State<_ProductsSheet> {
     final total = moneyOf(widget.config, _recipe?.totalMinor);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,7 +352,7 @@ class _RecipeSheetState extends State<_RecipeSheet> {
     };
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -365,12 +365,7 @@ class _RecipeSheetState extends State<_RecipeSheet> {
             ),
             const SizedBox(height: DymTokenSpace.s3),
             if (servings != null)
-              Container(
-                padding: const EdgeInsets.only(left: DymTokenSpace.s3),
-                decoration: BoxDecoration(
-                  border: Border.all(color: c.hairline),
-                  borderRadius: BorderRadius.circular(DymTokenRadius.field),
-                ),
+              SizedBox(
                 child: Row(
                   children: [
                     Expanded(
@@ -523,17 +518,9 @@ class _RecipeLine extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: t.body.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    if (unit.isNotEmpty)
+                    if (unit.isNotEmpty || store != null)
                       Text(
-                        unit,
-                        style: t.label.copyWith(
-                          color: c.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    if (store != null)
-                      Text(
-                        store!,
+                        [if (unit.isNotEmpty) unit, ?store].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.label.copyWith(

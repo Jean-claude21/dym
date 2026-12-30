@@ -260,7 +260,7 @@ void main() {
     await service.add('tomates', quantity: 2);
     await tester.pumpAndSettle();
     expect(find.text('Voir le panier'), findsOneWidget);
-    expect(find.textContaining('2 articles · 1 boutique'), findsOneWidget);
+    expect(find.text('2 articles'), findsOneWidget);
   });
 
   testWidgets("mini-panier caché : l'écran garde toute sa taille", (

@@ -11,15 +11,16 @@ import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_vendor/app/app.locator.dart';
 import 'package:dym_vendor/app/app.router.dart';
 import 'package:dym_vendor/features/broadcast/broadcast_view.dart';
+import 'package:dym_vendor/features/broadcast/low_stock_sheet.dart';
 import 'package:dym_vendor/features/catalog/catalog_service.dart';
 import 'package:dym_vendor/features/catalog/categories/store_categories_view.dart';
 import 'package:dym_vendor/features/catalog/editor/product_editor_view.dart';
 import 'package:dym_vendor/features/catalog/import/import_products_view.dart';
 import 'package:dym_vendor/features/content/contents_views.dart';
 import 'package:dym_vendor/features/credit/credit_service.dart';
-import 'package:dym_vendor/features/credit/credit_views.dart';
 import 'package:dym_vendor/features/group_buy/group_offers_view.dart';
 import 'package:dym_vendor/features/haggle/haggling_view.dart';
+import 'package:dym_vendor/features/money/money_view.dart';
 import 'package:dym_vendor/features/orders/adjustments_panel.dart';
 import 'package:dym_vendor/features/orders/courier_cash_view.dart';
 import 'package:dym_vendor/features/orders/couriers_view.dart';
@@ -34,7 +35,6 @@ import 'package:dym_vendor/features/store/store_service.dart';
 import 'package:dym_vendor/features/till/end_of_market_view.dart';
 import 'package:dym_vendor/features/till/qr_charge_view.dart';
 import 'package:dym_vendor/features/till/till_service.dart';
-import 'package:dym_vendor/features/till/till_view.dart';
 import 'package:dym_vendor/features/wholesale/wholesale_view.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -78,11 +78,9 @@ abstract interface class AppNavigator {
   /// Mes avis (écran 65).
   void toReviews();
 
-  /// Cash encaissé pour la boutique par les livreurs DYM (spec 043).
-  void toCourierCash();
-
-  /// « Ma caisse » (spec 045).
-  void toTill();
+  /// « Mon argent » : caisse (spec 045), ardoise (047), cash des livreurs
+  /// (043) ; chaque onglet suit les droits de la personne.
+  void toMoney({bool till = true, bool courierCash = true});
 
   /// « Encaisser » (planche 04) : QR ou code, sans passer par la caisse.
   void toCharge();
@@ -96,11 +94,11 @@ abstract interface class AppNavigator {
   /// Livreurs de la boutique (spec 096).
   void toStoreCouriers();
 
-  /// Ardoise (spec 047).
-  void toCredit();
+  /// Partage du lien de la boutique (spec 048).
+  void toShareStore(String Function(Uri link) message);
 
-  /// Partage de la boutique et fin de marché (spec 048).
-  void toStudio();
+  /// Prix de fin de marché (spec 048).
+  void toEndOfMarket();
 
   /// Achat de gros groupé (spec 049).
   void toWholesale();
@@ -125,6 +123,9 @@ abstract interface class AppNavigator {
 
   /// Relance des clientes et stock bas (écran 78, spec 021).
   void toBroadcast();
+
+  /// Alerte de stock bas (spec 021).
+  void toLowStock();
 }
 
 /// Navigation Stacked (pile vidée : on ne revient pas en arrière après la
@@ -164,6 +165,14 @@ class StackedAppNavigator implements AppNavigator {
   final SupportService _support;
   final VendorContentService? _contents;
   final VendorBroadcastService? _broadcasts;
+
+  @override
+  void toLowStock() {
+    final broadcasts = _broadcasts;
+    final context = _navigator.context;
+    if (broadcasts == null) return;
+    unawaited(showLowStockSheet(context, broadcasts));
+  }
 
   @override
   void toBroadcast() {
@@ -278,7 +287,13 @@ class StackedAppNavigator implements AppNavigator {
   }
 
   @override
-  void toStudio() {
+  void toShareStore(String Function(Uri link) message) {
+    if (!locator.isRegistered<TillService>()) return;
+    unawaited(locator<TillService>().shareStore(message));
+  }
+
+  @override
+  void toEndOfMarket() {
     if (!locator.isRegistered<TillService>()) return;
     _navigator.push<void>(
       MaterialPageRoute(
@@ -291,25 +306,15 @@ class StackedAppNavigator implements AppNavigator {
   }
 
   @override
-  void toCredit() {
-    if (!locator.isRegistered<CreditService>()) return;
+  void toMoney({bool till = true, bool courierCash = true}) {
+    T? service<T extends Object>({required bool allowed}) =>
+        allowed && locator.isRegistered<T>() ? locator<T>() : null;
     _navigator.push<void>(
       MaterialPageRoute(
-        builder: (_) => CreditView(
-          service: locator<CreditService>(),
-          onBack: () => _navigator.pop(),
-        ),
-      ),
-    );
-  }
-
-  @override
-  void toTill() {
-    if (!locator.isRegistered<TillService>()) return;
-    _navigator.push<void>(
-      MaterialPageRoute(
-        builder: (_) => TillView(
-          service: locator<TillService>(),
+        builder: (_) => MoneyView(
+          till: service<TillService>(allowed: till),
+          credit: service<CreditService>(allowed: till),
+          couriers: service<CourierCashService>(allowed: courierCash),
           onBack: () => _navigator.pop(),
           onQr: () async => await _navigator.push<void>(
             MaterialPageRoute(
@@ -361,25 +366,15 @@ class StackedAppNavigator implements AppNavigator {
         appBar: AppBar(),
         body: AccountView(
           service: locator<AuthService>(),
+          legalBase: locator.isRegistered<DymEnvironment>()
+              ? locator<DymEnvironment>().functionsUrl
+              : null,
           onSignedOut: toSignIn,
           onHelp: toHelp,
         ),
       ),
     ),
   );
-
-  @override
-  void toCourierCash() {
-    if (!locator.isRegistered<CourierCashService>()) return;
-    _navigator.push<void>(
-      MaterialPageRoute(
-        builder: (_) => CourierCashView(
-          service: locator<CourierCashService>(),
-          onBack: () => _navigator.pop(),
-        ),
-      ),
-    );
-  }
 
   @override
   void toHelp() => _navigator.push<void>(
@@ -521,6 +516,11 @@ class StackedAppNavigator implements AppNavigator {
   void toOrder(String orderId) => _navigator.push<void>(
     MaterialPageRoute(
       builder: (_) => OrderDetailView(
+        onCall: (phone) => unawaited(
+          const PluginExternalPageOpener().open(
+            Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
+          ),
+        ),
         service: locator<OrdersService>(),
         orderId: orderId,
         onBack: () => _navigator.pop(),

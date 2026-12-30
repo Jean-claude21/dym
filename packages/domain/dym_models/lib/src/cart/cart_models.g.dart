@@ -335,6 +335,7 @@ OrderLine _$OrderLineFromJson(Map<String, dynamic> json) => $checkedCreate(
         'unit_label',
         (v) => const NullableLocalizedTextConverter().fromJson(v),
       ),
+      photoKey: $checkedConvert('photo_key', (v) => v as String?),
     );
     return val;
   },
@@ -345,6 +346,7 @@ OrderLine _$OrderLineFromJson(Map<String, dynamic> json) => $checkedCreate(
     'amountMinor': 'amount_minor',
     'variantLabel': 'variant_label',
     'unitLabel': 'unit_label',
+    'photoKey': 'photo_key',
   },
 );
 

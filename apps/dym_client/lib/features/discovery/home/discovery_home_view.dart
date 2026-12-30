@@ -126,6 +126,11 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     final copilotOn =
         copilot != null && (vm.config?.isEnabled('intent_copilot') ?? false);
     final last = onReorder == null ? null : vm.feed.lastOrder;
+    // Dernière commande et favoris répondent à la même question (« ce que je
+    // reprends ») : une seule rangée, sans doublon.
+    final again = {
+      for (final item in [...?last?.items, ...vm.favorites]) item.id: item,
+    }.values.toList();
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
 
     Widget shelf(
@@ -190,50 +195,53 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
         if (activeOrder case final banner?) DymShowcaseBlock(child: banner),
         if (stories case final row?) DymShowcaseBlock(bleed: true, child: row),
         if (copilotOn) DymShowcaseBlock(child: _WhatToEat(onTap: copilot)),
-        if (last != null)
+        // Produits de la commande disparus du catalogue : on la refait entière.
+        if (last != null && (last.items.isEmpty || onOpenProduct == null))
           DymShowcaseBlock(
             title: l10n.homeRebuy,
             actionLabel: onShoppingLists == null ? null : l10n.homeMyShopping,
             onAction: onShoppingLists,
-            bleed: last.items.isNotEmpty && onOpenProduct != null,
-            // Produits de la dernière commande, chacun avec son « + » (spec
-            // 113) ; sinon la carte « Recommander ».
-            child: switch ((last.items, onOpenProduct)) {
-              (final items, final open?) when items.isNotEmpty => DymShelf(
-                height: 256 * scale,
-                itemCount: items.length,
-                itemBuilder: (context, i) => SizedBox(
-                  width: 148,
-                  child: ProductTile(
-                    item: items[i],
+            child: _ReorderCard(
+              order: last,
+              onReorder: () => onReorder!(last.orderId),
+            ),
+          ),
+        if (again.isNotEmpty && onOpenProduct != null)
+          shelf(
+            last == null || last.items.isEmpty
+                ? l10n.homeFavorites
+                : l10n.homeRebuy,
+            again,
+            onOpenProduct!,
+            actionLabel:
+                onShoppingLists == null || (last != null && last.items.isEmpty)
+                ? null
+                : l10n.homeMyShopping,
+            onAction: onShoppingLists,
+          )
+        else if (onShoppingLists case final lists? when last == null)
+          DymShowcaseBlock(child: _ListsRow(onTap: lists)),
+        // En lignes, pas une rangée de plus : trois produits suffisent.
+        if (onOpenProduct case final openProduct?
+            when vm.feed.popular.isNotEmpty)
+          DymShowcaseBlock(
+            title: l10n.homePopular,
+            child: Column(
+              children: [
+                for (final (i, item) in vm.feed.popular.take(3).indexed) ...[
+                  if (i > 0)
+                    Divider(height: 1, color: context.dym.colors.hairline),
+                  ProductRow(
+                    item: item,
                     service: vm.service,
                     config: vm.config,
-                    onTap: () => open(items[i].id),
+                    showStore: true,
+                    onTap: () => openProduct(item.id),
                   ),
-                ),
-              ),
-              _ => _ReorderCard(
-                order: last,
-                onReorder: () => onReorder!(last.orderId),
-              ),
-            },
-          )
-        else if (onShoppingLists case final lists?)
-          DymShowcaseBlock(child: _ListsRow(onTap: lists)),
-        if (onOpenProduct case final openProduct?) ...[
-          // Ce qu'elle achète d'habitude, avec le « + » (les nouveautés
-          // sont dans Marché).
-          if (vm.favorites.isNotEmpty)
-            shelf(
-              l10n.homeFavorites,
-              vm.favorites,
-              openProduct,
-              actionLabel: onFavorites == null ? null : l10n.marketSeeAll,
-              onAction: onFavorites,
+                ],
+              ],
             ),
-          if (vm.feed.popular.isNotEmpty)
-            shelf(l10n.homePopular, vm.feed.popular, openProduct),
-        ],
+          ),
         if (vm.result.sponsored.isNotEmpty)
           DymShowcaseBlock(
             title: l10n.homeSponsored,
@@ -668,7 +676,7 @@ Future<void> showZonePicker(
         maxChildSize: 0.95,
         builder: (sheet, controller) => ListView(
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
             Text(l10n.zonePickerTitle, style: t.display.copyWith(fontSize: 28)),
             const SizedBox(height: DymTokenSpace.s3),

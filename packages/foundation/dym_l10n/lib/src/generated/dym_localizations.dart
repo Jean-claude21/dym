@@ -128,23 +128,11 @@ abstract class DymLocalizations {
   /// **'Ta boutique, tes commandes, ta caisse'**
   String get vendorTagline;
 
-  /// Accroche de l'admin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Résoudre chaque incident en moins d\'une heure'**
-  String get adminTagline;
-
   /// Démarrage de l'app.
   ///
   /// In fr, this message translates to:
   /// **'Préparation…'**
   String get startupPreparing;
-
-  /// Environnement technique affiché hors production.
-  ///
-  /// In fr, this message translates to:
-  /// **'Environnement : {name}'**
-  String environmentLabel(String name);
 
   /// L'app est compilée sans configuration valide.
   ///
@@ -176,60 +164,6 @@ abstract class DymLocalizations {
   /// **'Boutiques'**
   String get navStores;
 
-  /// No description provided for @navSettings.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réglages'**
-  String get navSettings;
-
-  /// Passer l'introduction
-  ///
-  /// In fr, this message translates to:
-  /// **'Passer'**
-  String get welcomeSkip;
-
-  /// Bienvenue, écran 1
-  ///
-  /// In fr, this message translates to:
-  /// **'Le marché de ton quartier, livré chez toi'**
-  String get welcomeSlide1Title;
-
-  /// Bienvenue, écran 1
-  ///
-  /// In fr, this message translates to:
-  /// **'Les boutiques de ton quartier, un seul panier, livré chez toi.'**
-  String get welcomeSlide1Body;
-
-  /// Bienvenue, écran 2
-  ///
-  /// In fr, this message translates to:
-  /// **'Plusieurs boutiques, un seul panier'**
-  String get welcomeSlide2Title;
-
-  /// Bienvenue, écran 2
-  ///
-  /// In fr, this message translates to:
-  /// **'Les tomates du marché, le poisson fumé, les épices : tu commandes tout en une fois.'**
-  String get welcomeSlide2Body;
-
-  /// Bienvenue, écran 3
-  ///
-  /// In fr, this message translates to:
-  /// **'Cash ou Mobile Money'**
-  String get welcomeSlide3Title;
-
-  /// Bienvenue, écran 3
-  ///
-  /// In fr, this message translates to:
-  /// **'Tu paies à la livraison ou par Mobile Money, et tu suis ton livreur.'**
-  String get welcomeSlide3Body;
-
-  /// Indicateur de page (lecteur d'écran)
-  ///
-  /// In fr, this message translates to:
-  /// **'Écran {current} sur {total}'**
-  String welcomePage(int current, int total);
-
   /// Bouton Google
   ///
   /// In fr, this message translates to:
@@ -242,29 +176,11 @@ abstract class DymLocalizations {
   /// **'Continuer avec mon email'**
   String get authContinueEmail;
 
-  /// Mention légale
-  ///
-  /// In fr, this message translates to:
-  /// **'En continuant, tu acceptes les conditions d\'utilisation et la politique de confidentialité.'**
-  String get authLegal;
-
   /// Bouton retour
   ///
   /// In fr, this message translates to:
   /// **'Retour'**
   String get authBack;
-
-  /// Titre écran email
-  ///
-  /// In fr, this message translates to:
-  /// **'Ton email'**
-  String get authEmailTitle;
-
-  /// Sous-titre écran email
-  ///
-  /// In fr, this message translates to:
-  /// **'On t\'envoie un code à 6 chiffres. Pas de mot de passe à retenir.'**
-  String get authEmailSubtitle;
 
   /// Champ email
   ///
@@ -272,23 +188,11 @@ abstract class DymLocalizations {
   /// **'Adresse email'**
   String get authEmailLabel;
 
-  /// Email valide
-  ///
-  /// In fr, this message translates to:
-  /// **'Adresse valide'**
-  String get authEmailValid;
-
   /// Email invalide
   ///
   /// In fr, this message translates to:
   /// **'Vérifie ton adresse email'**
   String get authEmailInvalid;
-
-  /// Confidentialité de l'email
-  ///
-  /// In fr, this message translates to:
-  /// **'Ton email reste privé : il n\'est montré à personne.'**
-  String get authEmailPrivacy;
 
   /// Bouton envoyer le code
   ///
@@ -335,7 +239,7 @@ abstract class DymLocalizations {
   /// Astuce code
   ///
   /// In fr, this message translates to:
-  /// **'Astuce : le code arrive en moins d\'une minute. Regarde aussi dans les spams.'**
+  /// **'Rien reçu ? Regarde aussi dans les spams.'**
   String get authCodeTip;
 
   /// Code faux
@@ -347,13 +251,13 @@ abstract class DymLocalizations {
   /// Titre profil
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue sur DYM !'**
+  /// **'Dernière étape'**
   String get authProfileTitle;
 
   /// Sous-titre profil
   ///
   /// In fr, this message translates to:
-  /// **'Deux questions et c\'est parti.'**
+  /// **'Ton prénom, ton quartier, et tu entres.'**
   String get authProfileSubtitle;
 
   /// Champ prénom
@@ -367,12 +271,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Entre ton prénom (40 caractères au plus)'**
   String get authFirstNameInvalid;
-
-  /// Photo facultative
-  ///
-  /// In fr, this message translates to:
-  /// **'Photo (facultatif)'**
-  String get authPhotoOptional;
 
   /// Choix du quartier
   ///
@@ -440,12 +338,6 @@ abstract class DymLocalizations {
   /// **'Notifications'**
   String get accountNotifications;
 
-  /// Ligne langue
-  ///
-  /// In fr, this message translates to:
-  /// **'Langue · {language}'**
-  String accountLanguage(String language);
-
   /// Nom de la langue courante
   ///
   /// In fr, this message translates to:
@@ -494,12 +386,6 @@ abstract class DymLocalizations {
   /// **'Annuler'**
   String get cancel;
 
-  /// Fonction à venir
-  ///
-  /// In fr, this message translates to:
-  /// **'Bientôt disponible'**
-  String get comingSoon;
-
   /// Bienvenue vendeuse
   ///
   /// In fr, this message translates to:
@@ -523,18 +409,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Encaisse en cash ou Mobile Money'**
   String get vendorPoint3;
-
-  /// Après connexion vendeuse
-  ///
-  /// In fr, this message translates to:
-  /// **'Ton compte est prêt. Prochaine étape : ta boutique.'**
-  String get vendorNextStep;
-
-  /// Accueil provisoire
-  ///
-  /// In fr, this message translates to:
-  /// **'Bonjour {name} !'**
-  String homeHello(String name);
 
   /// Titre connexion admin
   ///
@@ -632,24 +506,6 @@ abstract class DymLocalizations {
   /// **'Mon compte'**
   String get storeMyAccount;
 
-  /// Groupe de Boutique
-  ///
-  /// In fr, this message translates to:
-  /// **'Argent'**
-  String get storeGroupMoney;
-
-  /// Groupe de Boutique
-  ///
-  /// In fr, this message translates to:
-  /// **'Vendre plus'**
-  String get storeGroupSell;
-
-  /// Groupe de Boutique
-  ///
-  /// In fr, this message translates to:
-  /// **'Réglages'**
-  String get storeGroupSettings;
-
   /// Progression de l'onboarding
   ///
   /// In fr, this message translates to:
@@ -722,18 +578,6 @@ abstract class DymLocalizations {
   /// **'{count}/{max}'**
   String storeCharCount(int count, int max);
 
-  /// Aperçu
-  ///
-  /// In fr, this message translates to:
-  /// **'Aperçu pour les clientes'**
-  String get storePreviewTitle;
-
-  /// Aperçu : quartier et état
-  ///
-  /// In fr, this message translates to:
-  /// **'{zone} · ouvert'**
-  String storePreviewPlace(String zone);
-
   /// Étape 2
   ///
   /// In fr, this message translates to:
@@ -745,12 +589,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Chaque boutique a sa place sur DYM. Tu pourras changer plus tard.'**
   String get storeOriginSubtitle;
-
-  /// Note fait maison
-  ///
-  /// In fr, this message translates to:
-  /// **'Ton adresse reste privée : les clientes voient seulement ton quartier.'**
-  String get storeOriginPrivacy;
 
   /// Étape 3
   ///
@@ -895,18 +733,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Bientôt'**
   String get storePaymentSoon;
-
-  /// Moyen inactif
-  ///
-  /// In fr, this message translates to:
-  /// **'Bientôt disponible.'**
-  String get storePaymentSoonHint;
-
-  /// Note Mobile Money
-  ///
-  /// In fr, this message translates to:
-  /// **'Le paiement Mobile Money arrive dès que DYM l\'active dans ton pays.'**
-  String get storePaymentMomoNote;
 
   /// Étape 7
   ///
@@ -1063,12 +889,6 @@ abstract class DymLocalizations {
   /// **'Voir ma boutique'**
   String get storeSeeMine;
 
-  /// Réglages de la boutique
-  ///
-  /// In fr, this message translates to:
-  /// **'Ma boutique'**
-  String get myStoreTitle;
-
   /// Boutique ouverte
   ///
   /// In fr, this message translates to:
@@ -1165,12 +985,6 @@ abstract class DymLocalizations {
   /// **'Produits'**
   String get navProducts;
 
-  /// Liste des produits
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes produits'**
-  String get productsTitle;
-
   /// Filtre : tous les produits
   ///
   /// In fr, this message translates to:
@@ -1243,23 +1057,29 @@ abstract class DymLocalizations {
   /// **'Archiver'**
   String get productArchive;
 
+  /// Garder un brouillon incomplet
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le brouillon'**
+  String get productSaveDraft;
+
+  /// Aucune valeur choisie dans la fiche produit
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get productChoose;
+
+  /// Fermer la feuille de choix
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get productChoiceDone;
+
   /// Supprimer un brouillon
   ///
   /// In fr, this message translates to:
   /// **'Supprimer le brouillon'**
   String get productDeleteDraft;
-
-  /// Modifier un produit
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier'**
-  String get productEdit;
-
-  /// Menu d'un produit
-  ///
-  /// In fr, this message translates to:
-  /// **'Actions sur {name}'**
-  String productActions(String name);
 
   /// Éditeur, étape 1
   ///
@@ -1393,12 +1213,6 @@ abstract class DymLocalizations {
   /// **'Saisis un prix supérieur à zéro.'**
   String get productPriceInvalid;
 
-  /// Unité du marché
-  ///
-  /// In fr, this message translates to:
-  /// **'Unité'**
-  String get productUnitLabel;
-
   /// Bloc des variantes
   ///
   /// In fr, this message translates to:
@@ -1447,12 +1261,6 @@ abstract class DymLocalizations {
   /// **'Retirer la variante'**
   String get productVariantRemove;
 
-  /// Lecteur d'écran
-  ///
-  /// In fr, this message translates to:
-  /// **'Variante {label}'**
-  String productVariantNamed(String label);
-
   /// Stock moins un
   ///
   /// In fr, this message translates to:
@@ -1500,12 +1308,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Mes catégories'**
   String get categoriesTitle;
-
-  /// Catégories
-  ///
-  /// In fr, this message translates to:
-  /// **'Range tes produits pour les clientes.'**
-  String get categoriesSubtitle;
 
   /// Champ nouvelle catégorie
   ///
@@ -1603,12 +1405,6 @@ abstract class DymLocalizations {
   /// **'Commande en cours'**
   String get homeActiveOrder;
 
-  /// Estimation de livraison
-  ///
-  /// In fr, this message translates to:
-  /// **'Livré en {minutes} min'**
-  String homeDeliveredIn(int minutes);
-
   /// Barre de recherche de l'accueil
   ///
   /// In fr, this message translates to:
@@ -1620,12 +1416,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Boutiques près de toi'**
   String get homeOpenStores;
-
-  /// Boutiques fermées qui livrent le quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Les autres boutiques du quartier'**
-  String get homeOtherStores;
 
   /// Aucune boutique ouverte
   ///
@@ -1746,12 +1536,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Tous'**
   String get aisleAll;
-
-  /// Filtre d'origine de la vendeuse dans un rayon
-  ///
-  /// In fr, this message translates to:
-  /// **'Où acheter'**
-  String get aisleWhere;
 
   /// Toutes les origines
   ///
@@ -1921,12 +1705,6 @@ abstract class DymLocalizations {
   /// **'dès {price}'**
   String productFrom(String price);
 
-  /// Choix de variante
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisis'**
-  String get productChoose;
-
   /// No description provided for @productAddPrice.
   ///
   /// In fr, this message translates to:
@@ -1950,18 +1728,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{count} min'**
   String storeFactMinutes(int count);
-
-  /// Fait de la boutique
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraison'**
-  String get storeFactDelivery;
-
-  /// Fait de la boutique
-  ///
-  /// In fr, this message translates to:
-  /// **'Retrait possible'**
-  String get storeFactPickup;
 
   /// Délai estimé
   ///
@@ -2017,12 +1783,6 @@ abstract class DymLocalizations {
   /// **'Cette boutique n\'est plus disponible.'**
   String get storePageUnavailable;
 
-  /// Partager
-  ///
-  /// In fr, this message translates to:
-  /// **'Partager'**
-  String get shareLabel;
-
   /// Titre du panier
   ///
   /// In fr, this message translates to:
@@ -2034,12 +1794,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{stores, plural, =1{1 boutique} other{{stores} boutiques}} · {items, plural, =1{1 article} other{{items} articles}}'**
   String cartSummary(int stores, int items);
-
-  /// Résumé du mini-panier
-  ///
-  /// In fr, this message translates to:
-  /// **'{items, plural, =1{1 article} other{{items} articles}} · {stores, plural, =1{1 boutique} other{{stores} boutiques}}'**
-  String cartMiniSummary(int stores, int items);
 
   /// Ouvrir le panier
   ///
@@ -2148,12 +1902,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Voir les boutiques'**
   String get cartBrowse;
-
-  /// Retirer une ligne
-  ///
-  /// In fr, this message translates to:
-  /// **'Retirer'**
-  String get cartRemove;
 
   /// Ligne en rupture
   ///
@@ -2449,12 +2197,6 @@ abstract class DymLocalizations {
   /// **'Les vendeuses vont l\'accepter. Tu recevras une notification à chaque étape.'**
   String get orderSentSubtitle;
 
-  /// Statut en attente
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente d\'acceptation'**
-  String get orderPending;
-
   /// Nombre d'articles d'une commande
   ///
   /// In fr, this message translates to:
@@ -2599,23 +2341,11 @@ abstract class DymLocalizations {
   /// **'Reçue à {time}'**
   String vendorOrderReceivedAt(String time);
 
-  /// Bandeau payé
-  ///
-  /// In fr, this message translates to:
-  /// **'Paiement confirmé'**
-  String get vendorPaidTitle;
-
   /// Bandeau payé : explication
   ///
   /// In fr, this message translates to:
   /// **'Tu peux préparer la commande.'**
   String get vendorPaidBody;
-
-  /// Bandeau cash
-  ///
-  /// In fr, this message translates to:
-  /// **'Cash à la livraison'**
-  String get vendorCashTitle;
 
   /// Bandeau cash : explication
   ///
@@ -2688,12 +2418,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Appeler'**
   String get vendorCall;
-
-  /// Quantité d'une ligne
-  ///
-  /// In fr, this message translates to:
-  /// **'× {count}'**
-  String vendorQuantity(int count);
 
   /// Statut : en attente
   ///
@@ -2791,12 +2515,6 @@ abstract class DymLocalizations {
   /// **'Le {date}'**
   String orderOn(String date);
 
-  /// Titre du suivi
-  ///
-  /// In fr, this message translates to:
-  /// **'Suivi de commande'**
-  String get trackTitle;
-
   /// Frise : confirmée
   ///
   /// In fr, this message translates to:
@@ -2826,12 +2544,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'À payer à la livraison'**
   String get trackPayOnDelivery;
-
-  /// Montant cash
-  ///
-  /// In fr, this message translates to:
-  /// **'{amount} en cash'**
-  String trackCashAmount(String amount);
 
   /// Bouton annuler
   ///
@@ -3073,12 +2785,6 @@ abstract class DymLocalizations {
   /// **'Réglages des notifications'**
   String get notifSettingsTitle;
 
-  /// Explication des réglages
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisis ce que DYM peut t\'envoyer sur ce téléphone.'**
-  String get notifSettingsIntro;
-
   /// Catégorie commandes
   ///
   /// In fr, this message translates to:
@@ -3150,18 +2856,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Terminées'**
   String get vendorScopeDone;
-
-  /// Rappel de réponse
-  ///
-  /// In fr, this message translates to:
-  /// **'Réponds vite : la cliente attend.'**
-  String get vendorReplyQuickly;
-
-  /// Montant encaissé
-  ///
-  /// In fr, this message translates to:
-  /// **'Tu encaisses'**
-  String get vendorYouCollect;
 
   /// Accepter la commande
   ///
@@ -3240,12 +2934,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Encaissement confirmé'**
   String get vendorCashCollected;
-
-  /// Alerte d'arrivée
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelle commande reçue'**
-  String get vendorNewOrderAlert;
 
   /// Remboursement à faire
   ///
@@ -3487,12 +3175,6 @@ abstract class DymLocalizations {
   /// **'Ajouter un quartier'**
   String get adminAddZone;
 
-  /// Journal : après
-  ///
-  /// In fr, this message translates to:
-  /// **'Après'**
-  String get adminAfter;
-
   /// Filtre : toutes les valeurs
   ///
   /// In fr, this message translates to:
@@ -3547,12 +3229,6 @@ abstract class DymLocalizations {
   /// **'Frais de base {symbol}'**
   String adminBaseFee(String symbol);
 
-  /// Journal : avant
-  ///
-  /// In fr, this message translates to:
-  /// **'Avant'**
-  String get adminBefore;
-
   /// Journal : détail
   ///
   /// In fr, this message translates to:
@@ -3588,12 +3264,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Clore sans suite'**
   String get adminCloseNoAction;
-
-  /// Liste de contrôle d'un pays
-  ///
-  /// In fr, this message translates to:
-  /// **'Avant d\'activer un pays : au moins une ville avec des quartiers, un moyen de paiement et des frais de livraison.'**
-  String get adminCountryChecklist;
 
   /// Carte : décision
   ///
@@ -3643,71 +3313,11 @@ abstract class DymLocalizations {
   /// **'Nombre de relances (0 : aucune)'**
   String get opsRelaunchMax;
 
-  /// Carte du tableau de bord : livreurs et relances (spec 066)
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraisons'**
-  String get adminDispatchTitle;
-
-  /// Livreurs en ligne sur les actifs
-  ///
-  /// In fr, this message translates to:
-  /// **'Livreurs en ligne'**
-  String get adminCouriersOnline;
-
-  /// Livreurs en ligne / actifs
-  ///
-  /// In fr, this message translates to:
-  /// **'{online} sur {active}'**
-  String adminCouriersOnlineValue(int online, int active);
-
   /// Courses acceptées sans livreur
   ///
   /// In fr, this message translates to:
   /// **'Sans livreur'**
   String get adminMissionsWaiting;
-
-  /// Minutes entre la commande et la prise par un livreur
-  ///
-  /// In fr, this message translates to:
-  /// **'Prise médiane'**
-  String get adminMedianAccept;
-
-  /// Durée en minutes
-  ///
-  /// In fr, this message translates to:
-  /// **'{minutes} min'**
-  String adminMinutesValue(int minutes);
-
-  /// Relances de livreurs
-  ///
-  /// In fr, this message translates to:
-  /// **'Relances'**
-  String get adminRelaunches;
-
-  /// Relances et élargissements
-  ///
-  /// In fr, this message translates to:
-  /// **'{count} dont {widened} à toute la ville'**
-  String adminRelaunchesValue(int count, int widened);
-
-  /// Commandes refusées automatiquement
-  ///
-  /// In fr, this message translates to:
-  /// **'Refus auto'**
-  String get adminAutoRefused;
-
-  /// Livreurs prévenus que la commande est prête
-  ///
-  /// In fr, this message translates to:
-  /// **'Alertes « prête »'**
-  String get adminReadyAlerts;
-
-  /// Aide de la carte couverture
-  ///
-  /// In fr, this message translates to:
-  /// **'Positions d\'utilisatrices trop loin de tout quartier desservi, par pays le plus proche.'**
-  String get adminCoverageHelp;
 
   /// Total des positions hors zone
   ///
@@ -3840,18 +3450,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Journal'**
   String get adminNavAudit;
-
-  /// Domaine des opérations
-  ///
-  /// In fr, this message translates to:
-  /// **'En direct'**
-  String get adminNavLive;
-
-  /// Domaine : boutiques, clientes
-  ///
-  /// In fr, this message translates to:
-  /// **'Comptes'**
-  String get adminNavAccounts;
 
   /// Domaine : référentiels et réglages
   ///
@@ -4128,12 +3726,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer'**
   String get adminSave;
-
-  /// Sous-titre des réglages
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir un pays est une opération de configuration.'**
-  String get adminSettingsSubtitle;
 
   /// Boutique : active
   ///
@@ -4543,12 +4135,6 @@ abstract class DymLocalizations {
   /// **'{h} h {m}'**
   String adminHoursMinutes(int h, String m);
 
-  /// Vue scindée : rien de sélectionné
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisis un élément dans la liste.'**
-  String get adminSelectItem;
-
   /// Champ de raison
   ///
   /// In fr, this message translates to:
@@ -4837,12 +4423,6 @@ abstract class DymLocalizations {
   /// **'Commande passée'**
   String get adminOrderPlaced;
 
-  /// No description provided for @dashboardTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ma journée'**
-  String get dashboardTitle;
-
   /// No description provided for @dashboardDay.
   ///
   /// In fr, this message translates to:
@@ -4866,12 +4446,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Ventes encaissées'**
   String get dashboardRevenue;
-
-  /// No description provided for @dashboardRevenueExplanation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Articles livrés et payés, hors livraison, avant commission. Les remboursements sont déduits.'**
-  String get dashboardRevenueExplanation;
 
   /// No description provided for @dashboardToDo.
   ///
@@ -4903,29 +4477,11 @@ abstract class DymLocalizations {
   /// **'Ton récapitulatif du jour arrive à partir de 19 h.'**
   String get dashboardRecapHint;
 
-  /// No description provided for @dashboardOrderCount.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{commande} =1{commande} other{commandes}}'**
-  String dashboardOrderCount(int count);
-
-  /// No description provided for @dashboardPendingPayments.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{paiement attendu} =1{paiement attendu} other{paiements attendus}}'**
-  String dashboardPendingPayments(int count);
-
   /// No description provided for @dashboardTotals.
   ///
   /// In fr, this message translates to:
   /// **'{orders, plural, =0{Aucune commande} =1{1 commande} other{{orders} commandes}} · {payments, plural, =0{aucun paiement attendu} =1{1 paiement attendu} other{{payments} paiements attendus}}'**
   String dashboardTotals(int orders, int payments);
-
-  /// No description provided for @dashboardNewOrders.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{Aucune nouvelle commande} =1{1 nouvelle commande} other{{count} nouvelles commandes}}'**
-  String dashboardNewOrders(int count);
 
   /// No description provided for @dashboardActiveOrders.
   ///
@@ -4938,36 +4494,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Aucun produit en rupture} =1{1 produit en rupture} other{{count} produits en rupture}}'**
   String dashboardStock(int count);
-
-  /// No description provided for @dashboardCritical.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{Une cliente attend ta réponse} other{{count} messages importants t’attendent}}'**
-  String dashboardCritical(int count);
-
-  /// Accueil vendeuse : ouvrir les notifications importantes
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir les notifications'**
-  String get dashboardCriticalAction;
-
-  /// Accueil vendeuse : sous-titre des nouvelles commandes
-  ///
-  /// In fr, this message translates to:
-  /// **'Des clientes ont commandé'**
-  String get dashboardNewOrdersHint;
-
-  /// Accueil vendeuse : sous-titre des commandes en cours
-  ///
-  /// In fr, this message translates to:
-  /// **'À préparer et livrer'**
-  String get dashboardActiveOrdersHint;
-
-  /// Accueil vendeuse : sous-titre des ruptures
-  ///
-  /// In fr, this message translates to:
-  /// **'À remettre en stock pour continuer à vendre'**
-  String get dashboardStockHint;
 
   /// Titre des conversations
   ///
@@ -5016,12 +4542,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Envoyer'**
   String get chatSend;
-
-  /// Bouton photo
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer une photo'**
-  String get chatSendPhoto;
 
   /// Source : appareil photo
   ///
@@ -5124,12 +4644,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{n, plural, =0{Aucun message non lu} =1{1 message non lu} other{{n} messages non lus}}'**
   String dashboardUnreadMessages(int n);
-
-  /// Accueil vendeuse : sous-titre messages
-  ///
-  /// In fr, this message translates to:
-  /// **'Réponds à tes clientes'**
-  String get dashboardUnreadMessagesHint;
 
   /// Notification : message
   ///
@@ -5329,12 +4843,6 @@ abstract class DymLocalizations {
   /// **'En cours'**
   String get supportInProgress;
 
-  /// Liste des demandes
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes demandes'**
-  String get supportMine;
-
   /// Formulaire d'aide
   ///
   /// In fr, this message translates to:
@@ -5347,12 +4855,6 @@ abstract class DymLocalizations {
   /// **'Aucune'**
   String get supportNoOrder;
 
-  /// Aucune demande
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune demande pour l\'instant.'**
-  String get supportNone;
-
   /// Commande liée
   ///
   /// In fr, this message translates to:
@@ -5362,7 +4864,7 @@ abstract class DymLocalizations {
   /// Promesse du support
   ///
   /// In fr, this message translates to:
-  /// **'L\'équipe DYM te répond en moins d\'une heure.'**
+  /// **'Écris-nous : l\'équipe DYM te répond ici.'**
   String get supportPromise;
 
   /// Envoyer la demande
@@ -5374,7 +4876,7 @@ abstract class DymLocalizations {
   /// Demande envoyée
   ///
   /// In fr, this message translates to:
-  /// **'Demande envoyée : on te répond vite.'**
+  /// **'Demande envoyée. La réponse arrivera ici.'**
   String get supportSent;
 
   /// Sujet de la demande
@@ -5443,47 +4945,11 @@ abstract class DymLocalizations {
   /// **'Support'**
   String get adminNavSupport;
 
-  /// Entrée « Plus » de la barre basse
-  ///
-  /// In fr, this message translates to:
-  /// **'Plus'**
-  String get navMore;
-
   /// Pourcentage
   ///
   /// In fr, this message translates to:
   /// **'{value} %'**
   String adminPercent(int value);
-
-  /// Tuile du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes actives'**
-  String get adminActiveOrders;
-
-  /// Tuile du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Chiffre d\'affaires'**
-  String get adminRevenueLabel;
-
-  /// Tuile du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Paiements réussis · 24 h'**
-  String get adminPaymentsSucceeded;
-
-  /// Taux de la dernière heure
-  ///
-  /// In fr, this message translates to:
-  /// **'Dernière heure : {value}'**
-  String adminPaymentsLastHour(String value);
-
-  /// Tuile du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraisons réussies'**
-  String get adminDeliveriesSucceeded;
 
   /// Alerte du tableau de bord
   ///
@@ -5521,35 +4987,17 @@ abstract class DymLocalizations {
   /// **'Boutiques en brouillon'**
   String get adminDraftStores;
 
-  /// Graphique du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes · 30 jours'**
-  String get adminOrders30d;
-
   /// Carte du tableau de bord
   ///
   /// In fr, this message translates to:
   /// **'Utilisatrices actives · 7 jours'**
   String get adminActiveUsers7d;
 
-  /// Inscriptions de la période
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelles inscriptions'**
-  String get adminNewSignups;
-
   /// Classement des boutiques
   ///
   /// In fr, this message translates to:
   /// **'Top boutiques'**
   String get adminTopStores;
-
-  /// Classement des catégories
-  ///
-  /// In fr, this message translates to:
-  /// **'Top catégories'**
-  String get adminTopCategories;
 
   /// Aucune donnée
   ///
@@ -5929,23 +5377,11 @@ abstract class DymLocalizations {
   /// **'Dis-moi ce que tu veux cuisiner'**
   String get copilotTitle;
 
-  /// Point d'entrée du copilote (accueil)
-  ///
-  /// In fr, this message translates to:
-  /// **'Dis-moi ce que tu veux cuisiner, je compose ton panier.'**
-  String get copilotEntry;
-
   /// Raccourci du copilote sur l'Accueil
   ///
   /// In fr, this message translates to:
   /// **'Composer mon panier'**
   String get homeCopilotShort;
-
-  /// Précision du raccourci copilote
-  ///
-  /// In fr, this message translates to:
-  /// **'Dis ce que tu cuisines'**
-  String get homeCopilotHint;
 
   /// Exemple d'intention
   ///
@@ -6036,12 +5472,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Modération'**
   String get adminNavModeration;
-
-  /// Onglet du fil de vidéos
-  ///
-  /// In fr, this message translates to:
-  /// **'Vidéos'**
-  String get navVideos;
 
   /// Onglet du fil (74)
   ///
@@ -6607,12 +6037,6 @@ abstract class DymLocalizations {
   /// **'Seuil'**
   String get lowStockThreshold;
 
-  /// Valeur du seuil
-  ///
-  /// In fr, this message translates to:
-  /// **'Me prévenir sous {n} unités'**
-  String lowStockUnder(int n);
-
   /// Ligne de l'écran Moi
   ///
   /// In fr, this message translates to:
@@ -6688,7 +6112,7 @@ abstract class DymLocalizations {
   /// No description provided for @authUseCode.
   ///
   /// In fr, this message translates to:
-  /// **'Recevoir un code à la place'**
+  /// **'Recevoir un code par email'**
   String get authUseCode;
 
   /// No description provided for @authPasswordWrong.
@@ -6696,12 +6120,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Email ou mot de passe incorrect.'**
   String get authPasswordWrong;
-
-  /// No description provided for @contentMediaMode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Photo ou vidéo'**
-  String get contentMediaMode;
 
   /// No description provided for @contentTextMode.
   ///
@@ -6780,12 +6198,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Crée une poche pour mettre de côté : courses du mois, fêtes, précommandes.'**
   String get walletPocketsEmpty;
-
-  /// Objectif d'une poche
-  ///
-  /// In fr, this message translates to:
-  /// **'Objectif {amount}'**
-  String walletPocketGoal(String amount);
 
   /// Arrondi d'une poche
   ///
@@ -6967,18 +6379,6 @@ abstract class DymLocalizations {
   /// **'Nouveautés'**
   String get homeFresh;
 
-  /// Titre de la carte de réachat
-  ///
-  /// In fr, this message translates to:
-  /// **'Recommander tes courses'**
-  String get homeReorderTitle;
-
-  /// Boutique et articles de la dernière commande
-  ///
-  /// In fr, this message translates to:
-  /// **'{store} · {count, plural, =1{1 article} other{{count} articles}}'**
-  String homeReorderMeta(String store, int count);
-
   /// Bouton recommander
   ///
   /// In fr, this message translates to:
@@ -7123,12 +6523,6 @@ abstract class DymLocalizations {
   /// **'Refais tes courses en un geste'**
   String get shoppingHomeTileHint;
 
-  /// Promesse de validation
-  ///
-  /// In fr, this message translates to:
-  /// **'Rien n\'est commandé sans toi : l\'assistant compose, tu vérifies et tu ajoutes au panier.'**
-  String get shoppingIntro;
-
   /// État vide
   ///
   /// In fr, this message translates to:
@@ -7255,12 +6649,6 @@ abstract class DymLocalizations {
   /// **'Supprimer « {name} » ?'**
   String shoppingDeleteConfirm(String name);
 
-  /// Après suppression
-  ///
-  /// In fr, this message translates to:
-  /// **'Liste supprimée'**
-  String get shoppingDeleted;
-
   /// Titre de l'édition
   ///
   /// In fr, this message translates to:
@@ -7345,12 +6733,6 @@ abstract class DymLocalizations {
   /// **'Enregistrer la liste'**
   String get shoppingSave;
 
-  /// Après enregistrement
-  ///
-  /// In fr, this message translates to:
-  /// **'Liste enregistrée'**
-  String get shoppingSaved;
-
   /// Nom manquant
   ///
   /// In fr, this message translates to:
@@ -7368,12 +6750,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'20 listes au plus : supprimes-en une.'**
   String get shoppingErrorTooMany;
-
-  /// Trop d'articles
-  ///
-  /// In fr, this message translates to:
-  /// **'20 articles au plus par liste.'**
-  String get shoppingErrorTooManyItems;
 
   /// Notification de rappel
   ///
@@ -7429,12 +6805,6 @@ abstract class DymLocalizations {
   /// **'Paniers gardés'**
   String get basketsTitle;
 
-  /// Paniers vides
-  ///
-  /// In fr, this message translates to:
-  /// **'Enregistre ton panier (petit-déjeuner, déjeuner, le mois…) depuis le panier pour le refaire en un geste.'**
-  String get basketsEmpty;
-
   /// Bouton du panier
   ///
   /// In fr, this message translates to:
@@ -7464,12 +6834,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Panier gardé : retrouve-le dans « Mes courses ».'**
   String get basketSaved;
-
-  /// Remise au panier
-  ///
-  /// In fr, this message translates to:
-  /// **'Remettre au panier'**
-  String get basketToCart;
 
   /// Résumé du panier
   ///
@@ -7734,18 +7098,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Quitter « {name} » ?'**
   String spaceLeaveConfirm(String name);
-
-  /// Titre du budget
-  ///
-  /// In fr, this message translates to:
-  /// **'Budget du mois'**
-  String get spaceBudgetTitle;
-
-  /// Budget
-  ///
-  /// In fr, this message translates to:
-  /// **'{spent} dépensés sur {budget} · reste {left}'**
-  String spaceBudgetMeta(String spent, String budget, String left);
 
   /// Code
   ///
@@ -8209,18 +7561,6 @@ abstract class DymLocalizations {
   /// **'Écouter'**
   String get chatVoicePlay;
 
-  /// Arrêt
-  ///
-  /// In fr, this message translates to:
-  /// **'Arrêter'**
-  String get chatVoiceStop;
-
-  /// Durée
-  ///
-  /// In fr, this message translates to:
-  /// **'{seconds} s'**
-  String chatVoiceDuration(int seconds);
-
   /// Appel audio
   ///
   /// In fr, this message translates to:
@@ -8437,12 +7777,6 @@ abstract class DymLocalizations {
   /// **'Laisser l\'IA choisir'**
   String get creatorSuggestCategory;
 
-  /// Aide
-  ///
-  /// In fr, this message translates to:
-  /// **'Sans choix, ton post va dans « Autre ».'**
-  String get creatorCategoryHint;
-
   /// Section
   ///
   /// In fr, this message translates to:
@@ -8575,12 +7909,6 @@ abstract class DymLocalizations {
   /// **'Tout pour la recette · {total}'**
   String recipeAllForTotal(String total);
 
-  /// No description provided for @recipeForPeople.
-  ///
-  /// In fr, this message translates to:
-  /// **'pour {count}'**
-  String recipeForPeople(int count);
-
   /// No description provided for @recipeServings.
   ///
   /// In fr, this message translates to:
@@ -8629,24 +7957,6 @@ abstract class DymLocalizations {
   /// **'Mes gains'**
   String get creatorEarnings;
 
-  /// No description provided for @creatorEarningsPending.
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente'**
-  String get creatorEarningsPending;
-
-  /// No description provided for @creatorEarningsPaid.
-  ///
-  /// In fr, this message translates to:
-  /// **'Versés sur mon wallet'**
-  String get creatorEarningsPaid;
-
-  /// No description provided for @creatorEarningsHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Quand une cliente achète depuis ton contenu, tu touches une commission à la livraison.'**
-  String get creatorEarningsHint;
-
   /// No description provided for @creatorEarningsEmpty.
   ///
   /// In fr, this message translates to:
@@ -8692,7 +8002,7 @@ abstract class DymLocalizations {
   /// No description provided for @affiliateRateHint.
   ///
   /// In fr, this message translates to:
-  /// **'Versée sur chaque vente livrée venue du contenu d\'une créatrice. Minimum du pays : {min}.'**
+  /// **'Versée à la créatrice sur chaque vente livrée. Minimum : {min}.'**
   String affiliateRateHint(String min);
 
   /// No description provided for @affiliateProductRate.
@@ -8742,12 +8052,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Voir sur TikTok'**
   String get tiktokSeeOriginal;
-
-  /// No description provided for @tiktokSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'TikTok'**
-  String get tiktokSection;
 
   /// No description provided for @tiktokHandle.
   ///
@@ -8868,12 +8172,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Missions'**
   String get missionsTitle;
-
-  /// No description provided for @myRunsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes courses'**
-  String get myRunsTitle;
 
   /// Section des missions acceptées
   ///
@@ -9004,7 +8302,7 @@ abstract class DymLocalizations {
   /// No description provided for @courierBecomeBody.
   ///
   /// In fr, this message translates to:
-  /// **'Même compte DYM : ajoute ton téléphone, ton moyen et les zones où tu livres.'**
+  /// **'Avec ton compte DYM. Tu choisis où et quand tu livres.'**
   String get courierBecomeBody;
 
   /// No description provided for @courierName.
@@ -9096,24 +8394,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Livrée'**
   String get missionDelivered;
-
-  /// No description provided for @myRunsNone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune course en cours'**
-  String get myRunsNone;
-
-  /// No description provided for @myRunsNoneHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Accepte une mission pour la voir ici.'**
-  String get myRunsNoneHint;
-
-  /// No description provided for @missionPickedUp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Commande récupérée'**
-  String get missionPickedUp;
 
   /// No description provided for @missionHandedOver.
   ///
@@ -9265,12 +8545,6 @@ abstract class DymLocalizations {
   /// **'Recharger en cash auprès d\'un livreur'**
   String get walletCashTopup;
 
-  /// Tuile : recharge en cash auprès d'un livreur
-  ///
-  /// In fr, this message translates to:
-  /// **'Recharge cash'**
-  String get walletCashTopupShort;
-
   /// No description provided for @walletCashTopupHint.
   ///
   /// In fr, this message translates to:
@@ -9342,12 +8616,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Recharges en cash, à remettre à l\'équipe.'**
   String get earningsCashToDymHint;
-
-  /// No description provided for @earningsCashToStoreHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix des articles encaissés, à remettre à la boutique.'**
-  String get earningsCashToStoreHint;
 
   /// No description provided for @cashTopupTitle.
   ///
@@ -9421,23 +8689,11 @@ abstract class DymLocalizations {
   /// **'Aujourd\'hui'**
   String get tillTodayLabel;
 
-  /// No description provided for @tillOpen.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ma caisse : ventes du jour'**
-  String get tillOpen;
-
   /// No description provided for @tillNewSale.
   ///
   /// In fr, this message translates to:
   /// **'Nouvelle vente'**
   String get tillNewSale;
-
-  /// No description provided for @tillToday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aujourd\'hui : {amount}'**
-  String tillToday(String amount);
 
   /// No description provided for @tillInApp.
   ///
@@ -9622,7 +8878,7 @@ abstract class DymLocalizations {
   /// No description provided for @qrChargeHint.
   ///
   /// In fr, this message translates to:
-  /// **'La cliente scanne le QR (ou tape le code) et paie depuis son wallet DYM.'**
+  /// **'La cliente paie depuis son wallet DYM.'**
   String get qrChargeHint;
 
   /// No description provided for @qrChargeLabel.
@@ -9763,12 +9019,6 @@ abstract class DymLocalizations {
   /// **'Nouvelle cliente'**
   String get creditNew;
 
-  /// No description provided for @creditTotal.
-  ///
-  /// In fr, this message translates to:
-  /// **'On te doit {amount}'**
-  String creditTotal(String amount);
-
   /// No description provided for @creditNone.
   ///
   /// In fr, this message translates to:
@@ -9883,29 +9133,11 @@ abstract class DymLocalizations {
   /// **'Bonjour {name}, petit rappel de {store} : il reste {amount} sur ton ardoise. Merci !'**
   String creditReminderText(String name, String amount, String store);
 
-  /// No description provided for @studioTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Faire connaître ma boutique'**
-  String get studioTitle;
-
   /// No description provided for @studioShareTitle.
   ///
   /// In fr, this message translates to:
   /// **'Partager ma boutique'**
   String get studioShareTitle;
-
-  /// No description provided for @studioShareHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoie le lien de ta boutique sur WhatsApp : tes clientes commandent en un geste.'**
-  String get studioShareHint;
-
-  /// No description provided for @studioShare.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partager sur WhatsApp'**
-  String get studioShare;
 
   /// No description provided for @studioShareText.
   ///
@@ -9922,7 +9154,7 @@ abstract class DymLocalizations {
   /// No description provided for @eomHint.
   ///
   /// In fr, this message translates to:
-  /// **'Baisse tes prix quelques heures pour écouler le frais du jour. Le prix réduit s\'affiche partout et s\'applique aux commandes.'**
+  /// **'Le prix réduit s\'affiche partout et s\'applique aux commandes.'**
   String get eomHint;
 
   /// No description provided for @eomPercent.
@@ -9976,7 +9208,7 @@ abstract class DymLocalizations {
   /// No description provided for @wholesaleHint.
   ///
   /// In fr, this message translates to:
-  /// **'Achetez à plusieurs chez un grossiste : le prix de gros, même pour de petites quantités. Le règlement se fait avec le grossiste.'**
+  /// **'À plusieurs, vous payez le prix de gros. Le règlement se fait avec le grossiste.'**
   String get wholesaleHint;
 
   /// No description provided for @wholesaleOpen.
@@ -10228,7 +9460,7 @@ abstract class DymLocalizations {
   /// No description provided for @hagglingHint.
   ///
   /// In fr, this message translates to:
-  /// **'Fixe jusqu\'où tu acceptes de baisser. DYM répond à ta place, tout de suite ; la cliente ne voit jamais ta limite.'**
+  /// **'DYM négocie à ta place. La cliente ne voit jamais ta limite.'**
   String get hagglingHint;
 
   /// No description provided for @hagglingStoreLimit.
@@ -10432,7 +9664,7 @@ abstract class DymLocalizations {
   /// No description provided for @groupOfferHint.
   ///
   /// In fr, this message translates to:
-  /// **'Propose un prix de groupe aux clientes de tes quartiers : quand la quantité est atteinte, chacune l\'obtient, avec des frais de livraison réduits si tu veux.'**
+  /// **'Un prix plus bas dès que la quantité est atteinte.'**
   String get groupOfferHint;
 
   /// No description provided for @groupOfferEmpty.
@@ -10591,29 +9823,53 @@ abstract class DymLocalizations {
   /// **'Sponsorisé'**
   String get homeSponsoredLabel;
 
+  /// No description provided for @opsSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages des opérations'**
+  String get opsSettingsTitle;
+
+  /// No description provided for @adminSettingsMarket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marché'**
+  String get adminSettingsMarket;
+
+  /// No description provided for @adminSettingsMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get adminSettingsMoney;
+
+  /// No description provided for @adminSettingsTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe et système'**
+  String get adminSettingsTeam;
+
+  /// No description provided for @adminNoChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune valeur modifiée.'**
+  String get adminNoChange;
+
+  /// Ce qui manque pour ouvrir un pays
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de l\'activer, il manque : {items}.'**
+  String adminCountryMissing(String items);
+
   /// No description provided for @opsTitle.
   ///
   /// In fr, this message translates to:
   /// **'Opérations'**
   String get opsTitle;
 
-  /// No description provided for @opsSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'En direct : commandes, retards, livreurs, cash à recevoir.'**
-  String get opsSubtitle;
-
   /// No description provided for @opsNoCountry.
   ///
   /// In fr, this message translates to:
   /// **'Aucun pays dans ton périmètre.'**
   String get opsNoCountry;
-
-  /// No description provided for @opsLiveTab.
-  ///
-  /// In fr, this message translates to:
-  /// **'En direct'**
-  String get opsLiveTab;
 
   /// No description provided for @opsSettingsTab.
   ///
@@ -10651,12 +9907,6 @@ abstract class DymLocalizations {
   /// **'Commandes en retard'**
   String get opsAlerts;
 
-  /// No description provided for @opsNoAlert.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune commande en retard.'**
-  String get opsNoAlert;
-
   /// No description provided for @opsNoCourier.
   ///
   /// In fr, this message translates to:
@@ -10686,12 +9936,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Cash des livreurs à recevoir'**
   String get opsCourierCash;
-
-  /// No description provided for @opsNoCourierCash.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun cash à recevoir.'**
-  String get opsNoCourierCash;
 
   /// No description provided for @opsCashReceived.
   ///
@@ -10878,12 +10122,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Signaux de fraude'**
   String get opsFraud;
-
-  /// No description provided for @opsNoFraud.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun signal ouvert.'**
-  String get opsNoFraud;
 
   /// No description provided for @opsFraudDismiss.
   ///
@@ -11128,20 +10366,8 @@ abstract class DymLocalizations {
   /// Statistique admin
   ///
   /// In fr, this message translates to:
-  /// **'Messages envoyés'**
-  String get adminMessagesSent;
-
-  /// Statistique admin
-  ///
-  /// In fr, this message translates to:
   /// **'Sur commande'**
   String get adminMessagesWithOrder;
-
-  /// Statistique admin
-  ///
-  /// In fr, this message translates to:
-  /// **'Conversations actives'**
-  String get adminConversationsActive;
 
   /// Statistique admin
   ///
@@ -11152,26 +10378,8 @@ abstract class DymLocalizations {
   /// Statistique admin
   ///
   /// In fr, this message translates to:
-  /// **'Retenues'**
-  String get adminPushSkipped;
-
-  /// Statistique admin
-  ///
-  /// In fr, this message translates to:
-  /// **'Échecs d\'envoi'**
-  String get adminPushFailed;
-
-  /// Statistique admin
-  ///
-  /// In fr, this message translates to:
   /// **'Nuit calme activée'**
   String get adminQuietNightUsers;
-
-  /// Statistique admin
-  ///
-  /// In fr, this message translates to:
-  /// **'Boutiques actives par type'**
-  String get adminStoresByOrigin;
 
   /// Pilotage : chiffre
   ///
@@ -11260,12 +10468,6 @@ abstract class DymLocalizations {
   /// Pilotage : entonnoir
   ///
   /// In fr, this message translates to:
-  /// **'Parcours d\'achat'**
-  String get adminFunnelTitle;
-
-  /// Pilotage : entonnoir
-  ///
-  /// In fr, this message translates to:
   /// **'Clientes actives'**
   String get adminFunnelActive;
 
@@ -11292,12 +10494,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Ont été livrées'**
   String get adminFunnelDelivered;
-
-  /// Pilotage : aide de l'entonnoir
-  ///
-  /// In fr, this message translates to:
-  /// **'Personnes distinctes à chaque étape ; le pourcentage est le passage depuis l\'étape précédente.'**
-  String get adminFunnelHelp;
 
   /// Pilotage : alertes
   ///
@@ -11341,53 +10537,11 @@ abstract class DymLocalizations {
   /// **'Annulées'**
   String get adminOutcomeCancelled;
 
-  /// Pilotage : centre de l'anneau
-  ///
-  /// In fr, this message translates to:
-  /// **'commandes'**
-  String get adminOutcomesCenter;
-
-  /// Pilotage : centre de l'anneau
-  ///
-  /// In fr, this message translates to:
-  /// **'boutiques'**
-  String get adminStoresCenter;
-
   /// Pilotage : lien
   ///
   /// In fr, this message translates to:
   /// **'Tout voir'**
   String get adminSeeAll;
-
-  /// Pilotage : colonne
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes'**
-  String get adminColOrders;
-
-  /// Pilotage : colonne
-  ///
-  /// In fr, this message translates to:
-  /// **'Note'**
-  String get adminColRating;
-
-  /// Pilotage : livreurs
-  ///
-  /// In fr, this message translates to:
-  /// **'En ligne'**
-  String get adminStatOnline;
-
-  /// Pilotage : livreurs
-  ///
-  /// In fr, this message translates to:
-  /// **'Sans livreur'**
-  String get adminStatWaiting;
-
-  /// Pilotage : livreurs
-  ///
-  /// In fr, this message translates to:
-  /// **'Prise médiane'**
-  String get adminStatMedian;
 
   /// Pilotage : échanges
   ///
@@ -11418,24 +10572,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'En échec'**
   String get adminPushLegendFailed;
-
-  /// Pilotage : classement
-  ///
-  /// In fr, this message translates to:
-  /// **'Produits les plus vendus'**
-  String get adminTopProducts;
-
-  /// Pilotage : utilisatrices
-  ///
-  /// In fr, this message translates to:
-  /// **'Actives sur 7 jours'**
-  String get adminActiveUsersShort;
-
-  /// Pilotage : écart d'un taux en points
-  ///
-  /// In fr, this message translates to:
-  /// **'{n} pt'**
-  String adminPoints(int n);
 
   /// Suivi : phase
   ///
@@ -11485,12 +10621,6 @@ abstract class DymLocalizations {
   /// **'En route'**
   String get trackPhaseOnTheWay;
 
-  /// Suivi : explication
-  ///
-  /// In fr, this message translates to:
-  /// **'Ta commande arrive, garde ton téléphone près de toi.'**
-  String get trackPhaseOnTheWayHint;
-
   /// Suivi : phase
   ///
   /// In fr, this message translates to:
@@ -11526,12 +10656,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Appeler'**
   String get trackCallCourier;
-
-  /// Suivi : détail de la commande
-  ///
-  /// In fr, this message translates to:
-  /// **'Récapitulatif'**
-  String get trackSummary;
 
   /// Suivi : pas de frais de livraison
   ///
@@ -11683,16 +10807,10 @@ abstract class DymLocalizations {
   /// **'Importer des produits'**
   String get importTitle;
 
-  /// Catalogue : ouvrir l'import en masse
-  ///
-  /// In fr, this message translates to:
-  /// **'Importer'**
-  String get importAction;
-
   /// Import en masse : explication
   ///
   /// In fr, this message translates to:
-  /// **'Colle tes lignes depuis un tableur : une ligne par produit, dans l\'ordre nom, prix, unité, rayon, stock. Les produits arrivent en brouillon : ajoute les photos, puis publie.'**
+  /// **'Une ligne par produit : nom, prix, unité, rayon, stock. Ils arrivent en brouillon.'**
   String get importHelp;
 
   /// Import en masse : exemple
@@ -12109,83 +11227,17 @@ abstract class DymLocalizations {
   /// **'Ouvrir le menu'**
   String get adminOpenMenu;
 
-  /// Sous-titre du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Ventes, livraisons et incidents. Chaque chiffre vient des mêmes données que le reste de DYM.'**
-  String get adminDashboardSubtitle;
-
-  /// Carte du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Ventes'**
-  String get adminCardSales;
-
-  /// Carte du tableau de bord
-  ///
-  /// In fr, this message translates to:
-  /// **'Boutiques'**
-  String get adminCardStores;
-
   /// Carte du tableau de bord
   ///
   /// In fr, this message translates to:
   /// **'Livraison'**
   String get adminCardDelivery;
 
-  /// Carte du tableau de bord : barres des commandes
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes dans le temps'**
-  String get adminCardDaily;
-
   /// Carte du tableau de bord : de la visite à la livraison
   ///
   /// In fr, this message translates to:
   /// **'Parcours des clientes'**
   String get adminCardJourney;
-
-  /// Chiffre clé
-  ///
-  /// In fr, this message translates to:
-  /// **'Ventes livrées'**
-  String get adminMetricSales;
-
-  /// Chiffre clé : commandes livrées
-  ///
-  /// In fr, this message translates to:
-  /// **'Livrées'**
-  String get adminMetricDelivered;
-
-  /// Chiffre clé
-  ///
-  /// In fr, this message translates to:
-  /// **'Panier moyen'**
-  String get adminMetricBasket;
-
-  /// Chiffre clé : boutiques actives
-  ///
-  /// In fr, this message translates to:
-  /// **'Actives'**
-  String get adminMetricActive;
-
-  /// Chiffre clé : boutiques en brouillon
-  ///
-  /// In fr, this message translates to:
-  /// **'À valider'**
-  String get adminMetricToValidate;
-
-  /// Chiffre clé
-  ///
-  /// In fr, this message translates to:
-  /// **'Clientes actives'**
-  String get adminMetricActiveClients;
-
-  /// Chiffre clé : taux de livraison
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraisons réussies'**
-  String get adminMetricDeliveryRate;
 
   /// Chiffre clé : en ligne sur actifs
   ///
@@ -12198,126 +11250,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Prise en charge'**
   String get adminMetricAccept;
-
-  /// Chiffre clé
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes'**
-  String get adminMetricOrders;
-
-  /// Chiffre clé : plus forte valeur de la série
-  ///
-  /// In fr, this message translates to:
-  /// **'Pic'**
-  String get adminMetricPeak;
-
-  /// Chiffre clé
-  ///
-  /// In fr, this message translates to:
-  /// **'Litiges ouverts'**
-  String get adminMetricDisputes;
-
-  /// Chiffre clé : tickets de support
-  ///
-  /// In fr, this message translates to:
-  /// **'Demandes ouvertes'**
-  String get adminMetricTickets;
-
-  /// Chiffre clé
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloquées'**
-  String get adminMetricStuck;
-
-  /// Chiffre clé : clientes actives du parcours
-  ///
-  /// In fr, this message translates to:
-  /// **'Clientes venues'**
-  String get adminMetricVisitors;
-
-  /// Chiffre clé : commandes / visites
-  ///
-  /// In fr, this message translates to:
-  /// **'Conversion'**
-  String get adminMetricConversion;
-
-  /// Intitulé au-dessus des barres
-  ///
-  /// In fr, this message translates to:
-  /// **'Articles vendus par rayon'**
-  String get adminSoldByAisle;
-
-  /// Intitulé au-dessus des barres des boutiques
-  ///
-  /// In fr, this message translates to:
-  /// **'Les plus actives'**
-  String get adminMostActiveStores;
-
-  /// Intitulé au-dessus des barres de livraison
-  ///
-  /// In fr, this message translates to:
-  /// **'Issue des commandes'**
-  String get adminOrdersOutcome;
-
-  /// Note en bas de la carte Ventes
-  ///
-  /// In fr, this message translates to:
-  /// **'Commandes livrées · comparées à la période précédente'**
-  String get adminNoteSales;
-
-  /// Note en bas de la carte Boutiques
-  ///
-  /// In fr, this message translates to:
-  /// **'Ventes livrées par boutique sur la période'**
-  String get adminNoteStores;
-
-  /// Note en bas de la carte Livraison
-  ///
-  /// In fr, this message translates to:
-  /// **'{relaunches} relances · {refused} refus automatiques'**
-  String adminNoteDelivery(String relaunches, String refused);
-
-  /// Note en bas de la carte À traiter
-  ///
-  /// In fr, this message translates to:
-  /// **'Touchez une ligne pour ouvrir l\'écran où agir'**
-  String get adminNoteTodo;
-
-  /// Note en bas de la carte Commandes
-  ///
-  /// In fr, this message translates to:
-  /// **'Toutes boutiques · une barre par point de la période'**
-  String get adminNoteDaily;
-
-  /// Pastille d'une ligne À traiter
-  ///
-  /// In fr, this message translates to:
-  /// **'Litige'**
-  String get adminPillDispute;
-
-  /// Pastille d'une ligne À traiter
-  ///
-  /// In fr, this message translates to:
-  /// **'Support'**
-  String get adminPillTicket;
-
-  /// Pastille d'une ligne À traiter
-  ///
-  /// In fr, this message translates to:
-  /// **'Commande'**
-  String get adminPillOrder;
-
-  /// Pastille d'une ligne À traiter
-  ///
-  /// In fr, this message translates to:
-  /// **'Boutique'**
-  String get adminPillStore;
-
-  /// Pastille d'une ligne À traiter
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraison'**
-  String get adminPillCourier;
 
   /// Phrase sur la photo de la page de connexion de l'admin
   ///
@@ -12439,12 +11371,6 @@ abstract class DymLocalizations {
   /// **'Se connecter ou créer un compte'**
   String get visitorSignIn;
 
-  /// Lien pour choisir un autre quartier en visiteuse
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer de quartier'**
-  String get visitorChangePlace;
-
   /// Marché : bascule vers la liste des boutiques (spec 095)
   ///
   /// In fr, this message translates to:
@@ -12523,12 +11449,6 @@ abstract class DymLocalizations {
   /// **'Livre jusqu\'à {km} km'**
   String mapDeliversWithin(String km);
 
-  /// Carte : nombre de boutiques visibles
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =0{Aucune boutique} =1{1 boutique} other{{count} boutiques}}'**
-  String mapStoresCount(int count);
-
   /// Adresse : placer précisément la porte sur la carte (spec 095)
   ///
   /// In fr, this message translates to:
@@ -12564,24 +11484,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Suivi en direct'**
   String get trackLiveTitle;
-
-  /// Suivi : position du livreur pas encore connue
-  ///
-  /// In fr, this message translates to:
-  /// **'Le livreur apparaîtra ici'**
-  String get trackLiveWaiting;
-
-  /// Suivi : le livreur est en route
-  ///
-  /// In fr, this message translates to:
-  /// **'{name} arrive'**
-  String trackLiveCourier(String name);
-
-  /// Suivi : minutes restantes estimées
-  ///
-  /// In fr, this message translates to:
-  /// **'~{minutes} min'**
-  String trackLiveEta(int minutes);
 
   /// Suivi : partager le lien avec un proche ou la personne qui réceptionne
   ///
@@ -12846,12 +11748,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Clore'**
   String get adminIncidentResolve;
-
-  /// Admin : tranches de frais de livraison (spec 096)
-  ///
-  /// In fr, this message translates to:
-  /// **'Frais par distance'**
-  String get adminFeeBandsTitle;
 
   /// Admin : explication des tranches
   ///
@@ -13360,7 +12256,7 @@ abstract class DymLocalizations {
   /// Wallet : code personnel à partager
   ///
   /// In fr, this message translates to:
-  /// **'Mon code : montre ce QR pour recevoir'**
+  /// **'Mon code pour recevoir'**
   String get peopleMyCodeHint;
 
   /// Wallet : envoyer de l'avoir
@@ -13380,12 +12276,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Recharger un proche'**
   String get peopleTopupFor;
-
-  /// Wallet : demandes d'avoir
-  ///
-  /// In fr, this message translates to:
-  /// **'Demandes en cours'**
-  String get peopleRequests;
 
   /// Wallet : demande reçue
   ///
@@ -13408,7 +12298,7 @@ abstract class DymLocalizations {
   /// Wallet : historique des envois et réceptions
   ///
   /// In fr, this message translates to:
-  /// **'Entre proches'**
+  /// **'Derniers échanges'**
   String get peopleHistory;
 
   /// Wallet : historique vide
@@ -13537,18 +12427,6 @@ abstract class DymLocalizations {
   /// **'Invitation envoyée'**
   String get familyWaiting;
 
-  /// Famille : solde de l'enfant
-  ///
-  /// In fr, this message translates to:
-  /// **'Solde : {amount}'**
-  String familyBalance(String amount);
-
-  /// Famille : dépenses du jour et plafond
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépensé aujourd\'hui : {spent} (plafond : {limit})'**
-  String familySpentToday(String spent, String limit);
-
   /// Famille : argent de poche
   ///
   /// In fr, this message translates to:
@@ -13651,12 +12529,6 @@ abstract class DymLocalizations {
   /// **'Rien de publié pour l\'instant.'**
   String get profileNoContent;
 
-  /// Sous-titre de l'étape email en mode mot de passe
-  ///
-  /// In fr, this message translates to:
-  /// **'Connecte-toi avec ton email et ton mot de passe.'**
-  String get authEmailSubtitlePassword;
-
   /// Menu Moi : réglage d'économie de données
   ///
   /// In fr, this message translates to:
@@ -13716,12 +12588,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'La vidéo est en préparation : ses images arrivent bientôt.'**
   String get contentCoverPending;
-
-  /// Confirmation
-  ///
-  /// In fr, this message translates to:
-  /// **'Miniature enregistrée'**
-  String get contentCoverSaved;
 
   /// Famille : rayons que l'enfant peut acheter
   ///
@@ -13861,16 +12727,10 @@ abstract class DymLocalizations {
   /// **'{n, plural, =1{1 geste gardé hors ligne : il partira au retour du réseau.} other{{n} gestes gardés hors ligne : ils partiront au retour du réseau.}}'**
   String catalogOfflinePending(int n);
 
-  /// Accueil affiché depuis le cache
-  ///
-  /// In fr, this message translates to:
-  /// **'Hors ligne : affichage de ta dernière visite.'**
-  String get homeFromCache;
-
   /// Code : astuce WhatsApp
   ///
   /// In fr, this message translates to:
-  /// **'Astuce : le code arrive dans WhatsApp en moins d\'une minute.'**
+  /// **'Rien reçu ? Vérifie le numéro, puis renvoie le code.'**
   String get authCodeTipWhatsApp;
 
   /// Réponse rapide du livreur
@@ -14166,12 +13026,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Verrouiller l\'enregistrement'**
   String get chatVoiceLock;
-
-  /// Aide après un simple tap sur le micro
-  ///
-  /// In fr, this message translates to:
-  /// **'Garde le doigt appuyé pour enregistrer'**
-  String get chatVoiceHold;
 
   /// Mettre un vocal en pause
   ///
@@ -14860,7 +13714,7 @@ abstract class DymLocalizations {
   /// No description provided for @deliveryOnlyDelivery.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison seulement : cette boutique ne propose pas le retrait.'**
+  /// **'Livraison seulement'**
   String get deliveryOnlyDelivery;
 
   /// No description provided for @deliveryPickupAt.
@@ -14878,7 +13732,7 @@ abstract class DymLocalizations {
   /// No description provided for @disputePhotosHint.
   ///
   /// In fr, this message translates to:
-  /// **'Jusqu\'à 3 photos de ce qui ne va pas. Seules la boutique et l\'équipe DYM les voient.'**
+  /// **'3 au plus, vues par la boutique et l\'équipe DYM.'**
   String get disputePhotosHint;
 
   /// No description provided for @disputePhotoAdd.
@@ -14947,35 +13801,11 @@ abstract class DymLocalizations {
   /// **'Vérifier maintenant'**
   String get paymentCheckNow;
 
-  /// No description provided for @shoppingListsSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes listes'**
-  String get shoppingListsSection;
-
-  /// No description provided for @shoppingListsExplain.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une liste dit ce qu\'il te faut : l\'assistant cherche les produits chez les vendeuses de ton quartier.'**
-  String get shoppingListsExplain;
-
-  /// No description provided for @basketsExplain.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.'**
-  String get basketsExplain;
-
   /// No description provided for @shoppingCreateSection.
   ///
   /// In fr, this message translates to:
   /// **'Créer une liste'**
   String get shoppingCreateSection;
-
-  /// No description provided for @shoppingQuantityHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le nombre compte en unités de vente (tas, bouteille, pièce). L\'assistant choisit le produit : tu vérifies avant d\'ajouter.'**
-  String get shoppingQuantityHint;
 
   /// No description provided for @groupBuyUntilAt.
   ///
@@ -15012,53 +13842,389 @@ abstract class DymLocalizations {
     String fees,
   );
 
-  /// No description provided for @membershipEstimateValue.
-  ///
-  /// In fr, this message translates to:
-  /// **'Avec cette formule, tu aurais récupéré {value}.'**
-  String membershipEstimateValue(String value);
-
   /// No description provided for @walletTopupFrom.
   ///
   /// In fr, this message translates to:
   /// **'Essai, sans argent réel'**
   String get walletTopupFrom;
 
-  /// No description provided for @walletPeopleFrom.
+  /// No description provided for @shoppingComposeShort.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer, demander'**
-  String get walletPeopleFrom;
+  /// **'Composer'**
+  String get shoppingComposeShort;
 
-  /// No description provided for @walletQrPayFrom.
+  /// No description provided for @basketToCartShort.
   ///
   /// In fr, this message translates to:
-  /// **'Chez une vendeuse'**
-  String get walletQrPayFrom;
+  /// **'Remettre'**
+  String get basketToCartShort;
 
-  /// No description provided for @walletMoveFrom.
+  /// No description provided for @trackSeeSteps.
   ///
   /// In fr, this message translates to:
-  /// **'Entre tes poches'**
-  String get walletMoveFrom;
+  /// **'Les étapes'**
+  String get trackSeeSteps;
 
-  /// No description provided for @walletCashTopupFrom.
+  /// No description provided for @orderTrackAction.
   ///
   /// In fr, this message translates to:
-  /// **'Auprès d\'un livreur DYM'**
-  String get walletCashTopupFrom;
+  /// **'Suivre ma commande'**
+  String get orderTrackAction;
 
-  /// No description provided for @walletWithdrawFrom.
+  /// No description provided for @walletTopupOnline.
   ///
   /// In fr, this message translates to:
-  /// **'Essai, sans versement réel'**
-  String get walletWithdrawFrom;
+  /// **'En ligne'**
+  String get walletTopupOnline;
 
-  /// No description provided for @spaceBudgetShort.
+  /// No description provided for @walletTopupCash.
   ///
   /// In fr, this message translates to:
-  /// **'{spent} dépensés · reste {left}'**
-  String spaceBudgetShort(String spent, String left);
+  /// **'En cash, auprès d\'un livreur'**
+  String get walletTopupCash;
+
+  /// No description provided for @membershipWouldGet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu aurais récupéré'**
+  String get membershipWouldGet;
+
+  /// No description provided for @addressEditHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier {name}'**
+  String addressEditHint(String name);
+
+  /// No description provided for @shoppingUnitsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'En unités de vente : tas, bouteille, pièce…'**
+  String get shoppingUnitsHint;
+
+  /// No description provided for @spaceBudgetLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {left} sur {budget} ce mois'**
+  String spaceBudgetLeft(String left, String budget);
+
+  /// No description provided for @spaceJoinWithCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre avec un code'**
+  String get spaceJoinWithCode;
+
+  /// No description provided for @creatorPendingAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en attente de livraison'**
+  String creatorPendingAmount(String amount);
+
+  /// No description provided for @creatorRecentSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernières ventes'**
+  String get creatorRecentSales;
+
+  /// No description provided for @creatorMediaFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commence par une photo ou une vidéo'**
+  String get creatorMediaFirst;
+
+  /// No description provided for @creatorMediaChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get creatorMediaChange;
+
+  /// No description provided for @creatorOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif : pour qu\'on trouve et achète tes produits'**
+  String get creatorOptional;
+
+  /// No description provided for @peopleShowCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrer mon QR'**
+  String get peopleShowCode;
+
+  /// No description provided for @familySpentOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés aujourd\'hui sur {limit}'**
+  String familySpentOf(String spent, String limit);
+
+  /// No description provided for @familySpentFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés aujourd\'hui, sans plafond'**
+  String familySpentFree(String spent);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue chez DYM !'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les produits frais des vendeuses du quartier, livrés chez toi.'**
+  String get welcomeLead;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authTermsAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les conditions d\'utilisation et la politique de confidentialité.'**
+  String get authTermsAccept;
+
+  /// No description provided for @authTermsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coche la case pour accepter les conditions.'**
+  String get authTermsRequired;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get legalPrivacy;
+
+  /// No description provided for @accountLegal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions et confidentialité'**
+  String get accountLegal;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get passwordHide;
+
+  /// No description provided for @authCreateAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get authCreateAction;
+
+  /// No description provided for @authOrEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou avec ton email'**
+  String get authOrEmail;
+
+  /// No description provided for @authNewPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe (8 caractères au moins)'**
+  String get authNewPassword;
+
+  /// No description provided for @authPasswordAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le même mot de passe'**
+  String get authPasswordAgain;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'8 caractères au moins.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authPasswordsDiffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux mots de passe sont différents.'**
+  String get authPasswordsDiffer;
+
+  /// No description provided for @authAccountExists.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as déjà un compte avec cet email. Entre ton mot de passe ou reçois un code.'**
+  String get authAccountExists;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà un compte ? Se connecter'**
+  String get authHaveAccount;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de compte ? Le créer'**
+  String get authNoAccount;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si un compte existe pour {email}, un code vient de partir.'**
+  String authResetSentTo(String email);
+
+  /// No description provided for @authResetAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer et entrer'**
+  String get authResetAction;
+
+  /// No description provided for @savedRecipesSeeVideos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les vidéos'**
+  String get savedRecipesSeeVideos;
+
+  /// No description provided for @moneyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon argent'**
+  String get moneyTitle;
+
+  /// No description provided for @moneyTabTill.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse'**
+  String get moneyTabTill;
+
+  /// No description provided for @moneyTabCredit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ardoise'**
+  String get moneyTabCredit;
+
+  /// No description provided for @moneyTabCouriers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreurs'**
+  String get moneyTabCouriers;
+
+  /// No description provided for @storeGroupPromote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire connaître'**
+  String get storeGroupPromote;
+
+  /// No description provided for @storeGroupOffers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres'**
+  String get storeGroupOffers;
+
+  /// No description provided for @storeProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma fiche'**
+  String get storeProfileTitle;
+
+  /// No description provided for @catalogMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Outils du catalogue'**
+  String get catalogMenu;
+
+  /// No description provided for @storePageShopTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta boutique'**
+  String get storePageShopTitle;
+
+  /// No description provided for @storePagePlaceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse et livraison'**
+  String get storePagePlaceTitle;
+
+  /// No description provided for @storePageOpeningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement et horaires'**
+  String get storePageOpeningTitle;
+
+  /// No description provided for @missionThen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite'**
+  String get missionThen;
+
+  /// No description provided for @missionPickedUpAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupérée chez'**
+  String get missionPickedUpAt;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Rayons les plus vendus'**
+  String get adminTopAisles;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} boutiques actives'**
+  String adminActiveStoresCount(int count);
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} pts'**
+  String adminDeltaPoints(String value);
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Relances automatiques'**
+  String get adminAutoRelaunches;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Les chiffres'**
+  String get adminFiguresTitle;
+
+  /// Pilotage
+  ///
+  /// In fr, this message translates to:
+  /// **'Refus automatiques'**
+  String get adminAutoRefusals;
+
+  /// Environnement technique affiché hors production.
+  ///
+  /// In fr, this message translates to:
+  /// **'Environnement : {name}'**
+  String environmentLabel(String name);
 }
 
 class _DymLocalizationsDelegate

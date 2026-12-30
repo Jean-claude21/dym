@@ -54,15 +54,18 @@ Future<void> _pump(
 Future<void> _goTo(WidgetTester tester, AuthStep step) async {
   if (step == AuthStep.welcome || step == AuthStep.profile) return;
   Future<void> press(String label) async {
-    final dym = find.widgetWithText(DymButton, label);
-    if (dym.evaluate().isNotEmpty) {
-      tester.widget<DymButton>(dym).onPressed!();
-    } else {
-      // L'email passe en lien quand Google est proposé (Google d'abord).
-      tester
-          .widget<TextButton>(find.widgetWithText(TextButton, label))
-          .onPressed!();
+    final target = find.text(label);
+    // Paysage : le bouton peut être sous la ligne de flottaison.
+    if (target.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        target,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
     }
+    await tester.ensureVisible(target);
+    await tester.pump();
+    await tester.tap(target);
     await tester.pump(const Duration(milliseconds: 400));
   }
 
@@ -70,7 +73,12 @@ Future<void> _goTo(WidgetTester tester, AuthStep step) async {
   if (step == AuthStep.email) return;
   await tester.enterText(find.byType(TextField).first, 'awa@example.com');
   await tester.pump();
-  await press('Recevoir mon code');
+  await press('Déjà un compte ? Se connecter');
+  await press(
+    step == AuthStep.reset
+        ? 'Mot de passe oublié ?'
+        : 'Recevoir un code par email',
+  );
 }
 
 void main() {
@@ -79,6 +87,7 @@ void main() {
       AuthStep.welcome,
       AuthStep.email,
       AuthStep.code,
+      AuthStep.reset,
       AuthStep.profile,
     ]) {
       for (final size in _sizes) {
@@ -135,7 +144,7 @@ void main() {
     expect(find.text('Entre le code'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '482913');
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Bienvenue sur DYM !'), findsOneWidget);
+    expect(find.text('Dernière étape'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Awa');
     expect(find.textContaining('Tokoin'), findsNothing, reason: 'aucune liste');
@@ -144,6 +153,14 @@ void main() {
     await tester.tap(find.textContaining('Tokoin'));
     await tester.pump();
     expect(find.text('Tokoin, Lomé'), findsOneWidget);
+    // Sans l'accord sur les conditions : rien n'est créé.
+    await tester.tap(find.text("C'est parti"));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(ready, isEmpty);
+    expect(find.textContaining('Coche la case'), findsOneWidget);
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.text("C'est parti"));
     await tester.pump(const Duration(milliseconds: 400));
     expect(ready, ['Awa']);
@@ -208,5 +225,28 @@ void main() {
       find.text('Position indisponible : cherche ton quartier.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('langue choisie sur la bienvenue : appliquée et gardée', (
+    tester,
+  ) async {
+    final preference = LocalePreference();
+    await _pump(
+      tester,
+      AuthFlowView(
+        service: FakeAuthService(),
+        onReady: (_) {},
+        localePreference: preference,
+        legalBase: Uri.parse('https://fn.test'),
+      ),
+    );
+    expect(find.text('Confidentialité'), findsOneWidget);
+    await tester.tap(find.byType(LanguageButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(preference.value, const Locale('en'));
+    preference.setCode(null); // déconnexion : le choix reste
+    expect(preference.value, const Locale('en'));
   });
 }

@@ -287,19 +287,13 @@ class _OrderRow extends StatelessWidget {
             ],
           );
     return Material(
-      color: row.stuck ? c.tintPimentClair : Colors.transparent,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(
-                color: row.stuck ? c.pimentStrong : Colors.transparent,
-                width: 4,
-              ),
-              bottom: BorderSide(color: c.background),
-            ),
+            border: Border(bottom: BorderSide(color: c.hairline)),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: DymTokenSpace.s4,
@@ -467,17 +461,6 @@ class AdminOrderView extends StackedView<AdminOrderViewModel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Facts(
-            facts: [
-              (l10n.adminColCustomer, o.customer.firstName ?? '—'),
-              (l10n.adminColStore, o.storeName),
-              (
-                l10n.adminColAmount,
-                vm.money(o.order.totalMinor, o.order.currencyCode),
-              ),
-            ],
-          ),
-          const SizedBox(height: DymTokenSpace.s3),
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -492,59 +475,6 @@ class AdminOrderView extends StackedView<AdminOrderViewModel> {
             const SizedBox(height: DymTokenSpace.s3),
             ...main,
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Cliente · boutique · montant, séparés par des filets (planche 06).
-class _Facts extends StatelessWidget {
-  const new({required this.facts});
-
-  final List<(String, String)> facts;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: DymTokenSpace.s3),
-      decoration: BoxDecoration(
-        border: Border.symmetric(horizontal: BorderSide(color: c.hairline)),
-      ),
-      child: Wrap(
-        runSpacing: DymTokenSpace.s2,
-        children: [
-          for (final (label, value) in facts)
-            Container(
-              constraints: const BoxConstraints(minWidth: 180),
-              padding: const EdgeInsets.only(right: DymTokenSpace.s4),
-              margin: const EdgeInsets.only(right: DymTokenSpace.s4),
-              decoration: BoxDecoration(
-                border: Border(right: BorderSide(color: c.hairline)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: t.label.copyWith(
-                      color: c.textSecondary,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  Text(
-                    value,
-                    style: t.body.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );
@@ -615,9 +545,9 @@ class _Timeline extends StatelessWidget {
                   Column(
                     children: [
                       const SizedBox(height: 4),
-                      Icon(Icons.circle, size: 14, color: c.brand),
+                      Icon(Icons.circle, size: 10, color: c.brand),
                       if (i < entries.length - 1 || order.stuck)
-                        Expanded(child: Container(width: 2, color: c.brand)),
+                        Expanded(child: Container(width: 1, color: c.hairline)),
                     ],
                   ),
                   const SizedBox(width: DymTokenSpace.s2),
@@ -753,6 +683,11 @@ class _ActionsState extends State<_Actions> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
 
+  /// Formulaires repliés : ouverts sur demande (« forcer » l'est d'emblée
+  /// quand la commande est bloquée).
+  bool? _force;
+  bool _external = false;
+
   @override
   void dispose() {
     _reason.dispose();
@@ -792,8 +727,13 @@ class _ActionsState extends State<_Actions> {
               style: t.body.copyWith(color: c.textSecondary),
             ),
           if (o.forceableStatuses.isNotEmpty) ...[
-            Text(l10n.adminForceStatus, style: t.title.copyWith(fontSize: 16)),
-            const SizedBox(height: DymTokenSpace.s1),
+            _Fold(
+              label: l10n.adminForceStatus,
+              open: _force ?? o.stuck,
+              onToggle: () => setState(() => _force = !(_force ?? o.stuck)),
+            ),
+          ],
+          if (o.forceableStatuses.isNotEmpty && (_force ?? o.stuck)) ...[
             DropdownButtonFormField<OrderStatus>(
               initialValue: vm.target,
               isExpanded: true,
@@ -814,6 +754,7 @@ class _ActionsState extends State<_Actions> {
               maxLength: 200,
               textCapitalization: TextCapitalization.sentences,
             ),
+            const SizedBox(height: DymTokenSpace.s2),
             ListenableBuilder(
               listenable: _reason,
               builder: (context, _) => DymButton(
@@ -834,16 +775,18 @@ class _ActionsState extends State<_Actions> {
             ),
           ],
           if (o.canAssignCourier) ...[
-            const Divider(height: DymTokenSpace.s5),
-            Text(
-              l10n.adminExternalDelivery,
-              style: t.title.copyWith(fontSize: 16),
+            _Fold(
+              label: l10n.adminExternalDelivery,
+              open: _external,
+              onToggle: () => setState(() => _external = !_external),
             ),
             if (o.courier case final courier?)
               Text(
                 l10n.adminCourierLine(courier.name, courier.phone),
-                style: t.body.copyWith(color: c.brandDeep),
+                style: t.body.copyWith(color: c.textSecondary),
               ),
+          ],
+          if (o.canAssignCourier && _external) ...[
             const SizedBox(height: DymTokenSpace.s1),
             DymTextField(label: l10n.adminCourierName, controller: _name),
             const SizedBox(height: DymTokenSpace.s4),
@@ -875,10 +818,8 @@ class _ActionsState extends State<_Actions> {
           ],
           if (o.canCancel) ...[
             const SizedBox(height: DymTokenSpace.s3),
-            DymButton(
+            AdminQuietDanger(
               label: paid ? l10n.adminCancelRefund : l10n.adminCancelOrder,
-              icon: Icons.delete_outline_rounded,
-              variant: DymButtonVariant.destructive,
               onPressed: vm.acting ? null : cancel,
             ),
           ],
@@ -891,4 +832,41 @@ class _ActionsState extends State<_Actions> {
       ),
     );
   }
+}
+
+/// Intitulé d'un geste qui ouvre ou replie son formulaire.
+class _Fold extends StatelessWidget {
+  const new({required this.label, required this.open, required this.onToggle});
+
+  final String label;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    expanded: open,
+    child: InkWell(
+      onTap: onToggle,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: context.dym.text.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Icon(
+              open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              color: context.dym.colors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

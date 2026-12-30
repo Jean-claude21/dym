@@ -144,8 +144,6 @@ class QrPayView extends StackedView<QrPayViewModel> {
                       ),
                     )
                   else ...[
-                    DymContentWidth.form(child: Text(l10n.qrPayHint)),
-                    const SizedBox(height: DymTokenSpace.s3),
                     DymContentWidth.form(
                       child: SizedBox(
                         height: 260,
@@ -156,6 +154,10 @@ class QrPayView extends StackedView<QrPayViewModel> {
                           child: QrScanView(onCode: vm.read, fallback: manual),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: DymTokenSpace.s3),
+                    DymContentWidth.form(
+                      child: Text(l10n.qrPayHint, style: t.body),
                     ),
                     const SizedBox(height: DymTokenSpace.s3),
                     DymContentWidth.form(child: manual),

@@ -19,7 +19,11 @@ class OrderLiveCard extends StackedView<OrderLiveViewModel> {
     super.key,
     this.actions = const [],
     this.height = 240,
+    this.bare = false,
   });
+
+  /// La carte seule, sans cadre ni titre (la page dit déjà l'étape).
+  final bool bare;
 
   final OrderLiveService service;
   final String orderId;
@@ -112,6 +116,26 @@ class OrderLiveCard extends StackedView<OrderLiveViewModel> {
       LivePhase.delivered => (Icons.verified_rounded, l10n.orderLiveDelivered),
     };
     final name = live.courier?.name;
+    Widget map() => ClipRRect(
+      borderRadius: BorderRadius.circular(DymTokenRadius.card),
+      child: SizedBox(
+        height: height,
+        child: DymMap(
+          initialCenter: courier ?? store ?? door!,
+          initialZoom: 14,
+          pins: pins,
+          pinStyles: styles(c),
+          routes: routes,
+          cluster: false,
+          semanticLabel: l10n.orderLiveTitle,
+          onReady: (controls) {
+            vm.controls = controls;
+            _fit(vm, bounds, pins.length);
+          },
+        ),
+      ),
+    );
+    if (bare) return pins.isEmpty ? const SizedBox.shrink() : map();
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.card,
@@ -149,25 +173,7 @@ class OrderLiveCard extends StackedView<OrderLiveViewModel> {
             ),
             if (pins.isNotEmpty) ...[
               const SizedBox(height: DymTokenSpace.s2),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(DymTokenRadius.card),
-                child: SizedBox(
-                  height: height,
-                  child: DymMap(
-                    initialCenter: courier ?? store ?? door!,
-                    initialZoom: 14,
-                    pins: pins,
-                    pinStyles: styles(c),
-                    routes: routes,
-                    cluster: false,
-                    semanticLabel: l10n.orderLiveTitle,
-                    onReady: (controls) {
-                      vm.controls = controls;
-                      _fit(vm, bounds, pins.length);
-                    },
-                  ),
-                ),
-              ),
+              map(),
             ],
             if (actions.isNotEmpty) ...[
               const SizedBox(height: DymTokenSpace.s2),

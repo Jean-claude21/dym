@@ -185,7 +185,7 @@ class DeliveryView extends StackedView<DeliveryViewModel> {
             Flexible(
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 children: [
                   for (final w in children) DymContentWidth.form(child: w),
                 ],
@@ -193,7 +193,7 @@ class DeliveryView extends StackedView<DeliveryViewModel> {
             ),
             DymContentWidth.form(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                 child: DymButton(
                   label: l10n.deliveryConfirm,
                   onPressed: onBack,

@@ -162,6 +162,9 @@ class _HomeViewState extends State<HomeView> {
         HomeTab.earnings => EarningsView(service: _missions),
         HomeTab.me => AccountView(
           service: _service,
+          legalBase: locator.isRegistered<DymEnvironment>()
+              ? locator<DymEnvironment>().functionsUrl
+              : null,
           onSignedOut: _navigator.toSignIn,
         ),
       },

@@ -52,11 +52,11 @@ class AdminStoresView extends StackedView<AdminStoresViewModel> {
           prefixIcon: const Icon(Icons.search_rounded, size: 20),
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(DymTokenRadius.field),
             borderSide: const BorderSide(color: AdminPalette.lineStrong),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(DymTokenRadius.field),
             borderSide: const BorderSide(color: AdminPalette.lineStrong),
           ),
         ),
@@ -172,19 +172,6 @@ class AdminStoresView extends StackedView<AdminStoresViewModel> {
   }
 }
 
-/// Teinte d'avatar stable pour une boutique.
-AdminHue _hueOf(String name) {
-  const hues = [
-    AdminPalette.green,
-    AdminPalette.blue,
-    AdminPalette.teal,
-    AdminPalette.orange,
-    AdminPalette.rose,
-    AdminPalette.amber,
-  ];
-  return hues[name.codeUnits.fold(0, (a, b) => a + b) % hues.length];
-}
-
 class _Avatar extends StatelessWidget {
   const new({required this.name, this.size = 32});
 
@@ -193,19 +180,19 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hue = _hueOf(name);
+    const hue = AdminPalette.green;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: hue.$1,
+        color: hue.$2,
         borderRadius: BorderRadius.circular(size * 0.27),
       ),
       child: Text(
         name.characters.first.toUpperCase(),
         style: context.dym.text.title.copyWith(
-          color: Colors.white,
+          color: hue.$1,
           fontSize: size * 0.42,
           fontWeight: FontWeight.w700,
         ),
@@ -314,14 +301,8 @@ class _StoreRow extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              top: const BorderSide(color: AdminPalette.line),
-              left: BorderSide(
-                color: selected ? c.brand : Colors.transparent,
-                width: 3,
-              ),
-            ),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AdminPalette.line)),
           ),
           child: Row(
             children: [
@@ -443,11 +424,7 @@ class _Profile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              border: Border.all(color: AdminPalette.line),
-              borderRadius: BorderRadius.circular(13),
-            ),
+            padding: const EdgeInsets.only(bottom: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -505,68 +482,62 @@ class _Profile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: AdminPalette.line),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Column(
-              children: [
-                for (final pair in [stats.sublist(0, 2), stats.sublist(2)])
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, (label, value, alert)) in pair.indexed)
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  left: i == 0
-                                      ? BorderSide.none
-                                      : const BorderSide(
-                                          color: AdminPalette.line,
-                                        ),
-                                  top: pair == stats.sublist(0, 2)
-                                      ? BorderSide.none
-                                      : const BorderSide(
-                                          color: AdminPalette.line,
-                                        ),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    label,
-                                    style: t.label.copyWith(
-                                      fontSize: 12,
-                                      color: AdminPalette.ink3,
-                                    ),
-                                  ),
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      value,
-                                      style: t.display.copyWith(
-                                        fontSize: 18,
-                                        color: alert
-                                            ? AdminPalette.rose.$1
-                                            : c.textPrimary,
+          Column(
+            children: [
+              for (final pair in [stats.sublist(0, 2), stats.sublist(2)])
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, (label, value, alert)) in pair.indexed)
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                left: i == 0
+                                    ? BorderSide.none
+                                    : const BorderSide(
+                                        color: AdminPalette.line,
                                       ),
-                                    ),
-                                  ),
-                                ],
+                                top: pair == stats.sublist(0, 2)
+                                    ? BorderSide.none
+                                    : const BorderSide(
+                                        color: AdminPalette.line,
+                                      ),
                               ),
                             ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  label,
+                                  style: t.label.copyWith(
+                                    fontSize: 12,
+                                    color: AdminPalette.ink3,
+                                  ),
+                                ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    value,
+                                    style: t.display.copyWith(
+                                      fontSize: 18,
+                                      color: alert
+                                          ? AdminPalette.rose.$1
+                                          : c.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
           const SizedBox(height: 16),
           Text(l10n.adminTeamHistory, style: t.title),
@@ -574,11 +545,9 @@ class _Profile extends StatelessWidget {
           if (s.audit.isEmpty) AdminEmpty(l10n.adminNoHistory),
           for (final e in s.audit)
             Container(
-              margin: const EdgeInsets.only(bottom: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                border: Border.all(color: AdminPalette.line),
-                borderRadius: BorderRadius.circular(10),
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AdminPalette.line)),
               ),
               child: Row(
                 children: [
@@ -626,28 +595,22 @@ class _Profile extends StatelessWidget {
                 compact: true,
                 onPressed: vm.acting ? null : edit,
               ),
-              DymButton(
-                label: suspended
-                    ? l10n.adminReactivateStore
-                    : l10n.adminSuspendStore,
-                icon: suspended
-                    ? Icons.play_arrow_rounded
-                    : Icons.block_rounded,
-                variant: suspended
-                    ? DymButtonVariant.primary
-                    : DymButtonVariant.destructive,
-                expanded: false,
-                compact: true,
-                loading: vm.acting,
-                onPressed: vm.acting ? null : toggle,
-              ),
-              if (row.publishedAt == null)
+              if (suspended)
                 DymButton(
-                  label: l10n.adminDeleteVendor,
-                  icon: Icons.delete_forever_rounded,
-                  variant: DymButtonVariant.destructive,
+                  label: l10n.adminReactivateStore,
                   expanded: false,
                   compact: true,
+                  loading: vm.acting,
+                  onPressed: vm.acting ? null : toggle,
+                )
+              else
+                AdminQuietDanger(
+                  label: l10n.adminSuspendStore,
+                  onPressed: vm.acting ? null : toggle,
+                ),
+              if (row.publishedAt == null)
+                AdminQuietDanger(
+                  label: l10n.adminDeleteVendor,
                   onPressed: vm.acting ? null : remove,
                 ),
             ],

@@ -4,18 +4,26 @@ library;
 
 /// Un article d'une liste : libellé affiché, mot de recherche, quantité.
 class ShoppingItem {
-  const new({required this.label, String? query, this.quantity = 1})
-    : query = query ?? label;
+  const new({
+    required this.label,
+    String? query,
+    this.quantity = 1,
+    this.photoKey,
+  }) : query = query ?? label;
 
   factory fromJson(Map<String, dynamic> json) => ShoppingItem(
     label: json['label'] as String? ?? '',
     query: json['query'] as String?,
     quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+    photoKey: json['photo_key'] as String?,
   );
 
   final String label;
   final String query;
   final int quantity;
+
+  /// Photo indicative d'un produit en vente (0105) ; jamais enregistrée.
+  final String? photoKey;
 
   /// Quantités possibles (règle serveur : 1 à 10).
   static const minQuantity = 1;
@@ -25,6 +33,7 @@ class ShoppingItem {
     label: label,
     query: query,
     quantity: value.clamp(minQuantity, maxQuantity),
+    photoKey: photoKey,
   );
 
   Map<String, Object?> toJson() => {

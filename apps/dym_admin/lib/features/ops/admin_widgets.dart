@@ -95,7 +95,10 @@ class AdminPage extends StatelessWidget {
               children: [
                 Expanded(child: heading),
                 const SizedBox(width: DymTokenSpace.s3),
-                Flexible(
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+                  ),
                   child: Wrap(
                     alignment: WrapAlignment.end,
                     spacing: DymTokenSpace.s2,
@@ -159,7 +162,7 @@ class AdminCard extends StatelessWidget {
     return Material(
       color: color ?? c.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(DymTokenRadius.card),
         side: BorderSide(color: borderColor ?? c.hairline),
       ),
       child: Padding(
@@ -314,13 +317,14 @@ class AdminSplit extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = DymLocalizations.of(context);
     final wide = DymWindowClass.of(context) >= DymWindowClass.expanded;
-    if (wide) {
+    // Rien de choisi : la liste prend toute la place.
+    if (wide && detail != null) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(flex: listFlex, child: list),
           const SizedBox(width: DymTokenSpace.s3),
-          Expanded(flex: detailFlex, child: detail ?? const _NoSelection()),
+          Expanded(flex: detailFlex, child: detail!),
         ],
       );
     }
@@ -340,35 +344,6 @@ class AdminSplit extends StatelessWidget {
   }
 }
 
-/// Panneau de détail vide : invite à choisir dans la liste.
-class _NoSelection extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    return Container(
-      height: 220,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(DymTokenRadius.card),
-        border: Border.all(color: c.hairline),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.touch_app_outlined, size: 40, color: c.textSecondary),
-          const SizedBox(height: DymTokenSpace.s2),
-          Text(
-            DymLocalizations.of(context).adminSelectItem,
-            style: context.dym.text.body.copyWith(color: c.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Ligne étiquette / valeur.
 class AdminField extends StatelessWidget {
   const new(this.label, this.value, {super.key});
@@ -381,7 +356,7 @@ class AdminField extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -435,6 +410,24 @@ class AdminAlert extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Geste grave, discret tant qu'il n'est pas confirmé (raison demandée).
+class AdminQuietDanger extends StatelessWidget {
+  const new({required this.label, required this.onPressed, super.key});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      foregroundColor: context.dym.colors.pimentStrong,
+      minimumSize: const Size(48, 48),
+    ),
+    onPressed: onPressed,
+    child: Text(label),
+  );
 }
 
 /// Demande une raison (3 caractères au moins) avant un geste.

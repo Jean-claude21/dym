@@ -26,6 +26,7 @@ import 'package:dym_client/features/discovery/product/product_page_view.dart';
 import 'package:dym_client/features/discovery/search/search_view.dart';
 import 'package:dym_client/features/discovery/search_ai_service.dart';
 import 'package:dym_client/features/discovery/store/store_page_view.dart';
+import 'package:dym_client/features/favorites/baskets_view.dart';
 import 'package:dym_client/features/favorites/favorites_service.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/group_buy/group_buy_view.dart';
@@ -603,8 +604,6 @@ class StackedAppNavigator implements AppNavigator {
         final f? => BasketsView(
           service: f,
           discovery: _discovery,
-          embedded: true,
-          onBack: _back,
           onAdded: () {
             _back();
             _cart.refresh().ignore();

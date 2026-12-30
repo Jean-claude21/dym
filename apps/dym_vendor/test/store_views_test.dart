@@ -5,6 +5,7 @@ import 'package:dym_ui/dym_ui.dart';
 import 'package:dym_vendor/features/store/my_store/my_store_view.dart';
 import 'package:dym_vendor/features/store/onboarding/store_onboarding_view.dart';
 import 'package:dym_vendor/features/store/onboarding/store_onboarding_viewmodel.dart';
+import 'package:dym_vendor/features/store/open_tile/store_open_tile.dart';
 import 'package:dym_vendor/features/store/opened/store_opened_view.dart';
 import 'package:dym_vendor/features/store/staff/staff_view.dart';
 import 'package:dym_vendor/features/store/testing.dart';
@@ -76,12 +77,12 @@ MemoryStoreService _atStep(int step) {
 }
 
 void main() {
-  group('onboarding : 7 étapes aux 7 tailles, texte 130 %', () {
-    for (var step = 1; step <= 7; step++) {
+  group('onboarding : 3 pages aux 7 tailles, texte 130 %', () {
+    for (final (page, step) in const [(1, 1), (2, 3), (3, 6)]) {
       for (final size in _sizes) {
         for (final locale in const [Locale('fr'), Locale('en')]) {
           testWidgets(
-            'étape $step · ${size.width.toInt()}×${size.height.toInt()} · '
+            'page $page · ${size.width.toInt()}×${size.height.toInt()} · '
             '${locale.languageCode}',
             (tester) async {
               await _pump(
@@ -98,8 +99,8 @@ void main() {
               expect(
                 find.text(
                   locale.languageCode == 'fr'
-                      ? 'Étape $step sur 7'
-                      : 'Step $step of 7',
+                      ? 'Étape $page sur 3'
+                      : 'Step $page of 3',
                 ),
                 findsOneWidget,
               );
@@ -110,7 +111,7 @@ void main() {
     }
   });
 
-  testWidgets('parcours nominal au toucher : 7 étapes puis ouverture', (
+  testWidgets('parcours nominal au toucher : 3 pages puis ouverture', (
     tester,
   ) async {
     final stores = memoryStores();
@@ -129,40 +130,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> choose(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
     await tester.enterText(find.byType(TextField).first, "Les jus d'Esi");
     await tester.pumpAndSettle();
-    expect(find.text("Les jus d'Esi"), findsWidgets, reason: 'aperçu');
+    // « Fait maison » : la provenance, puis le rayon.
+    await choose(find.text('Fait maison').first);
+    await choose(find.text('Fait maison').last);
     await next('Continuer');
 
-    expect(find.text('Étape 2 sur 7'), findsOneWidget);
-    await tester.tap(find.text('Fait maison'));
-    await tester.pumpAndSettle();
+    expect(find.text('Étape 2 sur 3'), findsOneWidget);
     expect(find.textContaining('Ton adresse reste privée'), findsOneWidget);
-    await next('Continuer');
-
-    expect(find.text('Étape 3 sur 7'), findsOneWidget);
     await tester.enterText(
       find.byType(TextField).first,
       'Rue des Hibiscus, maison bleue',
     );
     await tester.pumpAndSettle();
+    await choose(find.text('Tout sélectionner'));
     await next('Continuer');
 
-    expect(find.text('Étape 4 sur 7'), findsOneWidget);
-    await tester.tap(find.text('Fait maison'));
-    await tester.pumpAndSettle();
-    await next('Continuer');
-
-    expect(find.text('Étape 5 sur 7'), findsOneWidget);
-    await tester.tap(find.text('Tout sélectionner'));
-    await tester.pumpAndSettle();
-    await next('Continuer');
-
-    expect(find.text('Étape 6 sur 7'), findsOneWidget);
+    expect(find.text('Étape 3 sur 3'), findsOneWidget);
     expect(find.text('Bientôt'), findsNWidgets(2));
-    await next('Continuer');
-
-    expect(find.text('Étape 7 sur 7'), findsOneWidget);
     expect(find.text('Fermé'), findsOneWidget, reason: 'dimanche fermé');
     await next('Ouvrir ma boutique');
 
@@ -182,20 +174,22 @@ void main() {
     expect(stores.calls, isNot(contains('start')));
   });
 
-  testWidgets('enregistrement hors ligne : message, étape conservée', (
+  testWidgets('enregistrement hors ligne : message, page conservée', (
     tester,
   ) async {
-    final stores = _atStep(2);
+    final stores = _atStep(3);
     await _pump(
       tester,
       StoreOnboardingView(service: stores, onOpened: (_, _) {}),
     );
-    stores.failNext = const NetworkFailure('hors ligne');
-    await tester.tap(find.text('Au marché'));
+    await tester.enterText(find.byType(TextField).first, 'Rue des Hibiscus');
+    await tester.ensureVisible(find.text('Tout sélectionner'));
+    await tester.tap(find.text('Tout sélectionner'));
     await tester.pumpAndSettle();
+    stores.failNext = const NetworkFailure('hors ligne');
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
-    expect(find.text('Étape 2 sur 7'), findsOneWidget);
+    expect(find.text('Tout sélectionner'), findsOneWidget);
     expect(find.textContaining('Pas de connexion'), findsOneWidget);
   });
 
@@ -255,7 +249,7 @@ void main() {
 
     testWidgets('interrupteur : fermer en un geste', (tester) async {
       final stores = memoryStores(initial: openStore());
-      await _pump(tester, MyStoreView(service: stores, onEdit: (_) async {}));
+      await _pump(tester, Scaffold(body: StoreOpenTile(service: stores)));
       expect(find.text('Ouverte'), findsOneWidget);
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
@@ -274,6 +268,9 @@ void main() {
           onEdit: (step) async => edited.add(step),
         ),
       );
+      await tester.scrollUntilVisible(find.text('Ma fiche'), 200);
+      await tester.tap(find.text('Ma fiche'));
+      await tester.pumpAndSettle();
       final row = find.textContaining('Horaires');
       // Liste paresseuse : la ligne peut être hors de l'écran.
       await tester.scrollUntilVisible(
@@ -291,7 +288,7 @@ void main() {
       final stores = memoryStores(
         initial: openStore(open: false, status: StoreStatus.suspended),
       );
-      await _pump(tester, MyStoreView(service: stores, onEdit: (_) async {}));
+      await _pump(tester, Scaffold(body: StoreOpenTile(service: stores)));
       expect(find.textContaining('suspendue'), findsOneWidget);
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();

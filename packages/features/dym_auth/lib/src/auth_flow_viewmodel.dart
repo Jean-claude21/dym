@@ -7,7 +7,16 @@ import 'package:dym_models/dym_models.dart';
 import 'package:stacked/stacked.dart';
 
 /// Étapes du parcours de connexion.
-enum AuthStep { welcome, email, phone, code, profile }
+enum AuthStep {
+  welcome,
+  email,
+  phone,
+  code,
+
+  /// Mot de passe oublié.
+  reset,
+  profile,
+}
 
 /// Erreur affichable du parcours (traduite par la vue).
 enum AuthError {
@@ -23,12 +32,20 @@ enum AuthError {
   /// Aucun compte Google sur le téléphone.
   googleNoAccount,
   passwordWrong,
+  passwordTooShort,
+  passwordsDiffer,
+
+  /// Un compte existe déjà avec cet email.
+  accountExists,
 
   /// Numéro de téléphone incomplet (WhatsApp).
   phoneInvalid,
 
   /// Trop de codes demandés : réessayer plus tard.
   tooManyCodes,
+
+  /// Conditions pas encore acceptées.
+  termsRequired,
 }
 
 /// Résultat d'une demande de position.
@@ -52,6 +69,7 @@ class AuthFlowViewModel extends BaseViewModel {
     this.onBrowse,
     this.whatsApp,
     this.locale = 'fr',
+    this.chosenLocale,
     this.supportedLocales,
     this.resendDelay = const Duration(seconds: 60),
     AuthStep initialStep = AuthStep.welcome,
@@ -80,6 +98,9 @@ class AuthFlowViewModel extends BaseViewModel {
   /// Langue de l'appareil.
   final String locale;
 
+  /// Langue choisie sur l'écran d'entrée ; elle passe avant celle du pays.
+  final String? Function()? chosenLocale;
+
   /// Langues traduites dans l'app ; nul : toutes acceptées.
   final List<String>? supportedLocales;
 
@@ -87,6 +108,7 @@ class AuthFlowViewModel extends BaseViewModel {
   /// (un téléphone réglé en anglais au Togo reçoit l'app en français), sinon
   /// celle de l'appareil. Modifiable ensuite dans « Moi ».
   String get profileLocale {
+    if (chosenLocale?.call() case final chosen?) return chosen;
     final country = _config?.country.defaultLocale;
     final known = supportedLocales;
     if (country != null && (known == null || known.contains(country))) {
@@ -98,12 +120,10 @@ class AuthFlowViewModel extends BaseViewModel {
   /// Délai avant de pouvoir renvoyer un code.
   final Duration resendDelay;
 
-  static const welcomePages = 3;
   static const codeLength = 6;
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$');
 
   AuthStep _step;
-  int _welcomePage = 0;
   String _email;
   String _code = '';
   int _resendSeconds = 0;
@@ -114,12 +134,12 @@ class AuthFlowViewModel extends BaseViewModel {
   CountryConfig? _config;
   String? _zoneId;
   bool _locating = false;
+  bool _termsAccepted = false;
   ZoneLocation? _location;
   AuthError? _error;
   bool _codeRejected = false;
 
   AuthStep get step => _step;
-  int get welcomePage => _welcomePage;
   bool get googleAvailable => _service.googleAvailable;
   String get email => _email;
   bool get emailValid => _emailPattern.hasMatch(_email.trim());
@@ -158,14 +178,6 @@ class AuthFlowViewModel extends BaseViewModel {
       (_browsing || firstNameValid) && _zoneId != null && !isBusy;
 
   // --- bienvenue
-
-  void setWelcomePage(int page) {
-    _welcomePage = page.clamp(0, welcomePages - 1);
-    notifyListeners();
-  }
-
-  /// « Passer » : dernier écran de bienvenue.
-  void skipWelcome() => setWelcomePage(welcomePages - 1);
 
   void chooseEmail() {
     _viaWhatsApp = false;
@@ -319,16 +331,23 @@ class AuthFlowViewModel extends BaseViewModel {
     }
   }
 
-  // --- mot de passe (comptes de test)
+  // --- mot de passe
 
-  bool _usePassword = false;
+  /// Longueur demandée par le service de connexion.
+  static const minPasswordLength = 8;
+
+  bool _creating = true;
   String _password = '';
+  String _passwordAgain = '';
+  String _resetCode = '';
 
-  bool get usePassword => _usePassword;
-  bool get canSubmitPassword => emailValid && _password.isNotEmpty;
+  /// Créer un compte (vrai) ou se connecter (faux).
+  bool get creating => _creating;
 
-  void toggleUsePassword() {
-    _usePassword = !_usePassword;
+  void toggleCreating() {
+    _creating = !_creating;
+    _password = '';
+    _passwordAgain = '';
     _clearError(notify: false);
     notifyListeners();
   }
@@ -339,21 +358,104 @@ class AuthFlowViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  void setPasswordAgain(String value) {
+    _passwordAgain = value;
+    _clearError(notify: false);
+    notifyListeners();
+  }
+
+  void setResetCode(String value) {
+    _resetCode = value;
+    _clearError(notify: false);
+    notifyListeners();
+  }
+
+  String get _address => _email.trim().toLowerCase();
+
+  /// Nouveau mot de passe : assez long, et le même deux fois.
+  AuthError? get _newPasswordError {
+    if (_password.length < minPasswordLength) return AuthError.passwordTooShort;
+    if (_password != _passwordAgain) return AuthError.passwordsDiffer;
+    return null;
+  }
+
   Future<void> submitPassword() async {
-    if (!canSubmitPassword || isBusy) return;
+    if (isBusy) return;
+    if (!emailValid) return _setError(AuthError.emailInvalid);
+    if (_password.isEmpty) return _setError(AuthError.passwordWrong);
     _clearError();
     final result = await runBusyFuture(
-      _service.signInWithPassword(_email.trim().toLowerCase(), _password),
+      _service.signInWithPassword(_address, _password),
     );
     switch (result) {
       case Ok(:final value):
         await _handleState(value);
+      case Err(failure: ValidationFailure() || UnauthenticatedFailure()):
+        _setError(AuthError.passwordWrong);
       case Err(:final failure):
-        if (failure is ValidationFailure || failure is UnauthenticatedFailure) {
-          _setError(AuthError.passwordWrong);
-        } else {
-          _setError(_errorFor(failure));
-        }
+        _setError(_errorFor(failure));
+    }
+  }
+
+  /// Crée le compte ; le code reçu par email l'ouvre.
+  Future<void> submitSignUp() async {
+    if (isBusy) return;
+    if (!emailValid) return _setError(AuthError.emailInvalid);
+    if (_newPasswordError case final error?) return _setError(error);
+    _clearError();
+    final result = await runBusyFuture(
+      _service.signUpWithPassword(_address, _password),
+    );
+    switch (result) {
+      case Ok():
+        _code = '';
+        _codeRejected = false;
+        _startResendTimer();
+        _goTo(AuthStep.code);
+      case Err(failure: ConflictFailure()):
+        // Déjà inscrite : l'écran passe à la connexion, l'email reste.
+        _creating = false;
+        _password = '';
+        _passwordAgain = '';
+        _setError(AuthError.accountExists);
+      case Err(:final failure):
+        _setError(_errorFor(failure));
+    }
+  }
+
+  Future<void> requestReset() async {
+    if (isBusy) return;
+    if (!emailValid) return _setError(AuthError.emailInvalid);
+    _clearError();
+    final result = await runBusyFuture(_service.requestPasswordReset(_address));
+    switch (result) {
+      case Ok():
+        _resetCode = '';
+        _password = '';
+        _passwordAgain = '';
+        _startResendTimer();
+        _goTo(AuthStep.reset);
+      case Err(:final failure):
+        _setError(_errorFor(failure));
+    }
+  }
+
+  Future<void> submitReset() async {
+    if (isBusy) return;
+    if (_resetCode.length != codeLength) return _setError(AuthError.codeWrong);
+    if (_newPasswordError case final error?) return _setError(error);
+    _clearError();
+    final result = await runBusyFuture(
+      _service.resetPassword(_address, _resetCode, _password),
+    );
+    switch (result) {
+      case Ok(:final value):
+        _resendTimer?.cancel();
+        await _handleState(value);
+      case Err(failure: ValidationFailure() || UnauthenticatedFailure()):
+        _setError(AuthError.codeWrong);
+      case Err(:final failure):
+        _setError(_errorFor(failure));
     }
   }
 
@@ -517,6 +619,15 @@ class AuthFlowViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  /// Case « J'accepte » du profil.
+  bool get termsAccepted => _termsAccepted;
+
+  void setTermsAccepted({required bool accepted}) {
+    _termsAccepted = accepted;
+    _clearError(notify: false);
+    notifyListeners();
+  }
+
   Future<void> submitProfile() async {
     if (!firstNameValid) {
       _setError(AuthError.firstNameInvalid);
@@ -525,6 +636,10 @@ class AuthFlowViewModel extends BaseViewModel {
     final zone = _zoneId;
     if (zone == null) {
       _setError(AuthError.zoneRequired);
+      return;
+    }
+    if (!_termsAccepted) {
+      _setError(AuthError.termsRequired);
       return;
     }
     _clearError();
@@ -555,6 +670,12 @@ class AuthFlowViewModel extends BaseViewModel {
       case AuthStep.code:
         _resendTimer?.cancel();
         _goTo(_viaWhatsApp ? AuthStep.phone : AuthStep.email);
+      case AuthStep.reset:
+        _resendTimer?.cancel();
+        _creating = false;
+        _password = '';
+        _passwordAgain = '';
+        _goTo(AuthStep.email);
       case AuthStep.profile:
         // Visiteuse : retour à la bienvenue ; session ouverte : obligatoire.
         if (!_browsing) return false;

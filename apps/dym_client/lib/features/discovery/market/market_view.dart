@@ -185,7 +185,6 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
         if (onGroupBuys case final groups? when vm.groupOffers.isNotEmpty)
           DymShowcaseBlock(
             title: l10n.groupBuyTitle,
-            subtitle: l10n.groupBuyHint,
             actionLabel: l10n.marketSeeAll,
             onAction: groups,
             bleed: true,

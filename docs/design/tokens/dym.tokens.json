@@ -297,7 +297,7 @@
   "layout": {
     "$type": "dimension",
     "gutter-compact": {
-      "$value": "{space.4}",
+      "$value": "20px",
       "$description": "Marge latérale en classe compacte."
     },
     "gutter-medium": {

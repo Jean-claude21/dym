@@ -4,6 +4,7 @@ library;
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:dym_vendor/features/catalog/editor/product_editor_view.dart';
 import 'package:dym_vendor/features/catalog/import/import_products_view.dart';
@@ -15,6 +16,7 @@ import 'package:dym_vendor/features/orders/new_order_alert.dart';
 import 'package:dym_vendor/features/orders/orders_views.dart';
 import 'package:dym_vendor/features/orders/testing.dart';
 import 'package:dym_vendor/features/store/my_store/my_store_view.dart';
+import 'package:dym_vendor/features/store/open_tile/store_open_tile.dart';
 import 'package:dym_vendor/features/till/qr_charge_view.dart';
 import 'package:dym_vendor/features/till/till_service.dart';
 import 'package:flutter/material.dart';
@@ -251,6 +253,7 @@ void main() {
       DashboardView(
         service: _Dashboard(),
         greeting: 'Bonjour Fatou',
+        openTile: StoreOpenTile(service: memoryStores(initial: openStore())),
         onOrders: () {},
         onProducts: () {},
         onMessages: () {},
@@ -266,6 +269,7 @@ void main() {
       DashboardView(
         service: _DashboardPlus(),
         greeting: 'Bonjour Fatou',
+        openTile: StoreOpenTile(service: memoryStores(initial: openStore())),
         onOrders: () {},
         onProducts: () {},
         onCharge: () {},
@@ -313,6 +317,7 @@ void main() {
         service: _orders(),
         orderId: 'o1',
         onBack: () {},
+        onCall: (_) {},
         clock: _respondClock,
       ),
     );
@@ -364,10 +369,13 @@ void main() {
         // Portrait de la propriétaire (spec 113).
         uploadPortrait: (_) async => const Ok(null),
         onEdit: (_) async {},
-        onTill: () {},
-        onCredit: () {},
-        onCourierCash: () {},
-        onHaggling: () {},
+        onMoney: ({till = true, courierCash = true}) {},
+        onShare: () {},
+        onContents: () {},
+        onBroadcast: () {},
+        onWholesale: () {},
+        onStaff: () {},
+        onCouriers: () {},
         onGroupOffers: () {},
         onReviews: () {},
         onAccount: () {},
@@ -391,6 +399,28 @@ void main() {
         onDone: (_) {},
         onCancel: () {},
       ),
+      size: const Size(412, 1500),
+    );
+  });
+  testWidgets('nouveau produit', (t) async {
+    Widget view() => ProductEditorView(
+      service: memoryCatalog(products: const []),
+      initialSource: PhotoSource.camera,
+      onDone: (_) {},
+      onCancel: () {},
+    );
+    await _capture(t, 'nouveau_produit', view());
+    await t.tap(find.text('Continuer'));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/nouveau_produit_prix.png'),
+    );
+    await t.tap(find.text('Catégorie de ma boutique'));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/nouveau_produit_choix.png'),
     );
   });
 }

@@ -57,7 +57,7 @@ void main() {
         service: MemoryAdminService(),
         orderId: 'o1',
         onBack: () {},
-        clock: () => _now,
+        clock: () => _now.add(const Duration(hours: 1)),
       ),
     );
   });
@@ -98,6 +98,38 @@ void main() {
       t,
       'admin_journal',
       AdminAuditView(service: MemoryAdminService()),
+    );
+  });
+  testWidgets('journal ouvert', (t) async {
+    await _capture(
+      t,
+      'admin_journal',
+      AdminAuditView(service: MemoryAdminService()),
+    );
+    await t.tap(find.text('Boutique suspendue'));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_journal_ouvert.png'),
+    );
+  });
+  testWidgets('IA et paiements', (t) async {
+    await _capture(
+      t,
+      'admin_ia',
+      AdminDashboardView(
+        service: MemoryAdminService(),
+        onOpen: (_) {},
+        initialAi: true,
+      ),
+    );
+  });
+  testWidgets('configuration téléphone', (t) async {
+    await _capture(
+      t,
+      'admin_configuration_telephone',
+      AdminSettingsView(service: MemoryAdminService()),
+      size: const Size(412, 915),
     );
   });
   testWidgets('clientes', (t) async {

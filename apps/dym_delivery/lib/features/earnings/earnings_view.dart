@@ -159,10 +159,7 @@ class EarningsView extends StackedView<EarningsViewModel> {
               ),
               const SizedBox(height: DymTokenSpace.s4),
               DymContentWidth(
-                child: Text(
-                  l10n.earningsCashTitle,
-                  style: t.body.copyWith(fontWeight: FontWeight.w600),
-                ),
+                child: Text(l10n.earningsCashTitle, style: t.title),
               ),
               if (e.cash.isEmpty)
                 DymContentWidth(
@@ -191,7 +188,7 @@ class EarningsView extends StackedView<EarningsViewModel> {
                               : line.storeName ?? '',
                           hint: line.toPlatform
                               ? l10n.earningsCashToDymHint
-                              : l10n.earningsCashToStoreHint,
+                              : null,
                           value: vm.money(line.amountMinor),
                         ),
                       ],
