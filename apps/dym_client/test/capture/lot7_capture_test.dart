@@ -412,8 +412,7 @@ void main() {
     );
   });
   testWidgets('avis de la boutique', (t) async {
-    final discovery = MemoryDiscoveryService(config: togoConfig());
-    discovery.reviews['esi'] = StoreReviews(
+    final reviews = StoreReviews(
       rating: 4.6,
       reviewCount: 38,
       distribution: const {'5': 27, '4': 8, '3': 2, '2': 1},
@@ -440,6 +439,10 @@ void main() {
             reply: reply,
           ),
       ],
+    );
+    final discovery = MemoryDiscoveryService(
+      config: togoConfig(),
+      reviews: {'esi': reviews},
     );
     await capture(
       t,

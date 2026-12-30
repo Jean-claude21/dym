@@ -4017,7 +4017,7 @@
   "@supportOrder": {
     "description": "Commande liée"
   },
-  "supportPromise": "L'équipe DYM te répond en moins d'une heure.",
+  "supportPromise": "Écris-nous : l'équipe DYM te répond ici.",
   "@supportPromise": {
     "description": "Promesse du support"
   },
@@ -4025,7 +4025,7 @@
   "@supportSend": {
     "description": "Envoyer la demande"
   },
-  "supportSent": "Demande envoyée : on te répond vite.",
+  "supportSent": "Demande envoyée. La réponse arrivera ici.",
   "@supportSent": {
     "description": "Demande envoyée"
   },
@@ -9250,7 +9250,7 @@
   "@peopleSimulatedNote": {
     "description": "Wallet entre personnes : rappel simulé, jamais de retrait"
   },
-  "peopleMyCodeHint": "Mon code : montre ce QR pour recevoir",
+  "peopleMyCodeHint": "Mon code pour recevoir",
   "@peopleMyCodeHint": {
     "description": "Wallet : code personnel à partager"
   },
@@ -9298,7 +9298,7 @@
   "@peoplePay": {
     "description": "Wallet : payer une demande"
   },
-  "peopleHistory": "Entre proches",
+  "peopleHistory": "Derniers échanges",
   "@peopleHistory": {
     "description": "Wallet : historique des envois et réceptions"
   },
@@ -10308,5 +10308,10 @@
   "creatorMediaFirst": "Commence par une photo ou une vidéo",
   "creatorMediaChange": "Changer",
   "creatorOptional": "Facultatif : pour qu'on trouve et achète tes produits",
-  "@creatorPendingAmount": {"placeholders": {"amount": {"type": "String"}}}
+  "@creatorPendingAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "peopleShowCode": "Montrer mon QR",
+  "familySpentOf": "{spent} dépensés aujourd'hui sur {limit}",
+  "familySpentFree": "{spent} dépensés aujourd'hui, sans plafond",
+  "@familySpentOf": {"placeholders": {"spent": {"type": "String"}, "limit": {"type": "String"}}},
+  "@familySpentFree": {"placeholders": {"spent": {"type": "String"}}}
 }

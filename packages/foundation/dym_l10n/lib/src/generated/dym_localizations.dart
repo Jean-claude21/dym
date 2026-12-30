@@ -5362,7 +5362,7 @@ abstract class DymLocalizations {
   /// Promesse du support
   ///
   /// In fr, this message translates to:
-  /// **'L\'équipe DYM te répond en moins d\'une heure.'**
+  /// **'Écris-nous : l\'équipe DYM te répond ici.'**
   String get supportPromise;
 
   /// Envoyer la demande
@@ -5374,7 +5374,7 @@ abstract class DymLocalizations {
   /// Demande envoyée
   ///
   /// In fr, this message translates to:
-  /// **'Demande envoyée : on te répond vite.'**
+  /// **'Demande envoyée. La réponse arrivera ici.'**
   String get supportSent;
 
   /// Sujet de la demande
@@ -13360,7 +13360,7 @@ abstract class DymLocalizations {
   /// Wallet : code personnel à partager
   ///
   /// In fr, this message translates to:
-  /// **'Mon code : montre ce QR pour recevoir'**
+  /// **'Mon code pour recevoir'**
   String get peopleMyCodeHint;
 
   /// Wallet : envoyer de l'avoir
@@ -13408,7 +13408,7 @@ abstract class DymLocalizations {
   /// Wallet : historique des envois et réceptions
   ///
   /// In fr, this message translates to:
-  /// **'Entre proches'**
+  /// **'Derniers échanges'**
   String get peopleHistory;
 
   /// Wallet : historique vide
@@ -15155,6 +15155,24 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Facultatif : pour qu\'on trouve et achète tes produits'**
   String get creatorOptional;
+
+  /// No description provided for @peopleShowCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrer mon QR'**
+  String get peopleShowCode;
+
+  /// No description provided for @familySpentOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés aujourd\'hui sur {limit}'**
+  String familySpentOf(String spent, String limit);
+
+  /// No description provided for @familySpentFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés aujourd\'hui, sans plafond'**
+  String familySpentFree(String spent);
 }
 
 class _DymLocalizationsDelegate

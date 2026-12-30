@@ -138,6 +138,10 @@ void main() {
         clock: () => DateTime.utc(2026, 10, 5, 11),
       ),
     );
+    // Les demandes en cours d'abord ; écrire s'ouvre d'un geste.
+    expect(find.text('Changer mon adresse'), findsOneWidget);
+    await tester.tap(find.text('Nouvelle demande'));
+    await tester.pump();
     await tester.enterText(
       find.widgetWithText(TextField, 'Décris ton problème'),
       'Paiement débité deux fois',
@@ -147,5 +151,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Paiement débité deux fois'), findsOneWidget);
+    expect(find.textContaining('Demande envoyée'), findsOneWidget);
   });
 }

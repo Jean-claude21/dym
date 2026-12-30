@@ -3182,13 +3182,13 @@ class DymLocalizationsFr extends DymLocalizations {
   String get supportOrder => 'Commande concernée';
 
   @override
-  String get supportPromise => 'L\'équipe DYM te répond en moins d\'une heure.';
+  String get supportPromise => 'Écris-nous : l\'équipe DYM te répond ici.';
 
   @override
   String get supportSend => 'Envoyer';
 
   @override
-  String get supportSent => 'Demande envoyée : on te répond vite.';
+  String get supportSent => 'Demande envoyée. La réponse arrivera ici.';
 
   @override
   String get supportSubject => 'Sujet';
@@ -8033,7 +8033,7 @@ class DymLocalizationsFr extends DymLocalizations {
       'Avoir DYM simulé : il se dépense chez les boutiques DYM, il ne se retire pas.';
 
   @override
-  String get peopleMyCodeHint => 'Mon code : montre ce QR pour recevoir';
+  String get peopleMyCodeHint => 'Mon code pour recevoir';
 
   @override
   String get peopleSend => 'Envoyer';
@@ -8061,7 +8061,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get peoplePay => 'Payer';
 
   @override
-  String get peopleHistory => 'Entre proches';
+  String get peopleHistory => 'Derniers échanges';
 
   @override
   String get peopleHistoryEmpty => 'Rien pour l\'instant.';
@@ -9230,4 +9230,17 @@ class DymLocalizationsFr extends DymLocalizations {
   @override
   String get creatorOptional =>
       'Facultatif : pour qu\'on trouve et achète tes produits';
+
+  @override
+  String get peopleShowCode => 'Montrer mon QR';
+
+  @override
+  String familySpentOf(String spent, String limit) {
+    return '$spent dépensés aujourd\'hui sur $limit';
+  }
+
+  @override
+  String familySpentFree(String spent) {
+    return '$spent dépensés aujourd\'hui, sans plafond';
+  }
 }

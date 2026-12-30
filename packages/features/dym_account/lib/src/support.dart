@@ -179,6 +179,9 @@ class SupportViewModel extends BaseViewModel {
   bool sending = false;
   bool sent = false;
 
+  /// Formulaire ouvert ; sans demande en cours, on écrit tout de suite.
+  bool writing = false;
+
   List<TicketSubject> get subjects => [
     TicketSubject.order,
     TicketSubject.payment,
@@ -196,10 +199,17 @@ class SupportViewModel extends BaseViewModel {
     switch (await service.tickets()) {
       case Ok(:final value):
         tickets = value;
+        writing = value.isEmpty;
       case Err(failure: final f):
         failure = f;
     }
     setBusy(false);
+  }
+
+  void write() {
+    writing = true;
+    sent = false;
+    notifyListeners();
   }
 
   void setSubject(TicketSubject? value) {
@@ -236,6 +246,7 @@ class SupportViewModel extends BaseViewModel {
         body = '';
         orderId = null;
         sent = true;
+        writing = false;
       case Err(failure: final f):
         sendFailure = f;
     }
@@ -288,124 +299,133 @@ class SupportView extends StackedView<SupportViewModel> {
     final vm = viewModel;
     final now = clock();
     final tickets = vm.tickets;
-    final form = Container(
-      padding: const EdgeInsets.all(DymTokenSpace.s3),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(DymTokenRadius.card),
-        border: Border.all(color: c.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.supportNew, style: t.title.copyWith(fontSize: 22)),
-          const SizedBox(height: DymTokenSpace.s4),
-          DropdownButtonFormField<TicketSubject>(
-            initialValue: vm.subject,
+    final label = t.body.copyWith(fontWeight: FontWeight.w600);
+    final blocks = <Widget>[
+      if (tickets == null && vm.failure == null)
+        Center(child: CircularProgressIndicator(color: c.brand))
+      else if (tickets == null)
+        DymStateView(
+          kind: vm.failure is NetworkFailure
+              ? DymStateKind.offline
+              : DymStateKind.error,
+          title: vm.failure is NetworkFailure
+              ? l10n.errorOffline
+              : l10n.errorGeneric,
+          message: '',
+          actionLabel: l10n.retry,
+          onAction: vm.load,
+        )
+      else if (vm.writing) ...[
+        Text(
+          l10n.supportPromise,
+          style: t.body.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: 20),
+        Text(l10n.supportSubject, style: label),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final s in vm.subjects)
+              DymFilterChip(
+                label: ticketSubjectLabel(l10n, s),
+                selected: vm.subject == s,
+                onTap: () => vm.setSubject(s),
+              ),
+          ],
+        ),
+        if (vm.orders.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          DropdownButtonFormField<String?>(
+            initialValue: vm.orderId,
             isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.supportSubject),
+            decoration: InputDecoration(labelText: l10n.supportOrder),
             items: [
-              for (final s in vm.subjects)
+              DropdownMenuItem<String?>(child: Text(l10n.supportNoOrder)),
+              for (final o in vm.orders)
                 DropdownMenuItem(
-                  value: s,
-                  child: Text(ticketSubjectLabel(l10n, s)),
+                  value: o.id,
+                  child: Text(o.label, overflow: TextOverflow.ellipsis),
                 ),
             ],
-            onChanged: vm.setSubject,
-          ),
-          if (vm.orders.isNotEmpty) ...[
-            const SizedBox(height: DymTokenSpace.s4),
-            DropdownButtonFormField<String?>(
-              initialValue: vm.orderId,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.supportOrder),
-              items: [
-                DropdownMenuItem<String?>(child: Text(l10n.supportNoOrder)),
-                for (final o in vm.orders)
-                  DropdownMenuItem(
-                    value: o.id,
-                    child: Text(o.label, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: vm.setOrder,
-            ),
-          ],
-          const SizedBox(height: DymTokenSpace.s4),
-          _BodyField(vm: vm),
-          if (vm.sendFailure != null)
-            Text(
-              vm.sendFailure is NetworkFailure
-                  ? l10n.errorOffline
-                  : l10n.errorGeneric,
-              style: t.label.copyWith(color: c.pimentStrong),
-            ),
-          if (vm.sent)
-            Text(l10n.supportSent, style: t.label.copyWith(color: c.brandDeep)),
-          const SizedBox(height: DymTokenSpace.s4),
-          DymButton(
-            label: l10n.supportSend,
-            icon: Icons.send_rounded,
-            loading: vm.sending,
-            onPressed: vm.canSend ? vm.send : null,
+            onChanged: vm.setOrder,
           ),
         ],
-      ),
-    );
+        const SizedBox(height: 20),
+        _BodyField(vm: vm),
+        if (vm.sendFailure != null)
+          Text(
+            vm.sendFailure is NetworkFailure
+                ? l10n.errorOffline
+                : l10n.errorGeneric,
+            style: t.label.copyWith(color: c.pimentStrong),
+          ),
+      ] else ...[
+        if (vm.sent)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.supportSent,
+                style: t.body.copyWith(color: c.brand),
+              ),
+            ),
+          ),
+        for (final (i, ticket) in tickets.indexed) ...[
+          if (i > 0) Divider(height: 1, color: c.hairline),
+          _TicketTile(vm: vm, ticket: ticket, now: now),
+        ],
+      ],
+    ];
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.all(DymLayout.gutter(context)),
+        child: Column(
           children: [
-            for (final w in <Widget>[
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: l10n.authBack,
-                    onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.accountHelp,
-                      style: t.display.copyWith(fontSize: 32),
+            DymContentWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: IconButton(
+                        tooltip: l10n.authBack,
+                        onPressed: onBack,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                      ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 16),
+                      child: Text(
+                        l10n.accountHelp,
+                        style: t.display.copyWith(fontSize: 28),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                children: [
+                  for (final w in blocks) DymContentWidth.form(child: w),
                 ],
               ),
-              Text(
-                l10n.supportPromise,
-                style: t.body.copyWith(color: c.textSecondary),
-              ),
-              const SizedBox(height: DymTokenSpace.s3),
-              form,
-              const SizedBox(height: DymTokenSpace.s4),
-              Text(l10n.supportMine, style: t.title.copyWith(fontSize: 22)),
-              const SizedBox(height: DymTokenSpace.s2),
-              if (tickets == null && vm.failure == null)
-                Center(child: CircularProgressIndicator(color: c.brand))
-              else if (tickets == null)
-                DymStateView(
-                  kind: vm.failure is NetworkFailure
-                      ? DymStateKind.offline
-                      : DymStateKind.error,
-                  title: vm.failure is NetworkFailure
-                      ? l10n.errorOffline
-                      : l10n.errorGeneric,
-                  message: '',
-                  actionLabel: l10n.retry,
-                  onAction: vm.load,
-                )
-              else if (tickets.isEmpty)
-                Text(
-                  l10n.supportNone,
-                  style: t.body.copyWith(color: c.textSecondary),
+            ),
+            if (tickets != null)
+              if (vm.writing)
+                DymBottomAction(
+                  label: l10n.supportSend,
+                  loading: vm.sending,
+                  onPressed: vm.canSend ? vm.send : null,
                 )
               else
-                for (final ticket in tickets)
-                  _TicketTile(vm: vm, ticket: ticket, now: now),
-            ])
-              DymContentWidth.form(child: w),
+                DymBottomAction(label: l10n.supportNew, onPressed: vm.write),
           ],
         ),
       ),
@@ -464,81 +484,62 @@ class _TicketTile extends StatelessWidget {
     final closed = ticket.status == TicketStatus.closed;
     final first = ticket.messages.isEmpty ? '' : ticket.messages.first.body;
     final minutes = now.difference(ticket.lastActivityAt).inMinutes;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
-      child: Material(
-        color: c.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          side: BorderSide(color: c.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: ExpansionTile(
-          shape: const Border(),
-          title: Text(
-            first,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: t.title.copyWith(fontSize: 16),
-          ),
-          subtitle: Text(
-            [
-              ticketSubjectLabel(l10n, ticket.subject),
-              if (minutes < 60)
-                l10n.timeMinutesAgo(minutes.clamp(1, 59))
-              else
-                MaterialLocalizations.of(context)
-                    .formatShortMonthDay(ticket.lastActivityAt.toLocal()),
-            ].join(' · '),
-            style: t.label.copyWith(color: c.textSecondary),
-          ),
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DymTokenSpace.s2,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: closed ? c.background : c.tintVertTendre,
-              borderRadius: BorderRadius.circular(DymTokenRadius.chip),
-            ),
-            child: Text(
-              closed ? l10n.supportClosed : l10n.supportInProgress,
-              style: t.label.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          children: [
-            for (final m in ticket.messages)
-              Align(
-                alignment: m.authorRole == 'team'
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: DymTokenSpace.s1),
-                  padding: const EdgeInsets.all(DymTokenSpace.s2),
-                  decoration: BoxDecoration(
-                    color: m.authorRole == 'team'
-                        ? c.tintPlantainClair
-                        : c.tintVertTendre,
-                    borderRadius: BorderRadius.circular(DymTokenRadius.chip),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (m.authorRole == 'team')
-                        Text(
-                          l10n.disputeTeam,
-                          style: t.label.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      Text(m.body, style: t.body),
-                    ],
-                  ),
-                ),
-              ),
-            _ReplyRow(vm: vm, ticketId: ticket.id),
-          ],
+    return ExpansionTile(
+      shape: const Border(),
+      title: Text(
+        first,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: t.body.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        [
+          ticketSubjectLabel(l10n, ticket.subject),
+          if (minutes < 60)
+            l10n.timeMinutesAgo(minutes.clamp(1, 59))
+          else
+            MaterialLocalizations.of(context)
+                .formatShortMonthDay(ticket.lastActivityAt.toLocal()),
+        ].join(' · '),
+        style: t.label.copyWith(color: c.textSecondary),
+      ),
+      trailing: Text(
+        closed ? l10n.supportClosed : l10n.supportInProgress,
+        style: t.label.copyWith(
+          fontWeight: FontWeight.w600,
+          color: closed ? c.textSecondary : c.brand,
         ),
       ),
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(bottom: 12),
+      children: [
+        for (final m in ticket.messages)
+          Align(
+            alignment: m.authorRole == 'team'
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: DymTokenSpace.s1),
+              padding: const EdgeInsets.all(DymTokenSpace.s2),
+              decoration: BoxDecoration(
+                color: m.authorRole == 'team' ? c.muted : c.tintVertTendre,
+                borderRadius: BorderRadius.circular(DymTokenRadius.chip),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (m.authorRole == 'team')
+                    Text(
+                      l10n.disputeTeam,
+                      style: t.label.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  Text(m.body, style: t.body),
+                ],
+              ),
+            ),
+          ),
+        _ReplyRow(vm: vm, ticketId: ticket.id),
+      ],
     );
   }
 }

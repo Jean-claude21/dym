@@ -3158,13 +3158,13 @@ class DymLocalizationsEn extends DymLocalizations {
   String get supportOrder => 'Related order';
 
   @override
-  String get supportPromise => 'The DYM team replies within an hour.';
+  String get supportPromise => 'Write to us: the DYM team answers you here.';
 
   @override
   String get supportSend => 'Send';
 
   @override
-  String get supportSent => 'Request sent: we\'ll reply soon.';
+  String get supportSent => 'Request sent. The answer will arrive here.';
 
   @override
   String get supportSubject => 'Subject';
@@ -7985,7 +7985,7 @@ class DymLocalizationsEn extends DymLocalizations {
       'Simulated DYM credit: spend it at DYM shops, it cannot be withdrawn.';
 
   @override
-  String get peopleMyCodeHint => 'My code: show this QR to receive';
+  String get peopleMyCodeHint => 'My code to receive money';
 
   @override
   String get peopleSend => 'Send';
@@ -8013,7 +8013,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get peoplePay => 'Pay';
 
   @override
-  String get peopleHistory => 'Between people';
+  String get peopleHistory => 'Latest exchanges';
 
   @override
   String get peopleHistoryEmpty => 'Nothing yet.';
@@ -9172,4 +9172,17 @@ class DymLocalizationsEn extends DymLocalizations {
   @override
   String get creatorOptional =>
       'Optional: helps people find and buy your products';
+
+  @override
+  String get peopleShowCode => 'Show my QR';
+
+  @override
+  String familySpentOf(String spent, String limit) {
+    return '$spent spent today of $limit';
+  }
+
+  @override
+  String familySpentFree(String spent) {
+    return '$spent spent today, no limit';
+  }
 }

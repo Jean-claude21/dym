@@ -782,46 +782,38 @@ class NotificationSettingsView
                       onRetry: vm.load,
                     )
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                       children: [
-                        DymContentWidth.form(
-                          child: Text(
-                            l10n.notifSettingsIntro,
-                            style: t.body.copyWith(color: c.textSecondary),
-                          ),
-                        ),
-                        const SizedBox(height: DymTokenSpace.s3),
-                        for (final p in vm.preferences)
-                          DymContentWidth.form(
-                            child: Padding(
-                              // « Nuit calme » : un réglage à part, détaché.
-                              padding: EdgeInsets.only(
-                                top:
-                                    p.category ==
-                                        NotificationCategory.quietNight
-                                    ? DymTokenSpace.s3
-                                    : 0,
-                                bottom: DymTokenSpace.s2,
+                        for (final block in [
+                          for (final (i, p) in vm.preferences.indexed) ...[
+                            if (i > 0) Divider(height: 1, color: c.hairline),
+                            SwitchListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 6,
                               ),
-                              child: DymSwitchTile(
-                                title: texts(p.category).$1,
-                                subtitle: texts(p.category).$2,
-                                value: p.pushEnabled,
-                                onChanged: (on) =>
-                                    vm.toggle(p.category, on: on),
+                              title: Text(
+                                texts(p.category).$1,
+                                style: t.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
+                              subtitle: Text(
+                                texts(p.category).$2,
+                                style: t.label.copyWith(color: c.textSecondary),
+                              ),
+                              value: p.pushEnabled,
+                              onChanged: (on) => vm.toggle(p.category, on: on),
                             ),
-                          ),
-                        if (vm.saveFailure != null)
-                          DymContentWidth.form(
-                            child: CartIssue(label: l10n.errorGeneric),
-                          ),
-                        DymContentWidth.form(
-                          child: Text(
+                          ],
+                          if (vm.saveFailure != null)
+                            CartIssue(label: l10n.errorGeneric),
+                          const SizedBox(height: 16),
+                          Text(
                             l10n.notifSettingsNote,
                             style: t.label.copyWith(color: c.textSecondary),
                           ),
-                        ),
+                        ])
+                          DymContentWidth.form(child: block),
                       ],
                     ),
             ),
