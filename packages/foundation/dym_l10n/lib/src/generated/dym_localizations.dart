@@ -9004,7 +9004,7 @@ abstract class DymLocalizations {
   /// No description provided for @courierBecomeBody.
   ///
   /// In fr, this message translates to:
-  /// **'Même compte DYM : ajoute ton téléphone, ton moyen et les zones où tu livres.'**
+  /// **'Avec ton compte DYM. Tu choisis où et quand tu livres.'**
   String get courierBecomeBody;
 
   /// No description provided for @courierName.
@@ -15395,6 +15395,18 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Paiement et horaires'**
   String get storePageOpeningTitle;
+
+  /// No description provided for @missionThen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite'**
+  String get missionThen;
+
+  /// No description provided for @missionPickedUpAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupérée chez'**
+  String get missionPickedUpAt;
 }
 
 class _DymLocalizationsDelegate

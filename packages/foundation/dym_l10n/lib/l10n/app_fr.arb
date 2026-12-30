@@ -6650,7 +6650,7 @@
   "courierVehicleMoto": "Moto",
   "courierVehicleCar": "Voiture",
   "courierBecomeTitle": "Devenir livreur",
-  "courierBecomeBody": "Même compte DYM : ajoute ton téléphone, ton moyen et les zones où tu livres.",
+  "courierBecomeBody": "Avec ton compte DYM. Tu choisis où et quand tu livres.",
   "courierName": "Nom affiché aux clientes",
   "courierPhone": "Téléphone",
   "courierVehicle": "Mon moyen",
@@ -10351,5 +10351,7 @@
   "catalogMenu": "Outils du catalogue",
   "storePageShopTitle": "Ta boutique",
   "storePagePlaceTitle": "Adresse et livraison",
-  "storePageOpeningTitle": "Paiement et horaires"
+  "storePageOpeningTitle": "Paiement et horaires",
+  "missionThen": "Ensuite",
+  "missionPickedUpAt": "Récupérée chez"
 }

@@ -1592,7 +1592,7 @@
   "courierVehicleMoto": "Motorbike",
   "courierVehicleCar": "Car",
   "courierBecomeTitle": "Become a courier",
-  "courierBecomeBody": "Same DYM account: add your phone, how you travel and the zones you deliver.",
+  "courierBecomeBody": "With your DYM account. You choose where and when you deliver.",
   "courierName": "Name shown to customers",
   "courierPhone": "Phone",
   "courierVehicle": "How I travel",
@@ -2675,5 +2675,7 @@
   "catalogMenu": "Catalogue tools",
   "storePageShopTitle": "Your shop",
   "storePagePlaceTitle": "Address and delivery",
-  "storePageOpeningTitle": "Payment and hours"
+  "storePageOpeningTitle": "Payment and hours",
+  "missionThen": "Then",
+  "missionPickedUpAt": "Picked up at"
 }

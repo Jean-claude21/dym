@@ -5354,7 +5354,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get courierBecomeBody =>
-      'Same DYM account: add your phone, how you travel and the zones you deliver.';
+      'With your DYM account. You choose where and when you deliver.';
 
   @override
   String get courierName => 'Name shown to customers';
@@ -9298,4 +9298,10 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get storePageOpeningTitle => 'Payment and hours';
+
+  @override
+  String get missionThen => 'Then';
+
+  @override
+  String get missionPickedUpAt => 'Picked up at';
 }
