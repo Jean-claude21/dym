@@ -115,7 +115,7 @@ class ConversationsViewModel extends BaseViewModel {
     setBusy(false);
     final every = refreshEvery;
     if (every != null) {
-      _timer ??= Timer.periodic(every, (_) => unawaited(load()));
+      _timer ??= activeTimer(every, () => unawaited(load()));
       _live ??= watchLive(
         service.live,
         when: (s) => s.kind == 'message',
@@ -430,7 +430,7 @@ class ChatViewModel extends BaseViewModel {
     if (result.isOk) unawaited(_resendFailed());
     final every = refreshEvery;
     if (every != null) {
-      _timer ??= Timer.periodic(every, (_) => unawaited(load()));
+      _timer ??= activeTimer(every, () => unawaited(load()));
       // Message reçu dans cette conversation : fil relu aussitôt (spec 067).
       _live ??= watchLive(
         service.live,

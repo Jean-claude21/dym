@@ -70,7 +70,9 @@ class FieldRefresher {
     _life = AppLifecycleListener(onResume: _tick);
     _timer = Timer.periodic(every ?? const Duration(seconds: 30), (_) {
       final state = WidgetsBinding.instance.lifecycleState;
-      if (_active() && (state == null || state == AppLifecycleState.resumed)) {
+      if (_active() &&
+          AppPresence.instance.active &&
+          (state == null || state == AppLifecycleState.resumed)) {
         _tick();
       }
     });

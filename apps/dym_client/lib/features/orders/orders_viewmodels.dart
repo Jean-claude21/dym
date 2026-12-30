@@ -50,7 +50,7 @@ abstract class _OrdersLoadingViewModel extends BaseViewModel {
     setBusy(false);
     final every = refreshEvery;
     if (every != null) {
-      _timer ??= Timer.periodic(every, (_) => unawaited(refresh()));
+      _timer ??= activeTimer(every, () => unawaited(refresh()));
       _live ??= watchLive(
         service.live,
         when: liveWhen,

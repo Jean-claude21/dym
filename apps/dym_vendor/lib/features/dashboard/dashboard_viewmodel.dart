@@ -64,7 +64,7 @@ class DashboardViewModel extends BaseViewModel {
     }
     setBusy(false);
     // Relecture en filet ; le temps réel (spec 067) prévient d'abord.
-    _timer ??= Timer.periodic(const Duration(seconds: 60), (_) {
+    _timer ??= activeTimer(const Duration(seconds: 60), () {
       if (!isBusy) unawaited(load());
     });
     _live ??= watchLive(

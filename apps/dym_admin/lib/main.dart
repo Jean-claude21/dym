@@ -29,6 +29,10 @@ Future<void> main() async {
 
 /// Services de l'app, puis premier écran.
 Future<void> _start(DymEnvironment environment) async {
+  // Console sans temps réel : elle se repose sans geste (spec 115). La page SOS
+  // garde sa propre relecture.
+  watchPresence();
+  AppPresence.instance.canRest = true;
   await configureServices(environment);
   runApp(const AdminApp());
 }

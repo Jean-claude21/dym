@@ -573,7 +573,7 @@ class OrderSentViewModel extends _CartLoadingViewModel {
   @override
   Future<void> load() async {
     await run(() async => null);
-    _timer ??= Timer.periodic(refreshEvery, (_) => unawaited(refresh()));
+    _timer ??= activeTimer(refreshEvery, () => unawaited(refresh()));
     final ids = {for (final o in _purchase.orders) o.id};
     _live ??= watchLive(
       service.live,
