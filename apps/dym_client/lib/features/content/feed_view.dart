@@ -1790,63 +1790,52 @@ class _ContentProfileViewState extends State<ContentProfileView> {
     final c = context.dym.colors;
     final p = _profile;
     return Scaffold(
-      appBar: AppBar(title: Text(p?.name ?? '')),
-      body: p == null
-          ? (_failure == null
-                ? const Center(child: CircularProgressIndicator())
-                : DymStateView(
-                    kind: DymStateKind.error,
-                    title: l10n.errorLoadMessage,
-                    message: '',
-                    actionLabel: l10n.retry,
-                    onAction: _load,
-                  ))
-          : ListView(
-              padding: const EdgeInsets.all(DymTokenSpace.s4),
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 32,
-                      backgroundColor: c.tintVertTendre,
-                      child: Text(
-                        p.name.characters.firstOrNull ?? '',
-                        style: t.display.copyWith(color: c.brandDeep),
-                      ),
-                    ),
-                    const SizedBox(width: DymTokenSpace.s3),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(p.name, style: t.title),
-                          Text(
-                            l10n.profileFollowers(p.followers),
-                            style: t.label.copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (p.contents.isNotEmpty)
-                      DymButton(
-                        label: _following
-                            ? l10n.feedFollowingOne
-                            : l10n.feedFollow,
-                        variant: _following
-                            ? DymButtonVariant.secondary
-                            : DymButtonVariant.primary,
-                        onPressed: _toggleFollow,
-                      ),
-                  ],
-                ),
-                if (p.bio case final bio? when bio.isNotEmpty) ...[
-                  const SizedBox(height: DymTokenSpace.s3),
-                  Text(bio, style: t.body),
-                ],
-                const SizedBox(height: DymTokenSpace.s4),
-                ContentGrid(service: widget.service, items: p.contents),
-              ],
+      backgroundColor: c.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            CartHeader(
+              title: p?.name ?? '',
+              subtitle: p == null ? null : l10n.profileFollowers(p.followers),
+              onBack: () => Navigator.maybePop(context),
             ),
+            Expanded(
+              child: p == null
+                  ? (_failure == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : DymStateView(
+                            kind: DymStateKind.error,
+                            title: l10n.errorLoadMessage,
+                            message: '',
+                            actionLabel: l10n.retry,
+                            onAction: _load,
+                          ))
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                      children: [
+                        if (p.bio case final bio? when bio.isNotEmpty) ...[
+                          Text(bio, style: t.body),
+                          const SizedBox(height: 16),
+                        ],
+                        if (p.contents.isNotEmpty) ...[
+                          DymButton(
+                            label: _following
+                                ? l10n.feedFollowingOne
+                                : l10n.feedFollow,
+                            variant: _following
+                                ? DymButtonVariant.secondary
+                                : DymButtonVariant.primary,
+                            onPressed: _toggleFollow,
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                        ContentGrid(service: widget.service, items: p.contents),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

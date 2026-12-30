@@ -311,98 +311,41 @@ class StoreReviewsView extends StackedView<StoreReviewsViewModel> {
         onRetry: viewModel.load,
       );
     } else {
-      final total = data.reviewCount;
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
           for (final w in <Widget>[
-            CartCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    spacing: DymTokenSpace.s3,
-                    runSpacing: DymTokenSpace.s1,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        data.rating == null
-                            ? '—'
-                            : l10n.reviewAverage(
-                                data.rating!.toStringAsFixed(1),
-                              ),
-                        style: t.display.copyWith(fontSize: 40),
-                      ),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ReviewStars(rating: (data.rating ?? 0).round()),
-                          Text(
-                            l10n.reviewCount(total),
-                            style: t.label.copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: DymTokenSpace.s2),
-                  for (var s = 5; s >= 1; s--)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 24,
-                            child: Text('$s', style: t.label),
-                          ),
-                          Expanded(
-                            child: LinearProgressIndicator(
-                              value: total == 0
-                                  ? 0
-                                  : (data.distribution['$s'] ?? 0) / total,
-                              color: c.plantain,
-                              backgroundColor: c.background,
-                              minHeight: 6,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: DymTokenSpace.s3),
             if (data.reviews.isEmpty)
               Text(
                 l10n.reviewNone,
-                textAlign: TextAlign.center,
                 style: t.body.copyWith(color: c.textSecondary),
-              ),
-            for (final r in data.reviews)
-              Padding(
-                padding: const EdgeInsets.only(bottom: DymTokenSpace.s2),
-                child: ReviewCard(
-                  review: r,
-                  now: now,
-                  storeName: storeName,
-                  footer: switch (onReport) {
-                    final report? => Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: () async {
-                          final reason = await showReportSheet(context);
-                          if (reason != null) await report(r, reason);
-                        },
-                        icon: const Icon(Icons.flag_outlined),
-                        label: Text(l10n.reportAction),
-                      ),
+              )
+            else
+              _RatingSummary(data: data),
+            const SizedBox(height: 12),
+            for (final r in data.reviews) ...[
+              Divider(height: 1, color: c.hairline),
+              ReviewCard(
+                review: r,
+                now: now,
+                storeName: storeName,
+                action: switch (onReport) {
+                  final report? => IconButton(
+                    tooltip: l10n.reportAction,
+                    onPressed: () async {
+                      final reason = await showReportSheet(context);
+                      if (reason != null) await report(r, reason);
+                    },
+                    icon: Icon(
+                      Icons.flag_outlined,
+                      size: 20,
+                      color: c.textSecondary,
                     ),
-                    null => null,
-                  },
-                ),
+                  ),
+                  null => null,
+                },
               ),
+            ],
           ])
             DymContentWidth.form(child: w),
         ],
@@ -420,16 +363,7 @@ class StoreReviewsView extends StackedView<StoreReviewsViewModel> {
             ),
             Expanded(child: body),
             if (onMessage case final message?)
-              DymContentWidth.form(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                  child: DymButton(
-                    label: l10n.chatWriteToStore,
-                    icon: Icons.chat_bubble_rounded,
-                    onPressed: message,
-                  ),
-                ),
-              ),
+              DymBottomAction(label: l10n.chatWriteToStore, onPressed: message),
           ],
         ),
       ),
@@ -437,20 +371,82 @@ class StoreReviewsView extends StackedView<StoreReviewsViewModel> {
   }
 }
 
-/// Avis et réponse de la boutique.
+/// La note en grand, et comment elle se répartit.
+class _RatingSummary extends StatelessWidget {
+  const new({required this.data});
+
+  final StoreReviews data;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final total = data.reviewCount;
+    return Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              data.rating == null
+                  ? '—'
+                  : l10n.reviewAverage(data.rating!.toStringAsFixed(1)),
+              style: t.display.copyWith(fontSize: 40),
+            ),
+            Text(
+              l10n.reviewCount(total),
+              style: t.label.copyWith(color: c.textSecondary),
+            ),
+          ],
+        ),
+        const SizedBox(width: 28),
+        Expanded(
+          child: Column(
+            children: [
+              for (var s = 5; s >= 1; s--)
+                Row(
+                  children: [
+                    SizedBox(width: 18, child: Text('$s', style: t.label)),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: total == 0
+                              ? 0
+                              : (data.distribution['$s'] ?? 0) / total,
+                          color: c.plantain,
+                          backgroundColor: c.hairline,
+                          minHeight: 4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Avis et réponse de la boutique, sans cadre.
 class ReviewCard extends StatelessWidget {
   const new({
     required this.review,
     required this.now,
     required this.storeName,
     super.key,
-    this.footer,
+    this.action,
   });
 
   final Review review;
   final DateTime now;
   final String storeName;
-  final Widget? footer;
+
+  /// Geste discret à droite du nom (signaler).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -458,56 +454,48 @@ class ReviewCard extends StatelessWidget {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final r = review;
-    return CartCard(
+    final small = t.label.copyWith(color: c.textSecondary);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: DymTokenSpace.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Text(
-                r.authorFirstName ?? l10n.disputeCustomer,
-                style: t.title.copyWith(fontSize: 16),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      r.authorFirstName ?? l10n.disputeCustomer,
+                      style: t.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    ReviewStars(rating: r.rating, size: 16),
+                    Text(timeAgo(l10n, r.createdAt, now), style: small),
+                  ],
+                ),
               ),
-              ReviewStars(rating: r.rating, size: 16),
-              Text(
-                timeAgo(l10n, r.createdAt, now),
-                style: t.label.copyWith(color: c.textSecondary),
-              ),
+              ?action,
             ],
           ),
+          if (r.comment case final comment?) Text(comment, style: t.body),
           if (r.tags.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                [
-                  for (final tag in r.tags)
-                    if (tag != ReviewTag.unknown) reviewTagLabel(l10n, tag),
-                ].join(' · '),
-                style: t.label.copyWith(color: c.brandDeep),
-              ),
-            ),
-          if (r.comment case final comment?)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(comment, style: t.body),
+            Text(
+              [
+                for (final tag in r.tags)
+                  if (tag != ReviewTag.unknown) reviewTagLabel(l10n, tag),
+              ].join(' · '),
+              style: small,
             ),
           if (r.reply case final reply?)
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: DymTokenSpace.s2),
-              padding: const EdgeInsets.all(DymTokenSpace.s2),
-              decoration: BoxDecoration(
-                color: c.tintVertTendre,
-                borderRadius: BorderRadius.circular(DymTokenRadius.chip),
-              ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 20, top: 8),
               child: Text(
                 l10n.reviewStoreReply(storeName, reply),
-                style: t.label.copyWith(fontSize: 15),
+                style: t.body.copyWith(color: c.textSecondary),
               ),
             ),
-          ?footer,
         ],
       ),
     );

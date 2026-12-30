@@ -15125,6 +15125,36 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Rejoindre avec un code'**
   String get spaceJoinWithCode;
+
+  /// No description provided for @creatorPendingAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en attente de livraison'**
+  String creatorPendingAmount(String amount);
+
+  /// No description provided for @creatorRecentSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernières ventes'**
+  String get creatorRecentSales;
+
+  /// No description provided for @creatorMediaFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commence par une photo ou une vidéo'**
+  String get creatorMediaFirst;
+
+  /// No description provided for @creatorMediaChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get creatorMediaChange;
+
+  /// No description provided for @creatorOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif : pour qu\'on trouve et achète tes produits'**
+  String get creatorOptional;
 }
 
 class _DymLocalizationsDelegate

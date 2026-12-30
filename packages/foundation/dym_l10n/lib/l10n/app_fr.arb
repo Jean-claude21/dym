@@ -10302,5 +10302,11 @@
   "shoppingUnitsHint": "En unités de vente : tas, bouteille, pièce…",
   "spaceBudgetLeft": "Reste {left} sur {budget} ce mois",
   "spaceJoinWithCode": "Rejoindre avec un code",
-  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}}
+  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}},
+  "creatorPendingAmount": "{amount} en attente de livraison",
+  "creatorRecentSales": "Dernières ventes",
+  "creatorMediaFirst": "Commence par une photo ou une vidéo",
+  "creatorMediaChange": "Changer",
+  "creatorOptional": "Facultatif : pour qu'on trouve et achète tes produits",
+  "@creatorPendingAmount": {"placeholders": {"amount": {"type": "String"}}}
 }

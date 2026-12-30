@@ -9154,4 +9154,22 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get spaceJoinWithCode => 'Join with a code';
+
+  @override
+  String creatorPendingAmount(String amount) {
+    return '$amount pending delivery';
+  }
+
+  @override
+  String get creatorRecentSales => 'Latest sales';
+
+  @override
+  String get creatorMediaFirst => 'Start with a photo or a video';
+
+  @override
+  String get creatorMediaChange => 'Change';
+
+  @override
+  String get creatorOptional =>
+      'Optional: helps people find and buy your products';
 }

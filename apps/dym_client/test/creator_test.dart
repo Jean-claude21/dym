@@ -384,6 +384,7 @@ void main() {
           return null;
         },
       );
+      var imports = 0;
       final service = _Fake()
         ..current = const CreatorProfile(displayName: 'Awa cuisine')
         ..posts = [
@@ -406,10 +407,16 @@ void main() {
             service: service,
             onBack: () {},
             onCompose: () async => false,
-            onImportTikTok: () async => false,
+            onImportTikTok: () async {
+              imports++;
+              return false;
+            },
           ),
         ),
       );
+      await tester.pumpAndSettle();
+      // Le compte est demandé au premier import.
+      await tester.tap(find.text('Importer une vidéo TikTok'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Mon compte TikTok'),
@@ -418,7 +425,7 @@ void main() {
       await tester.tap(find.text('Relier mon compte'));
       await tester.pumpAndSettle();
       expect(find.text('@awa.cuisine'), findsOneWidget);
-      expect(find.text('Importer une vidéo TikTok'), findsOneWidget);
+      expect(imports, 1);
       await tester.scrollUntilVisible(
         find.byTooltip('Partager'),
         200,

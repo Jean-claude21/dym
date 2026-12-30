@@ -2626,5 +2626,11 @@
   "shoppingUnitsHint": "In selling units: pile, bottle, piece…",
   "spaceBudgetLeft": "{left} left of {budget} this month",
   "spaceJoinWithCode": "Join with a code",
-  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}}
+  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}},
+  "creatorPendingAmount": "{amount} pending delivery",
+  "creatorRecentSales": "Latest sales",
+  "creatorMediaFirst": "Start with a photo or a video",
+  "creatorMediaChange": "Change",
+  "creatorOptional": "Optional: helps people find and buy your products",
+  "@creatorPendingAmount": {"placeholders": {"amount": {"type": "String"}}}
 }
