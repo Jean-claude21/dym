@@ -9026,8 +9026,7 @@ class DymLocalizationsFr extends DymLocalizations {
       'Les vidéos ont besoin d\'internet. Reconnecte-toi, puis réessaie.';
 
   @override
-  String get deliveryOnlyDelivery =>
-      'Livraison seulement : cette boutique ne propose pas le retrait.';
+  String get deliveryOnlyDelivery => 'Livraison seulement';
 
   @override
   String deliveryPickupAt(String zone) {
@@ -9039,7 +9038,7 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get disputePhotosHint =>
-      'Jusqu\'à 3 photos de ce qui ne va pas. Seules la boutique et l\'équipe DYM les voient.';
+      '3 au plus, vues par la boutique et l\'équipe DYM.';
 
   @override
   String get disputePhotoAdd => 'Ajouter';

@@ -152,7 +152,14 @@ void main() {
       await vm.load();
       expect(vm.order?.canCancel, isFalse, reason: 'en préparation');
       service.advance('o1', OrderStatus.outForDelivery);
-      await Future<void>.delayed(const Duration(milliseconds: 40));
+      // Attend la relecture, sans dépendre de la vitesse de la machine.
+      for (
+        var i = 0;
+        i < 200 && vm.order?.status != OrderStatus.outForDelivery;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(vm.order?.status, OrderStatus.outForDelivery);
       vm.dispose();
     },

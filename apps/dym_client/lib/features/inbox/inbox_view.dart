@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dym_chat/dym_chat.dart';
+import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/orders/orders_service.dart';
 import 'package:dym_client/features/orders/orders_views.dart';
 import 'package:dym_core/dym_core.dart';
@@ -91,31 +92,7 @@ class InboxView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: 56,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: onBack,
-                      tooltip: l10n.authBack,
-                      icon: const Icon(Icons.arrow_back_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DymPageMetrics.gutter,
-                  4,
-                  DymPageMetrics.gutter,
-                  8,
-                ),
-                child: Semantics(
-                  header: true,
-                  child: Text(l10n.inboxTitle, style: t.display),
-                ),
-              ),
+              CartHeader(title: l10n.inboxTitle, onBack: onBack),
               DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.hairline)),

@@ -518,17 +518,9 @@ class _RecipeLine extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: t.body.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    if (unit.isNotEmpty)
+                    if (unit.isNotEmpty || store != null)
                       Text(
-                        unit,
-                        style: t.label.copyWith(
-                          color: c.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    if (store != null)
-                      Text(
-                        store!,
+                        [if (unit.isNotEmpty) unit, ?store].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.label.copyWith(

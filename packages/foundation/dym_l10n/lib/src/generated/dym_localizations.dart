@@ -14860,7 +14860,7 @@ abstract class DymLocalizations {
   /// No description provided for @deliveryOnlyDelivery.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison seulement : cette boutique ne propose pas le retrait.'**
+  /// **'Livraison seulement'**
   String get deliveryOnlyDelivery;
 
   /// No description provided for @deliveryPickupAt.
@@ -14878,7 +14878,7 @@ abstract class DymLocalizations {
   /// No description provided for @disputePhotosHint.
   ///
   /// In fr, this message translates to:
-  /// **'Jusqu\'à 3 photos de ce qui ne va pas. Seules la boutique et l\'équipe DYM les voient.'**
+  /// **'3 au plus, vues par la boutique et l\'équipe DYM.'**
   String get disputePhotosHint;
 
   /// No description provided for @disputePhotoAdd.
