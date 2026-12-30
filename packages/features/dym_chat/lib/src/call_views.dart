@@ -425,7 +425,7 @@ class _IncomingCallWatcherState extends State<IncomingCallWatcher> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(widget.pollEvery, (_) => unawaited(_check()));
+    _timer = activeTimer(widget.pollEvery, () => unawaited(_check()));
   }
 
   Future<void> _check() async {

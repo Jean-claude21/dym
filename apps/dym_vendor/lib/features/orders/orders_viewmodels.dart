@@ -83,7 +83,7 @@ class OrdersViewModel extends _OrdersLoadingViewModel {
       if (result case Ok(:final value)) _apply(value);
       return result.failureOrNull;
     });
-    _timer ??= Timer.periodic(refreshEvery, (_) => unawaited(refresh()));
+    _timer ??= activeTimer(refreshEvery, () => unawaited(refresh()));
     _live ??= watchLive(
       service.live,
       when: (s) => s.kind == 'order_status' || s.kind == 'notification',
@@ -179,7 +179,7 @@ class OrderDetailViewModel extends _OrdersLoadingViewModel {
       }
       return result.failureOrNull;
     });
-    _timer ??= Timer.periodic(refreshEvery, (_) => unawaited(refresh()));
+    _timer ??= activeTimer(refreshEvery, () => unawaited(refresh()));
     _live ??= watchLive(
       service.live,
       when: (s) => s.entityId == orderId,

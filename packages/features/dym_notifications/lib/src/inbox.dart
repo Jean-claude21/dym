@@ -203,7 +203,7 @@ class _NotificationBellState extends State<NotificationBell> {
   void initState() {
     super.initState();
     unawaited(_read());
-    _timer = Timer.periodic(const Duration(seconds: 60), (_) => _read());
+    _timer = activeTimer(const Duration(seconds: 60), _read);
   }
 
   @override

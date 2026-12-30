@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dym_core/dym_core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -316,7 +317,7 @@ class PushNotifications {
     // par l'app elle-même (spec 097).
     FirebaseMessaging.onBackgroundMessage(dymPushBackground);
     final messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission();
+    final permission = await messaging.requestPermission();
     await _local.initialize(
       const InitializationSettings(
         android: _android,
@@ -367,7 +368,12 @@ class PushNotifications {
     // Jeton d'enregistrement classique : cible de l'envoi FCM v1.
     // ignore: deprecated_member_use
     if (await messaging.getToken() case final token?) {
-      await _register(token, platform);
+      final saved = await _register(token, platform);
+      // Le push peut prendre le relais : l'app a le droit de se reposer.
+      if (saved &&
+          permission.authorizationStatus == AuthorizationStatus.authorized) {
+        AppPresence.instance.canRest = true;
+      }
     }
     _subs
       ..add(
@@ -398,6 +404,8 @@ class PushNotifications {
 
   /// App au premier plan : FCM n'affiche rien, on le fait.
   Future<void> _showForeground(RemoteMessage message) async {
+    // Quelque chose est arrivé : temps réel et relectures repartent.
+    AppPresence.instance.touch();
     final n = message.notification;
     if (n == null) {
       // Données seules (boutons, appel) : affichées par l'app.

@@ -40,7 +40,7 @@ class NewOrderWatcher extends ChangeNotifier {
 
   Future<void> start() async {
     await check();
-    _timer ??= Timer.periodic(refreshEvery, (_) => unawaited(check()));
+    _timer ??= activeTimer(refreshEvery, () => unawaited(check()));
     _live ??= watchLive(
       service.live,
       when: (s) => s.kind == 'order_status' || s.kind == 'notification',

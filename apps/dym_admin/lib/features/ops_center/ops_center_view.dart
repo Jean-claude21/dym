@@ -153,7 +153,7 @@ class OpsCenterViewModel extends AdminViewModel {
     live = l.valueOrNull;
     settings = s.valueOrNull;
     signals = f.valueOrNull ?? const [];
-    _timer ??= Timer.periodic(_refresh, (_) => unawaited(refreshLive()));
+    _timer ??= activeTimer(_refresh, () => unawaited(refreshLive()));
     return null;
   });
 
