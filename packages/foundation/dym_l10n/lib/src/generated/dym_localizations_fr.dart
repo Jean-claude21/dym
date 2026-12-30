@@ -9319,4 +9319,7 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get authResetAction => 'Enregistrer et entrer';
+
+  @override
+  String get savedRecipesSeeVideos => 'Voir les vidéos';
 }

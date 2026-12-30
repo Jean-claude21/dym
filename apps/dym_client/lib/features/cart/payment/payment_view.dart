@@ -70,23 +70,39 @@ class PaymentView extends StackedView<PaymentViewModel> {
   }
 }
 
-/// Pictogramme rond (attente : plantain ; échec : piment).
-class _Badge extends StatelessWidget {
-  const new({required this.icon, required this.tint, required this.color});
+/// Ce qu'il y a à payer, en grand, puis comment.
+class _Amount extends StatelessWidget {
+  const new({required this.vm});
 
-  final IconData icon;
-  final Color tint;
-  final Color color;
+  final PaymentViewModel vm;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      width: 112,
-      height: 112,
-      decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-      child: Icon(icon, size: 56, color: color),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.dym.text;
+    final l10n = DymLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final p = vm.purchase;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          label: l10n.paymentAmount,
+          child: Text(
+            vm.money(p.totalMinor)?.format() ?? '',
+            style: t.display.copyWith(fontSize: 36),
+          ),
+        ),
+        Text(
+          [
+            p.paymentMethod.label.resolve(locale),
+            if (p.payment case final payment?) payment.reference,
+          ].join(' · '),
+          style: t.body.copyWith(color: context.dym.colors.textSecondary),
+        ),
+        const SizedBox(height: DymTokenSpace.s5),
+      ],
+    );
+  }
 }
 
 class _Layout extends StatelessWidget {
@@ -100,13 +116,13 @@ class _Layout extends StatelessWidget {
     children: [
       Expanded(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           children: [for (final w in content) DymContentWidth.form(child: w)],
         ),
       ),
       DymContentWidth.form(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,73 +144,30 @@ class _Waiting extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
     final p = vm.purchase;
     return _Layout(
       content: [
-        const SizedBox(height: DymTokenSpace.s4),
-        _Badge(
-          icon: Icons.phone_android_rounded,
-          tint: c.tintVertTendre,
-          color: c.brandDeep,
-        ),
-        const SizedBox(height: DymTokenSpace.s3),
-        Text(
-          l10n.paymentWaitingTitle,
-          textAlign: TextAlign.center,
-          style: t.display.copyWith(fontSize: 28),
-        ),
+        _Amount(vm: vm),
+        Text(l10n.paymentWaitingTitle, style: t.title),
         const SizedBox(height: DymTokenSpace.s1),
         Text(
           l10n.paymentWaitingBody,
-          textAlign: TextAlign.center,
           style: t.body.copyWith(color: c.textSecondary),
-        ),
-        const SizedBox(height: DymTokenSpace.s4),
-        CartCard(
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.account_balance_wallet_rounded, color: c.brand),
-                  const SizedBox(width: DymTokenSpace.s2),
-                  Expanded(
-                    child: Text(
-                      p.paymentMethod.label.resolve(locale),
-                      style: t.title.copyWith(fontSize: 17),
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(height: 20),
-              SumRow(
-                label: l10n.paymentAmount,
-                amount: vm.money(p.totalMinor),
-                strong: true,
-              ),
-              if (p.payment != null)
-                _InfoRow(
-                  label: l10n.paymentReference,
-                  value: p.payment!.reference,
-                ),
-            ],
-          ),
         ),
         const SizedBox(height: DymTokenSpace.s3),
         if (vm.stalled) ...[
           // Après quelques minutes (revue O9) : dire quoi faire.
           Text(
             l10n.paymentNotYetTitle,
-            textAlign: TextAlign.center,
             style: t.body.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: DymTokenSpace.s1),
           Text(
             l10n.paymentNotYetBody,
-            textAlign: TextAlign.center,
             style: t.label.copyWith(color: c.textSecondary),
           ),
-          Center(
+          Align(
+            alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: vm.checkNow,
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -204,7 +177,6 @@ class _Waiting extends StatelessWidget {
           ),
         ] else
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
                 width: 18,
@@ -263,22 +235,17 @@ class _Failed extends StatelessWidget {
     final p = vm.purchase;
     return _Layout(
       content: [
-        const SizedBox(height: DymTokenSpace.s4),
-        _Badge(
-          icon: Icons.priority_high_rounded,
-          tint: c.pimentStrong.withValues(alpha: 0.12),
-          color: c.pimentStrong,
-        ),
-        const SizedBox(height: DymTokenSpace.s3),
-        Text(
-          l10n.paymentFailedTitle,
-          textAlign: TextAlign.center,
-          style: t.display.copyWith(fontSize: 28),
+        _Amount(vm: vm),
+        Row(
+          children: [
+            Icon(Icons.error_outline_rounded, color: c.pimentStrong),
+            const SizedBox(width: DymTokenSpace.s2),
+            Expanded(child: Text(l10n.paymentFailedTitle, style: t.title)),
+          ],
         ),
         const SizedBox(height: DymTokenSpace.s1),
         Text(
           l10n.paymentFailedBody,
-          textAlign: TextAlign.center,
           style: t.body.copyWith(color: c.textSecondary),
         ),
         const SizedBox(height: DymTokenSpace.s4),
@@ -319,36 +286,6 @@ class _Failed extends StatelessWidget {
           onPressed: vm.acting ? null : vm.payOnDelivery,
         ),
       ],
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const new({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: t.label.copyWith(fontSize: 15, color: c.textSecondary),
-            ),
-          ),
-          Text(
-            value,
-            style: t.title.copyWith(fontSize: 16, color: c.brandDeep),
-          ),
-        ],
-      ),
     );
   }
 }

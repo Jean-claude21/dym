@@ -146,7 +146,11 @@ class _CuisineViewState extends State<CuisineView> {
                   else
                     const SizedBox.shrink(),
                   if (content != null)
-                    SavedRecipesView(service: content, embedded: true)
+                    SavedRecipesView(
+                      service: content,
+                      embedded: true,
+                      onSeeVideos: () => _select(CuisineSection.videos),
+                    )
                   else
                     const SizedBox.shrink(),
                 ],

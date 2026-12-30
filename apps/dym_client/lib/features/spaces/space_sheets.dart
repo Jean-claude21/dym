@@ -90,12 +90,12 @@ Future<String?> sendCartToSpace(
         shrinkWrap: true,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(l10n.spaceSendCartTitle, style: sheet.dym.text.title),
           ),
           if (spaces.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 l10n.spacesEmpty,
                 style: sheet.dym.text.body.copyWith(

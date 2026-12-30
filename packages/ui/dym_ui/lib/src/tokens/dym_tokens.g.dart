@@ -141,7 +141,7 @@ abstract final class DymTokenBreakpoints {
 
 abstract final class DymTokenLayout {
   /// Marge latérale en classe compacte.
-  static const double gutterCompact = 16.0;
+  static const double gutterCompact = 20.0;
 
   /// Marge latérale en classe moyenne.
   static const double gutterMedium = 24.0;

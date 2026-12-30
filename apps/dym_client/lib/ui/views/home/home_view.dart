@@ -284,7 +284,7 @@ class _HomeViewState extends State<HomeView> {
     final hasCart = CartScope.maybeOf(context) != null;
     final miniCart = hasCart
         ? const Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: MiniCart(),
           )
         : null;
@@ -327,7 +327,7 @@ class _HomeViewState extends State<HomeView> {
           inboxUnread: _inbox,
           floating: hasCart
               ? const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
                   child: MiniCart(),
                 )
               : null,

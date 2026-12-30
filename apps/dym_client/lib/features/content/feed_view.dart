@@ -407,8 +407,11 @@ class FeedView extends StackedView<FeedViewModel> {
                             tooltip: l10n.savedRecipesTitle,
                             onPressed: () => Navigator.of(context).push<void>(
                               MaterialPageRoute(
-                                builder: (_) =>
-                                    SavedRecipesView(service: vm.service),
+                                builder: (_) => SavedRecipesView(
+                                  service: vm.service,
+                                  onSeeVideos: () =>
+                                      Navigator.of(context).pop(),
+                                ),
                               ),
                             ),
                             icon: const Icon(
@@ -1916,9 +1919,17 @@ class ContentGrid extends StatelessWidget {
 
 /// « Mes recettes » : contenus enregistrés (spec 101).
 class SavedRecipesView extends StatefulWidget {
-  const new({required this.service, super.key, this.embedded = false});
+  const new({
+    required this.service,
+    super.key,
+    this.embedded = false,
+    this.onSeeVideos,
+  });
 
   final ContentService service;
+
+  /// Vide : le geste qui mène aux vidéos.
+  final VoidCallback? onSeeVideos;
 
   /// Dans l'onglet Cuisine (« Recettes ») : sans barre de titre.
   final bool embedded;
@@ -1952,6 +1963,10 @@ class _SavedRecipesViewState extends State<SavedRecipesView> {
             icon: Icons.bookmarks_outlined,
             title: l10n.savedRecipesTitle,
             message: l10n.savedRecipesEmpty,
+            actionLabel: widget.onSeeVideos == null
+                ? null
+                : l10n.savedRecipesSeeVideos,
+            onAction: widget.onSeeVideos,
           )
         : ListView(
             padding: const EdgeInsets.all(DymTokenSpace.s3),
@@ -1959,8 +1974,18 @@ class _SavedRecipesViewState extends State<SavedRecipesView> {
           );
     if (widget.embedded) return body;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.savedRecipesTitle)),
-      body: body,
+      backgroundColor: context.dym.colors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            CartHeader(
+              title: l10n.savedRecipesTitle,
+              onBack: () => Navigator.of(context).pop(),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      ),
     );
   }
 }

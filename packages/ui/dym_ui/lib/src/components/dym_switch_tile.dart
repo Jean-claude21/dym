@@ -2,7 +2,7 @@ import 'package:dym_ui/src/theme/dym_theme.dart';
 import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
 import 'package:flutter/material.dart';
 
-/// Carte avec interrupteur : titre, sous-titre, état. [large] : grand
+/// Réglage avec interrupteur, en ligne simple. [large] : carte avec le grand
 /// interrupteur d'ouverture de la boutique (un geste, parcours 13).
 class DymSwitchTile extends StatelessWidget {
   /// Crée la carte. Toute la carte bascule l'interrupteur (cible ≥ 48 dp).
@@ -33,7 +33,7 @@ class DymSwitchTile extends StatelessWidget {
         color: c.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          side: BorderSide(color: c.hairline),
+          side: large ? BorderSide(color: c.hairline) : BorderSide.none,
         ),
         child: InkWell(
           onTap: toggle,
@@ -41,8 +41,8 @@ class DymSwitchTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: large ? 88 : 64),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DymTokenSpace.s3,
+              padding: EdgeInsets.symmetric(
+                horizontal: large ? DymTokenSpace.s3 : 0,
                 vertical: DymTokenSpace.s3,
               ),
               child: Row(

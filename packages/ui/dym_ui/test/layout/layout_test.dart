@@ -41,8 +41,8 @@ void main() {
   });
 
   group('DymLayout', () {
-    test('marges 16 / 24 / 32 / 32', () {
-      expect(DymLayout.gutterFor(DymWindowClass.compact), 16);
+    test('marges 20 / 24 / 32 / 32', () {
+      expect(DymLayout.gutterFor(DymWindowClass.compact), 20);
       expect(DymLayout.gutterFor(DymWindowClass.medium), 24);
       expect(DymLayout.gutterFor(DymWindowClass.expanded), 32);
       expect(DymLayout.gutterFor(DymWindowClass.large), 32);

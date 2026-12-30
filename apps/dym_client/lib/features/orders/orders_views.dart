@@ -498,7 +498,7 @@ class NotificationsView extends StackedView<NotificationsViewModel> {
                   message: l10n.notificationsEmptyMessage,
                 )
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                   children: [
                     for (final (i, (n, older)) in _grouped(vm.items).indexed)
                       DymContentWidth.form(

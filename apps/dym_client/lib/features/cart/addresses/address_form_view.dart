@@ -64,7 +64,7 @@ class AddressFormView extends StackedView<AddressFormViewModel> {
             if (vm.ready)
               DymContentWidth.form(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                   child: DymButton(
                     label: l10n.addressSave,
                     icon: Icons.check_rounded,
@@ -239,7 +239,7 @@ class _FormState extends State<_Form> {
         ),
     ];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       children: [for (final w in children) DymContentWidth.form(child: w)],
     );
   }

@@ -2662,5 +2662,6 @@
   "authResetTitle": "New password",
   "authResetSentTo": "If an account exists for {email}, a code has just been sent.",
   "@authResetSentTo": {"placeholders": {"email": {"type": "String"}}},
-  "authResetAction": "Save and sign in"
+  "authResetAction": "Save and sign in",
+  "savedRecipesSeeVideos": "See the videos"
 }

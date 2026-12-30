@@ -165,12 +165,12 @@ class _ActiveOrderBannerState extends State<ActiveOrderBanner> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             child: OrderSegments(order: order),
           ),
           if (code != null || canCall)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
               child: Row(
                 children: [
                   if (code != null)

@@ -127,7 +127,8 @@ class SearchView extends StackedView<SearchViewModel> {
             if (vm.suggestions.isNotEmpty && !vm.tooShort)
               _Suggestions(viewModel: vm),
 
-            Padding(
+            Container(
+              alignment: Alignment.centerLeft,
               padding: EdgeInsets.symmetric(
                 horizontal: DymLayout.gutter(context),
                 vertical: DymTokenSpace.s2,
@@ -232,7 +233,7 @@ class _Start extends StatelessWidget {
       padding: const EdgeInsets.only(top: DymTokenSpace.s2),
       child: Wrap(
         spacing: DymTokenSpace.s2,
-        runSpacing: DymTokenSpace.s2,
+        // Les pastilles portent déjà leur zone de toucher de 48.
         children: [...children],
       ),
     );
@@ -312,7 +313,7 @@ class _Start extends StatelessWidget {
                   Expanded(
                     child: Text(aisle.label.resolve(locale), style: t.body),
                   ),
-                  Icon(Icons.north_west_rounded, color: c.textSecondary),
+                  Icon(Icons.chevron_right_rounded, color: c.textSecondary),
                 ],
               ),
             ),
@@ -960,7 +961,7 @@ class _FiltersSheetState extends State<SearchFiltersSheet> {
           Expanded(
             child: ListView(
               controller: controller,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               children: [
                 Row(
                   children: [
@@ -1064,7 +1065,7 @@ class _FiltersSheetState extends State<SearchFiltersSheet> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: DymButton(
                 label: l10n.filtersApply,
                 onPressed: valid ? () => Navigator.pop(context, _draft) : null,

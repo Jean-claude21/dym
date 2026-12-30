@@ -9262,4 +9262,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get authResetAction => 'Save and sign in';
+
+  @override
+  String get savedRecipesSeeVideos => 'See the videos';
 }

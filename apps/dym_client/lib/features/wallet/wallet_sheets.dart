@@ -43,7 +43,7 @@ Future<void> showTopupSheet(BuildContext context, WalletViewModel vm) async {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
               child: Text(l10n.walletTopup, style: sheet.dym.text.title),
             ),
             ListTile(

@@ -10338,5 +10338,6 @@
   "authResetTitle": "Nouveau mot de passe",
   "authResetSentTo": "Si un compte existe pour {email}, un code vient de partir.",
   "@authResetSentTo": {"placeholders": {"email": {"type": "String"}}},
-  "authResetAction": "Enregistrer et entrer"
+  "authResetAction": "Enregistrer et entrer",
+  "savedRecipesSeeVideos": "Voir les vidéos"
 }

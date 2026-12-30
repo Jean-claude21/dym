@@ -231,7 +231,7 @@ class _OfflineBanner extends StatelessWidget {
     final c = context.dym.colors;
     return DymContentWidth.form(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
         child: CartCard(
           color: c.tintPeche,
           child: Row(

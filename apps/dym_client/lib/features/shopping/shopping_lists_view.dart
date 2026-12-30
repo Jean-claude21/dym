@@ -243,7 +243,7 @@ class _NextList extends StatelessWidget {
     final items = list.items.take(_shown).toList();
     final rest = list.items.length - items.length;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
         border: Border.all(color: c.hairline),
         borderRadius: BorderRadius.circular(DymTokenRadius.card),

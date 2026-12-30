@@ -15317,6 +15317,12 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer et entrer'**
   String get authResetAction;
+
+  /// No description provided for @savedRecipesSeeVideos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les vidéos'**
+  String get savedRecipesSeeVideos;
 }
 
 class _DymLocalizationsDelegate

@@ -676,7 +676,7 @@ Future<void> showZonePicker(
         maxChildSize: 0.95,
         builder: (sheet, controller) => ListView(
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
             Text(l10n.zonePickerTitle, style: t.display.copyWith(fontSize: 28)),
             const SizedBox(height: DymTokenSpace.s3),

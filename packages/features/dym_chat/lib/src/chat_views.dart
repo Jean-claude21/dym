@@ -394,7 +394,6 @@ class _FilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dym.colors;
     final l10n = DymLocalizations.of(context);
     final filters = [
       (ConversationFilter.all, l10n.chatFilterAll),
@@ -409,14 +408,10 @@ class _FilterChips extends StatelessWidget {
         spacing: DymTokenSpace.s1,
         children: [
           for (final (filter, label) in filters)
-            ChoiceChip(
-              label: Text(label),
+            DymFilterChip(
+              label: label,
               selected: vm.filter == filter,
-              showCheckmark: false,
-              side: BorderSide(
-                color: vm.filter == filter ? c.textPrimary : c.lineStrong,
-              ),
-              onSelected: (_) => vm.setFilter(filter),
+              onTap: () => vm.setFilter(filter),
             ),
         ],
       ),

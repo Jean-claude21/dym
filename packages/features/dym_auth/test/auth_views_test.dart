@@ -144,7 +144,7 @@ void main() {
     expect(find.text('Entre le code'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '482913');
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Bienvenue sur DYM !'), findsOneWidget);
+    expect(find.text('Dernière étape'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Awa');
     expect(find.textContaining('Tokoin'), findsNothing, reason: 'aucune liste');
