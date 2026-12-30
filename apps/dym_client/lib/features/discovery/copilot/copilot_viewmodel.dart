@@ -12,12 +12,24 @@ import 'package:stacked/stacked.dart';
 /// par la base ; retrait d'une ligne (rechiffrage), tout ajouter, ou retour
 /// à la recherche classique.
 class CopilotViewModel extends BaseViewModel {
-  new({required this.service, this.ai, this.proposalShown});
+  new({
+    required this.service,
+    this.ai,
+    this.proposalShown,
+    this.remember = true,
+  });
 
   final CopilotService service;
 
   /// Voix et photo (spec 018) ; absent ou coupé : texte seul.
   final SearchAiService? ai;
+
+  /// Garde les demandes de la personne ; faux pour une liste de courses,
+  /// dont le texte n'est pas écrit par elle.
+  final bool remember;
+
+  /// Dernières demandes, la plus récente d'abord.
+  List<String> recent = const [];
 
   CountryConfig? config;
   bool aiEnabled = false;
@@ -54,6 +66,7 @@ class CopilotViewModel extends BaseViewModel {
   Future<void> init({String? initialText}) async {
     config = (await service.countryConfig()).valueOrNull;
     aiEnabled = await ai?.aiEnabled() ?? false;
+    if (remember) recent = await service.recent.read();
     notifyListeners();
     if (initialText != null && initialText.trim().length >= 2) {
       await ask(initialText);
@@ -75,10 +88,21 @@ class CopilotViewModel extends BaseViewModel {
         _baseQuantities = {
           for (final l in value.lines) l.variantId: l.quantity,
         };
+        // Seulement ce qui a donné un panier : le reste ne sert à rien.
+        if (remember && !value.isEmpty) {
+          recent = await service.recent.add(asked!);
+        }
       case Err(failure: final f):
         failure = f;
     }
     thinking = false;
+    notifyListeners();
+  }
+
+  /// Oublie les dernières demandes.
+  Future<void> forgetRecent() async {
+    await service.recent.clear();
+    recent = const [];
     notifyListeners();
   }
 

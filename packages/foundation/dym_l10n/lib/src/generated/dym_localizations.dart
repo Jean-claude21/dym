@@ -13657,6 +13657,18 @@ abstract class DymLocalizations {
   /// **'Le petit-déjeuner de la semaine pour 2'**
   String get copilotExample2;
 
+  /// No description provided for @copilotRecentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes dernières demandes'**
+  String get copilotRecentTitle;
+
+  /// No description provided for @copilotRecentClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get copilotRecentClear;
+
   /// No description provided for @copilotExample3.
   ///
   /// In fr, this message translates to:

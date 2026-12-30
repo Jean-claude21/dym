@@ -8222,6 +8222,12 @@ class DymLocalizationsEn extends DymLocalizations {
   String get copilotExample2 => 'This week\'s breakfasts for 2';
 
   @override
+  String get copilotRecentTitle => 'Your recent requests';
+
+  @override
+  String get copilotRecentClear => 'Clear';
+
+  @override
   String get copilotExample3 => 'Grilled chicken tonight';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
+import 'package:dym_client/features/discovery/copilot/recent_asks.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
@@ -127,6 +128,9 @@ class ListCopilotService implements CopilotService {
 
   /// Mesure (articles ajoutés, refusés).
   final Future<void> Function(int added, int refused)? onAdded;
+
+  @override
+  RecentAsks get recent => base.recent;
 
   @override
   Future<bool> enabled() async => true;

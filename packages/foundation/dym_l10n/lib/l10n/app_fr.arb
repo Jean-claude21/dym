@@ -9768,6 +9768,8 @@
   "copilotExamplesTitle": "Essaie par exemple",
   "copilotExample1": "Une sauce gombo pour 4 personnes",
   "copilotExample2": "Le petit-déjeuner de la semaine pour 2",
+  "copilotRecentTitle": "Tes dernières demandes",
+  "copilotRecentClear": "Effacer",
   "copilotExample3": "Un poulet braisé ce soir",
   "copilotLineLess": "Un de moins : {name}",
   "@copilotLineLess": {
