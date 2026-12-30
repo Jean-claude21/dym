@@ -1,5 +1,6 @@
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_view.dart';
+import 'package:dym_client/features/discovery/copilot/recent_asks.dart';
 import 'package:dym_client/features/discovery/search_ai_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -249,5 +250,57 @@ void main() {
     await tester.pumpAndSettle();
     // Proposition : la demande en titre, puis le total des produits.
     expect(find.textContaining(l10n.copilotTotalProducts), findsOneWidget);
+  });
+
+  testWidgets('dernières demandes : gardées, à toucher, effaçables', (
+    tester,
+  ) async {
+    final l10n = await DymLocalizations.delegate.load(const Locale('fr'));
+    final service = MemoryCopilotService(
+      discovery: memoryDiscovery(),
+      proposal: _proposal,
+    );
+    final vm = CopilotViewModel(service: service);
+    await vm.init(initialText: 'Une sauce gombo');
+    await vm.ask('Un poulet yassa');
+    await vm.ask('une sauce gombo');
+    expect(vm.recent, ['une sauce gombo', 'Un poulet yassa']);
+    vm.dispose();
+
+    await _pump(
+      tester,
+      CopilotView(service: service, onBack: () {}, onAdded: () {}),
+    );
+    expect(find.text(l10n.copilotRecentTitle), findsOneWidget);
+    expect(find.text('Un poulet yassa'), findsOneWidget);
+    await tester.tap(find.text(l10n.copilotRecentClear));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.copilotRecentTitle), findsNothing);
+    expect(await service.recent.read(), isEmpty);
+  });
+
+  test('dernières demandes : une liste par personne, quatre au plus', () async {
+    String? account = 'awa';
+    final recent = RecentAsks(store: MemoryJsonStore(), account: () => account);
+    for (final ask in ['a1', 'a2', 'a3', 'a4', 'a5']) {
+      await recent.add(ask);
+    }
+    expect(await recent.read(), ['a5', 'a4', 'a3', 'a2']);
+    account = 'afi';
+    expect(await recent.read(), isEmpty);
+    account = null;
+    expect(await recent.add('x'), isEmpty);
+  });
+
+  test('sans panier proposé ou pour une liste : rien n’est gardé', () async {
+    final empty = MemoryCopilotService(discovery: memoryDiscovery());
+    await CopilotViewModel(service: empty).ask('Une fusée');
+    expect(await empty.recent.read(), isEmpty);
+    final list = MemoryCopilotService(
+      discovery: memoryDiscovery(),
+      proposal: _proposal,
+    );
+    await CopilotViewModel(service: list, remember: false).ask('Courses');
+    expect(await list.recent.read(), isEmpty);
   });
 }

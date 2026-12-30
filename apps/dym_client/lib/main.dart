@@ -10,6 +10,7 @@ import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/creator/creator_service.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
+import 'package:dym_client/features/discovery/copilot/recent_asks.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/search_ai_service.dart';
 import 'package:dym_client/features/favorites/favorites_service.dart';
@@ -140,6 +141,11 @@ Future<void> configureServices(DymEnvironment environment) async {
         discovery: locator<DiscoveryService>(),
         cart: locator<CartService>(),
         events: EventsRepository(neon.data, app: EventApp.client),
+        // Gardées sur le téléphone, une liste par personne (spec 116).
+        recent: RecentAsks(
+          store: FileJsonStore(),
+          account: () => neon.auth.currentSession?.userId,
+        ),
       ),
     )
     ..registerLazySingleton<ContentService>(

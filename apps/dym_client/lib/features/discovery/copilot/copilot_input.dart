@@ -167,54 +167,130 @@ class _CopilotInputState extends State<CopilotInput> {
 
 /// Demandes d'exemple à toucher quand rien n'est encore demandé.
 class CopilotExamples extends StatelessWidget {
-  const new({required this.onAsk, super.key});
+  const new({
+    required this.onAsk,
+    required this.onForget,
+    super.key,
+    this.recent = const [],
+  });
 
   final Future<void> Function(String) onAsk;
+
+  /// Dernières demandes de la personne (spec 116) : elles passent avant les
+  /// exemples, qui s'effacent quand elle a déjà ses habitudes.
+  final List<String> recent;
+  final Future<void> Function() onForget;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = DymLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: DymTokenSpace.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (recent.isNotEmpty) ...[
+            _AskList(
+              title: l10n.copilotRecentTitle,
+              asks: recent,
+              onAsk: onAsk,
+              onForget: onForget,
+            ),
+            const SizedBox(height: DymTokenSpace.s4),
+          ],
+          if (recent.length < 3)
+            _AskList(
+              title: l10n.copilotExamplesTitle,
+              // Un exemple déjà demandé est en tête : pas deux fois.
+              asks: [
+                for (final example in [
+                  l10n.copilotExample1,
+                  l10n.copilotExample2,
+                  l10n.copilotExample3,
+                ])
+                  if (!recent.contains(example)) example,
+              ],
+              onAsk: onAsk,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Demandes à toucher, séparées par un filet.
+class _AskList extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.asks,
+    required this.onAsk,
+    this.onForget,
+  });
+
+  final String title;
+  final List<String> asks;
+  final Future<void> Function(String) onAsk;
+  final Future<void> Function()? onForget;
 
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    final examples = [
-      l10n.copilotExample1,
-      l10n.copilotExample2,
-      l10n.copilotExample3,
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(top: DymTokenSpace.s3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.copilotExamplesTitle,
-            style: t.label.copyWith(color: c.textSecondary),
-          ),
-          const SizedBox(height: 4),
-          for (final (i, example) in examples.indexed) ...[
-            if (i > 0) Divider(height: 1, color: c.hairline),
-            Semantics(
-              button: true,
-              child: InkWell(
-                onTap: () => unawaited(onAsk(example)),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 56),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(example, style: t.body)),
-                      Icon(
-                        Icons.north_east_rounded,
-                        size: 18,
-                        color: c.textSecondary,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: t.label.copyWith(color: c.textSecondary),
+              ),
+            ),
+            if (onForget case final forget?)
+              TextButton(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.only(left: DymTokenSpace.s3),
+                  minimumSize: const Size(48, 48),
+                ),
+                onPressed: () => unawaited(forget()),
+                child: Text(l10n.copilotRecentClear),
+              ),
+          ],
+        ),
+        if (onForget == null) const SizedBox(height: 4),
+        for (final (i, ask) in asks.indexed) ...[
+          if (i > 0) Divider(height: 1, color: c.hairline),
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () => unawaited(onAsk(ask)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        ask,
+                        style: t.body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: DymTokenSpace.s2),
+                    Icon(
+                      Icons.north_east_rounded,
+                      size: 18,
+                      color: c.textSecondary,
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }

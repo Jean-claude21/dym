@@ -52,8 +52,12 @@ class CopilotView extends StackedView<CopilotViewModel> {
   final String? title;
 
   @override
-  CopilotViewModel viewModelBuilder(BuildContext context) =>
-      CopilotViewModel(service: service, ai: ai, proposalShown: proposalShown);
+  CopilotViewModel viewModelBuilder(BuildContext context) => CopilotViewModel(
+    service: service,
+    ai: ai,
+    proposalShown: proposalShown,
+    remember: title == null,
+  );
 
   @override
   void onViewModelReady(CopilotViewModel viewModel) =>
@@ -133,7 +137,11 @@ class CopilotView extends StackedView<CopilotViewModel> {
                       const SizedBox.shrink(),
                     // Rien demandé : des exemples à toucher (revue C2).
                     if (title == null && vm.asked == null && !vm.thinking)
-                      CopilotExamples(onAsk: vm.ask),
+                      CopilotExamples(
+                        onAsk: vm.ask,
+                        recent: vm.recent,
+                        onForget: vm.forgetRecent,
+                      ),
                     const SizedBox(height: DymTokenSpace.s3),
                     if (vm.thinking)
                       CopilotNote(

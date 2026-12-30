@@ -1,16 +1,21 @@
 import 'dart:async';
 
 import 'package:dym_client/features/cart/cart_service.dart';
+import 'package:dym_client/features/discovery/copilot/recent_asks.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:flutter/widgets.dart';
 
 /// Copilote d'intention (spec 019).
 abstract interface class CopilotService {
   /// Point d'entrée proposé (flag `intent_copilot` du pays).
   Future<bool> enabled();
+
+  /// Dernières demandes de la personne, sur ce téléphone (spec 116).
+  RecentAsks get recent;
 
   /// Panier proposé pour une intention, dans le quartier choisi.
   Future<Result<CopilotProposal>> propose(String text);
@@ -41,7 +46,11 @@ class NeonCopilotService implements CopilotService {
     required this._discovery,
     required this._cart,
     required this._events,
+    required this.recent,
   });
+
+  @override
+  final RecentAsks recent;
 
   final CopilotRepository _repository;
   final DiscoveryService _discovery;
@@ -104,7 +113,13 @@ class MemoryCopilotService implements CopilotService {
     this.isEnabled = true,
     this.proposal,
     this.failure,
-  });
+    RecentAsks? recent,
+  }) : recent =
+           recent ??
+           RecentAsks(store: MemoryJsonStore(), account: () => 'demo');
+
+  @override
+  final RecentAsks recent;
 
   final DiscoveryService discovery;
   final bool isEnabled;

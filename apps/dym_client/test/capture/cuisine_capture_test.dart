@@ -3,11 +3,13 @@ library;
 
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/discovery/copilot/copilot_service.dart';
+import 'package:dym_client/features/discovery/copilot/recent_asks.dart';
 import 'package:dym_client/features/discovery/search_ai_service.dart';
 import 'package:dym_client/ui/views/home/cuisine_view.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,25 +133,43 @@ Widget _shell(Widget feed) => Builder(
 );
 
 /// L'onglet Cuisine tel que dans l'app : Composer, Vidéos, Recettes.
-Widget _cuisine(CuisineSection section) => _shell(
-  CuisineView(
-    copilot: MemoryCopilotService(
-      discovery: memoryDiscovery(photos: capturePhoto),
-      proposal: _proposal(4),
-    ),
-    content: _service(),
-    initial: section,
-    ai: MemorySearchAiService(),
-    onAdded: () {},
-    videoBuilder: _video,
-  ),
-);
+Widget _cuisine(CuisineSection section, {List<String> recent = const []}) =>
+    _shell(
+      CuisineView(
+        copilot: MemoryCopilotService(
+          discovery: memoryDiscovery(photos: capturePhoto),
+          proposal: _proposal(4),
+          recent: RecentAsks(
+            store: MemoryJsonStore()..values['recent_asks_demo'] = recent,
+            account: () => 'demo',
+          ),
+        ),
+        content: _service(),
+        initial: section,
+        ai: MemorySearchAiService(),
+        onAdded: () {},
+        videoBuilder: _video,
+      ),
+    );
 
 Widget _videos() => _cuisine(CuisineSection.videos);
 
 void main() {
   testWidgets('cuisine composer', (t) async {
     await capture(t, 'cuisine_composer', _cuisine(CuisineSection.compose));
+  });
+  testWidgets('cuisine composer, dernières demandes', (t) async {
+    await capture(
+      t,
+      'cuisine_composer_recentes',
+      _cuisine(
+        CuisineSection.compose,
+        recent: const [
+          'Une sauce gombo pour 4 personnes',
+          'Le petit-déjeuner des enfants pour la semaine',
+        ],
+      ),
+    );
   });
   testWidgets('cuisine composer proposition', (t) async {
     await capture(

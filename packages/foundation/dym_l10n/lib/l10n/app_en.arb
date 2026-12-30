@@ -2552,6 +2552,8 @@
   "copilotExamplesTitle": "Try for example",
   "copilotExample1": "Okra sauce for 4 people",
   "copilotExample2": "This week's breakfasts for 2",
+  "copilotRecentTitle": "Your recent requests",
+  "copilotRecentClear": "Clear",
   "copilotExample3": "Grilled chicken tonight",
   "copilotLineLess": "One less: {name}",
   "copilotLineMore": "One more: {name}",
