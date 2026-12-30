@@ -335,7 +335,7 @@ abstract class DymLocalizations {
   /// Astuce code
   ///
   /// In fr, this message translates to:
-  /// **'Astuce : le code arrive en moins d\'une minute. Regarde aussi dans les spams.'**
+  /// **'Rien reçu ? Regarde aussi dans les spams.'**
   String get authCodeTip;
 
   /// Code faux
@@ -347,13 +347,13 @@ abstract class DymLocalizations {
   /// Titre profil
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue sur DYM !'**
+  /// **'Dernière étape'**
   String get authProfileTitle;
 
   /// Sous-titre profil
   ///
   /// In fr, this message translates to:
-  /// **'Deux questions et c\'est parti.'**
+  /// **'Ton prénom, ton quartier, et tu entres.'**
   String get authProfileSubtitle;
 
   /// Champ prénom
@@ -6688,7 +6688,7 @@ abstract class DymLocalizations {
   /// No description provided for @authUseCode.
   ///
   /// In fr, this message translates to:
-  /// **'Recevoir un code à la place'**
+  /// **'Recevoir un code par email'**
   String get authUseCode;
 
   /// No description provided for @authPasswordWrong.
@@ -13870,7 +13870,7 @@ abstract class DymLocalizations {
   /// Code : astuce WhatsApp
   ///
   /// In fr, this message translates to:
-  /// **'Astuce : le code arrive dans WhatsApp en moins d\'une minute.'**
+  /// **'Rien reçu ? Vérifie le numéro, puis renvoie le code.'**
   String get authCodeTipWhatsApp;
 
   /// Réponse rapide du livreur
@@ -15173,6 +15173,150 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'{spent} dépensés aujourd\'hui, sans plafond'**
   String familySpentFree(String spent);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue chez DYM !'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les produits frais des vendeuses du quartier, livrés chez toi.'**
+  String get welcomeLead;
+
+  /// No description provided for @authSignUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'inscrire'**
+  String get authSignUp;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authTermsAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les conditions d\'utilisation et la politique de confidentialité.'**
+  String get authTermsAccept;
+
+  /// No description provided for @authTermsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coche la case pour accepter les conditions.'**
+  String get authTermsRequired;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get legalPrivacy;
+
+  /// No description provided for @accountLegal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions et confidentialité'**
+  String get accountLegal;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get passwordHide;
+
+  /// No description provided for @authCreateAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get authCreateAction;
+
+  /// No description provided for @authOrEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou avec ton email'**
+  String get authOrEmail;
+
+  /// No description provided for @authNewPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe (8 caractères au moins)'**
+  String get authNewPassword;
+
+  /// No description provided for @authPasswordAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le même mot de passe'**
+  String get authPasswordAgain;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'8 caractères au moins.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authPasswordsDiffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux mots de passe sont différents.'**
+  String get authPasswordsDiffer;
+
+  /// No description provided for @authAccountExists.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as déjà un compte avec cet email. Entre ton mot de passe ou reçois un code.'**
+  String get authAccountExists;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà un compte ? Se connecter'**
+  String get authHaveAccount;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de compte ? Le créer'**
+  String get authNoAccount;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si un compte existe pour {email}, un code vient de partir.'**
+  String authResetSentTo(String email);
+
+  /// No description provided for @authResetAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer et entrer'**
+  String get authResetAction;
 }
 
 class _DymLocalizationsDelegate

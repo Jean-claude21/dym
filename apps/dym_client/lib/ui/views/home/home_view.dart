@@ -384,6 +384,9 @@ class _HomeViewState extends State<HomeView> {
               : const SizedBox.shrink(),
         ClientTab.me => AccountView(
           service: _service,
+          legalBase: locator.isRegistered<DymEnvironment>()
+              ? locator<DymEnvironment>().functionsUrl
+              : null,
           onSignedOut: _navigator.toSignIn,
           ordersValue: _activeOrders > 0
               ? l10n.accountOrdersActive(_activeOrders)

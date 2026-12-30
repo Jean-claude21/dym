@@ -61,7 +61,8 @@ Future<void> configureServices(DymEnvironment environment) async {
   final neon = createNeonClient(environment);
   final installs = SecureInstallIdProvider();
   final reference = ReferenceRepository(neon.data);
-  final locale = LocalePreference();
+  final locale = LocalePreference(store: const DeviceLocaleStore());
+  await locale.load();
   // Visiteuse sans compte (spec 093) : quartier gardé sur l'appareil.
   final visitor = VisitorPlaceStore();
   // Économie de données (spec 103) : choix gardé sur l'appareil.

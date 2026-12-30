@@ -35,6 +35,11 @@ class AccountRepository {
     ),
   );
 
+  /// Conditions et confidentialité acceptées : la base garde la date et la
+  /// version (`public.accept_terms`). Rejouable.
+  Future<Result<void>> acceptTerms(AccountApp app) =>
+      _data.rpc<void>('accept_terms', params: {'p_app': app.name});
+
   /// Trace une connexion réussie ; refusée (403) pour l'admin sans rôle admin.
   Future<Result<Me>> recordSignIn(AccountApp app) =>
       _me(_data.rpc<Object?>('record_sign_in', params: {'p_app': app.name}));

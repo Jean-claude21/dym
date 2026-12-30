@@ -396,14 +396,10 @@ class MessagingRepository {
   // ---------------------------------------------------------------- spec 112
 
   /// Espace famille : la créatrice en est l'administratrice.
-  Future<Result<Conversation>> createFamilyGroup(String title) async =>
-      _decode(
-        await _data.rpc<Object?>(
-          'create_family_group',
-          params: {'p_title': title},
-        ),
-        (json) => Conversation.fromJson((json! as Map).cast<String, dynamic>()),
-      );
+  Future<Result<Conversation>> createFamilyGroup(String title) async => _decode(
+    await _data.rpc<Object?>('create_family_group', params: {'p_title': title}),
+    (json) => Conversation.fromJson((json! as Map).cast<String, dynamic>()),
+  );
 
   Future<Result<GroupInfo>> groupInfo(String conversationId) async => _decode(
     await _data.rpc<Object?>(

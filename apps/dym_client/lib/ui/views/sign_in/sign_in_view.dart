@@ -1,6 +1,7 @@
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_client/app/app.locator.dart';
 import 'package:dym_client/ui/navigation.dart';
+import 'package:dym_core/dym_core.dart';
 import 'package:dym_platform/dym_platform.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,6 +19,12 @@ class SignInView extends StatelessWidget {
         ? locator<WhatsAppSignIn>()
         : null,
     startWithProfile: startWithProfile,
+    legalBase: locator.isRegistered<DymEnvironment>()
+        ? locator<DymEnvironment>().functionsUrl
+        : null,
+    localePreference: locator.isRegistered<LocalePreference>()
+        ? locator<LocalePreference>()
+        : null,
     onReady: (_) => StackedAppNavigator().toHome(),
     onBrowse: (zoneId, countryCode) async {
       await locator<VisitorPlaceStore>().save(

@@ -112,6 +112,30 @@ class FakeAuthService implements AuthService {
     return verifyResult;
   }
 
+  Result<void> signUpResult = const Ok(null);
+
+  @override
+  Future<Result<void>> signUpWithPassword(String email, String password) async {
+    calls.add('signUp:$email');
+    return signUpResult;
+  }
+
+  @override
+  Future<Result<void>> requestPasswordReset(String email) async {
+    calls.add('requestReset:$email');
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<AuthState>> resetPassword(
+    String email,
+    String code,
+    String password,
+  ) async {
+    calls.add('reset:$email:$code');
+    return verifyResult;
+  }
+
   @override
   Future<Result<AuthState?>> signInWithGoogle() async {
     calls.add('google');

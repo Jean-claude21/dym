@@ -55,6 +55,19 @@ abstract interface class AuthService {
   /// Email + mot de passe (comptes de test ; aucune vérification d'email).
   Future<Result<AuthState>> signInWithPassword(String email, String password);
 
+  /// Crée le compte puis envoie le code qui prouve l'email.
+  Future<Result<void>> signUpWithPassword(String email, String password);
+
+  /// Mot de passe oublié : envoie un code.
+  Future<Result<void>> requestPasswordReset(String email);
+
+  /// Nouveau mot de passe avec le code reçu, puis connexion.
+  Future<Result<AuthState>> resetPassword(
+    String email,
+    String code,
+    String password,
+  );
+
   /// `Ok(null)` : la personne a annulé le choix du compte Google.
   Future<Result<AuthState?>> signInWithGoogle();
 
@@ -86,14 +99,37 @@ abstract interface class AuthService {
   Future<Result<void>> deleteAccount();
 }
 
-/// Langue choisie par la personne (profil) ; nulle : celle de l'appareil.
+/// Langue affichée : celle du profil, sinon celle choisie sur l'appareil
+/// (écran d'entrée), sinon celle du téléphone (valeur nulle).
 /// La racine de l'app l'écoute pour se traduire tout de suite.
 class LocalePreference extends ValueNotifier<Locale?> {
-  new() : super(null);
+  new({this._store}) : super(null);
+
+  /// Choix gardé sur l'appareil ; nul en test.
+  final DeviceLocaleStore? _store;
+  String? _chosen;
+
+  /// Langue choisie explicitement sur cet appareil.
+  String? get chosen => _chosen;
+
+  /// Relit le choix gardé, au démarrage.
+  Future<void> load() async {
+    _chosen = await _store?.read();
+    setCode(null);
+  }
+
+  /// La personne choisit sa langue : appliquée et gardée.
+  Future<void> choose(String code) async {
+    _chosen = code;
+    setCode(code);
+    await _store?.write(code);
+  }
 
   /// Code ISO 639-1 du profil ; nul ou vide : langue de l'appareil.
-  void setCode(String? code) =>
-      value = code == null || code.isEmpty ? null : Locale(code);
+  void setCode(String? code) {
+    final next = code == null || code.isEmpty ? _chosen : code;
+    value = next == null || next.isEmpty ? null : Locale(next);
+  }
 }
 
 /// Implémentation sur Neon (`neon_kit`) et les dépôts `dym_data`.
@@ -169,6 +205,32 @@ class NeonAuthService implements AuthService {
   }
 
   @override
+  Future<Result<void>> signUpWithPassword(String email, String password) async {
+    final created = await _neon.auth.signUpWithPassword(email, password);
+    if (created is Err) return created;
+    return await _neon.auth.sendEmailOtp(email);
+  }
+
+  @override
+  Future<Result<void>> requestPasswordReset(String email) =>
+      _neon.auth.requestPasswordReset(email);
+
+  @override
+  Future<Result<AuthState>> resetPassword(
+    String email,
+    String code,
+    String password,
+  ) async {
+    final reset = await _neon.auth.resetPassword(
+      email: email,
+      otp: code,
+      password: password,
+    );
+    if (reset case Err(:final failure)) return Err(failure);
+    return await signInWithPassword(email, password);
+  }
+
+  @override
   Future<Result<AuthState?>> signInWithGoogle() async {
     final token = await _google.obtainIdToken();
     switch (token) {
@@ -237,6 +299,10 @@ class NeonAuthService implements AuthService {
     required String zoneId,
     required String locale,
   }) async {
+    // Conditions cochées à l'écran : date et version gardées en base (0106).
+    if (await _account.acceptTerms(app) case Err(:final failure)) {
+      return Err(failure);
+    }
     final result = await _account.completeProfile(
       firstName: firstName,
       zoneId: zoneId,
@@ -250,10 +316,14 @@ class NeonAuthService implements AuthService {
   Future<Result<AuthState>> updateProfile({
     String? firstName,
     String? locale,
-  }) async => (await _account.updateProfile(
-    firstName: firstName,
-    locale: locale,
-  )).map(_stateFor);
+  }) async {
+    final result = await _account.updateProfile(
+      firstName: firstName,
+      locale: locale,
+    );
+    if (result is Ok && locale != null) await _locale?.choose(locale);
+    return result.map(_stateFor);
+  }
 
   @override
   Future<Result<List<String>>> supportedLocales() =>

@@ -1,15 +1,17 @@
 import 'package:dym_auth/src/auth_flow_viewmodel.dart';
+import 'package:dym_auth/src/legal_links.dart';
 import 'package:dym_auth/src/widgets/step_scaffold.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 
 /// Prénom et adresse (maquette 12) : position ou recherche, sans liste de
-/// quartiers imposée. La photo arrive avec le stockage.
+/// quartiers imposée, puis l'accord sur les conditions.
 class ProfileStep extends StatefulWidget {
-  const new({required this.viewModel, super.key});
+  const new({required this.viewModel, super.key, this.legalBase});
 
   final AuthFlowViewModel viewModel;
+  final Uri? legalBase;
 
   @override
   State<ProfileStep> createState() => _ProfileStepState();
@@ -48,59 +50,18 @@ class _ProfileStepState extends State<ProfileStep> {
       ),
       children: [
         if (!browsing) ...[
-          Text(l10n.authFirstNameLabel, style: t.title),
-          const SizedBox(height: DymTokenSpace.s2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: DymTextField(
-                  label: l10n.authFirstNameLabel,
-                  controller: _name,
-                  maxLength: 40,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.givenName],
-                  onChanged: vm.setFirstName,
-                  status: vm.authError == AuthError.firstNameInvalid
-                      ? DymFieldStatus.error
-                      : DymFieldStatus.none,
-                  message: l10n.authFirstNameInvalid,
-                ),
-              ),
-              const SizedBox(width: DymTokenSpace.s3),
-              Tooltip(
-                message: l10n.comingSoon,
-                child: Column(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: c.card,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: c.textSecondary.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.photo_camera_rounded,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: DymTokenSpace.s1),
-                    SizedBox(
-                      width: 88,
-                      child: Text(
-                        l10n.authPhotoOptional,
-                        textAlign: TextAlign.center,
-                        style: t.label.copyWith(color: c.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          DymTextField(
+            label: l10n.authFirstNameLabel,
+            controller: _name,
+            maxLength: 40,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.givenName],
+            onChanged: vm.setFirstName,
+            status: vm.authError == AuthError.firstNameInvalid
+                ? DymFieldStatus.error
+                : DymFieldStatus.none,
+            message: l10n.authFirstNameInvalid,
           ),
           const SizedBox(height: DymTokenSpace.s5),
         ],
@@ -152,6 +113,21 @@ class _ProfileStepState extends State<ProfileStep> {
           l10n.authZoneHint,
           style: t.label.copyWith(fontSize: 14, color: c.textSecondary),
         ),
+        if (!browsing) ...[
+          const SizedBox(height: DymTokenSpace.s4),
+          Divider(height: 1, color: c.hairline),
+          CheckboxListTile(
+            value: vm.termsAccepted,
+            onChanged: (v) => vm.setTermsAccepted(accepted: v ?? false),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+            activeColor: c.brand,
+            isError: vm.authError == AuthError.termsRequired,
+            title: Text(l10n.authTermsAccept, style: t.body),
+          ),
+          if (widget.legalBase case final base?)
+            LegalLinks(base: base, alignment: WrapAlignment.start),
+        ],
         if (vm.authError != AuthError.firstNameInvalid)
           AuthErrorBanner(error: vm.authError),
         if (vm.authError == AuthError.offline ||

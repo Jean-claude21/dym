@@ -31,8 +31,8 @@ class DymFormScaffold extends StatelessWidget {
   const new({
     required this.title,
     required this.children,
-    required this.action,
     super.key,
+    this.action,
     this.subtitle,
     this.onBack,
     this.backLabel = '',
@@ -44,7 +44,9 @@ class DymFormScaffold extends StatelessWidget {
   final String title;
   final Widget? subtitle;
   final List<Widget> children;
-  final Widget action;
+
+  /// Action fixée en bas ; nulle : l'écran la place dans son contenu.
+  final Widget? action;
   final VoidCallback? onBack;
   final String backLabel;
   final Color? backgroundColor;
@@ -116,16 +118,16 @@ class DymFormScaffold extends StatelessWidget {
                       ],
                       const SizedBox(height: DymTokenSpace.s5),
                       ...children,
-                      if (keyboard) ...[
+                      if (keyboard && action != null) ...[
                         const SizedBox(height: DymTokenSpace.s4),
-                        action,
+                        action!,
                       ],
                     ],
                   );
                 },
               ),
             ),
-            if (!keyboard)
+            if (!keyboard && action != null)
               DymContentWidth.form(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
@@ -194,9 +196,9 @@ class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dym.colors;
-    return Material(
-      color: c.card,
-      shape: CircleBorder(side: BorderSide(color: c.hairline)),
+    return Transform.translate(
+      // La flèche s'aligne sur la marge du texte, comme sur les autres pages.
+      offset: const Offset(-12, 0),
       child: IconButton(
         tooltip: label,
         onPressed: onTap,

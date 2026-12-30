@@ -33,6 +33,7 @@ class DymTextField extends StatelessWidget {
     this.maxLines = 1,
     this.suffixText,
     this.obscureText = false,
+    this.suffixIcon,
   });
 
   final String label;
@@ -63,6 +64,9 @@ class DymTextField extends StatelessWidget {
 
   /// Saisie masquée (mot de passe).
   final bool obscureText;
+
+  /// Geste dans le champ (afficher ou masquer le mot de passe).
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +103,7 @@ class DymTextField extends StatelessWidget {
             // Libellé visible pendant la saisie (lecteurs d'écran compris).
             floatingLabelBehavior: FloatingLabelBehavior.auto,
             hintText: hint,
+            suffixIcon: suffixIcon,
             suffixText: suffixText,
             suffixStyle: t.price.copyWith(fontSize: 16, color: c.textPrimary),
             counterText: '',

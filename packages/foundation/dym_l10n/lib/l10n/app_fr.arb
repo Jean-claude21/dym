@@ -167,7 +167,7 @@
   "@authResend": {
     "description": "Bouton renvoyer"
   },
-  "authCodeTip": "Astuce : le code arrive en moins d'une minute. Regarde aussi dans les spams.",
+  "authCodeTip": "Rien reçu ? Regarde aussi dans les spams.",
   "@authCodeTip": {
     "description": "Astuce code"
   },
@@ -175,11 +175,11 @@
   "@authCodeWrong": {
     "description": "Code faux"
   },
-  "authProfileTitle": "Bienvenue sur DYM !",
+  "authProfileTitle": "Dernière étape",
   "@authProfileTitle": {
     "description": "Titre profil"
   },
-  "authProfileSubtitle": "Deux questions et c'est parti.",
+  "authProfileSubtitle": "Ton prénom, ton quartier, et tu entres.",
   "@authProfileSubtitle": {
     "description": "Sous-titre profil"
   },
@@ -4985,7 +4985,7 @@
   "authPasswordLabel": "Mot de passe",
   "authSignInPassword": "Se connecter",
   "authUsePassword": "J’ai un mot de passe",
-  "authUseCode": "Recevoir un code à la place",
+  "authUseCode": "Recevoir un code par email",
   "authPasswordWrong": "Email ou mot de passe incorrect.",
   "contentMediaMode": "Photo ou vidéo",
   "contentTextMode": "Écrire un statut",
@@ -9715,7 +9715,7 @@
   "@homeFromCache": {
     "description": "Accueil affiché depuis le cache"
   },
-  "authCodeTipWhatsApp": "Astuce : le code arrive dans WhatsApp en moins d'une minute.",
+  "authCodeTipWhatsApp": "Rien reçu ? Vérifie le numéro, puis renvoie le code.",
   "@authCodeTipWhatsApp": {
     "description": "Code : astuce WhatsApp"
   },
@@ -10313,5 +10313,30 @@
   "familySpentOf": "{spent} dépensés aujourd'hui sur {limit}",
   "familySpentFree": "{spent} dépensés aujourd'hui, sans plafond",
   "@familySpentOf": {"placeholders": {"spent": {"type": "String"}, "limit": {"type": "String"}}},
-  "@familySpentFree": {"placeholders": {"spent": {"type": "String"}}}
+  "@familySpentFree": {"placeholders": {"spent": {"type": "String"}}},
+  "welcomeTitle": "Bienvenue chez DYM !",
+  "welcomeLead": "Les produits frais des vendeuses du quartier, livrés chez toi.",
+  "authSignUp": "S'inscrire",
+  "authSignUpTitle": "Créer mon compte",
+  "authTermsAccept": "J'accepte les conditions d'utilisation et la politique de confidentialité.",
+  "authTermsRequired": "Coche la case pour accepter les conditions.",
+  "legalTerms": "Conditions d'utilisation",
+  "legalPrivacy": "Confidentialité",
+  "accountLegal": "Conditions et confidentialité",
+  "passwordShow": "Afficher le mot de passe",
+  "passwordHide": "Masquer le mot de passe",
+  "authCreateAction": "Créer mon compte",
+  "authOrEmail": "ou avec ton email",
+  "authNewPassword": "Mot de passe (8 caractères au moins)",
+  "authPasswordAgain": "Le même mot de passe",
+  "authPasswordTooShort": "8 caractères au moins.",
+  "authPasswordsDiffer": "Les deux mots de passe sont différents.",
+  "authAccountExists": "Tu as déjà un compte avec cet email. Entre ton mot de passe ou reçois un code.",
+  "authForgotPassword": "Mot de passe oublié ?",
+  "authHaveAccount": "Déjà un compte ? Se connecter",
+  "authNoAccount": "Pas de compte ? Le créer",
+  "authResetTitle": "Nouveau mot de passe",
+  "authResetSentTo": "Si un compte existe pour {email}, un code vient de partir.",
+  "@authResetSentTo": {"placeholders": {"email": {"type": "String"}}},
+  "authResetAction": "Enregistrer et entrer"
 }

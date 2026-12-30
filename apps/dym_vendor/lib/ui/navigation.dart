@@ -361,6 +361,9 @@ class StackedAppNavigator implements AppNavigator {
         appBar: AppBar(),
         body: AccountView(
           service: locator<AuthService>(),
+          legalBase: locator.isRegistered<DymEnvironment>()
+              ? locator<DymEnvironment>().functionsUrl
+              : null,
           onSignedOut: toSignIn,
           onHelp: toHelp,
         ),

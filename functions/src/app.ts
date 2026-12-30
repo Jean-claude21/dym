@@ -32,6 +32,7 @@ import { registerStreamJob, type StreamDeps } from "./content/streams.js";
 import { type GoogleBridgeDeps, registerGoogleBridge } from "./auth/google.js";
 import { registerWhatsAppRoutes, type WhatsAppDeps } from "./auth/whatsapp.js";
 import { registerRouteRoutes, type RouteProvider } from "./routing/route.js";
+import { registerLegalRoutes } from "./legal/routes.js";
 
 export interface AppDeps {
   verifyToken: TokenVerifier;
@@ -199,6 +200,7 @@ export function createApp(deps: AppDeps) {
   registerGoogleBridge(app, deps.google);
   registerWhatsAppRoutes(app, deps.whatsapp);
   registerRouteRoutes(app, deps.verifyToken, deps.routes);
+  registerLegalRoutes(app);
 
   return app;
 }

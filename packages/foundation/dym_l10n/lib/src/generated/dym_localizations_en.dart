@@ -143,18 +143,18 @@ class DymLocalizationsEn extends DymLocalizations {
   String get authResend => 'Resend the code';
 
   @override
-  String get authCodeTip =>
-      'Tip: the code arrives in under a minute. Check your spam folder too.';
+  String get authCodeTip => 'Nothing yet? Check your spam folder too.';
 
   @override
   String get authCodeWrong =>
       'This code doesn\'t work. Check it or ask for a new one.';
 
   @override
-  String get authProfileTitle => 'Welcome to DYM!';
+  String get authProfileTitle => 'Last step';
 
   @override
-  String get authProfileSubtitle => 'Two questions and you\'re in.';
+  String get authProfileSubtitle =>
+      'Your first name, your area, and you are in.';
 
   @override
   String get authFirstNameLabel => 'Your first name';
@@ -3934,7 +3934,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get authUsePassword => 'I have a password';
 
   @override
-  String get authUseCode => 'Get a code instead';
+  String get authUseCode => 'Get a code by email';
 
   @override
   String get authPasswordWrong => 'Wrong email or password.';
@@ -8319,7 +8319,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get authCodeTipWhatsApp =>
-      'Tip: the code arrives in WhatsApp in less than a minute.';
+      'Nothing yet? Check the number, then resend the code.';
 
   @override
   String get chatQuickOnMyWay => 'I\'m on my way.';
@@ -9185,4 +9185,81 @@ class DymLocalizationsEn extends DymLocalizations {
   String familySpentFree(String spent) {
     return '$spent spent today, no limit';
   }
+
+  @override
+  String get welcomeTitle => 'Welcome to DYM!';
+
+  @override
+  String get welcomeLead =>
+      'Fresh products from local sellers, delivered to you.';
+
+  @override
+  String get authSignUp => 'Sign up';
+
+  @override
+  String get authSignUpTitle => 'Create my account';
+
+  @override
+  String get authTermsAccept =>
+      'I accept the terms of use and the privacy policy.';
+
+  @override
+  String get authTermsRequired => 'Tick the box to accept the terms.';
+
+  @override
+  String get legalTerms => 'Terms of use';
+
+  @override
+  String get legalPrivacy => 'Privacy';
+
+  @override
+  String get accountLegal => 'Terms and privacy';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get authCreateAction => 'Create my account';
+
+  @override
+  String get authOrEmail => 'or with your email';
+
+  @override
+  String get authNewPassword => 'Password (at least 8 characters)';
+
+  @override
+  String get authPasswordAgain => 'Same password again';
+
+  @override
+  String get authPasswordTooShort => 'At least 8 characters.';
+
+  @override
+  String get authPasswordsDiffer => 'The two passwords are different.';
+
+  @override
+  String get authAccountExists =>
+      'You already have an account with this email. Enter your password or get a code.';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authHaveAccount => 'Have an account? Sign in';
+
+  @override
+  String get authNoAccount => 'No account? Create one';
+
+  @override
+  String get authResetTitle => 'New password';
+
+  @override
+  String authResetSentTo(String email) {
+    return 'If an account exists for $email, a code has just been sent.';
+  }
+
+  @override
+  String get authResetAction => 'Save and sign in';
 }
