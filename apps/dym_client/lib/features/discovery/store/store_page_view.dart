@@ -203,14 +203,12 @@ class StorePageView extends StackedView<StorePageViewModel> {
                             ),
                           ),
                           if (origin != null)
-                            DymOriginBadge(
-                              origin: origin,
-                              label: originLabel(
-                                vm.config,
-                                store.origin,
-                                locale,
+                            Text(
+                              originLabel(vm.config, store.origin, locale),
+                              style: t.label.copyWith(
+                                color: c.textSecondary,
+                                fontWeight: FontWeight.w400,
                               ),
-                              dense: true,
                             ),
                         ],
                       ),

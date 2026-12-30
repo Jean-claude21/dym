@@ -748,14 +748,12 @@ class _ProductResult extends StatelessWidget {
                         children: [
                           Text(item.store.name, style: t.body),
                           if (origin != null)
-                            DymOriginBadge(
-                              origin: origin,
-                              label: originLabel(
-                                config,
-                                item.store.origin,
-                                locale,
+                            Text(
+                              originLabel(config, item.store.origin, locale),
+                              style: t.label.copyWith(
+                                color: c.textSecondary,
+                                fontWeight: FontWeight.w400,
                               ),
-                              dense: true,
                             ),
                         ],
                       ),
@@ -829,12 +827,11 @@ class _StoreResult extends StatelessWidget {
                     if (origin != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: DymOriginBadge(
-                          origin: origin,
-                          label: originLabel(
-                            viewModel.config,
-                            store.origin,
-                            locale,
+                        child: Text(
+                          originLabel(viewModel.config, store.origin, locale),
+                          style: t.label.copyWith(
+                            color: c.textSecondary,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),

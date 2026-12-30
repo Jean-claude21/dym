@@ -317,6 +317,11 @@ class _ComposerState extends State<_Composer> {
                                 style: IconButton.styleFrom(
                                   backgroundColor: c.brand,
                                   minimumSize: const Size(52, 52),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      DymTokenRadius.button,
+                                    ),
+                                  ),
                                 ),
                                 onPressed: _tapRecord,
                                 icon: Icon(Icons.mic_rounded, color: c.onBrand),
@@ -328,6 +333,11 @@ class _ComposerState extends State<_Composer> {
                             style: IconButton.styleFrom(
                               backgroundColor: c.brand,
                               minimumSize: const Size(52, 52),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  DymTokenRadius.button,
+                                ),
+                              ),
                             ),
                             onPressed: empty ? null : _send,
                             icon: Icon(Icons.send_rounded, color: c.onBrand),
@@ -553,6 +563,9 @@ class _RecordingBar extends StatelessWidget {
           style: IconButton.styleFrom(
             backgroundColor: c.brand,
             minimumSize: const Size(52, 52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(DymTokenRadius.button),
+            ),
           ),
           onPressed: vm.stopAndSendRecording,
           icon: Icon(Icons.send_rounded, color: c.onBrand),

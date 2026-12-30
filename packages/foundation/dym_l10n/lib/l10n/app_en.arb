@@ -5,33 +5,18 @@
   "appNameAdmin": "DYM Admin",
   "tagline": "The market near you, delivered to your door",
   "vendorTagline": "Your shop, your orders, your cash",
-  "adminTagline": "Resolve every incident in under an hour",
   "startupPreparing": "Getting ready…",
-  "environmentLabel": "Environment: {name}",
   "configErrorTitle": "Missing configuration",
   "configErrorMessage": "This version of the app is not configured. Install the official version.",
   "navHome": "Home",
   "navOrders": "Orders",
   "navStores": "Shops",
   "navSettings": "Settings",
-  "welcomeSkip": "Skip",
-  "welcomeSlide1Title": "Your neighbourhood market, delivered to you",
-  "welcomeSlide1Body": "Your neighbourhood shops, one basket, delivered to your door.",
-  "welcomeSlide2Title": "Many shops, one basket",
-  "welcomeSlide2Body": "Market tomatoes, smoked fish, spices: you order everything at once.",
-  "welcomeSlide3Title": "Cash or Mobile Money",
-  "welcomeSlide3Body": "Pay on delivery or with Mobile Money, and follow your courier.",
-  "welcomePage": "Screen {current} of {total}",
   "authContinueGoogle": "Continue with Google",
   "authContinueEmail": "Continue with my email",
-  "authLegal": "By continuing, you accept the terms of use and the privacy policy.",
   "authBack": "Back",
-  "authEmailTitle": "Your email",
-  "authEmailSubtitle": "We'll send you a 6-digit code. No password to remember.",
   "authEmailLabel": "Email address",
-  "authEmailValid": "Valid address",
   "authEmailInvalid": "Check your email address",
-  "authEmailPrivacy": "Your email stays private: it is never shown to anyone.",
   "authSendCode": "Get my code",
   "authCodeTitle": "Enter the code",
   "authCodeSentTo": "Sent to {email}",
@@ -45,7 +30,6 @@
   "authProfileSubtitle": "Your first name, your area, and you are in.",
   "authFirstNameLabel": "Your first name",
   "authFirstNameInvalid": "Enter your first name (40 characters max)",
-  "authPhotoOptional": "Photo (optional)",
   "authZoneLabel": "Your address",
   "authZoneHint": "Your neighbourhood lets us show you what is near you.",
   "authZoneRequired": "Choose your neighbourhood",
@@ -57,7 +41,6 @@
   "accountTitle": "Me",
   "accountAddresses": "My addresses",
   "accountNotifications": "Notifications",
-  "accountLanguage": "Language · {language}",
   "languageName": "English",
   "accountHelp": "Help and contact",
   "accountSignOut": "Sign out",
@@ -66,13 +49,10 @@
   "accountDeleteBody": "Your profile, addresses and history will be erased. Ongoing orders must be delivered or cancelled first. This cannot be undone.",
   "accountDeleteConfirm": "Delete permanently",
   "cancel": "Cancel",
-  "comingSoon": "Coming soon",
   "vendorWelcomeBody": "Your shop, your orders, your cash. At the market, at home or in your shop.",
   "vendorPoint1": "Publish a product in under a minute",
   "vendorPoint2": "Get clear orders, no DMs",
   "vendorPoint3": "Get paid in cash or Mobile Money",
-  "vendorNextStep": "Your account is ready. Next step: your shop.",
-  "homeHello": "Hello {name}!",
   "adminSignInTitle": "Team sign-in",
   "adminSignInBody": "DYM team only: get a code on your admin email.",
   "adminContinueGoogle": "Continue with Google",
@@ -84,23 +64,33 @@
   "adminSignedOutInactive": "You were signed out after 30 minutes of inactivity.",
   "navStore": "Shop",
   "navToday": "Today",
-  "@navToday": {"description": "Vendor tab"},
+  "@navToday": {
+    "description": "Vendor tab"
+  },
   "navCatalog": "Catalogue",
-  "@navCatalog": {"description": "Vendor tab"},
+  "@navCatalog": {
+    "description": "Vendor tab"
+  },
   "vendorGreeting": "Hello {name}",
-  "@vendorGreeting": {"placeholders": {"name": {"type": "String"}}},
+  "@vendorGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "vendorCharge": "Charge",
-  "@vendorCharge": {"description": "QR or code for the customer"},
+  "@vendorCharge": {
+    "description": "QR or code for the customer"
+  },
   "vendorCashSale": "Cash sale",
-  "@vendorCashSale": {"description": "Off-app sale in the till"},
+  "@vendorCashSale": {
+    "description": "Off-app sale in the till"
+  },
   "storeMyAccount": "My account",
-  "@storeMyAccount": {"description": "Account, help, language, sign out"},
-  "storeGroupMoney": "Money",
-  "@storeGroupMoney": {"description": "Shop group"},
-  "storeGroupSell": "Sell more",
-  "@storeGroupSell": {"description": "Shop group"},
-  "storeGroupSettings": "Settings",
-  "@storeGroupSettings": {"description": "Shop group"},
+  "@storeMyAccount": {
+    "description": "Account, help, language, sign out"
+  },
   "storeStepLabel": "Step {current} of {total}",
   "storeContinue": "Continue",
   "storeSave": "Save",
@@ -113,11 +103,8 @@
   "storeDescriptionLabel": "Describe your shop (optional)",
   "storeDescriptionHint": "What you sell, what makes you special",
   "storeCharCount": "{count}/{max}",
-  "storePreviewTitle": "What customers see",
-  "storePreviewPlace": "{zone} · open",
   "storeOriginTitle": "Where do you sell?",
   "storeOriginSubtitle": "Every shop has its place on DYM. You can change this later.",
-  "storeOriginPrivacy": "Your address stays private: customers only see your neighbourhood.",
   "storeAddressTitle": "Where are orders picked up?",
   "storeAddressSubtitle": "The rider collects orders here.",
   "storeZoneLabel": "Your neighbourhood",
@@ -145,8 +132,6 @@
   "storePaymentSubtitle": "Customers choose from these methods.",
   "storePaymentCashHint": "The rider hands you the money.",
   "storePaymentSoon": "Soon",
-  "storePaymentSoonHint": "Coming soon.",
-  "storePaymentMomoNote": "Mobile Money arrives as soon as DYM enables it in your country.",
   "storeHoursTitle": "When are you open?",
   "storeHoursSubtitle": "Orders only arrive during your opening hours.",
   "storeHoursClosed": "Closed",
@@ -172,7 +157,6 @@
   "storeHoursDays": "{count, plural, =1{1 day a week} other{{count} days a week}}",
   "storeAddFirstProduct": "Add my first product",
   "storeSeeMine": "See my shop",
-  "myStoreTitle": "My shop",
   "myStoreOpen": "Open",
   "myStoreClosedByHours": "Closed for now",
   "myStoreClosedByHoursHint": "Outside your hours: customers can order for a slot when you are open",
@@ -189,7 +173,6 @@
   "myStoreRowHours": "Opening hours",
   "myStoreRowCategory": "Aisle",
   "navProducts": "Products",
-  "productsTitle": "My products",
   "productsAll": "All",
   "productsArchived": "Archived",
   "productsEmpty": "No products yet.",
@@ -203,8 +186,6 @@
   "productRestore": "Restore",
   "productArchive": "Archive",
   "productDeleteDraft": "Delete draft",
-  "productEdit": "Edit",
-  "productActions": "Actions for {name}",
   "productNewTitle": "New product",
   "productEditTitle": "Edit product",
   "productPhotoSubtitle": "Take a photo, DYM fills in the details.",
@@ -227,7 +208,6 @@
   "productPriceTitle": "Price and stock",
   "productPriceLabel": "Price",
   "productPriceInvalid": "Enter a price above zero.",
-  "productUnitLabel": "Unit",
   "productVariantsTitle": "Variants",
   "productTrackStock": "I track my stock",
   "productTrackStockHint": "Otherwise the product stays available until you mark it out of stock.",
@@ -236,7 +216,6 @@
   "productVariantPrice": "Price (optional)",
   "productVariantAdd": "Add a variant",
   "productVariantRemove": "Remove variant",
-  "productVariantNamed": "Variant {label}",
   "productStockDecrease": "One less",
   "productStockIncrease": "One more",
   "productStoreCategoryTitle": "My shop category",
@@ -245,7 +224,6 @@
   "productMissingPhoto": "Add at least one photo to publish.",
   "productVariantLabelsRequired": "Name each variant.",
   "categoriesTitle": "My categories",
-  "categoriesSubtitle": "Organise your products for customers.",
   "categoriesNewHint": "New category",
   "categoriesAdd": "Add",
   "categoriesProductCount": "{count, plural, =0{No products} =1{1 product} other{{count} products}}",
@@ -262,10 +240,8 @@
   "navCart": "Basket",
   "homeDeliverTo": "Deliver to",
   "homeActiveOrder": "Order in progress",
-  "homeDeliveredIn": "Delivered in {minutes} min",
   "homeSearchHint": "Search tomatoes, gari, homemade juice…",
   "homeOpenStores": "Shops near you",
-  "homeOtherStores": "Other shops in your area",
   "homeNoOpenStore": "No shop is open in your neighbourhood right now.",
   "homeAisles": "Aisles",
   "homeChangeZone": "Change neighbourhood: {zone}",
@@ -286,10 +262,10 @@
   "zoneNoResult": "No neighbourhood found. Try another name or use your location.",
   "zoneOutsideArea": "DYM isn't in your area yet. You can still pick an area we serve, for example to order for someone close to you.",
   "aisleAll": "All",
-  "aisleWhere": "Where to buy",
-  "@aisleWhere": {"description": "Seller origin filter in an aisle"},
   "aisleAnywhere": "Anywhere",
-  "@aisleAnywhere": {"description": "All origins"},
+  "@aisleAnywhere": {
+    "description": "All origins"
+  },
   "aisleEmpty": "Nothing in this aisle for your neighbourhood yet.",
   "searchHint": "Search a product or a shop",
   "searchClear": "Clear search",
@@ -317,19 +293,30 @@
   "filtersApply": "Show results",
   "filtersPriceInvalid": "The minimum is above the maximum.",
   "productFrom": "from {price}",
-  "productChoose": "Choose",
   "productAddPrice": "Add · {price}",
-  "@productAddPrice": {"placeholders": {"price": {"type": "String"}}},
+  "@productAddPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "productFormat": "Size",
-  "@productFormat": {"description": "Variant choice"},
+  "@productFormat": {
+    "description": "Variant choice"
+  },
   "productSameStore": "From the same shop",
-  "@productSameStore": {"description": "Other products of the shop"},
+  "@productSameStore": {
+    "description": "Other products of the shop"
+  },
   "storeFactMinutes": "{count} min",
-  "@storeFactMinutes": {"placeholders": {"count": {"type": "int"}}},
-  "storeFactDelivery": "Delivery",
-  "@storeFactDelivery": {"description": "Shop fact"},
-  "storeFactPickup": "Pickup available",
-  "@storeFactPickup": {"description": "Shop fact"},
+  "@storeFactMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "productDeliveryEstimate": "Delivered in about {minutes} min to {zone}",
   "productDeliveryEstimateShort": "Delivered in about {minutes} min",
   "productNotServed": "This shop doesn't deliver to {zone}.",
@@ -339,10 +326,8 @@
   "storePageProducts": "Its products",
   "storePageEmpty": "No products published yet.",
   "storePageUnavailable": "This shop is no longer available.",
-  "shareLabel": "Share",
   "cartTitle": "Your basket",
   "cartSummary": "{stores, plural, =1{1 shop} other{{stores} shops}} · {items, plural, =1{1 item} other{{items} items}}",
-  "cartMiniSummary": "{items, plural, =1{1 item} other{{items} items}} · {stores, plural, =1{1 shop} other{{stores} shops}}",
   "cartView": "View basket",
   "cartAdd": "Add to basket",
   "cartAdded": "Added to basket",
@@ -361,7 +346,6 @@
   "cartEmptyTitle": "Your basket is empty",
   "cartEmptyMessage": "Add products from the shops open near you.",
   "cartBrowse": "See the shops",
-  "cartRemove": "Remove",
   "cartIssueUnavailable": "Out of stock",
   "cartIssueStock": "Only {count} left",
   "cartIssuePriceChanged": "Price changed",
@@ -411,7 +395,6 @@
   "addressSave": "Save address",
   "orderSentTitle": "Order sent!",
   "orderSentSubtitle": "The sellers will accept it. You'll get a notification at each step.",
-  "orderPending": "Waiting for acceptance",
   "orderItems": "{items, plural, =1{1 item} other{{items} items}}",
   "orderDeliveryTo": "Delivery: {place}",
   "orderBackHome": "Back to home",
@@ -436,16 +419,38 @@
   "ordersEmptyMessage": "Paid and cash orders show up here.",
   "vendorOrderOf": "Order from {name}",
   "vendorOrderReceivedAt": "Received at {time}",
-  "vendorPaidTitle": "Payment confirmed",
   "vendorPaidBody": "You can prepare the order.",
-  "vendorCashTitle": "Cash on delivery",
   "vendorCashBody": "Collect {amount} when handing over the order.",
   "vendorCashBodyCourier": "The DYM courier collects {amount} and hands you {due}, the price of the items.",
-  "@vendorCashBodyCourier": {"description": "Cash collected by the DYM courier (spec 068)", "placeholders": {"amount": {"type": "String"}, "due": {"type": "String"}}},
+  "@vendorCashBodyCourier": {
+    "description": "Cash collected by the DYM courier (spec 068)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
   "vendorCourierDym": "DYM courier: {name}",
-  "@vendorCourierDym": {"description": "Assigned DYM courier", "placeholders": {"name": {"type": "String"}}},
+  "@vendorCourierDym": {
+    "description": "Assigned DYM courier",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "vendorCourierExternal": "Courier: {name}",
-  "@vendorCourierExternal": {"description": "External courier assigned by the team", "placeholders": {"name": {"type": "String"}}},
+  "@vendorCourierExternal": {
+    "description": "External courier assigned by the team",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "vendorItems": "Items",
   "vendorPayment": "Payment",
   "vendorPaymentMethod": "Method",
@@ -454,7 +459,6 @@
   "vendorPickup": "Pickup in store",
   "vendorLandmark": "Landmark: {landmark}",
   "vendorCall": "Call",
-  "vendorQuantity": "× {count}",
   "orderStatusPending": "Waiting",
   "orderStatusAccepted": "Accepted",
   "orderStatusPreparing": "Being prepared",
@@ -471,13 +475,11 @@
   "orderEtaAt": "Expected around {time}",
   "orderPickupAt": "Ready around {time}",
   "orderOn": "On {date}",
-  "trackTitle": "Order tracking",
   "trackConfirmed": "Confirmed",
   "trackPrepared": "Prepared",
   "trackArrives": "Arrives around {time}",
   "trackReadyAt": "Ready around {time}",
   "trackPayOnDelivery": "To pay on delivery",
-  "trackCashAmount": "{amount} in cash",
   "trackCancel": "Cancel the order",
   "trackCancelTitle": "Cancel the order?",
   "trackCancelBody": "The shop will be told. The order can't be restored.",
@@ -491,7 +493,9 @@
   "reasonAreaNotServed": "Can't deliver to this area",
   "reasonOther": "Other reason",
   "reasonNoResponse": "The shop didn't answer in time",
-  "@reasonNoResponse": {"description": "Automatic refusal reason (spec 066)"},
+  "@reasonNoResponse": {
+    "description": "Automatic refusal reason (spec 066)"
+  },
   "notificationsTitle": "Notifications",
   "notificationsReadAll": "Mark all read",
   "notificationsEmptyTitle": "No notifications",
@@ -519,7 +523,6 @@
   "timeYesterday": "yesterday",
   "timeDaysAgo": "{count} days ago",
   "notifSettingsTitle": "Notification settings",
-  "notifSettingsIntro": "Choose what DYM can send to this phone.",
   "prefOrdersTitle": "My order updates",
   "prefOrdersBody": "Accepted, being prepared, on the way, delivered",
   "prefPaymentsTitle": "Payments",
@@ -532,8 +535,6 @@
   "vendorScopeNew": "New",
   "vendorScopeActive": "In progress",
   "vendorScopeDone": "Completed",
-  "vendorReplyQuickly": "Reply quickly: the customer is waiting.",
-  "vendorYouCollect": "You collect",
   "vendorAccept": "Accept",
   "vendorRefuse": "Decline",
   "vendorRefuseTitle": "Decline the order?",
@@ -547,7 +548,6 @@
   "vendorMarkCollected": "Mark picked up",
   "vendorConfirmCash": "I collected {amount}",
   "vendorCashCollected": "Cash collected",
-  "vendorNewOrderAlert": "New order received",
   "vendorRefundDue": "Refund to be made by the DYM team.",
   "vendorOrderRefusedReason": "Declined: {reason}",
   "disputeReport": "Report a problem",
@@ -610,47 +610,64 @@
   "adminDeliveryMinutes": "Delivery time (minutes)",
   "adminDeliveryMinutesValue": "Delivery in about {n} min",
   "adminCoverageTitle": "Outside served areas",
-  "@adminCoverageTitle": {"description": "Dashboard card: positions outside coverage (spec 065)"},
+  "@adminCoverageTitle": {
+    "description": "Dashboard card: positions outside coverage (spec 065)"
+  },
   "opsAutoDispatch": "Automatic delivery",
-  "@opsAutoDispatch": {"description": "Settings card: automatic refusal and relaunches (spec 066)"},
+  "@opsAutoDispatch": {
+    "description": "Settings card: automatic refusal and relaunches (spec 066)"
+  },
   "opsAutoRefuse": "Automatic refusal with no answer (minutes)",
-  "@opsAutoRefuse": {"description": "Delay before automatic refusal"},
+  "@opsAutoRefuse": {
+    "description": "Delay before automatic refusal"
+  },
   "opsRelaunch": "Courier relaunch (minutes)",
-  "@opsRelaunch": {"description": "Delay between relaunches"},
+  "@opsRelaunch": {
+    "description": "Delay between relaunches"
+  },
   "opsRelaunchMax": "Number of relaunches (0: none)",
-  "@opsRelaunchMax": {"description": "Maximum relaunches; whole city from the second"},
-  "adminDispatchTitle": "Deliveries",
-  "@adminDispatchTitle": {"description": "Dashboard card: couriers and relaunches (spec 066)"},
-  "adminCouriersOnline": "Couriers online",
-  "@adminCouriersOnline": {"description": "Online couriers out of active ones"},
-  "adminCouriersOnlineValue": "{online} of {active}",
-  "@adminCouriersOnlineValue": {"description": "Online / active couriers", "placeholders": {"online": {"type": "int"}, "active": {"type": "int"}}},
+  "@opsRelaunchMax": {
+    "description": "Maximum relaunches; whole city from the second"
+  },
   "adminMissionsWaiting": "No courier",
-  "@adminMissionsWaiting": {"description": "Accepted deliveries with no courier"},
-  "adminMedianAccept": "Median pickup",
-  "@adminMedianAccept": {"description": "Minutes between order and courier acceptance"},
-  "adminMinutesValue": "{minutes} min",
-  "@adminMinutesValue": {"description": "Duration in minutes", "placeholders": {"minutes": {"type": "int"}}},
-  "adminRelaunches": "Relaunches",
-  "@adminRelaunches": {"description": "Courier relaunches"},
-  "adminRelaunchesValue": "{count}, {widened} to the whole city",
-  "@adminRelaunchesValue": {"description": "Relaunches and widenings", "placeholders": {"count": {"type": "int"}, "widened": {"type": "int"}}},
-  "adminAutoRefused": "Auto-declined",
-  "@adminAutoRefused": {"description": "Automatically declined orders"},
-  "adminReadyAlerts": "\"Ready\" alerts to couriers",
-  "@adminReadyAlerts": {"description": "Couriers told the order is ready"},
-  "adminCoverageHelp": "User positions too far from any served area, by nearest country.",
-  "@adminCoverageHelp": {"description": "Coverage card help"},
+  "@adminMissionsWaiting": {
+    "description": "Accepted deliveries with no courier"
+  },
   "adminCoverageTotal": "Total",
-  "@adminCoverageTotal": {"description": "Total positions outside coverage"},
+  "@adminCoverageTotal": {
+    "description": "Total positions outside coverage"
+  },
   "adminCoverageMisses": "{count, plural, =1{1 position} other{{count} positions}}",
-  "@adminCoverageMisses": {"description": "Positions outside for a country", "placeholders": {"count": {"type": "int"}}},
+  "@adminCoverageMisses": {
+    "description": "Positions outside for a country",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminCoverageMedianKm": "{km} km median",
-  "@adminCoverageMedianKm": {"description": "Median distance to a served area", "placeholders": {"km": {"type": "int"}}},
+  "@adminCoverageMedianKm": {
+    "description": "Median distance to a served area",
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "adminServiceRadiusKm": "Service radius (km)",
-  "@adminServiceRadiusKm": {"description": "Field: city service radius"},
+  "@adminServiceRadiusKm": {
+    "description": "Field: city service radius"
+  },
   "adminServiceRadiusValue": "{km} km radius",
-  "@adminServiceRadiusValue": {"description": "Service radius shown under the city", "placeholders": {"km": {"type": "int"}}},
+  "@adminServiceRadiusValue": {
+    "description": "Service radius shown under the city",
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "adminEditCategory": "Edit the category",
   "adminEditCity": "Edit the city",
   "adminEditCommission": "Change the commission",
@@ -669,11 +686,13 @@
   "adminMarkCashRefunded": "Mark as handed over",
   "adminNavAudit": "Log",
   "adminNavLive": "Live",
-  "@adminNavLive": {"description": "Operations domain"},
-  "adminNavAccounts": "Accounts",
-  "@adminNavAccounts": {"description": "Domain: shops, customers"},
+  "@adminNavLive": {
+    "description": "Operations domain"
+  },
   "adminNavConfig": "Configuration",
-  "@adminNavConfig": {"description": "Domain: reference data and settings"},
+  "@adminNavConfig": {
+    "description": "Domain: reference data and settings"
+  },
   "adminNavDisputes": "Disputes",
   "adminNavFinance": "Finance",
   "adminNoAudit": "No actions.",
@@ -788,7 +807,6 @@
   "adminStoreStatusUnchanged": "The shop already has this status.",
   "adminMinutes": "{n} min",
   "adminHoursMinutes": "{h} h {m}",
-  "adminSelectItem": "Pick an item in the list.",
   "adminReasonLabel": "Reason (required)",
   "adminOrderSearch": "Order no., customer or shop",
   "adminFilterAll": "All",
@@ -837,46 +855,28 @@
   "adminCourierName": "Courier name",
   "adminAssign": "Assign",
   "adminOrderPlaced": "Order placed",
-  "dashboardTitle": "My day",
   "dashboardDay": "Today",
   "dashboardWeek": "Week",
   "dashboardMonth": "Month",
   "dashboardRevenue": "Collected sales",
-  "dashboardRevenueExplanation": "Delivered and paid items, excluding delivery, before commission. Refunds are deducted.",
   "dashboardToDo": "To do",
   "dashboardEmpty": "No orders in this period.",
   "dashboardOffline": "Offline: showing the latest figures.",
   "dashboardRefreshFailed": "Figures could not be refreshed. Pull down to retry.",
   "dashboardRecapHint": "Your daily recap arrives from 7 pm.",
-  "dashboardOrderCount": "{count, plural, =1{order} other{orders}}",
-  "dashboardPendingPayments": "{count, plural, =1{payment awaited} other{payments awaited}}",
   "dashboardTotals": "{orders, plural, =0{No order} =1{1 order} other{{orders} orders}} · {payments, plural, =0{no payment pending} =1{1 payment pending} other{{payments} payments pending}}",
-  "@dashboardTotals": {"placeholders": {"orders": {"type": "int"}, "payments": {"type": "int"}}},
-  "dashboardNewOrders": "{count, plural, =0{No new orders} =1{1 new order} other{{count} new orders}}",
+  "@dashboardTotals": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "payments": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardActiveOrders": "{count, plural, =0{No orders in progress} =1{1 order in progress} other{{count} orders in progress}}",
   "dashboardStock": "{count, plural, =0{No products out of stock} =1{1 product out of stock} other{{count} products out of stock}}",
-  "dashboardCritical": "{count, plural, =1{A customer is waiting for your reply} other{{count} important messages are waiting}}",
-  "@dashboardOrderCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashboardPendingPayments": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@dashboardNewOrders": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@dashboardActiveOrders": {
     "placeholders": {
       "count": {
@@ -891,17 +891,6 @@
       }
     }
   },
-  "@dashboardCritical": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardCriticalAction": "See notifications",
-  "dashboardNewOrdersHint": "Customers placed orders",
-  "dashboardActiveOrdersHint": "To prepare and deliver",
-  "dashboardStockHint": "Restock to keep selling",
   "chatMessagesTitle": "Messages",
   "chatUnread": "{n, plural, =0{All read} =1{1 unread} other{{n} unread}}",
   "chatEmptyList": "No conversations yet.",
@@ -910,7 +899,6 @@
   "chatProductPreview": "Product: {name}",
   "chatWriteHint": "Write your message…",
   "chatSend": "Send",
-  "chatSendPhoto": "Send a photo",
   "chatCamera": "Take a photo",
   "chatGallery": "Choose from gallery",
   "chatShareProduct": "Share a product",
@@ -928,7 +916,6 @@
   "chatMyMessages": "My messages",
   "chatStoreUnavailable": "This shop isn't accepting messages right now.",
   "dashboardUnreadMessages": "{n, plural, =0{No unread messages} =1{1 unread message} other{{n} unread messages}}",
-  "dashboardUnreadMessagesHint": "Reply to your customers",
   "notifNewMessageTitle": "New message",
   "notifNewMessageBody": "{sender} sent you a message.",
   "reorder": "Order again",
@@ -962,10 +949,8 @@
   "reviewTitle": "Your review",
   "supportClosed": "Closed",
   "supportInProgress": "In progress",
-  "supportMine": "My requests",
   "supportNew": "New request",
   "supportNoOrder": "None",
-  "supportNone": "No requests yet.",
   "supportOrder": "Related order",
   "supportPromise": "Write to us: the DYM team answers you here.",
   "supportSend": "Send",
@@ -981,24 +966,15 @@
   "adminNavDashboard": "Dashboard",
   "adminNavClients": "Customers",
   "adminNavSupport": "Support",
-  "navMore": "More",
   "adminPercent": "{value}%",
-  "adminActiveOrders": "Active orders",
-  "adminRevenueLabel": "Revenue",
-  "adminPaymentsSucceeded": "Successful payments · 24 h",
-  "adminPaymentsLastHour": "Last hour: {value}",
-  "adminDeliveriesSucceeded": "Successful deliveries",
   "adminStuckOrders": "Stuck orders",
   "adminPendingDisputes": "Pending disputes",
   "adminLateDisputes": "{n, plural, =1{1 overdue > 48 h} other{{n} overdue > 48 h}}",
   "adminOpenTickets": "Open tickets",
   "adminLateTickets": "{n, plural, =1{1 unanswered > 1 h} other{{n} unanswered > 1 h}}",
   "adminDraftStores": "Draft shops",
-  "adminOrders30d": "Orders · 30 days",
   "adminActiveUsers7d": "Active users · 7 days",
-  "adminNewSignups": "New sign-ups",
   "adminTopStores": "Top shops",
-  "adminTopCategories": "Top categories",
   "adminNoData": "Nothing for this period.",
   "adminOrdersCount": "{n, plural, =0{No orders} =1{1 order} other{{n} orders}}",
   "adminClientSearch": "First name or email",
@@ -1062,11 +1038,10 @@
   "voiceSearchAction": "Search by voice",
   "photoSearchAction": "Search by photo",
   "copilotTitle": "Tell me what you want to cook",
-  "copilotEntry": "Tell me what you want to cook, I'll build your basket.",
   "homeCopilotShort": "Build my basket",
-  "@homeCopilotShort": {"description": "Copilot shortcut on Home"},
-  "homeCopilotHint": "Say what you're cooking",
-  "@homeCopilotHint": {"description": "Copilot shortcut hint"},
+  "@homeCopilotShort": {
+    "description": "Copilot shortcut on Home"
+  },
   "copilotExample": "For example: “Okra stew for 4 people tonight”",
   "copilotHint": "Type or speak…",
   "copilotSend": "Send",
@@ -1082,7 +1057,6 @@
   "copilotRefused": "No longer available, not added: {items}",
   "actionClose": "Close",
   "adminNavModeration": "Moderation",
-  "navVideos": "Videos",
   "feedForYou": "For you",
   "feedFollowing": "Following",
   "feedEmpty": "No videos in your area yet.",
@@ -1177,7 +1151,6 @@
   "lowStockTitle": "Low stock alert",
   "lowStockEnabled": "Notify me when a product runs low",
   "lowStockThreshold": "Threshold",
-  "lowStockUnder": "Notify me under {n} units",
   "accountEditName": "Edit my first name",
   "accountSave": "Save",
   "adminTabAdmins": "Admins",
@@ -1192,7 +1165,6 @@
   "authUsePassword": "I have a password",
   "authUseCode": "Get a code by email",
   "authPasswordWrong": "Wrong email or password.",
-  "contentMediaMode": "Photo or video",
   "contentTextMode": "Write a status",
   "contentTextLabel": "Your message",
   "contentTextHint": "Write your status…",
@@ -1206,7 +1178,6 @@
   "walletPockets": "My pockets",
   "walletNewPocket": "New pocket",
   "walletPocketsEmpty": "Create a pocket to set money aside: monthly shopping, celebrations, pre-orders.",
-  "walletPocketGoal": "Goal {amount}",
   "walletPocketRoundUp": "Round up to {amount}",
   "walletPocketArchive": "Close pocket",
   "walletMovements": "Activity",
@@ -1237,8 +1208,6 @@
   "homeWhatToEat": "What are we eating?",
   "homePopular": "Most ordered near you",
   "homeFresh": "New in",
-  "homeReorderTitle": "Reorder your groceries",
-  "homeReorderMeta": "{store} · {count, plural, =1{1 item} other{{count} items}}",
   "homeReorderAction": "Reorder",
   "copilotReasonSameStore": "Same store: one pickup",
   "copilotReasonOpenNow": "Store open now",
@@ -1263,7 +1232,6 @@
   "shoppingTitle": "My shopping",
   "shoppingHomeTile": "My shopping lists",
   "shoppingHomeTileHint": "Redo your shopping in one tap",
-  "shoppingIntro": "Nothing is ordered without you: the assistant builds the basket, you check it and add it to your cart.",
   "shoppingEmpty": "No list yet. Create “Saturday shopping”, “Breakfast”… and the assistant will build your basket.",
   "shoppingNew": "New list",
   "shoppingFromHabits": "My usual list",
@@ -1285,7 +1253,6 @@
   "shoppingEdit": "Edit",
   "shoppingDelete": "Delete",
   "shoppingDeleteConfirm": "Delete “{name}”?",
-  "shoppingDeleted": "List deleted",
   "shoppingEditTitle": "My list",
   "shoppingName": "List name",
   "shoppingNameHint": "E.g. Saturday shopping",
@@ -1300,11 +1267,9 @@
   "shoppingPickDate": "Change the date",
   "shoppingRepeatNote": "On the day, at 8 am, we let you know: you check and confirm.",
   "shoppingSave": "Save the list",
-  "shoppingSaved": "List saved",
   "shoppingErrorName": "Give your list a name.",
   "shoppingErrorItems": "Add at least one item.",
   "shoppingErrorTooMany": "20 lists at most: delete one.",
-  "shoppingErrorTooManyItems": "20 items at most per list.",
   "notifShoppingDueTitle": "Your shopping is ready",
   "notifShoppingDueBody": "“{name}”: check and confirm your basket.",
   "favoriteAdd": "Add to favourites",
@@ -1314,13 +1279,11 @@
   "favoritesProducts": "Products",
   "favoritesEmpty": "Tap the heart on a shop or a product to find it here.",
   "basketsTitle": "Saved baskets",
-  "basketsEmpty": "Save your basket (breakfast, lunch, the month…) from the cart to redo it in one tap.",
   "basketSave": "Save this basket",
   "basketSaveAction": "Save",
   "basketName": "Basket name",
   "basketNameHint": "E.g. Breakfast",
   "basketSaved": "Basket saved: find it in “My shopping”.",
-  "basketToCart": "Add back to cart",
   "basketMeta": "{count, plural, =1{1 item} other{{count} items}} · {total} today",
   "basketUnavailable": "{count, plural, =1{1 item unavailable} other{{count} items unavailable}}",
   "basketSkipped": "Not added (no longer available): {items}",
@@ -1365,8 +1328,6 @@
   "spaceLeave": "Leave the space",
   "spaceDeleteConfirm": "Delete “{name}” for everyone?",
   "spaceLeaveConfirm": "Leave “{name}”?",
-  "spaceBudgetTitle": "Monthly budget",
-  "spaceBudgetMeta": "{spent} spent of {budget} · {left} left",
   "spaceInvite": "Invite code",
   "spaceCopyCode": "Copy the code",
   "spaceCodeCopied": "Code copied: send it to your relatives.",
@@ -1444,8 +1405,6 @@
   "chatVoiceSend": "Send the voice message",
   "chatVoiceCancel": "Cancel the voice message",
   "chatVoicePlay": "Play",
-  "chatVoiceStop": "Stop",
-  "chatVoiceDuration": "{seconds} s",
   "callAudio": "Call",
   "callVideo": "Video call “Show me”",
   "callRinging": "Ringing…",
@@ -1482,7 +1441,6 @@
   "creatorCaptionHint": "E.g. My Sunday okra stew",
   "creatorCategory": "Category",
   "creatorSuggestCategory": "Let AI choose",
-  "creatorCategoryHint": "Without a choice, your post goes to “Other”.",
   "creatorTagProducts": "Tagged products ({count}/{max})",
   "creatorSearchProducts": "Search a product to tag",
   "creatorPublish": "Publish",
@@ -1501,35 +1459,85 @@
   "recipeAddIngredient": "Add an ingredient (tomato, okra…)",
   "recipeAllForIt": "Everything for the recipe",
   "feedInThisVideo": "In this video",
-  "@feedInThisVideo": {"description": "Sheet of a video's products"},
+  "@feedInThisVideo": {
+    "description": "Sheet of a video's products"
+  },
   "feedProductCount": "{count, plural, =1{1 product} other{{count} products}}",
-  "@feedProductCount": {"placeholders": {"count": {"type": "int"}}},
+  "@feedProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedCreator": "Creator",
-  "@feedCreator": {"description": "Role under the author's name"},
+  "@feedCreator": {
+    "description": "Role under the author's name"
+  },
   "feedSeeCart": "View",
-  "@feedSeeCart": {"description": "Opens the basket after adding"},
+  "@feedSeeCart": {
+    "description": "Opens the basket after adding"
+  },
   "recipeAllForTotal": "Everything for the recipe · {total}",
-  "@recipeAllForTotal": {"placeholders": {"total": {"type": "String"}}},
-  "recipeForPeople": "for {count}",
-  "@recipeForPeople": {"placeholders": {"count": {"type": "int"}}},
+  "@recipeAllForTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "recipeServings": "{count, plural, =1{For 1 person} other{For {count} people}}",
-  "@recipeServings": {"placeholders": {"count": {"type": "int"}}},
+  "@recipeServings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recipeServingsLess": "One person less",
-  "@recipeServingsLess": {"description": "Servings minus button"},
+  "@recipeServingsLess": {
+    "description": "Servings minus button"
+  },
   "recipeServingsMore": "One person more",
-  "@recipeServingsMore": {"description": "Servings plus button"},
+  "@recipeServingsMore": {
+    "description": "Servings plus button"
+  },
   "recipeAddLines": "{count, plural, =1{Add 1 item} other{Add {count} items}} · {total}",
-  "@recipeAddLines": {"placeholders": {"count": {"type": "int"}, "total": {"type": "String"}}},
+  "@recipeAddLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "recipeAddSome": "{count, plural, =1{Add 1 item} other{Add {count} items}}",
-  "@recipeAddSome": {"placeholders": {"count": {"type": "int"}}},
+  "@recipeAddSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recipeAddedLines": "{count, plural, =1{1 item added to your basket} other{{count} items added to your basket}}",
-  "@recipeAddedLines": {"placeholders": {"count": {"type": "int"}}},
+  "@recipeAddedLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recipeStores": "{count, plural, =1{1 shop} other{{count} shops}} · delivery worked out in the basket",
-  "@recipeStores": {"placeholders": {"count": {"type": "int"}}},
+  "@recipeStores": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "creatorEarnings": "My earnings",
-  "creatorEarningsPending": "Pending",
-  "creatorEarningsPaid": "Paid to my wallet",
-  "creatorEarningsHint": "When a customer buys from your content, you earn a commission once it is delivered.",
   "creatorEarningsEmpty": "Tag products or add ingredients: every delivered purchase from your post earns you a commission.",
   "creatorCommissionPending": "Waiting for delivery",
   "creatorCommissionPaid": "Paid",
@@ -1546,7 +1554,6 @@
   "shareFailed": "Sharing is not possible right now.",
   "shareText": "{caption}\nEverything to make it: {link}",
   "tiktokSeeOriginal": "See on TikTok",
-  "tiktokSection": "TikTok",
   "tiktokHandle": "My TikTok account",
   "tiktokHandleHint": "@myaccount",
   "tiktokSaveHandle": "Link my account",
@@ -1567,13 +1574,18 @@
   "deliveryPoint2": "Address and phone after accepting",
   "deliveryPoint3": "One DYM account for everything",
   "missionsTitle": "Missions",
-  "myRunsTitle": "My runs",
   "runsActiveTitle": "Current run",
-  "@runsActiveTitle": {"description": "Accepted missions section"},
+  "@runsActiveTitle": {
+    "description": "Accepted missions section"
+  },
   "runsHistoryTitle": "History",
-  "@runsHistoryTitle": {"description": "Courier tab: finished runs"},
+  "@runsHistoryTitle": {
+    "description": "Courier tab: finished runs"
+  },
   "runsHistoryNone": "No finished run yet.",
-  "@runsHistoryNone": {"description": "Empty history"},
+  "@runsHistoryNone": {
+    "description": "Empty history"
+  },
   "courierOnline": "Online",
   "courierOffline": "Offline",
   "courierOnlineHint": "Runs in your zones are offered to you.",
@@ -1602,17 +1614,26 @@
   "missionPickup": "Pick up at",
   "missionFeeLabel": "Your fee",
   "missionSlot": "Slot: {slot}",
-  "@missionSlot": {"placeholders": {"slot": {"type": "String"}}},
+  "@missionSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
   "missionCashToCollect": "Collect {amount} in cash",
-  "@missionCashToCollect": {"placeholders": {"amount": {"type": "String"}}},
+  "@missionCashToCollect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "missionDropoff": "Deliver to",
   "missionPreparing": "Being prepared",
   "missionReady": "Ready for pickup",
   "missionOnTheWay": "On the way",
   "missionDelivered": "Delivered",
-  "myRunsNone": "No run in progress",
-  "myRunsNoneHint": "Accept a mission to see it here.",
-  "missionPickedUp": "Order picked up",
   "missionHandedOver": "Order handed over",
   "missionWaitReady": "The shop is preparing the order.",
   "missionRelease": "Give the run back",
@@ -1631,7 +1652,14 @@
   "handoverLocked": "Too many tries: the DYM team will help you finish the handover.",
   "trackHandoverCode": "Handover code",
   "trackCourier": "{name} is delivering to you",
-  "@trackCourier": {"description": "Courier in the customer tracking (spec 068)", "placeholders": {"name": {"type": "String"}}},
+  "@trackCourier": {
+    "description": "Courier in the customer tracking (spec 068)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "trackHandoverHint": "Give this code to the courier when he hands you the order.",
   "walletWithdraw": "Withdraw",
   "walletWithdrawSimulated": "Simulated withdrawal: no real payout until the provider is connected.",
@@ -1639,8 +1667,6 @@
   "walletKindCashTopup": "Cash top-up",
   "walletKindWithdrawal": "Withdrawal",
   "walletCashTopup": "Top up with cash via a courier",
-  "walletCashTopupShort": "Cash top-up",
-  "@walletCashTopupShort": {"description": "Tile: cash top-up with a courier"},
   "walletCashTopupHint": "Show this code to the DYM courier and hand over the cash: your wallet is credited at once.",
   "walletCashTopupExpires": "Valid until {time}",
   "earningsTitle": "Earnings",
@@ -1653,7 +1679,6 @@
   "earningsCashNone": "You owe no cash.",
   "earningsCashToDym": "DYM team",
   "earningsCashToDymHint": "Cash top-ups, to hand over to the team.",
-  "earningsCashToStoreHint": "Price of the items collected, to hand over to the shop.",
   "cashTopupTitle": "Top-up point",
   "cashTopupHint": "The customer shows her top-up code; you take her cash and her wallet is credited.",
   "cashTopupCode": "Customer code",
@@ -1666,10 +1691,10 @@
   "courierCashReceived": "Received",
   "tillTitle": "My till",
   "tillTodayLabel": "Today",
-  "@tillTodayLabel": {"description": "Till total label"},
-  "tillOpen": "My till: today's sales",
+  "@tillTodayLabel": {
+    "description": "Till total label"
+  },
   "tillNewSale": "New sale",
-  "tillToday": "Today: {amount}",
   "tillInApp": "{count, plural, =0{In app} =1{In app · 1 sale} other{In app · {count} sales}}",
   "tillOffApp": "{count, plural, =0{Off app} =1{Off app · 1 sale} other{Off app · {count} sales}}",
   "tillBalance": "My balance at DYM",
@@ -1704,7 +1729,9 @@
   "qrChargeLabel": "Label (optional)",
   "qrChargeShow": "Show the QR",
   "tillErase": "Delete last digit",
-  "@tillErase": {"description": "Keypad backspace"},
+  "@tillErase": {
+    "description": "Keypad backspace"
+  },
   "qrChargeCode": "Code to type",
   "qrChargeWaiting": "Waiting for payment… (valid 10 minutes)",
   "qrChargeCancel": "Cancel",
@@ -1724,9 +1751,10 @@
   "qrPayCurrency": "This shop is not in your country.",
   "creditTitle": "Credit book",
   "creditOwedLabel": "You are owed",
-  "@creditOwedLabel": {"description": "Credit total label"},
+  "@creditOwedLabel": {
+    "description": "Credit total label"
+  },
   "creditNew": "New customer",
-  "creditTotal": "You are owed {amount}",
   "creditNone": "Credit book empty",
   "creditNoneHint": "Write down what your customers owe you: nothing gets lost.",
   "creditLoadError": "The credit book could not be loaded.",
@@ -1746,10 +1774,7 @@
   "creditPaymentTooHigh": "More than she owes.",
   "creditAlreadyReminded": "Already reminded today.",
   "creditReminderText": "Hello {name}, a small reminder from {store}: {amount} is left on your credit. Thank you!",
-  "studioTitle": "Promote my shop",
   "studioShareTitle": "Share my shop",
-  "studioShareHint": "Send your shop link on WhatsApp: your customers order in one tap.",
-  "studioShare": "Share on WhatsApp",
   "studioShareText": "My fresh products are on DYM, order here: {link}",
   "eomTitle": "End-of-market prices",
   "eomHint": "The reduced price shows everywhere and applies to orders.",
@@ -1852,7 +1877,16 @@
   "membershipWallet": "Paid from your wallet · balance: {balance}",
   "membershipWalletInsufficient": "Not enough in your wallet: top it up, then try again.",
   "membershipStoreBalance": "Paid from your shop balance ({store}), otherwise your wallet ({wallet})",
-  "@membershipStoreBalance": {"placeholders": {"store": {"type": "String"}, "wallet": {"type": "String"}}},
+  "@membershipStoreBalance": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
   "membershipStoreInsufficient": "Neither your shop balance nor your wallet is enough: sell or top up your wallet, then try again.",
   "membershipNone": "No plan in your country yet.",
   "membershipDeliveryRefund": "Delivery fee refunded to your wallet on every delivery",
@@ -1879,9 +1913,27 @@
   "opsNoCourier": "no courier",
   "opsMinutes": "{minutes} min",
   "opsDelayHours": "{hours} h {minutes} min",
-  "@opsDelayHours": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@opsDelayHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "opsDelayDays": "{days} d {hours} h",
-  "@opsDelayDays": {"placeholders": {"days": {"type": "int"}, "hours": {"type": "int"}}},
+  "@opsDelayDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "opsCourierCash": "Courier cash to collect",
   "opsNoCourierCash": "No cash to collect.",
   "opsCashReceived": "Cash received",
@@ -1956,14 +2008,9 @@
   "pushChannelMissions": "Deliveries",
   "pushChannelGeneral": "News and offers",
   "adminExchangesTitle": "Exchanges",
-  "adminMessagesSent": "Messages sent",
   "adminMessagesWithOrder": "About an order",
-  "adminConversationsActive": "Active conversations",
   "adminPushSent": "Notifications",
-  "adminPushSkipped": "Held back",
-  "adminPushFailed": "Failed",
   "adminQuietNightUsers": "Quiet night on",
-  "adminStoresByOrigin": "Active shops by type",
   "adminKpiSales": "Collected sales",
   "adminKpiOrders": "Orders",
   "adminKpiBasket": "Average basket",
@@ -1978,13 +2025,11 @@
   "adminTrendOrders": "Orders",
   "adminTrendSales": "Sales",
   "adminTrendDelivered": "Delivered",
-  "adminFunnelTitle": "Purchase journey",
   "adminFunnelActive": "Active customers",
   "adminFunnelViewed": "Viewed a product",
   "adminFunnelAdded": "Filled a cart",
   "adminFunnelOrdered": "Ordered",
   "adminFunnelDelivered": "Got delivered",
-  "adminFunnelHelp": "Distinct people at each step; the percentage is the share coming from the previous step.",
   "adminTodoTitle": "To handle",
   "adminTodoNone": "Nothing to handle right now.",
   "adminOutcomesTitle": "Order outcomes",
@@ -1992,24 +2037,12 @@
   "adminOutcomeInProgress": "In progress",
   "adminOutcomeRefused": "Refused",
   "adminOutcomeCancelled": "Cancelled",
-  "adminOutcomesCenter": "orders",
-  "adminStoresCenter": "shops",
   "adminSeeAll": "See all",
-  "adminColStore": "Shop",
-  "adminColOrders": "Orders",
-  "adminColSales": "Sales",
-  "adminColRating": "Rating",
-  "adminStatOnline": "Online",
-  "adminStatWaiting": "No courier",
-  "adminStatMedian": "Median pickup",
   "adminStatMessages": "Messages",
   "adminStatConversations": "Conversations",
   "adminPushLegendSent": "Sent",
   "adminPushLegendHeld": "Held back",
   "adminPushLegendFailed": "Failed",
-  "adminTopProducts": "Best-selling products",
-  "adminActiveUsersShort": "Active over 7 days",
-  "adminPoints": "{n} pt",
   "trackPhaseWaiting": "Waiting for the shop",
   "trackPhaseWaitingHint": "{store} will confirm your order.",
   "trackPhasePreparing": "Being prepared",
@@ -2018,14 +2051,12 @@
   "trackPhaseReadyHint": "A courier will pick it up.",
   "trackPhaseReadyPickupHint": "Pick it up at {store}.",
   "trackPhaseOnTheWay": "On the way",
-  "trackPhaseOnTheWayHint": "Your order is arriving, keep your phone nearby.",
   "trackPhaseDelivered": "Delivered",
   "trackPhaseDeliveredHint": "Enjoy! Tell us if everything is fine.",
   "trackPhaseCollected": "Collected",
   "trackInMinutes": "in {minutes} min",
   "trackSent": "Sent",
   "trackCallCourier": "Call",
-  "trackSummary": "Summary",
   "trackPickupFee": "Pickup at the shop",
   "trackFree": "Free",
   "trackPaidWith": "Paid · {method}",
@@ -2051,7 +2082,6 @@
   "notifCartReminderTitle": "Your cart is waiting",
   "notifCartReminderBody": "{summary}: finish your order in one tap.",
   "importTitle": "Import products",
-  "importAction": "Import",
   "importHelp": "One row per product: name, price, unit, aisle, stock. They arrive as drafts.",
   "importExample": "Tomatoes ; 500 ; heap ; Vegetables ; 40\nRed oil ; 1200 ; ; Oils and condiments ;",
   "importPasteLabel": "Your rows",
@@ -2122,41 +2152,10 @@
   "adminBrandSub": "Team console",
   "adminCrumbRoot": "DYM",
   "adminOpenMenu": "Open menu",
-  "adminDashboardSubtitle": "Sales, deliveries and incidents. Every figure comes from the same data as the rest of DYM.",
-  "adminCardSales": "Sales",
-  "adminCardStores": "Stores",
   "adminCardDelivery": "Delivery",
-  "adminCardDaily": "Orders over time",
   "adminCardJourney": "Customer journey",
-  "adminMetricSales": "Delivered sales",
-  "adminMetricDelivered": "Delivered",
-  "adminMetricBasket": "Average basket",
-  "adminMetricActive": "Active",
-  "adminMetricToValidate": "To review",
-  "adminMetricActiveClients": "Active customers",
-  "adminMetricDeliveryRate": "Successful deliveries",
   "adminMetricCouriers": "Couriers online",
   "adminMetricAccept": "Pickup time",
-  "adminMetricOrders": "Orders",
-  "adminMetricPeak": "Peak",
-  "adminMetricDisputes": "Open disputes",
-  "adminMetricTickets": "Open requests",
-  "adminMetricStuck": "Stuck",
-  "adminMetricVisitors": "Visiting customers",
-  "adminMetricConversion": "Conversion",
-  "adminSoldByAisle": "Items sold by aisle",
-  "adminMostActiveStores": "Most active",
-  "adminOrdersOutcome": "Order outcomes",
-  "adminNoteSales": "Delivered orders · compared with the previous period",
-  "adminNoteStores": "Delivered sales by store over the period",
-  "adminNoteDelivery": "{relaunches} relaunches · {refused} automatic refusals",
-  "adminNoteTodo": "Tap a row to open the screen where you can act",
-  "adminNoteDaily": "All stores · one bar per point of the period",
-  "adminPillDispute": "Dispute",
-  "adminPillTicket": "Support",
-  "adminPillOrder": "Order",
-  "adminPillStore": "Store",
-  "adminPillCourier": "Delivery",
   "adminSignInHeroTitle": "The neighbourhood market, at a glance.",
   "adminSignInHeroBody": "Orders, stores, couriers and payments: all of DYM's activity in one place.",
   "adminStoresSubtitle": "{total} stores · {active} active · {drafts} to review",
@@ -2164,7 +2163,6 @@
   "adminUnitMinutes": "min",
   "adminUnitHours": "h",
   "adminUnitDays": "d",
-  "distanceMeters": "{meters} m",
   "distanceKilometers": "{km} km",
   "storeDeliveryRadius": "I deliver up to",
   "storeDeliveryRadiusHint": "Customers within this radius around your store see your products and can order.",
@@ -2178,7 +2176,6 @@
   "visitorCartBody": "Create your account in a minute to fill your cart and order.",
   "visitorMeBody": "Your account keeps your orders, addresses and wallet.",
   "visitorSignIn": "Sign in or create an account",
-  "visitorChangePlace": "Change area",
   "marketViewList": "List",
   "marketViewMap": "Map",
   "mapSemantic": "Map of shops",
@@ -2192,16 +2189,12 @@
   "mapEmpty": "No shop in this part of the map. Move it or remove a filter.",
   "mapSeeStore": "See the shop",
   "mapDeliversWithin": "Delivers within {km} km",
-  "mapStoresCount": "{count, plural, =0{No shop} =1{1 shop} other{{count} shops}}",
   "addressPlaceDoor": "Place my door",
   "addressPlaceDoorHint": "Drag the map to put the pin on your door.",
   "addressPlaceDoorConfirm": "Use this spot",
   "addressDoorPlaced": "Door placed on the map",
   "storeDeliveryMapHint": "The circle shows where you deliver.",
   "trackLiveTitle": "Live tracking",
-  "trackLiveWaiting": "Your courier will show up here",
-  "trackLiveCourier": "{name} is on the way",
-  "trackLiveEta": "~{minutes} min",
   "trackShare": "Share tracking",
   "trackShareText": "Follow my DYM delivery live: {url}",
   "courierPending": "Account under review",
@@ -2246,7 +2239,6 @@
   "adminIncidentSos": "SOS",
   "adminIncidentUnreachable": "Customer unreachable",
   "adminIncidentResolve": "Close",
-  "adminFeeBandsTitle": "Fees by distance",
   "adminFeeBandsHint": "Fees by distance from the shop to the door. A shop can set its own fees.",
   "adminFeeBandUpTo": "Up to (m)",
   "adminFeeBandFee": "Fee (minor units)",
@@ -2335,7 +2327,6 @@
   "peopleSend": "Send",
   "peopleRequest": "Request",
   "peopleTopupFor": "Top up someone",
-  "peopleRequests": "Pending requests",
   "peopleAsksYou": "{name} asks you for {amount}",
   "peopleYouAsked": "You asked {name} for {amount}",
   "peoplePay": "Pay",
@@ -2361,8 +2352,6 @@
   "familyInvitedBy": "{name} invites you to follow your pocket money",
   "familyAccept": "Accept",
   "familyWaiting": "Invitation sent",
-  "familyBalance": "Balance: {amount}",
-  "familySpentToday": "Spent today: {spent} (limit: {limit})",
   "familyAllowance": "Pocket money: {amount} every {days} days",
   "familyRules": "Pocket money and limit",
   "familyAllowanceLabel": "Pocket money (empty: none)",
@@ -2380,7 +2369,6 @@
   "savedRecipesTitle": "My recipes",
   "profileFollowers": "{count, plural, =0{No followers} =1{1 follower} other{{count} followers}}",
   "profileNoContent": "Nothing published yet.",
-  "authEmailSubtitlePassword": "Sign in with your email and password.",
   "accountDataSaver": "Data saver",
   "dataSaverTitle": "Data saver",
   "dataSaverBody": "Lighter videos, kept on your phone so you can rewatch them without data. Nothing is preloaded.",
@@ -2391,7 +2379,6 @@
   "contentCoverChoose": "Choose the thumbnail",
   "contentCoverDefault": "Default image",
   "contentCoverPending": "The video is being prepared: its images will be available soon.",
-  "contentCoverSaved": "Thumbnail saved",
   "familyCategoriesLabel": "Allowed aisles",
   "familyCategoriesAll": "All aisles",
   "familyCategoriesSome": "{n, plural, =1{1 aisle allowed} other{{n} aisles allowed}}",
@@ -2415,7 +2402,6 @@
   "authPhoneInvalid": "Incomplete number: check the country code and the number.",
   "authTooManyCodes": "Too many codes requested. Try again in a few minutes.",
   "catalogOfflinePending": "{n, plural, =1{1 change kept offline: it will be sent when you're back online.} other{{n} changes kept offline: they will be sent when you're back online.}}",
-  "homeFromCache": "Offline: showing your last visit.",
   "authCodeTipWhatsApp": "Nothing yet? Check the number, then resend the code.",
   "chatQuickOnMyWay": "I'm on my way.",
   "chatQuickAtTheDoor": "I'm at your door.",
@@ -2466,7 +2452,6 @@
   "chatDocumentUnsupported": "This type of document isn't accepted",
   "chatVoiceSlideCancel": "Slide left to cancel",
   "chatVoiceLock": "Lock recording",
-  "chatVoiceHold": "Hold to record",
   "chatVoicePause": "Pause",
   "chatVoiceSpeed": "Playback speed",
   "chatVideoMute": "Mute",
@@ -2596,24 +2581,13 @@
   "paymentNotYetTitle": "Not received yet?",
   "paymentNotYetBody": "If you approved it on your phone, check now. Otherwise, try again or pay on delivery.",
   "paymentCheckNow": "Check now",
-  "shoppingListsSection": "My lists",
-  "shoppingListsExplain": "A list says what you need: the assistant finds the products at sellers in your area.",
-  "basketsExplain": "A saved basket brings back the same products, from the same sellers.",
   "shoppingCreateSection": "Create a list",
-  "shoppingQuantityHint": "The number counts selling units (heap, bottle, piece). The assistant picks the product: you check before adding.",
   "groupBuyUntilAt": "Open until {date} at {time}",
   "groupBuyNothingNow": "Nothing to pay now. Once the group is full, you put your share in the cart at the group price. Otherwise, nothing happens.",
   "membershipNoRenewal": "No automatic renewal: at the end, the plan stops. You can extend it anytime, the days add up.",
   "membershipEstimateNone": "{days, plural, =1{Over your last day} other{Over your last {days} days}}: no delivered order.",
   "membershipEstimateOrders": "{days, plural, =1{Over your last day} other{Over your last {days} days}}: {orders, plural, =1{1 delivered order} other{{orders} delivered orders}}, {deliveries, plural, =0{no delivery} =1{1 delivery} other{{deliveries} deliveries}} ({fees} in fees).",
-  "membershipEstimateValue": "With this plan, you would have got back {value}.",
   "walletTopupFrom": "Trial, no real money",
-  "walletPeopleFrom": "Send, request",
-  "walletQrPayFrom": "At a seller",
-  "walletMoveFrom": "Between your pockets",
-  "walletCashTopupFrom": "With a DYM courier",
-  "walletWithdrawFrom": "Trial, no real payout",
-  "spaceBudgetShort": "{spent} spent · {left} left",
   "shoppingComposeShort": "Build",
   "basketToCartShort": "Add back",
   "trackSeeSteps": "The steps",
@@ -2622,25 +2596,60 @@
   "walletTopupCash": "In cash, with a courier",
   "membershipWouldGet": "You would have got back",
   "addressEditHint": "Edit {name}",
-  "@addressEditHint": {"placeholders": {"name": {"type": "String"}}},
+  "@addressEditHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "shoppingUnitsHint": "In selling units: pile, bottle, piece…",
   "spaceBudgetLeft": "{left} left of {budget} this month",
   "spaceJoinWithCode": "Join with a code",
-  "@spaceBudgetLeft": {"placeholders": {"left": {"type": "String"}, "budget": {"type": "String"}}},
+  "@spaceBudgetLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
   "creatorPendingAmount": "{amount} pending delivery",
   "creatorRecentSales": "Latest sales",
   "creatorMediaFirst": "Start with a photo or a video",
   "creatorMediaChange": "Change",
   "creatorOptional": "Optional: helps people find and buy your products",
-  "@creatorPendingAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "@creatorPendingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "peopleShowCode": "Show my QR",
   "familySpentOf": "{spent} spent today of {limit}",
   "familySpentFree": "{spent} spent today, no limit",
-  "@familySpentOf": {"placeholders": {"spent": {"type": "String"}, "limit": {"type": "String"}}},
-  "@familySpentFree": {"placeholders": {"spent": {"type": "String"}}},
+  "@familySpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "@familySpentFree": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
   "welcomeTitle": "Welcome to DYM!",
   "welcomeLead": "Fresh products from local sellers, delivered to you.",
-  "authSignUp": "Sign up",
   "authSignUpTitle": "Create my account",
   "authTermsAccept": "I accept the terms of use and the privacy policy.",
   "authTermsRequired": "Tick the box to accept the terms.",
@@ -2661,7 +2670,13 @@
   "authNoAccount": "No account? Create one",
   "authResetTitle": "New password",
   "authResetSentTo": "If an account exists for {email}, a code has just been sent.",
-  "@authResetSentTo": {"placeholders": {"email": {"type": "String"}}},
+  "@authResetSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authResetAction": "Save and sign in",
   "savedRecipesSeeVideos": "See the videos",
   "moneyTitle": "My money",
@@ -2671,7 +2686,6 @@
   "storeGroupPromote": "Get known",
   "storeGroupOffers": "Offers",
   "storeProfileTitle": "My shop details",
-  "storeProfileHint": "Name, address, delivery, payment, hours",
   "catalogMenu": "Catalogue tools",
   "storePageShopTitle": "Your shop",
   "storePagePlaceTitle": "Address and delivery",
@@ -2683,5 +2697,6 @@
   "adminDeltaPoints": "{value} pts",
   "adminAutoRelaunches": "Automatic reminders",
   "adminFiguresTitle": "The figures",
-  "adminAutoRefusals": "Automatic refusals"
+  "adminAutoRefusals": "Automatic refusals",
+  "environmentLabel": "Environment: {name}"
 }

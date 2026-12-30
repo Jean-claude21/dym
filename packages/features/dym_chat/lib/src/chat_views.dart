@@ -1052,19 +1052,20 @@ class _OrderBanner extends StatelessWidget {
     final l10n = DymLocalizations.of(context);
     final amount = total;
     return Material(
-      color: c.muted,
+      color: c.background,
+      shape: Border(bottom: BorderSide(color: c.hairline)),
       child: InkWell(
         onTap: onOpen,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: DymTokenSize.touchMin),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: DymTokenSpace.s3,
+              horizontal: DymTokenSpace.s4,
               vertical: DymTokenSpace.s2,
             ),
             child: Row(
               children: [
-                Icon(Icons.receipt_long_rounded, color: c.brandDeep),
+                Icon(Icons.receipt_long_outlined, color: c.textPrimary),
                 const SizedBox(width: DymTokenSpace.s2),
                 Expanded(
                   child: Column(
@@ -1084,7 +1085,7 @@ class _OrderBanner extends StatelessWidget {
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.body.copyWith(fontWeight: FontWeight.w700),
+                        style: t.body.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),

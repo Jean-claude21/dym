@@ -136,48 +136,45 @@ class AdminModerationView extends StackedView<AdminModerationViewModel> {
                   children: [
                     if (items.isEmpty) AdminEmpty(l10n.moderationEmpty),
                     for (final item in items)
-                      Padding(
-                        padding: const EdgeInsets.only(),
-                        child: Material(
-                          color: item.targetId == vm.selectedId
-                              ? c.tintVertTendre
-                              : c.card,
-                          shape: Border(bottom: BorderSide(color: c.hairline)),
-                          clipBehavior: Clip.antiAlias,
-                          child: ListTile(
-                            minTileHeight: 64,
-                            onTap: () => vm.select(item.targetId),
-                            leading: Icon(_icon(item), color: c.brandDeep),
-                            title: Text(
-                              [
-                                _targetLabel(l10n, item),
-                                ?item.storeName,
-                              ].join(' · '),
-                              style: t.title.copyWith(fontSize: 15),
-                            ),
-                            subtitle: Text(
-                              [
-                                for (final r in item.reasons)
-                                  moderationReasonLabel(l10n, r),
-                                agoLabel(l10n, item.firstAt, now),
-                              ].join(' · '),
-                            ),
-                            trailing: vm.decided
-                                ? AdminPill(
-                                    item.status == 'removed'
-                                        ? l10n.moderationRemoved
-                                        : l10n.moderationKept,
-                                    tone: item.status == 'removed'
-                                        ? AdminTone.danger
-                                        : AdminTone.success,
-                                  )
-                                : AdminPill(
-                                    l10n.moderationReports(item.count),
-                                    tone: item.count > 1
-                                        ? AdminTone.danger
-                                        : AdminTone.warning,
-                                  ),
+                      Material(
+                        color: item.targetId == vm.selectedId
+                            ? c.tintVertTendre
+                            : c.card,
+                        shape: Border(bottom: BorderSide(color: c.hairline)),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          minTileHeight: 64,
+                          onTap: () => vm.select(item.targetId),
+                          leading: Icon(_icon(item), color: c.brandDeep),
+                          title: Text(
+                            [
+                              _targetLabel(l10n, item),
+                              ?item.storeName,
+                            ].join(' · '),
+                            style: t.title.copyWith(fontSize: 15),
                           ),
+                          subtitle: Text(
+                            [
+                              for (final r in item.reasons)
+                                moderationReasonLabel(l10n, r),
+                              agoLabel(l10n, item.firstAt, now),
+                            ].join(' · '),
+                          ),
+                          trailing: vm.decided
+                              ? AdminPill(
+                                  item.status == 'removed'
+                                      ? l10n.moderationRemoved
+                                      : l10n.moderationKept,
+                                  tone: item.status == 'removed'
+                                      ? AdminTone.danger
+                                      : AdminTone.success,
+                                )
+                              : AdminPill(
+                                  l10n.moderationReports(item.count),
+                                  tone: item.count > 1
+                                      ? AdminTone.danger
+                                      : AdminTone.warning,
+                                ),
                         ),
                       ),
                   ],

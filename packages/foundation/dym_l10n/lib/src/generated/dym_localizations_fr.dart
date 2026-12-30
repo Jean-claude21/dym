@@ -25,15 +25,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get vendorTagline => 'Ta boutique, tes commandes, ta caisse';
 
   @override
-  String get adminTagline => 'Résoudre chaque incident en moins d\'une heure';
-
-  @override
   String get startupPreparing => 'Préparation…';
-
-  @override
-  String environmentLabel(String name) {
-    return 'Environnement : $name';
-  }
 
   @override
   String get configErrorTitle => 'Configuration manquante';
@@ -55,66 +47,19 @@ class DymLocalizationsFr extends DymLocalizations {
   String get navSettings => 'Réglages';
 
   @override
-  String get welcomeSkip => 'Passer';
-
-  @override
-  String get welcomeSlide1Title => 'Le marché de ton quartier, livré chez toi';
-
-  @override
-  String get welcomeSlide1Body =>
-      'Les boutiques de ton quartier, un seul panier, livré chez toi.';
-
-  @override
-  String get welcomeSlide2Title => 'Plusieurs boutiques, un seul panier';
-
-  @override
-  String get welcomeSlide2Body =>
-      'Les tomates du marché, le poisson fumé, les épices : tu commandes tout en une fois.';
-
-  @override
-  String get welcomeSlide3Title => 'Cash ou Mobile Money';
-
-  @override
-  String get welcomeSlide3Body =>
-      'Tu paies à la livraison ou par Mobile Money, et tu suis ton livreur.';
-
-  @override
-  String welcomePage(int current, int total) {
-    return 'Écran $current sur $total';
-  }
-
-  @override
   String get authContinueGoogle => 'Continuer avec Google';
 
   @override
   String get authContinueEmail => 'Continuer avec mon email';
 
   @override
-  String get authLegal =>
-      'En continuant, tu acceptes les conditions d\'utilisation et la politique de confidentialité.';
-
-  @override
   String get authBack => 'Retour';
-
-  @override
-  String get authEmailTitle => 'Ton email';
-
-  @override
-  String get authEmailSubtitle =>
-      'On t\'envoie un code à 6 chiffres. Pas de mot de passe à retenir.';
 
   @override
   String get authEmailLabel => 'Adresse email';
 
   @override
-  String get authEmailValid => 'Adresse valide';
-
-  @override
   String get authEmailInvalid => 'Vérifie ton adresse email';
-
-  @override
-  String get authEmailPrivacy =>
-      'Ton email reste privé : il n\'est montré à personne.';
 
   @override
   String get authSendCode => 'Recevoir mon code';
@@ -161,9 +106,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get authFirstNameInvalid => 'Entre ton prénom (40 caractères au plus)';
 
   @override
-  String get authPhotoOptional => 'Photo (facultatif)';
-
-  @override
   String get authZoneLabel => 'Ton adresse';
 
   @override
@@ -200,11 +142,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get accountNotifications => 'Notifications';
 
   @override
-  String accountLanguage(String language) {
-    return 'Langue · $language';
-  }
-
-  @override
   String get languageName => 'Français';
 
   @override
@@ -230,9 +167,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get cancel => 'Annuler';
 
   @override
-  String get comingSoon => 'Bientôt disponible';
-
-  @override
   String get vendorWelcomeBody =>
       'Ta boutique, tes commandes, ta caisse. Au marché, chez toi ou dans ta boutique.';
 
@@ -244,15 +178,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get vendorPoint3 => 'Encaisse en cash ou Mobile Money';
-
-  @override
-  String get vendorNextStep =>
-      'Ton compte est prêt. Prochaine étape : ta boutique.';
-
-  @override
-  String homeHello(String name) {
-    return 'Bonjour $name !';
-  }
 
   @override
   String get adminSignInTitle => 'Connexion de l\'équipe';
@@ -312,15 +237,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get storeMyAccount => 'Mon compte';
 
   @override
-  String get storeGroupMoney => 'Argent';
-
-  @override
-  String get storeGroupSell => 'Vendre plus';
-
-  @override
-  String get storeGroupSettings => 'Réglages';
-
-  @override
   String storeStepLabel(int current, int total) {
     return 'Étape $current sur $total';
   }
@@ -363,23 +279,11 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get storePreviewTitle => 'Aperçu pour les clientes';
-
-  @override
-  String storePreviewPlace(String zone) {
-    return '$zone · ouvert';
-  }
-
-  @override
   String get storeOriginTitle => 'Où vends-tu ?';
 
   @override
   String get storeOriginSubtitle =>
       'Chaque boutique a sa place sur DYM. Tu pourras changer plus tard.';
-
-  @override
-  String get storeOriginPrivacy =>
-      'Ton adresse reste privée : les clientes voient seulement ton quartier.';
 
   @override
   String get storeAddressTitle => 'Où récupérer tes commandes ?';
@@ -461,13 +365,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get storePaymentSoon => 'Bientôt';
-
-  @override
-  String get storePaymentSoonHint => 'Bientôt disponible.';
-
-  @override
-  String get storePaymentMomoNote =>
-      'Le paiement Mobile Money arrive dès que DYM l\'active dans ton pays.';
 
   @override
   String get storeHoursTitle => 'Quand es-tu ouverte ?';
@@ -584,9 +481,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get storeSeeMine => 'Voir ma boutique';
 
   @override
-  String get myStoreTitle => 'Ma boutique';
-
-  @override
   String get myStoreOpen => 'Ouverte';
 
   @override
@@ -646,9 +540,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get navProducts => 'Produits';
 
   @override
-  String get productsTitle => 'Mes produits';
-
-  @override
   String get productsAll => 'Tout';
 
   @override
@@ -697,14 +588,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get productDeleteDraft => 'Supprimer le brouillon';
-
-  @override
-  String get productEdit => 'Modifier';
-
-  @override
-  String productActions(String name) {
-    return 'Actions sur $name';
-  }
 
   @override
   String get productNewTitle => 'Nouveau produit';
@@ -776,9 +659,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get productPriceInvalid => 'Saisis un prix supérieur à zéro.';
 
   @override
-  String get productUnitLabel => 'Unité';
-
-  @override
   String get productVariantsTitle => 'Variantes';
 
   @override
@@ -804,11 +684,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get productVariantRemove => 'Retirer la variante';
 
   @override
-  String productVariantNamed(String label) {
-    return 'Variante $label';
-  }
-
-  @override
   String get productStockDecrease => 'Un de moins';
 
   @override
@@ -831,9 +706,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get categoriesTitle => 'Mes catégories';
-
-  @override
-  String get categoriesSubtitle => 'Range tes produits pour les clientes.';
 
   @override
   String get categoriesNewHint => 'Nouvelle catégorie';
@@ -895,18 +767,10 @@ class DymLocalizationsFr extends DymLocalizations {
   String get homeActiveOrder => 'Commande en cours';
 
   @override
-  String homeDeliveredIn(int minutes) {
-    return 'Livré en $minutes min';
-  }
-
-  @override
   String get homeSearchHint => 'Cherche tomates, gari, jus maison…';
 
   @override
   String get homeOpenStores => 'Boutiques près de toi';
-
-  @override
-  String get homeOtherStores => 'Les autres boutiques du quartier';
 
   @override
   String get homeNoOpenStore =>
@@ -983,9 +847,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get aisleAll => 'Tous';
-
-  @override
-  String get aisleWhere => 'Où acheter';
 
   @override
   String get aisleAnywhere => 'Partout';
@@ -1086,9 +947,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get productChoose => 'Choisis';
-
-  @override
   String productAddPrice(String price) {
     return 'Ajouter · $price';
   }
@@ -1103,12 +961,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String storeFactMinutes(int count) {
     return '$count min';
   }
-
-  @override
-  String get storeFactDelivery => 'Livraison';
-
-  @override
-  String get storeFactPickup => 'Retrait possible';
 
   @override
   String productDeliveryEstimate(int minutes, String zone) {
@@ -1148,9 +1000,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get storePageUnavailable => 'Cette boutique n\'est plus disponible.';
 
   @override
-  String get shareLabel => 'Partager';
-
-  @override
   String get cartTitle => 'Ton panier';
 
   @override
@@ -1166,23 +1015,6 @@ class DymLocalizationsFr extends DymLocalizations {
       locale: localeName,
       other: '$items articles',
       one: '1 article',
-    );
-    return '$_temp0 · $_temp1';
-  }
-
-  @override
-  String cartMiniSummary(int stores, int items) {
-    String _temp0 = intl.Intl.pluralLogic(
-      items,
-      locale: localeName,
-      other: '$items articles',
-      one: '1 article',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      stores,
-      locale: localeName,
-      other: '$stores boutiques',
-      one: '1 boutique',
     );
     return '$_temp0 · $_temp1';
   }
@@ -1253,9 +1085,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get cartBrowse => 'Voir les boutiques';
-
-  @override
-  String get cartRemove => 'Retirer';
 
   @override
   String get cartIssueUnavailable => 'Rupture';
@@ -1416,9 +1245,6 @@ class DymLocalizationsFr extends DymLocalizations {
       'Les vendeuses vont l\'accepter. Tu recevras une notification à chaque étape.';
 
   @override
-  String get orderPending => 'En attente d\'acceptation';
-
-  @override
   String orderItems(int items) {
     String _temp0 = intl.Intl.pluralLogic(
       items,
@@ -1509,13 +1335,7 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get vendorPaidTitle => 'Paiement confirmé';
-
-  @override
   String get vendorPaidBody => 'Tu peux préparer la commande.';
-
-  @override
-  String get vendorCashTitle => 'Cash à la livraison';
 
   @override
   String vendorCashBody(String amount) {
@@ -1562,11 +1382,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get vendorCall => 'Appeler';
-
-  @override
-  String vendorQuantity(int count) {
-    return '× $count';
-  }
 
   @override
   String get orderStatusPending => 'En attente';
@@ -1623,9 +1438,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get trackTitle => 'Suivi de commande';
-
-  @override
   String get trackConfirmed => 'Confirmée';
 
   @override
@@ -1643,11 +1455,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get trackPayOnDelivery => 'À payer à la livraison';
-
-  @override
-  String trackCashAmount(String amount) {
-    return '$amount en cash';
-  }
 
   @override
   String get trackCancel => 'Annuler la commande';
@@ -1800,10 +1607,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get notifSettingsTitle => 'Réglages des notifications';
 
   @override
-  String get notifSettingsIntro =>
-      'Choisis ce que DYM peut t\'envoyer sur ce téléphone.';
-
-  @override
   String get prefOrdersTitle => 'Suivi de mes commandes';
 
   @override
@@ -1839,12 +1642,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get vendorScopeDone => 'Terminées';
-
-  @override
-  String get vendorReplyQuickly => 'Réponds vite : la cliente attend.';
-
-  @override
-  String get vendorYouCollect => 'Tu encaisses';
 
   @override
   String get vendorAccept => 'Accepter';
@@ -1887,9 +1684,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get vendorCashCollected => 'Encaissement confirmé';
-
-  @override
-  String get vendorNewOrderAlert => 'Nouvelle commande reçue';
 
   @override
   String get vendorRefundDue => 'Remboursement à faire par l\'équipe DYM.';
@@ -2114,44 +1908,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get opsRelaunchMax => 'Nombre de relances (0 : aucune)';
 
   @override
-  String get adminDispatchTitle => 'Livraisons';
-
-  @override
-  String get adminCouriersOnline => 'Livreurs en ligne';
-
-  @override
-  String adminCouriersOnlineValue(int online, int active) {
-    return '$online sur $active';
-  }
-
-  @override
   String get adminMissionsWaiting => 'Sans livreur';
-
-  @override
-  String get adminMedianAccept => 'Prise médiane';
-
-  @override
-  String adminMinutesValue(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get adminRelaunches => 'Relances';
-
-  @override
-  String adminRelaunchesValue(int count, int widened) {
-    return '$count dont $widened à toute la ville';
-  }
-
-  @override
-  String get adminAutoRefused => 'Refus auto';
-
-  @override
-  String get adminReadyAlerts => 'Alertes « prête »';
-
-  @override
-  String get adminCoverageHelp =>
-      'Positions d\'utilisatrices trop loin de tout quartier desservi, par pays le plus proche.';
 
   @override
   String get adminCoverageTotal => 'Au total';
@@ -2239,9 +1996,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminNavLive => 'En direct';
-
-  @override
-  String get adminNavAccounts => 'Comptes';
 
   @override
   String get adminNavConfig => 'Configuration';
@@ -2625,9 +2379,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get adminSelectItem => 'Choisis un élément dans la liste.';
-
-  @override
   String get adminReasonLabel => 'Raison (obligatoire)';
 
   @override
@@ -2792,9 +2543,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminOrderPlaced => 'Commande passée';
 
   @override
-  String get dashboardTitle => 'Ma journée';
-
-  @override
   String get dashboardDay => 'Aujourd’hui';
 
   @override
@@ -2805,10 +2553,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get dashboardRevenue => 'Ventes encaissées';
-
-  @override
-  String get dashboardRevenueExplanation =>
-      'Articles livrés et payés, hors livraison, avant commission. Les remboursements sont déduits.';
 
   @override
   String get dashboardToDo => 'À traiter';
@@ -2829,30 +2573,6 @@ class DymLocalizationsFr extends DymLocalizations {
       'Ton récapitulatif du jour arrive à partir de 19 h.';
 
   @override
-  String dashboardOrderCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'commandes',
-      one: 'commande',
-      zero: 'commande',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboardPendingPayments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'paiements attendus',
-      one: 'paiement attendu',
-      zero: 'paiement attendu',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String dashboardTotals(int orders, int payments) {
     String _temp0 = intl.Intl.pluralLogic(
       orders,
@@ -2869,18 +2589,6 @@ class DymLocalizationsFr extends DymLocalizations {
       zero: 'aucun paiement attendu',
     );
     return '$_temp0 · $_temp1';
-  }
-
-  @override
-  String dashboardNewOrders(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nouvelles commandes',
-      one: '1 nouvelle commande',
-      zero: 'Aucune nouvelle commande',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -2906,30 +2614,6 @@ class DymLocalizationsFr extends DymLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String dashboardCritical(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count messages importants t’attendent',
-      one: 'Une cliente attend ta réponse',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dashboardCriticalAction => 'Voir les notifications';
-
-  @override
-  String get dashboardNewOrdersHint => 'Des clientes ont commandé';
-
-  @override
-  String get dashboardActiveOrdersHint => 'À préparer et livrer';
-
-  @override
-  String get dashboardStockHint =>
-      'À remettre en stock pour continuer à vendre';
 
   @override
   String get chatMessagesTitle => 'Messages';
@@ -2965,9 +2649,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get chatSend => 'Envoyer';
-
-  @override
-  String get chatSendPhoto => 'Envoyer une photo';
 
   @override
   String get chatCamera => 'Prendre une photo';
@@ -3029,9 +2710,6 @@ class DymLocalizationsFr extends DymLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get dashboardUnreadMessagesHint => 'Réponds à tes clientes';
 
   @override
   String get notifNewMessageTitle => 'Nouveau message';
@@ -3166,16 +2844,10 @@ class DymLocalizationsFr extends DymLocalizations {
   String get supportInProgress => 'En cours';
 
   @override
-  String get supportMine => 'Mes demandes';
-
-  @override
   String get supportNew => 'Nouvelle demande';
 
   @override
   String get supportNoOrder => 'Aucune';
-
-  @override
-  String get supportNone => 'Aucune demande pour l\'instant.';
 
   @override
   String get supportOrder => 'Commande concernée';
@@ -3231,29 +2903,9 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminNavSupport => 'Support';
 
   @override
-  String get navMore => 'Plus';
-
-  @override
   String adminPercent(int value) {
     return '$value %';
   }
-
-  @override
-  String get adminActiveOrders => 'Commandes actives';
-
-  @override
-  String get adminRevenueLabel => 'Chiffre d\'affaires';
-
-  @override
-  String get adminPaymentsSucceeded => 'Paiements réussis · 24 h';
-
-  @override
-  String adminPaymentsLastHour(String value) {
-    return 'Dernière heure : $value';
-  }
-
-  @override
-  String get adminDeliveriesSucceeded => 'Livraisons réussies';
 
   @override
   String get adminStuckOrders => 'Commandes bloquées';
@@ -3290,19 +2942,10 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminDraftStores => 'Boutiques en brouillon';
 
   @override
-  String get adminOrders30d => 'Commandes · 30 jours';
-
-  @override
   String get adminActiveUsers7d => 'Utilisatrices actives · 7 jours';
 
   @override
-  String get adminNewSignups => 'Nouvelles inscriptions';
-
-  @override
   String get adminTopStores => 'Top boutiques';
-
-  @override
-  String get adminTopCategories => 'Top catégories';
 
   @override
   String get adminNoData => 'Rien pour cette période.';
@@ -3516,14 +3159,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get copilotTitle => 'Dis-moi ce que tu veux cuisiner';
 
   @override
-  String get copilotEntry =>
-      'Dis-moi ce que tu veux cuisiner, je compose ton panier.';
-
-  @override
   String get homeCopilotShort => 'Composer mon panier';
-
-  @override
-  String get homeCopilotHint => 'Dis ce que tu cuisines';
 
   @override
   String get copilotExample =>
@@ -3577,9 +3213,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminNavModeration => 'Modération';
-
-  @override
-  String get navVideos => 'Vidéos';
 
   @override
   String get feedForYou => 'Pour toi';
@@ -3921,11 +3554,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get lowStockThreshold => 'Seuil';
 
   @override
-  String lowStockUnder(int n) {
-    return 'Me prévenir sous $n unités';
-  }
-
-  @override
   String get accountEditName => 'Modifier mon prénom';
 
   @override
@@ -3969,9 +3597,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get authPasswordWrong => 'Email ou mot de passe incorrect.';
 
   @override
-  String get contentMediaMode => 'Photo ou vidéo';
-
-  @override
   String get contentTextMode => 'Écrire un statut';
 
   @override
@@ -4013,11 +3638,6 @@ class DymLocalizationsFr extends DymLocalizations {
   @override
   String get walletPocketsEmpty =>
       'Crée une poche pour mettre de côté : courses du mois, fêtes, précommandes.';
-
-  @override
-  String walletPocketGoal(String amount) {
-    return 'Objectif $amount';
-  }
 
   @override
   String walletPocketRoundUp(String amount) {
@@ -4122,20 +3742,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get homeFresh => 'Nouveautés';
 
   @override
-  String get homeReorderTitle => 'Recommander tes courses';
-
-  @override
-  String homeReorderMeta(String store, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count articles',
-      one: '1 article',
-    );
-    return '$store · $_temp0';
-  }
-
-  @override
   String get homeReorderAction => 'Recommander';
 
   @override
@@ -4209,10 +3815,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get shoppingHomeTileHint => 'Refais tes courses en un geste';
-
-  @override
-  String get shoppingIntro =>
-      'Rien n\'est commandé sans toi : l\'assistant compose, tu vérifies et tu ajoutes au panier.';
 
   @override
   String get shoppingEmpty =>
@@ -4296,9 +3898,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get shoppingDeleted => 'Liste supprimée';
-
-  @override
   String get shoppingEditTitle => 'Ma liste';
 
   @override
@@ -4350,9 +3949,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get shoppingSave => 'Enregistrer la liste';
 
   @override
-  String get shoppingSaved => 'Liste enregistrée';
-
-  @override
   String get shoppingErrorName => 'Donne un nom à ta liste.';
 
   @override
@@ -4360,9 +3956,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get shoppingErrorTooMany => '20 listes au plus : supprimes-en une.';
-
-  @override
-  String get shoppingErrorTooManyItems => '20 articles au plus par liste.';
 
   @override
   String get notifShoppingDueTitle => 'Tes courses sont prêtes';
@@ -4395,10 +3988,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get basketsTitle => 'Paniers gardés';
 
   @override
-  String get basketsEmpty =>
-      'Enregistre ton panier (petit-déjeuner, déjeuner, le mois…) depuis le panier pour le refaire en un geste.';
-
-  @override
   String get basketSave => 'Enregistrer ce panier';
 
   @override
@@ -4412,9 +4001,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get basketSaved => 'Panier gardé : retrouve-le dans « Mes courses ».';
-
-  @override
-  String get basketToCart => 'Remettre au panier';
 
   @override
   String basketMeta(int count, String total) {
@@ -4590,14 +4176,6 @@ class DymLocalizationsFr extends DymLocalizations {
   @override
   String spaceLeaveConfirm(String name) {
     return 'Quitter « $name » ?';
-  }
-
-  @override
-  String get spaceBudgetTitle => 'Budget du mois';
-
-  @override
-  String spaceBudgetMeta(String spent, String budget, String left) {
-    return '$spent dépensés sur $budget · reste $left';
   }
 
   @override
@@ -4882,14 +4460,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get chatVoicePlay => 'Écouter';
 
   @override
-  String get chatVoiceStop => 'Arrêter';
-
-  @override
-  String chatVoiceDuration(int seconds) {
-    return '$seconds s';
-  }
-
-  @override
   String get callAudio => 'Appeler';
 
   @override
@@ -5034,9 +4604,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get creatorSuggestCategory => 'Laisser l\'IA choisir';
 
   @override
-  String get creatorCategoryHint => 'Sans choix, ton post va dans « Autre ».';
-
-  @override
   String creatorTagProducts(int count, int max) {
     return 'Produits tagués ($count/$max)';
   }
@@ -5116,11 +4683,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String recipeForPeople(int count) {
-    return 'pour $count';
-  }
-
-  @override
   String recipeServings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5185,16 +4747,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get creatorEarnings => 'Mes gains';
 
   @override
-  String get creatorEarningsPending => 'En attente';
-
-  @override
-  String get creatorEarningsPaid => 'Versés sur mon wallet';
-
-  @override
-  String get creatorEarningsHint =>
-      'Quand une cliente achète depuis ton contenu, tu touches une commission à la livraison.';
-
-  @override
   String get creatorEarningsEmpty =>
       'Tague des produits ou ajoute les ingrédients : chaque achat livré depuis ton post te rapporte une commission.';
 
@@ -5253,9 +4805,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get tiktokSeeOriginal => 'Voir sur TikTok';
-
-  @override
-  String get tiktokSection => 'TikTok';
 
   @override
   String get tiktokHandle => 'Mon compte TikTok';
@@ -5320,9 +4869,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get missionsTitle => 'Missions';
-
-  @override
-  String get myRunsTitle => 'Mes courses';
 
   @override
   String get runsActiveTitle => 'Course en cours';
@@ -5452,15 +4998,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get missionDelivered => 'Livrée';
 
   @override
-  String get myRunsNone => 'Aucune course en cours';
-
-  @override
-  String get myRunsNoneHint => 'Accepte une mission pour la voir ici.';
-
-  @override
-  String get missionPickedUp => 'Commande récupérée';
-
-  @override
   String get missionHandedOver => 'Commande remise';
 
   @override
@@ -5559,9 +5096,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get walletCashTopup => 'Recharger en cash auprès d\'un livreur';
 
   @override
-  String get walletCashTopupShort => 'Recharge cash';
-
-  @override
   String get walletCashTopupHint =>
       'Montre ce code au livreur DYM et donne-lui le cash : ton wallet est crédité aussitôt.';
 
@@ -5612,10 +5146,6 @@ class DymLocalizationsFr extends DymLocalizations {
       'Recharges en cash, à remettre à l\'équipe.';
 
   @override
-  String get earningsCashToStoreHint =>
-      'Prix des articles encaissés, à remettre à la boutique.';
-
-  @override
   String get cashTopupTitle => 'Point de recharge';
 
   @override
@@ -5655,15 +5185,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get tillTodayLabel => 'Aujourd\'hui';
 
   @override
-  String get tillOpen => 'Ma caisse : ventes du jour';
-
-  @override
   String get tillNewSale => 'Nouvelle vente';
-
-  @override
-  String tillToday(String amount) {
-    return 'Aujourd\'hui : $amount';
-  }
 
   @override
   String tillInApp(int count) {
@@ -5854,11 +5376,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get creditNew => 'Nouvelle cliente';
 
   @override
-  String creditTotal(String amount) {
-    return 'On te doit $amount';
-  }
-
-  @override
   String get creditNone => 'Ardoise vide';
 
   @override
@@ -5924,17 +5441,7 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String get studioTitle => 'Faire connaître ma boutique';
-
-  @override
   String get studioShareTitle => 'Partager ma boutique';
-
-  @override
-  String get studioShareHint =>
-      'Envoie le lien de ta boutique sur WhatsApp : tes clientes commandent en un geste.';
-
-  @override
-  String get studioShare => 'Partager sur WhatsApp';
 
   @override
   String studioShareText(String link) {
@@ -6716,28 +6223,13 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminExchangesTitle => 'Échanges';
 
   @override
-  String get adminMessagesSent => 'Messages envoyés';
-
-  @override
   String get adminMessagesWithOrder => 'Sur commande';
-
-  @override
-  String get adminConversationsActive => 'Conversations actives';
 
   @override
   String get adminPushSent => 'Notifications';
 
   @override
-  String get adminPushSkipped => 'Retenues';
-
-  @override
-  String get adminPushFailed => 'Échecs d\'envoi';
-
-  @override
   String get adminQuietNightUsers => 'Nuit calme activée';
-
-  @override
-  String get adminStoresByOrigin => 'Boutiques actives par type';
 
   @override
   String get adminKpiSales => 'Ventes encaissées';
@@ -6782,9 +6274,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminTrendDelivered => 'Livrées';
 
   @override
-  String get adminFunnelTitle => 'Parcours d\'achat';
-
-  @override
   String get adminFunnelActive => 'Clientes actives';
 
   @override
@@ -6798,10 +6287,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminFunnelDelivered => 'Ont été livrées';
-
-  @override
-  String get adminFunnelHelp =>
-      'Personnes distinctes à chaque étape ; le pourcentage est le passage depuis l\'étape précédente.';
 
   @override
   String get adminTodoTitle => 'À traiter';
@@ -6825,28 +6310,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminOutcomeCancelled => 'Annulées';
 
   @override
-  String get adminOutcomesCenter => 'commandes';
-
-  @override
-  String get adminStoresCenter => 'boutiques';
-
-  @override
   String get adminSeeAll => 'Tout voir';
-
-  @override
-  String get adminColOrders => 'Commandes';
-
-  @override
-  String get adminColRating => 'Note';
-
-  @override
-  String get adminStatOnline => 'En ligne';
-
-  @override
-  String get adminStatWaiting => 'Sans livreur';
-
-  @override
-  String get adminStatMedian => 'Prise médiane';
 
   @override
   String get adminStatMessages => 'Messages';
@@ -6862,17 +6326,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminPushLegendFailed => 'En échec';
-
-  @override
-  String get adminTopProducts => 'Produits les plus vendus';
-
-  @override
-  String get adminActiveUsersShort => 'Actives sur 7 jours';
-
-  @override
-  String adminPoints(int n) {
-    return '$n pt';
-  }
 
   @override
   String get trackPhaseWaiting => 'En attente de la boutique';
@@ -6905,10 +6358,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get trackPhaseOnTheWay => 'En route';
 
   @override
-  String get trackPhaseOnTheWayHint =>
-      'Ta commande arrive, garde ton téléphone près de toi.';
-
-  @override
   String get trackPhaseDelivered => 'Livrée';
 
   @override
@@ -6928,9 +6377,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get trackCallCourier => 'Appeler';
-
-  @override
-  String get trackSummary => 'Récapitulatif';
 
   @override
   String get trackPickupFee => 'Retrait en boutique';
@@ -7045,9 +6491,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get importTitle => 'Importer des produits';
-
-  @override
-  String get importAction => 'Importer';
 
   @override
   String get importHelp =>
@@ -7308,114 +6751,16 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminOpenMenu => 'Ouvrir le menu';
 
   @override
-  String get adminDashboardSubtitle =>
-      'Ventes, livraisons et incidents. Chaque chiffre vient des mêmes données que le reste de DYM.';
-
-  @override
-  String get adminCardSales => 'Ventes';
-
-  @override
-  String get adminCardStores => 'Boutiques';
-
-  @override
   String get adminCardDelivery => 'Livraison';
 
   @override
-  String get adminCardDaily => 'Commandes dans le temps';
-
-  @override
   String get adminCardJourney => 'Parcours des clientes';
-
-  @override
-  String get adminMetricSales => 'Ventes livrées';
-
-  @override
-  String get adminMetricDelivered => 'Livrées';
-
-  @override
-  String get adminMetricBasket => 'Panier moyen';
-
-  @override
-  String get adminMetricActive => 'Actives';
-
-  @override
-  String get adminMetricToValidate => 'À valider';
-
-  @override
-  String get adminMetricActiveClients => 'Clientes actives';
-
-  @override
-  String get adminMetricDeliveryRate => 'Livraisons réussies';
 
   @override
   String get adminMetricCouriers => 'Livreurs en ligne';
 
   @override
   String get adminMetricAccept => 'Prise en charge';
-
-  @override
-  String get adminMetricOrders => 'Commandes';
-
-  @override
-  String get adminMetricPeak => 'Pic';
-
-  @override
-  String get adminMetricDisputes => 'Litiges ouverts';
-
-  @override
-  String get adminMetricTickets => 'Demandes ouvertes';
-
-  @override
-  String get adminMetricStuck => 'Bloquées';
-
-  @override
-  String get adminMetricVisitors => 'Clientes venues';
-
-  @override
-  String get adminMetricConversion => 'Conversion';
-
-  @override
-  String get adminSoldByAisle => 'Articles vendus par rayon';
-
-  @override
-  String get adminMostActiveStores => 'Les plus actives';
-
-  @override
-  String get adminOrdersOutcome => 'Issue des commandes';
-
-  @override
-  String get adminNoteSales =>
-      'Commandes livrées · comparées à la période précédente';
-
-  @override
-  String get adminNoteStores => 'Ventes livrées par boutique sur la période';
-
-  @override
-  String adminNoteDelivery(String relaunches, String refused) {
-    return '$relaunches relances · $refused refus automatiques';
-  }
-
-  @override
-  String get adminNoteTodo => 'Touchez une ligne pour ouvrir l\'écran où agir';
-
-  @override
-  String get adminNoteDaily =>
-      'Toutes boutiques · une barre par point de la période';
-
-  @override
-  String get adminPillDispute => 'Litige';
-
-  @override
-  String get adminPillTicket => 'Support';
-
-  @override
-  String get adminPillOrder => 'Commande';
-
-  @override
-  String get adminPillStore => 'Boutique';
-
-  @override
-  String get adminPillCourier => 'Livraison';
 
   @override
   String get adminSignInHeroTitle =>
@@ -7489,9 +6834,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get visitorSignIn => 'Se connecter ou créer un compte';
 
   @override
-  String get visitorChangePlace => 'Changer de quartier';
-
-  @override
   String get marketViewList => 'Liste';
 
   @override
@@ -7535,18 +6877,6 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String mapStoresCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count boutiques',
-      one: '1 boutique',
-      zero: 'Aucune boutique',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get addressPlaceDoor => 'Placer ma porte';
 
   @override
@@ -7564,19 +6894,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get trackLiveTitle => 'Suivi en direct';
-
-  @override
-  String get trackLiveWaiting => 'Le livreur apparaîtra ici';
-
-  @override
-  String trackLiveCourier(String name) {
-    return '$name arrive';
-  }
-
-  @override
-  String trackLiveEta(int minutes) {
-    return '~$minutes min';
-  }
 
   @override
   String get trackShare => 'Partager le suivi';
@@ -7721,9 +7038,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminIncidentResolve => 'Clore';
-
-  @override
-  String get adminFeeBandsTitle => 'Frais par distance';
 
   @override
   String get adminFeeBandsHint =>
@@ -8043,9 +7357,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get peopleTopupFor => 'Recharger un proche';
 
   @override
-  String get peopleRequests => 'Demandes en cours';
-
-  @override
   String peopleAsksYou(String name, String amount) {
     return '$name te demande $amount';
   }
@@ -8140,16 +7451,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get familyWaiting => 'Invitation envoyée';
 
   @override
-  String familyBalance(String amount) {
-    return 'Solde : $amount';
-  }
-
-  @override
-  String familySpentToday(String spent, String limit) {
-    return 'Dépensé aujourd\'hui : $spent (plafond : $limit)';
-  }
-
-  @override
   String familyAllowance(String amount, int days) {
     return 'Argent de poche : $amount tous les $days jours';
   }
@@ -8212,10 +7513,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get profileNoContent => 'Rien de publié pour l\'instant.';
 
   @override
-  String get authEmailSubtitlePassword =>
-      'Connecte-toi avec ton email et ton mot de passe.';
-
-  @override
   String get accountDataSaver => 'Économie de données';
 
   @override
@@ -8259,9 +7556,6 @@ class DymLocalizationsFr extends DymLocalizations {
   @override
   String get contentCoverPending =>
       'La vidéo est en préparation : ses images arrivent bientôt.';
-
-  @override
-  String get contentCoverSaved => 'Miniature enregistrée';
 
   @override
   String get familyCategoriesLabel => 'Rayons autorisés';
@@ -8361,9 +7655,6 @@ class DymLocalizationsFr extends DymLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get homeFromCache => 'Hors ligne : affichage de ta dernière visite.';
 
   @override
   String get authCodeTipWhatsApp =>
@@ -8539,9 +7830,6 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get chatVoiceLock => 'Verrouiller l\'enregistrement';
-
-  @override
-  String get chatVoiceHold => 'Garde le doigt appuyé pour enregistrer';
 
   @override
   String get chatVoicePause => 'Pause';
@@ -9075,22 +8363,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get paymentCheckNow => 'Vérifier maintenant';
 
   @override
-  String get shoppingListsSection => 'Mes listes';
-
-  @override
-  String get shoppingListsExplain =>
-      'Une liste dit ce qu\'il te faut : l\'assistant cherche les produits chez les vendeuses de ton quartier.';
-
-  @override
-  String get basketsExplain =>
-      'Un panier gardé reprend les mêmes produits, chez les mêmes vendeuses.';
-
-  @override
   String get shoppingCreateSection => 'Créer une liste';
-
-  @override
-  String get shoppingQuantityHint =>
-      'Le nombre compte en unités de vente (tas, bouteille, pièce). L\'assistant choisit le produit : tu vérifies avant d\'ajouter.';
 
   @override
   String groupBuyUntilAt(String date, String time) {
@@ -9146,32 +8419,7 @@ class DymLocalizationsFr extends DymLocalizations {
   }
 
   @override
-  String membershipEstimateValue(String value) {
-    return 'Avec cette formule, tu aurais récupéré $value.';
-  }
-
-  @override
   String get walletTopupFrom => 'Essai, sans argent réel';
-
-  @override
-  String get walletPeopleFrom => 'Envoyer, demander';
-
-  @override
-  String get walletQrPayFrom => 'Chez une vendeuse';
-
-  @override
-  String get walletMoveFrom => 'Entre tes poches';
-
-  @override
-  String get walletCashTopupFrom => 'Auprès d\'un livreur DYM';
-
-  @override
-  String get walletWithdrawFrom => 'Essai, sans versement réel';
-
-  @override
-  String spaceBudgetShort(String spent, String left) {
-    return '$spent dépensés · reste $left';
-  }
 
   @override
   String get shoppingComposeShort => 'Composer';
@@ -9247,9 +8495,6 @@ class DymLocalizationsFr extends DymLocalizations {
   @override
   String get welcomeLead =>
       'Les produits frais des vendeuses du quartier, livrés chez toi.';
-
-  @override
-  String get authSignUp => 'S\'inscrire';
 
   @override
   String get authSignUpTitle => 'Créer mon compte';
@@ -9343,9 +8588,6 @@ class DymLocalizationsFr extends DymLocalizations {
   String get storeProfileTitle => 'Ma fiche';
 
   @override
-  String get storeProfileHint => 'Nom, adresse, livraison, paiement, horaires';
-
-  @override
   String get catalogMenu => 'Outils du catalogue';
 
   @override
@@ -9384,4 +8626,9 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get adminAutoRefusals => 'Refus automatiques';
+
+  @override
+  String environmentLabel(String name) {
+    return 'Environnement : $name';
+  }
 }
