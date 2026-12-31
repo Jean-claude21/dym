@@ -7,6 +7,7 @@ import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_map/dym_map.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_order_live/dym_order_live.dart';
 import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
@@ -85,6 +86,21 @@ AppNotification _notif(String id, String kind, {bool read = false}) =>
       readAt: read ? DateTime.utc(2026, 10, 5, 9) : null,
       createdAt: DateTime.utc(2026, 10, 5, 10, 50),
     );
+
+class _LiveService implements OrderLiveService {
+  new(this._tracking);
+
+  final LiveTracking _tracking;
+  bool offline = false;
+
+  @override
+  Future<Result<LiveTracking>> tracking(String orderId) async =>
+      offline ? const Err(NetworkFailure('hors ligne')) : Ok(_tracking);
+
+  @override
+  Future<Result<DeliveryRoute>> route(List<TrackPoint> points) async =>
+      const Err(NetworkFailure('hors ligne'));
+}
 
 MemoryOrdersService _service() => MemoryOrdersService(
   config: togoConfig(),
@@ -398,6 +414,35 @@ void main() {
     );
     expect(find.text('Code de remise'), findsOneWidget);
     expect(find.text('4821'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('réseau coupé : carte et code de remise restent (spec 121)', (
+    tester,
+  ) async {
+    const live = LiveTracking(
+      orderId: 'o2',
+      status: 'accepted',
+      storeName: "Étal d'Akossiwa",
+      store: TrackPoint(6.13, 1.22),
+      destination: TrackPoint(6.14, 1.23),
+    );
+    final service = _service()
+      ..handoverCodes['o2'] = '4821'
+      ..liveTrackings['o2'] = live;
+    final map = _LiveService(live);
+    await _pump(
+      tester,
+      TrackingView(service: service, orderId: 'o2', onBack: () {}, live: map),
+    );
+    expect(find.byType(DymMap), findsOneWidget);
+    service.offline = true;
+    map.offline = true;
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pump();
+    expect(find.textContaining('Pas de connexion'), findsOneWidget);
+    expect(find.text('4821'), findsOneWidget);
+    expect(find.byType(DymMap), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

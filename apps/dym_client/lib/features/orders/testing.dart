@@ -47,11 +47,17 @@ class MemoryOrdersService implements OrdersService {
     NotificationCategory.quietNight: false,
   };
 
+  static const _noNetwork = NetworkFailure('hors ligne');
+
+  /// Réseau coupé : tous les appels du suivi échouent.
+  bool offline = false;
+
   /// Prochain appel en échec (une fois).
   Failure? failNext;
   int reads = 0;
 
   Result<T>? _fail<T>() {
+    if (offline) return const Err(_noNetwork);
     final failure = failNext;
     if (failure == null) return null;
     failNext = null;
@@ -82,7 +88,7 @@ class MemoryOrdersService implements OrdersService {
 
   @override
   Future<Result<String?>> handoverCode(String orderId) async =>
-      Ok(handoverCodes[orderId]);
+      offline ? const Err(_noNetwork) : Ok(handoverCodes[orderId]);
 
   /// Suivis en direct par commande (spec 096).
   final liveTrackings = <String, LiveTracking>{};

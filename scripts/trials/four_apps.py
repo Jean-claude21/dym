@@ -218,7 +218,7 @@ def a8():
     l.tap('Code de récupération', 30)
     l.wait('Montre ce code', 20)
     code = next(re.sub(r'\D', '', t) for t, _, _ in l.nodes() if re.fullmatch(r'\d{3} ?\d{3}', t.strip()))
-    v.scroll_to('Scanner le code du livreur', up=True)
+    # Bouton fixé en bas de l'écran : pas de défilement.
     v.tap('Scanner le code du livreur')
     time.sleep(4)
     v.shot('scanner')
@@ -260,6 +260,8 @@ def b6():
     c.scroll_to('Partager le suivi')
     c.tap('Partager le suivi')
     time.sleep(5)
+    c.tap('^No thanks$', 4) if c.find('^No thanks$') else None
+    time.sleep(3)
     c.shot('partage')
     found = re.search(r'https://\S+?/t/[A-Za-z0-9_-]{20,64}', urllib.parse.unquote(c.text()))
     clip = found.group(0) if found else ''
@@ -286,11 +288,13 @@ def c5():
     time.sleep(25)
     c.shot('sans_reseau')
     offline = bool(c.find('Pas de connexion|hors ligne|Hors ligne'))
+    kept = bool(c.find('Code de remise')) and bool(c.find('Suivi de la livraison'))
     l.gps(6.1650, 1.2245)
     c.sh('svc wifi enable; svc data enable')
     time.sleep(35)
     assert c.find('En route'), 'suivi perdu après le retour du réseau'
-    return 'message affiché' if offline else 'suivi repris, mais aucun message pendant la coupure'
+    assert kept, 'carte ou code de remise perdus pendant la coupure'
+    return 'message affiché, carte et code gardés' if offline else 'suivi repris, mais aucun message pendant la coupure'
 
 
 def a9():

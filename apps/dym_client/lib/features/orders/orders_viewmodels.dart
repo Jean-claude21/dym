@@ -319,11 +319,16 @@ class TrackingViewModel extends _OrdersLoadingViewModel {
     final result = await service.order(orderId);
     if (result case Ok(:final value)) _order = value;
     if (await service.dispute(orderId) case Ok(:final value)) _dispute = value;
-    _handoverCode =
-        _order?.fulfillment == Fulfillment.delivery &&
-            (_order?.status.isActive ?? false)
-        ? (await service.handoverCode(orderId)).valueOrNull
-        : null;
+    if (_order?.fulfillment == Fulfillment.delivery &&
+        (_order?.status.isActive ?? false)) {
+      // Lecture ratée : le dernier code connu reste, la cliente en a besoin à
+      // la porte même sans réseau.
+      if (await service.handoverCode(orderId) case Ok(:final value)) {
+        _handoverCode = value;
+      }
+    } else {
+      _handoverCode = null;
+    }
     if (_order?.status == OrderStatus.delivered) {
       if (await service.orderReview(orderId) case Ok(:final value)) {
         _review = value;

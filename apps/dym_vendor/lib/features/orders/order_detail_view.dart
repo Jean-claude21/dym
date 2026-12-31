@@ -374,15 +374,15 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
                           courier.phone,
                           style: t.label.copyWith(fontSize: 15),
                         ),
-                        if (onCall case final onCall?)
-                          IconButton.outlined(
-                            tooltip: l10n.vendorCall,
-                            onPressed: () => onCall(courier.phone),
-                            icon: const Icon(Icons.phone_outlined),
-                          ),
                       ],
                     ),
                   ),
+                  if (onCall case final onCall?)
+                    IconButton.outlined(
+                      tooltip: l10n.vendorCall,
+                      onPressed: () => onCall(courier.phone),
+                      icon: const Icon(Icons.phone_outlined),
+                    ),
                 ],
               ),
             ),

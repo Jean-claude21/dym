@@ -1,7 +1,7 @@
 -- Livraison suivie (spec 096) : frais par distance, suivi et lien partagé, code de récupération,
 -- injoignable et SOS, livreurs de la boutique, validation des comptes.
 
-select plan(31);
+select plan(33);
 
 create temporary table _t as
 select tests.create_user('awa@example.com') as awa,
@@ -88,6 +88,16 @@ select throws_ok(format($$select public.store_assign_courier('%s', '%s')$$, (sel
   'P0001', 'courier_already_assigned', 'déjà confiée');
 select tests.login_as((select kofi from _t));
 select is(jsonb_array_length(public.my_missions()), 1, 'la course apparaît chez le livreur');
+select tests.logout();
+update public.store_pickup_addresses set latitude = 6.1312, longitude = 1.2415
+where store_id = (select kodjo_store from _t);
+select tests.login_as((select kofi from _t));
+select is((public.my_missions() -> 0 -> 'store' ->> 'latitude')::numeric, 6.1312,
+  'le livreur de la course reçoit le point de la boutique (itinéraire)');
+select tests.logout();
+select is(app.mission_json((select order1 from _t), (select yao from _t)) -> 'store' ->> 'latitude', null,
+  'un autre livreur ne le reçoit pas');
+select tests.login_as((select kofi from _t));
 
 -- Position et suivi.
 select public.courier_ping(6.140, 1.230);
