@@ -67,7 +67,7 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>DYM propose ton quartier à partir de ta position. Elle n'est pas conservée.</string>
+	<string>DYM utilise ta position pour montrer les boutiques qui livrent là où tu es et pour partager un lieu si tu le demandes.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>DYM t'écoute seulement quand tu cherches à la voix. Rien n'est conservé.</string>
 	<key>NSCameraUsageDescription</key>
