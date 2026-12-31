@@ -7,6 +7,10 @@ import 'package:flutter/painting.dart';
 /// Taille logique d'une épingle (carré de 34 + pointe de 8).
 const dymPinSize = Size(34, 42);
 
+/// Marge à donner à `fit` quand le cadre suit des épingles : elles se
+/// dressent au-dessus de leur point, le haut du cadre les couperait.
+const dymPinFitPadding = EdgeInsets.only(top: 34);
+
 /// Dessine une épingle carrée à pointe, l'icône au centre, en PNG à
 /// [pixelRatio] (une image nette par densité d'écran).
 Future<Uint8List> paintPin(DymPinStyle style, {double pixelRatio = 3}) async {

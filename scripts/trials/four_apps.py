@@ -142,11 +142,16 @@ def a5():
         b = l.find('Hors ligne|En ligne')[2]
         l.d.click(l.d.window_size()[0] - 110, (b[1] + b[3]) // 2)
         time.sleep(3)
-    s = l.wait('Accepter la course', 70)
+    # Le staging propose aussi des courses de démonstration : la nôtre seulement.
+    s = l.wait('Essai livraison', 70)
+    l.scroll_to('Essai livraison')
     l.shot('course_proposee')
     seen['mission'] = l.text()
-    l.tap('Accepter la course')
+    card = l.find('Essai livraison')[2]
+    button = next(b for t, _, b in l.nodes() if t.startswith('Accepter la course') and b[1] > card[1])
+    l.d.click((button[0] + button[2]) // 2, (button[1] + button[3]) // 2)
     l.wait('Course en cours', 30)
+    l.wait('Essai livraison', 10)
     return within(s, 60, 'course proposée')
 
 
@@ -246,11 +251,14 @@ def b3():
 
 
 def b6():
+    # Chrome s'ouvre sans son écran de bienvenue : l'adresse partagée se lit dans sa barre.
+    c.sh('am set-debug-app --persistent com.android.chrome')
+    c.sh('echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line')
     c.scroll_to('Partager le suivi')
     c.tap('Partager le suivi')
     time.sleep(5)
     c.shot('partage')
-    found = re.search(r'https://\S+/t/[A-Za-z0-9_-]{20,64}', c.text())
+    found = re.search(r'https://\S+?/t/[A-Za-z0-9_-]{20,64}', urllib.parse.unquote(c.text()))
     clip = found.group(0) if found else ''
     if not clip:
         clip = re.search(r'https://\S+/t/[A-Za-z0-9_-]{20,64}',
@@ -325,6 +333,7 @@ def a10():
     for p in (c, v):
         assert digits in re.sub(r'[\s\u202f\u00a0]', '', p.text()) or digits in re.sub(
             r'[\s\u202f\u00a0]', '', seen.get('envoyee', '')), f'{p.who} : total {digits} absent'
+    assert 'Aucune course' not in l.text(), 'aucune course comptée chez le livreur'
     return f'total {digits} ; livreur : {money(l.text())[:6]}'
 
 
@@ -343,7 +352,13 @@ def b1():
     image = maps.crop(c, box[2], 'boutiques')
     ok, detail = maps.drawn(image)
     assert ok, f'fond non tracé ({detail})'
-    return detail
+    for x, y in maps.marks(image):
+        c.d.click(box[2][0] + x, box[2][1] + y)
+        time.sleep(3)
+        if c.find('Voir la boutique'):
+            c.shot('fiche_carte')
+            return f'{detail}, fiche ouverte au toucher'
+    raise AssertionError(f'aucune épingle n\'ouvre de fiche ({detail})')
 
 
 def c6():
@@ -402,8 +417,9 @@ def c1():
     v.tap('^Refuser$', 30)
     v.wait('Refuser la commande', 20)
     v.tap('Produit en rupture', 20)
+    before = c.note_keys('refus|honorer')
     v.tap('^Refuser la commande$', 20)
-    s = c.wait_note('refus|honorer', 40)
+    s = c.wait_new_note('refus|honorer', before, time.time())
     c.launch()
     c.wait('Accueil', 60)
     return within(s, 15, 'notification app fermée')
@@ -431,8 +447,9 @@ def c2():
 
 def c3():
     v.kill()
+    before = v.note_keys('Nouvelle commande')
     order()
-    s = v.wait_note('Nouvelle commande', 40)
+    s = v.wait_new_note('Nouvelle commande', before, seen['t0'])
     v.d.open_notification()
     time.sleep(2)
     v.shot('notification')

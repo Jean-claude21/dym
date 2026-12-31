@@ -28,6 +28,16 @@ def spot(image, rgb, tolerance=14):
     return sum(x for x, _ in hits) // len(hits), sum(y for _, y in hits) // len(hits)
 
 
+def marks(image, rgb=(0x2B, 0x2B, 0x2B), tolerance=22):
+    """Épingles de boutiques : amas de pixels sombres, du plus gros au plus petit."""
+    px, cells = image.load(), Counter()
+    for y in range(0, image.height, 2):
+        for x in range(0, image.width, 2):
+            if all(abs(a - b) <= tolerance for a, b in zip(px[x, y], rgb)):
+                cells[x // 60, y // 60] += 1
+    return [(cx * 60 + 30, cy * 60 + 30) for (cx, cy), n in cells.most_common(8) if n > 60]
+
+
 def route_drawn(image, green=(0x14, 0x5C, 0x43)):
     """Un trait vert continu : la couleur de l'itinéraire sur assez de lignes."""
     px = image.load()

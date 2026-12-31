@@ -139,6 +139,19 @@ class Phone:
     def notes(self):
         return self.sh('dumpsys notification --noredact')
 
+    def note_keys(self, rx):
+        """Notifications de l'app qui correspondent, avec leur heure : une relance compte comme nouvelle."""
+        return {(b[:60], tuple(re.findall(r'(?:mUpdateTimeMs|when|mCreationTimeMs)=(\d+)', b)))
+                for b in self.notes().split('NotificationRecord(') if self.pkg in b and re.search(rx, b)}
+
+    def wait_new_note(self, rx, before, since, secs=40):
+        """Secondes entre [since] et une notification absente de [before]."""
+        while time.time() - since < secs:
+            if self.note_keys(rx) - before:
+                return round(time.time() - since, 1)
+            time.sleep(0.5)
+        raise AssertionError(f'{self.who} : pas de nouvelle notification « {rx} » en {secs} s')
+
     def wait_note(self, rx, secs=30):
         t0 = time.time()
         while time.time() - t0 < secs:
