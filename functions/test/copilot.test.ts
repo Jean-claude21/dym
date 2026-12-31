@@ -6,6 +6,7 @@ import {
   type CopilotDeps,
   type CopilotNeed,
   type CopilotStore,
+  type Point,
 } from "../src/copilot/routes.js";
 import { HttpError } from "../src/lib/errors.js";
 
@@ -14,13 +15,15 @@ const zone = "a1000000-0000-4000-8000-000000000001";
 class FakeStore implements CopilotStore {
   enabled = true;
   picked: CopilotNeed[] = [];
+  point: Point | null | undefined;
   log: string[] = [];
   async context() {
     if (!this.enabled) throw new HttpError(422, "validation", "feature_disabled");
     return { provider: "openai", model: "m", params: {} };
   }
-  async pick(_zone: string | null, needs: CopilotNeed[]) {
+  async pick(_zone: string | null, needs: CopilotNeed[], point: Point | null) {
     this.picked = needs;
+    this.point = point;
     return { item_count: needs.length, stores: [], missing: [] };
   }
   async proposed() {
@@ -68,6 +71,20 @@ describe("copilote", () => {
     expect(body.servings).toBe(4);
     expect(body.base_servings).toBe(4);
     expect(store.log).toEqual(["proposed"]);
+  });
+
+  it("le point choisi va jusqu'à la base ; incomplet ou impossible : refusé (spec 120)", async () => {
+    const store = new FakeStore();
+    const planner = {
+      plan: async () => ({ needs: [{ label: "Gombo", query: "gombo", quantity: 1 }], servings: null }),
+    };
+    const ask = (place: object) => post({ store, planner }, { text: "du gombo", zone_id: zone, ...place });
+    expect((await ask({ latitude: 6.153, longitude: 1.219 })).status).toBe(200);
+    expect(store.point).toEqual({ latitude: 6.153, longitude: 1.219 });
+    expect((await ask({ latitude: null, longitude: null })).status).toBe(200);
+    expect(store.point).toBeNull();
+    expect((await ask({ latitude: 6.153 })).status).toBe(422);
+    expect((await ask({ latitude: 96, longitude: 1 })).status).toBe(422);
   });
 
   it("IA en échec : 503 journalisé (retour à la recherche classique)", async () => {

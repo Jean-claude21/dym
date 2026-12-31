@@ -174,12 +174,16 @@ class NeonContentService implements ContentService {
     int offset = 0,
   }) => productId != null
       ? _repository.feed(
-          zoneId: _discovery.zone.value,
+          zoneId: _discovery.place.value?.zoneId,
+          latitude: _discovery.place.value?.latitude,
+          longitude: _discovery.place.value?.longitude,
           before: before,
           productId: productId,
         )
       : _repository.rankedFeed(
-          zoneId: _discovery.zone.value,
+          zoneId: _discovery.place.value?.zoneId,
+          latitude: _discovery.place.value?.latitude,
+          longitude: _discovery.place.value?.longitude,
           following: following,
           near: near,
           category: category,
@@ -220,7 +224,9 @@ class NeonContentService implements ContentService {
     int? servings,
   }) => _repository.recipeBasket(
     content.id,
-    zoneId: _discovery.zone.value,
+    zoneId: _discovery.place.value?.zoneId,
+    latitude: _discovery.place.value?.latitude,
+    longitude: _discovery.place.value?.longitude,
     servings: servings,
   );
 
@@ -246,8 +252,11 @@ class NeonContentService implements ContentService {
   }
 
   @override
-  Future<Result<List<StoryGroup>>> stories() =>
-      _repository.stories(zoneId: _discovery.zone.value);
+  Future<Result<List<StoryGroup>>> stories() => _repository.stories(
+    zoneId: _discovery.place.value?.zoneId,
+    latitude: _discovery.place.value?.latitude,
+    longitude: _discovery.place.value?.longitude,
+  );
 
   @override
   Future<Result<int>> productVideoCount(String productId) =>

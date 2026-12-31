@@ -14,7 +14,6 @@ const EXCEPTIONS = {
   'apps/dym_client/lib/features/cart/testing.dart': 623,
   'apps/dym_vendor/lib/ui/navigation.dart': 552,
   'packages/data/dym_data/lib/src/admin_repository.dart': 539,
-  'packages/data/dym_data/lib/src/content_repository.dart': 517,
 };
 const SKIP = /\.(g|freezed|router|locator)\.dart$|\/generated\/|\/test\/|\/l10n\//;
 

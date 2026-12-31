@@ -237,7 +237,8 @@ inscription, onboarding compris) : une page n'est terminée que propre et confor
 | `dernieres-demandes` | Le Composer montre les quatre dernières demandes de la personne, gardées sur son téléphone seulement, à toucher ou à effacer | 1 h | ✅ Spec 116 |
 | `appels-fiables` | Appels audio et vidéo qui sonnent tout de suite, même app fermée ; « Décrocher » prend l'appel, « Refuser » marche sans ouvrir l'app ; l'appel continue hors de l'app ; écran d'appel refait | 8 h | ✅ Spec 118 (essai réel entre deux téléphones : 14 sur 14) |
 | `lieu-de-livraison` | « On livre où ? » : ma position ou la carte ; le point décide des boutiques, le quartier ne sert qu'à le nommer ; plus proches quand rien ne livre ; panier protégé ; « Pour moi / Pour un proche » | 10 h | ✅ Spec 117 (essai réel sur téléphone : 10 sur 10) |
-| `fichiers-courts` | Fichiers de plus de 500 lignes découpés par sujet, sans rien changer aux écrans ; la CI refuse les nouveaux | 3 h | ✅ Spec 119 (dix classes d'un seul tenant en exception, plafonnées) |
+| `point-partout` | Composer, recettes, vidéos, stories, listes, achats groupés et suggestions suivent le point exact ; la boutique la plus proche passe devant | 3 h | ✅ Spec 120 |
+| `fichiers-courts` | Fichiers de plus de 500 lignes découpés par sujet, sans rien changer aux écrans ; la CI refuse les nouveaux | 3 h | ✅ Spec 119 (neuf classes d'un seul tenant en exception, plafonnées) |
 
 Gate : les huit parcours rejoués sur un Android d'entrée de gamme en plein soleil, 60 images/s au
 défilement, ouverture en moins de 3 s, validés par le porteur produit. La phase s'ouvre quand le
