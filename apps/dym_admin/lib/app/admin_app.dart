@@ -19,5 +19,13 @@ class AdminApp extends StatelessWidget {
     navigatorObservers: [StackedService.routeObserver],
     onGenerateRoute: StackedRouter().onGenerateRoute,
     initialRoute: Routes.startupView,
+    // Page rechargée : le navigateur rouvrirait son adresse (tableau de bord)
+    // avant que la session soit relue, et renverrait à la connexion. Le
+    // démarrage passe toujours en premier (spec 121).
+    onGenerateInitialRoutes: (_) => [
+      StackedRouter().onGenerateRoute(
+        const RouteSettings(name: Routes.startupView),
+      )!,
+    ],
   );
 }

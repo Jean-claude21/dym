@@ -298,6 +298,7 @@ def b6():
 def c5():
     c.sh('svc wifi disable; svc data disable')
     time.sleep(25)
+    c.scroll_to('Arrive|En route', up=True)
     c.shot('sans_reseau')
     offline = bool(c.find('Pas de connexion|hors ligne|Hors ligne'))
     kept = bool(c.find('Code de remise')) and bool(c.find('Suivi de la livraison'))
@@ -307,7 +308,8 @@ def c5():
     c.scroll_to('Arrive|En route', up=True)
     assert c.find('En route'), 'suivi perdu après le retour du réseau'
     assert kept, 'carte ou code de remise perdus pendant la coupure'
-    return 'message affiché, carte et code gardés' if offline else 'suivi repris, mais aucun message pendant la coupure'
+    assert offline, 'aucun message pendant la coupure'
+    return 'message affiché, carte et code gardés'
 
 
 def a9():
@@ -424,9 +426,10 @@ def b7():
         v.tap('^En cours', 30)
         v.tap('En route', 30)
         image, _, detail = check_map(v, 'Suivi de la livraison', 'sans_itineraire')
-        share = maps.route_drawn(image)
+        share = maps.route_drawn(image, green=(0x76, 0x96, 0x8A))
         assert not v.find('Un problème est survenu|Pas de connexion'), 'message d\'erreur affiché'
-        assert share > 0.1, f'aucune ligne ({share:.0%} de la hauteur)'
+        # Un vrai trajet donne moins de 40 % avec ce vert clair (contours) : la ligne de secours, 60 %.
+        assert share > 0.5, f'aucune ligne droite ({share:.0%} de la hauteur)'
         return f'{detail}, ligne sur {share:.0%} de la hauteur'
     finally:
         v.sh(f'iptables -D {rule}; ip6tables -D {rule}')
@@ -488,7 +491,8 @@ def c4():
     home(c, r'^Moi')
     c.scroll_to('Mes commandes')
     c.tap('Mes commandes')
-    c.tap('Livrée', 30)
+    c.tap(r'^Essai livraison / Le [^/]+ / 1.950', 30)
+    c.wait('^Livrée', 30)
     c.scroll_to('Signaler un problème')
     c.tap('Signaler un problème')
     c.tap('Article abîmé', 20)
