@@ -143,15 +143,18 @@ def a5():
         l.d.click(l.d.window_size()[0] - 110, (b[1] + b[3]) // 2)
         time.sleep(3)
     # Le staging propose aussi des courses de démonstration : la nôtre seulement.
-    s = l.wait('Essai livraison', 70)
-    l.scroll_to('Essai livraison')
+    # « Essai livraison · » : la carte, et non la notification qui dit la même chose.
+    s = l.wait('Essai livraison ·', 70)
+    l.scroll_to('Essai livraison ·')
+    time.sleep(8)
     l.shot('course_proposee')
     seen['mission'] = l.text()
-    card = l.find('Essai livraison')[2]
-    button = next(b for t, _, b in l.nodes() if t.startswith('Accepter la course') and b[1] > card[1])
+    card = l.find('Essai livraison ·')[2]
+    button = next(b for t, _, b in l.nodes()
+                  if t.startswith('Accepter la course') and card[1] < b[1] < card[3])
     l.d.click((button[0] + button[2]) // 2, (button[1] + button[3]) // 2)
     l.wait('Course en cours', 30)
-    l.wait('Essai livraison', 10)
+    l.wait('Récupérer chez / Essai livraison', 20)
     return within(s, 60, 'course proposée')
 
 
