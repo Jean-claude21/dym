@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dym_platform/src/push_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +29,19 @@ void main() {
     expect(gestures.accept('reply|Oui|m2'), isTrue);
     now = now.add(const Duration(seconds: 30));
     expect(gestures.accept('reply|Oui|m2'), isTrue);
+  });
+
+  test('boutons sans ouvrir l’app : reçus par les trois apps (spec 118)', () {
+    for (final app in ['client', 'vendor', 'delivery']) {
+      final manifest = File(
+        '../../../apps/dym_$app/android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      expect(
+        manifest,
+        contains('flutterlocalnotifications.ActionBroadcastReceiver'),
+        reason: app,
+      );
+    }
   });
 
   test('libellés gardés et relus', () {
