@@ -13,6 +13,8 @@ STORE, DOOR = (6.1530, 1.2190), (6.1680, 1.2260)
 APPROACH = (6.1480, 1.2140)
 c, v, l = Phone('client'), Phone('vendor'), Phone('delivery')
 for p in (c, v, l):
+    p.adb('logcat', '-G', '16M')
+    p.adb('logcat', '-c')
     for perm in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'):
         p.sh(f'pm grant {p.pkg} android.permission.{perm}')
 c.gps(*DOOR)
@@ -23,8 +25,25 @@ everyone = [c, v, l]
 seen = {}
 
 
+# Sans ces étapes, les suivantes ne prouveraient rien.
+VITAL = {'0', 'A1', 'A4', 'A5'}
+
+
+def finish():
+    save_logs([c, v, l])
+    if a:
+        a.close()
+    slow = [f'{p.who} : {x}' for p in (c, v, l) for x in p.frozen()]
+    print('\n'.join(['Blocages de nos apps :', *slow]) if slow else 'Aucun blocage de nos apps')
+    sys.exit(report() or bool(slow))
+
+
 def step(n, title, fn):
-    return run_step(everyone, n, title, fn)
+    ok = run_step(everyone, n, title, fn)
+    if not ok and n in VITAL:
+        print(f'Arrêt : {n} est indispensable à la suite')
+        finish()
+    return ok
 
 
 def within(value, limit, what):
@@ -169,7 +188,6 @@ def b4():
 
 def b5():
     l.scroll_to('^Itinéraire', up=True)
-    l.adb('logcat', '-c')
     l.tap('^Itinéraire')
     time.sleep(6)
     log = l.adb('logcat', '-d')
@@ -223,7 +241,6 @@ def b3():
 
 def b6():
     c.scroll_to('Partager le suivi')
-    c.adb('logcat', '-c')
     c.tap('Partager le suivi')
     time.sleep(5)
     c.shot('partage')
@@ -430,7 +447,4 @@ step('C2', 'Annulation par la cliente', c2)
 step('C3', 'Commande, app vendeuse fermée', c3)
 step('C4', 'Signalement tranché par l\'admin', c4)
 step('C6', 'Messages dans les deux sens', c6)
-save_logs([c, v, l])
-if a:
-    a.close()
-sys.exit(report())
+finish()

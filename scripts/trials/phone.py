@@ -118,6 +118,11 @@ class Phone:
         self.sh(f'pm clear {self.pkg}')
         self.sh(f'cmd locale set-app-locales {self.pkg} --locales fr-FR')
 
+    def frozen(self):
+        """Blocages (ANR) et plantages de notre app, lus dans le journal."""
+        log = self.adb('logcat', '-d')
+        return re.findall(rf'ANR in {re.escape(self.pkg)}|Process: {re.escape(self.pkg)}, PID', log)
+
     def launch(self):
         self.sh(f'monkey -p {self.pkg} -c android.intent.category.LAUNCHER 1')
 
