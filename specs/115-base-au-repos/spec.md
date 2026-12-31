@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Code et tests faits ; mesure en staging à faire le lendemain du déploiement
+**Status**: Fait ; mesuré le 2026-12-31 : staging passé de 16,5 à 17,1 CU-h en un jour d’essais, base endormie
 
 **Input**: Revue du 2026-12-30 : les écrans se relisent toutes les 10 à 60 s et la passerelle temps
 réel (spec 067) lit `live_events` chaque seconde tant qu'une personne est connectée. Un téléphone

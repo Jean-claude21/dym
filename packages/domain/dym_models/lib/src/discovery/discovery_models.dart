@@ -5,6 +5,8 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
 
 part 'discovery_models.g.dart';
+part 'place_models.dart';
+part 'search_models.dart';
 
 /// Boutique active vue par une cliente (sans adresse ni propriétaire).
 @immutable
@@ -191,120 +193,6 @@ class DiscoverResult {
   List<PublicStore> get openStores => stores.where((s) => s.openNow).toList();
 }
 
-/// Résultats d'une recherche ou d'un rayon.
-@immutable
-@JsonSerializable()
-class SearchResults {
-  const new({
-    this.total = 0,
-    this.products = const [],
-    this.stores = const [],
-    this.fuzzy = false,
-  });
-
-  factory fromJson(Map<String, dynamic> json) => _$SearchResultsFromJson(json);
-
-  final int total;
-  final List<CatalogItem> products;
-  final List<PublicStore> stores;
-
-  /// Résultats approchés : la recherche exacte n'a rien trouvé (spec 079).
-  final bool fuzzy;
-
-  bool get isEmpty => products.isEmpty && stores.isEmpty;
-}
-
-/// Tri des résultats.
-enum SearchSort {
-  relevance('relevance'),
-  priceAsc('price_asc'),
-  priceDesc('price_desc');
-
-  new(this.code);
-
-  final String code;
-}
-
-/// Critères d'une recherche (montants en unités mineures).
-@immutable
-class SearchQuery {
-  const new({
-    this.text,
-    this.zoneId,
-    this.categoryId,
-    this.origin,
-    this.minPriceMinor,
-    this.maxPriceMinor,
-    this.availableOnly = false,
-    this.sort = SearchSort.relevance,
-    this.limit = 20,
-    this.offset = 0,
-    this.latitude,
-    this.longitude,
-  });
-
-  final String? text;
-  final String? zoneId;
-
-  /// Point où l'on livre (spec 117) ; il passe avant le quartier.
-  final double? latitude;
-  final double? longitude;
-  final String? categoryId;
-  final String? origin;
-  final int? minPriceMinor;
-  final int? maxPriceMinor;
-  final bool availableOnly;
-  final SearchSort sort;
-  final int limit;
-  final int offset;
-
-  /// Filtres actifs (hors texte et quartier), pour l'événement et le badge.
-  int get activeFilters => [
-    categoryId,
-    origin,
-    minPriceMinor,
-    maxPriceMinor,
-    if (availableOnly) true,
-    if (sort != SearchSort.relevance) true,
-  ].nonNulls.length;
-
-  Map<String, Object?> toParams() => {
-    'p_query': text,
-    'p_zone': zoneId,
-    'p_category': categoryId,
-    'p_origin': origin,
-    'p_min_price': minPriceMinor,
-    'p_max_price': maxPriceMinor,
-    'p_available_only': availableOnly,
-    'p_sort': sort.code,
-    'p_limit': limit,
-    'p_offset': offset,
-    'p_latitude': ?latitude,
-    'p_longitude': ?longitude,
-  };
-
-  SearchQuery copyWith({
-    String? text,
-    String? zoneId,
-    int? offset,
-    double? latitude,
-    double? longitude,
-  }) => SearchQuery(
-    latitude: latitude ?? this.latitude,
-    longitude: longitude ?? this.longitude,
-    text: text ?? this.text,
-    zoneId: zoneId ?? this.zoneId,
-    categoryId: categoryId,
-    origin: origin,
-    minPriceMinor: minPriceMinor,
-    maxPriceMinor: maxPriceMinor,
-    availableOnly: availableOnly,
-    sort: sort,
-    limit: limit,
-    offset: offset ?? this.offset,
-  );
-}
-
 /// Catégorie de boutique vue par une cliente.
 @immutable
 @JsonSerializable()
@@ -425,82 +313,6 @@ class ProductPageData {
   final bool canHaggle;
 }
 
-/// Quartier proposé à partir d'une position.
-@immutable
-@JsonSerializable()
-class ZoneMatch {
-  const new({
-    required this.zoneId,
-    required this.zoneName,
-    required this.cityId,
-    required this.cityName,
-    required this.countryCode,
-    required this.distanceM,
-    this.covered = true,
-    this.storeCount,
-  });
-
-  factory fromJson(Map<String, dynamic> json) => _$ZoneMatchFromJson(json);
-
-  /// Boutiques qui livrent ce point (`place_preview`, spec 117).
-  final int? storeCount;
-
-  final String zoneId;
-  final String zoneName;
-  final String cityId;
-  final String cityName;
-  final String countryCode;
-  final int distanceM;
-
-  /// La position tient dans le rayon de service de la ville (spec 065) :
-  /// sinon, le quartier n'est qu'une indication, jamais choisi d'office.
-  @JsonKey(defaultValue: true)
-  final bool covered;
-
-  /// Distance arrondie au kilomètre (événement « hors zone », sans position).
-  int get distanceKm => (distanceM / 1000).round();
-}
-
-/// Lieu connu trouvé par son nom (`search_places`, spec 117) : la carte s'y
-/// ouvre.
-@immutable
-class KnownPlace {
-  const new({
-    required this.name,
-    required this.cityName,
-    required this.latitude,
-    required this.longitude,
-  });
-
-  factory fromJson(Map<String, dynamic> json) => KnownPlace(
-    name: json['name']! as String,
-    cityName: json['city_name']! as String,
-    latitude: (json['latitude']! as num).toDouble(),
-    longitude: (json['longitude']! as num).toDouble(),
-  );
-
-  final String name;
-  final String cityName;
-  final double latitude;
-  final double longitude;
-}
-
-/// Boutique du panier qui ne livre pas un nouveau lieu (`cart_unserved`).
-@immutable
-class UnservedStore {
-  const new({required this.id, required this.name, this.itemCount = 0});
-
-  factory fromJson(Map<String, dynamic> json) => UnservedStore(
-    id: json['id']! as String,
-    name: json['name']! as String,
-    itemCount: (json['item_count'] as num?)?.toInt() ?? 0,
-  );
-
-  final String id;
-  final String name;
-  final int itemCount;
-}
-
 /// Dernière commande livrée, proposée au réachat sur l'accueil (spec 027).
 @immutable
 class LastOrder {
@@ -564,30 +376,3 @@ class HomeFeed {
 
 Object? _endOfMarketPercent(Map<dynamic, dynamic> json, String key) =>
     (json['end_of_market'] as Map?)?['percent'];
-
-/// Lieu changé (spec 110) : pays, et panier d'un autre pays à garder ou vider.
-@immutable
-class PlaceChange {
-  const new({
-    required this.countryCode,
-    this.countryChanged = false,
-    this.cartCountry,
-    this.cartItems = 0,
-  });
-
-  factory fromJson(Map<String, dynamic> json) => PlaceChange(
-    countryCode: json['country_code']! as String,
-    countryChanged: json['country_changed'] as bool? ?? false,
-    cartCountry: json['cart_country'] as String?,
-    cartItems: (json['cart_items'] as num?)?.toInt() ?? 0,
-  );
-
-  final String countryCode;
-  final bool countryChanged;
-  final String? cartCountry;
-  final int cartItems;
-
-  /// Panier rempli dans un autre pays que le nouveau lieu.
-  bool get cartElsewhere =>
-      cartItems > 0 && cartCountry != null && cartCountry != countryCode;
-}
