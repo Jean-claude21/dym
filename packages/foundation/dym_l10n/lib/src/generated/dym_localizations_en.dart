@@ -6527,6 +6527,26 @@ class DymLocalizationsEn extends DymLocalizations {
   String get importBackToCatalog => 'See the catalogue';
 
   @override
+  String get callReconnecting => 'Connection lost, reconnecting…';
+
+  @override
+  String get callMicrophoneDenied =>
+      'Microphone blocked. Allow it in your phone settings, then call again.';
+
+  @override
+  String get callCameraDenied =>
+      'Camera unavailable: the call continues with voice.';
+
+  @override
+  String get callCameraOn => 'Camera';
+
+  @override
+  String get callCameraOff => 'Camera off';
+
+  @override
+  String get callCameraFlip => 'Flip';
+
+  @override
   String get callMicrophoneOn => 'Mic on';
 
   @override

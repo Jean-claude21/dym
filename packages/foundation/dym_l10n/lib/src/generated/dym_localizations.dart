@@ -7570,7 +7570,7 @@ abstract class DymLocalizations {
   /// Appel vidéo
   ///
   /// In fr, this message translates to:
-  /// **'Appel vidéo « Montre-moi »'**
+  /// **'Appel vidéo'**
   String get callVideo;
 
   /// Sonnerie
@@ -10896,6 +10896,42 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Voir le catalogue'**
   String get importBackToCatalog;
+
+  /// État d'un appel dont le réseau a coupé (spec 118).
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue, on te reconnecte…'**
+  String get callReconnecting;
+
+  /// Appel sans micro : la personne l'a refusé (spec 118).
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro refusé. Autorise-le dans les réglages du téléphone, puis rappelle.'**
+  String get callMicrophoneDenied;
+
+  /// Appel vidéo sans caméra (spec 118).
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra indisponible : l\'appel continue en voix.'**
+  String get callCameraDenied;
+
+  /// Bouton d'appel : caméra allumée, toucher pour couper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra'**
+  String get callCameraOn;
+
+  /// Bouton d'appel : caméra coupée, toucher pour rallumer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra coupée'**
+  String get callCameraOff;
+
+  /// Bouton d'appel : passer de la caméra avant à l'arrière.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tourner'**
+  String get callCameraFlip;
 
   /// Écran d'appel : bascule du micro (ouvert).
   ///

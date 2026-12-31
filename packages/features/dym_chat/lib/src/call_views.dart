@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dym_chat/src/call_service.dart';
+import 'package:dym_chat/src/call_viewmodel.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
@@ -8,125 +9,6 @@ import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
-
-/// Appel en cours (spec 035) : sonnerie, décroché, fin. L'état vient de la
-/// base (sondage court) ; le média passe par le fournisseur.
-class CallViewModel extends BaseViewModel {
-  new({
-    required this.service,
-    this.conversationId,
-    this.kind = CallKind.audio,
-    CallSession? session,
-    this.pollEvery = const Duration(seconds: 2),
-  }) : call = session;
-
-  final CallService service;
-  final String? conversationId;
-  final CallKind kind;
-  final Duration pollEvery;
-  CallSession? call;
-  Failure? failure;
-  bool joined = false;
-
-  /// Média impossible à joindre (réseau) : l'appel reste ouvert, signalé.
-  bool mediaFailed = false;
-  Timer? _timer;
-  int elapsed = 0;
-  CallProvider? _media;
-
-  /// Fournisseur de l'appel (choisi par la base), `null` avant sa création.
-  CallProvider? get media =>
-      _media ?? (call == null ? null : service.providerFor(call!));
-
-  bool get simulated => media?.simulated ?? false;
-  bool get finished => call != null && !call!.active;
-  bool get microphoneOn => media?.microphoneOn ?? true;
-  bool get speakerOn => media?.speakerOn ?? false;
-
-  Future<void> init() async {
-    if (call == null) {
-      switch (await service.start(conversationId!, kind)) {
-        case Ok(:final value):
-          call = value;
-        case Err(failure: final f):
-          failure = f;
-          notifyListeners();
-          return;
-      }
-    }
-    notifyListeners();
-    await _onState();
-    _timer = Timer.periodic(pollEvery, (_) => unawaited(_tick()));
-  }
-
-  Future<void> _tick() async {
-    final current = call;
-    if (current == null) return;
-    if (current.status == CallStatus.ongoing) elapsed++;
-    if (await service.state(current.id) case Ok(:final value)) {
-      call = value;
-      await _onState();
-    }
-    notifyListeners();
-  }
-
-  void _onMedia() => notifyListeners();
-
-  Future<void> _onState() async {
-    final current = call;
-    if (current == null) return;
-    if (current.status == CallStatus.ongoing && !joined) {
-      joined = true;
-      final provider = service.providerFor(current);
-      _media = provider..changes.addListener(_onMedia);
-      final result = await provider.join(
-        current.id,
-        video: current.kind == CallKind.video,
-      );
-      mediaFailed = result is Err;
-    }
-    if (!current.active) {
-      _timer?.cancel();
-      if (joined) await _media?.leave();
-    }
-  }
-
-  Future<void> answer({required bool accept}) async {
-    final current = call;
-    if (current == null) return;
-    if (await service.answer(current.id, accept: accept) case Ok(
-      :final value,
-    )) {
-      call = value;
-      await _onState();
-    }
-    notifyListeners();
-  }
-
-  Future<void> hangUp() async {
-    final current = call;
-    if (current == null) return;
-    if (await service.end(current.id) case Ok(:final value)) call = value;
-    await _onState();
-    notifyListeners();
-  }
-
-  Future<void> toggleMicrophone() async {
-    await media?.setMicrophone(on: !microphoneOn);
-  }
-
-  Future<void> toggleSpeaker() async {
-    await media?.setSpeaker(on: !speakerOn);
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _media?.changes.removeListener(_onMedia);
-    if (joined) unawaited(_media?.leave());
-    super.dispose();
-  }
-}
 
 String callStatusLabel(DymLocalizations l10n, CallSession call) =>
     switch (call.status) {
@@ -138,6 +20,8 @@ String callStatusLabel(DymLocalizations l10n, CallSession call) =>
       CallStatus.ended || CallStatus.unknown => l10n.callEnded,
     };
 
+/// Écran d'appel : qui, depuis combien de temps, et des commandes au pouce.
+/// En vidéo, l'image de l'autre personne occupe tout l'écran.
 class CallView extends StackedView<CallViewModel> {
   const new({
     required this.service,
@@ -147,6 +31,7 @@ class CallView extends StackedView<CallViewModel> {
     this.conversationId,
     this.kind = CallKind.audio,
     this.session,
+    this.autoAnswer = false,
   });
 
   final CallService service;
@@ -160,16 +45,36 @@ class CallView extends StackedView<CallViewModel> {
   /// Appel entrant déjà connu.
   final CallSession? session;
 
+  /// « Décrocher » déjà touché dans la notification.
+  final bool autoAnswer;
+
   @override
   CallViewModel viewModelBuilder(BuildContext context) => CallViewModel(
     service: service,
     conversationId: conversationId,
     kind: kind,
     session: session,
+    autoAnswer: autoAnswer,
+    title: peerName,
+    ongoingLabel: DymLocalizations.of(context).callOngoing,
+    onClosed: onClose,
   );
 
   @override
   void onViewModelReady(CallViewModel viewModel) => unawaited(viewModel.init());
+
+  String _status(DymLocalizations l10n, CallViewModel vm) {
+    final call = vm.call;
+    if (call == null) {
+      return vm.failure == null ? l10n.callRinging : l10n.callUnavailable;
+    }
+    if (!vm.ongoing) return callStatusLabel(l10n, call);
+    if (vm.reconnecting) return l10n.callReconnecting;
+    final e = vm.elapsed;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final hours = e.inHours > 0 ? '${e.inHours}:' : '';
+    return '$hours${two(e.inMinutes % 60)}:${two(e.inSeconds % 60)}';
+  }
 
   @override
   Widget builder(BuildContext context, CallViewModel vm, Widget? child) {
@@ -177,222 +82,378 @@ class CallView extends StackedView<CallViewModel> {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final call = vm.call;
-    final video = (call?.kind ?? kind) == CallKind.video;
-    final minutes = (vm.elapsed * 2 ~/ 60).toString().padLeft(2, '0');
-    final seconds = (vm.elapsed * 2 % 60).toString().padLeft(2, '0');
-    final ongoing = call != null && call.status == CallStatus.ongoing;
-    final remote = ongoing && video ? vm.media?.remoteVideo() : null;
-    final local = ongoing && video ? vm.media?.localVideo() : null;
-    return Scaffold(
-      backgroundColor: c.brandDeep,
-      body: Stack(
-        children: [
-          // Vidéo de l'autre personne en plein écran, la sienne en vignette.
-          if (remote != null) Positioned.fill(child: remote),
-          if (local != null)
-            Positioned(
-              top: MediaQuery.paddingOf(context).top + DymTokenSpace.s4,
-              right: DymTokenSpace.s4,
-              width: 96,
-              height: 128,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-                child: local,
-              ),
-            ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(DymTokenSpace.s4),
-              child: Column(
-                children: [
-                  if (vm.simulated)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(DymTokenSpace.s2),
-                      decoration: BoxDecoration(
-                        color: c.plantain,
-                        borderRadius: BorderRadius.circular(
-                          DymTokenRadius.tile,
-                        ),
+    final remote = vm.ongoing && vm.video ? vm.media?.remoteVideo() : null;
+    final local = vm.ongoing && vm.video && vm.cameraOn
+        ? vm.media?.localVideo()
+        : null;
+    final incoming =
+        call != null && call.status == CallStatus.ringing && !call.outgoing;
+    final problem = vm.microphoneDenied
+        ? l10n.callMicrophoneDenied
+        : vm.mediaFailed
+        ? l10n.callMediaFailed
+        : vm.ongoing && vm.cameraBlocked
+        ? l10n.callCameraDenied
+        : null;
+    final status = Semantics(
+      liveRegion: !vm.ongoing,
+      child: Text(
+        _status(l10n, vm),
+        textAlign: TextAlign.center,
+        style: t.body.copyWith(
+          color: c.onBrand,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+    return PopScope(
+      // Le retour ne coupe pas un appel par mégarde : on raccroche.
+      canPop: call == null || vm.finished,
+      child: Scaffold(
+        backgroundColor: c.brandDeep,
+        body: Stack(
+          children: [
+            if (remote != null) ...[
+              Positioned.fill(child: remote),
+              // Voile : nom et commandes lisibles sur n'importe quelle image.
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0, 0.22, 0.6, 1],
+                        colors: [
+                          Color(0x99000000),
+                          Color(0x00000000),
+                          Color(0x00000000),
+                          Color(0xCC000000),
+                        ],
                       ),
-                      child: Text(
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: Column(
+                  children: [
+                    if (vm.simulated)
+                      Text(
                         l10n.callSimulated,
                         textAlign: TextAlign.center,
-                        style: t.label.copyWith(color: c.textPrimary),
+                        style: t.label.copyWith(color: c.plantain),
                       ),
-                    ),
-                  const Spacer(),
-                  if (remote == null) ...[
-                    CircleAvatar(
-                      radius: 56,
-                      backgroundColor: c.muted,
-                      child: Icon(
-                        video ? Icons.videocam_rounded : Icons.call_rounded,
-                        size: 48,
-                        color: c.brandDeep,
+                    if (remote != null)
+                      Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: Padding(
+                          // La vignette occupe le coin opposé.
+                          padding: const EdgeInsetsDirectional.only(end: 112),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                peerName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.title.copyWith(color: c.onBrand),
+                              ),
+                              status,
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      Expanded(
+                        child: Center(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _CallAvatar(name: peerName),
+                                const SizedBox(height: 20),
+                                Text(
+                                  peerName,
+                                  textAlign: TextAlign.center,
+                                  style: t.display.copyWith(
+                                    color: c.onBrand,
+                                    fontSize: 28,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                status,
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: DymTokenSpace.s3),
+                    if (remote != null) const Spacer(),
+                    if (problem != null) ...[
+                      Text(
+                        problem,
+                        textAlign: TextAlign.center,
+                        style: t.body.copyWith(color: c.plantain),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    _controls(vm, l10n, incoming: incoming),
                   ],
-                  Text(
-                    peerName,
-                    textAlign: TextAlign.center,
-                    style: t.display.copyWith(color: c.onBrand, fontSize: 28),
-                  ),
-                  const SizedBox(height: DymTokenSpace.s1),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(switch (call) {
-                      null when vm.failure != null => l10n.callUnavailable,
-                      null => l10n.callRinging,
-                      final current when current.status == CallStatus.ongoing =>
-                        '${l10n.callOngoing} · $minutes:$seconds',
-                      final current => callStatusLabel(l10n, current),
-                    }, style: t.title.copyWith(color: c.onBrand)),
-                  ),
-                  if (vm.mediaFailed) ...[
-                    const SizedBox(height: DymTokenSpace.s2),
-                    Text(
-                      l10n.callMediaFailed,
-                      textAlign: TextAlign.center,
-                      style: t.label.copyWith(color: c.plantain),
-                    ),
-                  ],
-                  const Spacer(),
-                  if (ongoing && !vm.finished) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _CallToggle(
-                            icon: vm.microphoneOn
-                                ? Icons.mic_rounded
-                                : Icons.mic_off_rounded,
-                            label: vm.microphoneOn
-                                ? l10n.callMicrophoneOn
-                                : l10n.callMicrophoneOff,
-                            active: !vm.microphoneOn,
-                            onTap: vm.toggleMicrophone,
-                          ),
-                        ),
-                        const SizedBox(width: DymTokenSpace.s3),
-                        Expanded(
-                          child: _CallToggle(
-                            icon: vm.speakerOn
-                                ? Icons.volume_up_rounded
-                                : Icons.hearing_rounded,
-                            label: vm.speakerOn
-                                ? l10n.callSpeakerOn
-                                : l10n.callSpeakerOff,
-                            active: vm.speakerOn,
-                            onTap: vm.toggleSpeaker,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: DymTokenSpace.s3),
-                  ],
-                  if (call != null &&
-                      call.status == CallStatus.ringing &&
-                      !call.outgoing)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DymButton(
-                            label: l10n.callDecline,
-                            icon: Icons.call_end_rounded,
-                            variant: DymButtonVariant.destructive,
-                            onPressed: () => vm.answer(accept: false),
-                          ),
-                        ),
-                        const SizedBox(width: DymTokenSpace.s3),
-                        Expanded(
-                          child: DymButton(
-                            label: l10n.callAnswer,
-                            icon: Icons.call_rounded,
-                            onPressed: () => vm.answer(accept: true),
-                          ),
-                        ),
-                      ],
-                    )
-                  else if (call == null || vm.finished)
-                    DymButton(
-                      label: l10n.callClose,
-                      icon: Icons.close_rounded,
-                      variant: DymButtonVariant.secondary,
-                      onPressed: onClose,
-                    )
-                  else
-                    DymButton(
-                      label: l10n.callHangUp,
-                      icon: Icons.call_end_rounded,
-                      variant: DymButtonVariant.destructive,
-                      onPressed: vm.hangUp,
-                    ),
-                ],
+                ),
               ),
             ),
+            if (local != null)
+              PositionedDirectional(
+                top: MediaQuery.paddingOf(context).top + 16,
+                end: 20,
+                width: 96,
+                height: 136,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(DymTokenRadius.image),
+                  child: local,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _controls(
+    CallViewModel vm,
+    DymLocalizations l10n, {
+    required bool incoming,
+  }) {
+    if (incoming) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _CallButton(
+            icon: Icons.call_end_rounded,
+            label: l10n.callDecline,
+            tone: _CallTone.end,
+            size: 72,
+            onTap: () => vm.answer(accept: false),
+          ),
+          _CallButton(
+            icon: vm.video ? Icons.videocam_rounded : Icons.call_rounded,
+            label: l10n.callAnswer,
+            tone: _CallTone.on,
+            size: 72,
+            onTap: () => vm.answer(accept: true),
           ),
         ],
+      );
+    }
+    if (vm.call == null || vm.finished) {
+      return _CallButton(
+        icon: Icons.close_rounded,
+        label: l10n.callClose,
+        size: 64,
+        onTap: onClose,
+      );
+    }
+    final end = _CallButton(
+      icon: Icons.call_end_rounded,
+      label: l10n.callHangUp,
+      tone: _CallTone.end,
+      size: 72,
+      onTap: vm.hangUp,
+    );
+    if (!vm.ongoing) return end;
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final button in [
+              _CallButton(
+                icon: vm.microphoneOn
+                    ? Icons.mic_rounded
+                    : Icons.mic_off_rounded,
+                label: vm.microphoneOn
+                    ? l10n.callMicrophoneOn
+                    : l10n.callMicrophoneOff,
+                tone: vm.microphoneOn ? _CallTone.idle : _CallTone.on,
+                onTap: vm.toggleMicrophone,
+              ),
+              _CallButton(
+                icon: vm.speakerOn
+                    ? Icons.volume_up_rounded
+                    : Icons.hearing_rounded,
+                label: vm.speakerOn ? l10n.callSpeakerOn : l10n.callSpeakerOff,
+                tone: vm.speakerOn ? _CallTone.on : _CallTone.idle,
+                onTap: vm.toggleSpeaker,
+              ),
+              if (vm.video) ...[
+                _CallButton(
+                  icon: vm.cameraOn
+                      ? Icons.videocam_rounded
+                      : Icons.videocam_off_rounded,
+                  label: vm.cameraOn ? l10n.callCameraOn : l10n.callCameraOff,
+                  tone: vm.cameraOn ? _CallTone.idle : _CallTone.on,
+                  onTap: vm.toggleCamera,
+                ),
+                _CallButton(
+                  icon: Icons.cameraswitch_rounded,
+                  label: l10n.callCameraFlip,
+                  onTap: vm.cameraOn ? vm.flipCamera : null,
+                ),
+              ],
+            ])
+              Expanded(child: button),
+          ],
+        ),
+        const SizedBox(height: 20),
+        end,
+      ],
+    );
+  }
+}
+
+/// Initiale de la personne, comme dans la conversation.
+class _CallAvatar extends StatelessWidget {
+  const new({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final initial = name.trim().characters.firstOrNull?.toUpperCase();
+    return CircleAvatar(
+      radius: 56,
+      backgroundColor: c.onBrand.withValues(alpha: 0.14),
+      child: initial == null
+          ? Icon(Icons.person_rounded, size: 48, color: c.onBrand)
+          : Text(
+              initial,
+              style: context.dym.text.display.copyWith(
+                color: c.onBrand,
+                fontSize: 44,
+              ),
+            ),
+    );
+  }
+}
+
+enum _CallTone { idle, on, end }
+
+/// Commande d'appel : rond et libellé dessous.
+class _CallButton extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.tone = _CallTone.idle,
+    this.size = 56,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final _CallTone tone;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dym.colors;
+    final (background, foreground) = switch (tone) {
+      _CallTone.idle => (c.onBrand.withValues(alpha: 0.18), c.onBrand),
+      _CallTone.on => (c.onBrand, c.brandDeep),
+      _CallTone.end => (c.pimentStrong, c.onBrand),
+    };
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      // Le libellé se touche aussi, pas seulement le rond.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Opacity(
+          opacity: onTap == null ? 0.4 : 1,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: background,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: SizedBox.square(
+                    dimension: size,
+                    child: Icon(icon, color: foreground, size: size * 0.42),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.dym.text.label.copyWith(color: c.onBrand),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Bascule de l'écran d'appel (micro, haut-parleur) : icône et libellé,
-/// cible de 56 dp.
-class _CallToggle extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    final fg = active ? c.brandDeep : c.onBrand;
-    return Semantics(
-      button: true,
-      toggled: active,
-      child: Material(
-        color: active ? c.onBrand : c.onBrand.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.all(DymTokenSpace.s2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, color: fg, size: 22),
-                  const SizedBox(width: DymTokenSpace.s2),
-                  Flexible(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.label.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+/// Appel touché dans une notification (spec 118) : ouvre l'appel lui-même,
+/// et le prend si « Décrocher » a été touché. Vrai si la notification est
+/// traitée ici ; faux : l'app ouvre l'écran concerné (la conversation d'un
+/// appel déjà fini, par exemple).
+Future<bool> openCallFromPush(
+  Map<String, String> data, {
+  required CallService calls,
+  required NavigatorState? navigator,
+}) async {
+  // Retour à l'appel en cours : son écran est déjà là.
+  if (data['kind'] == 'call_ongoing') return true;
+  final id = data['call_id'];
+  if (id == null || !(data['kind'] ?? '').startsWith('incoming_call')) {
+    return false;
+  }
+  if (CallViewModel.open.contains(id)) return true;
+  final CallSession call;
+  switch (await calls.state(id)) {
+    case Ok(:final value) when value.active && !value.outgoing:
+      call = value;
+    case _:
+      await calls.device.stopRinging(id);
+      return false;
+  }
+  if (navigator == null) return false;
+  // L'écran vit sa vie : on n'attend pas la fin de l'appel.
+  final page = navigator.push<void>(
+    MaterialPageRoute(
+      builder: (route) => CallView(
+        service: calls,
+        session: call,
+        peerName: call.callerName ?? '',
+        autoAnswer: data['action'] == 'answer',
+        onClose: () => _closeRoute(route),
       ),
-    );
+    ),
+  );
+  unawaited(page);
+  return true;
+}
+
+/// Ferme l'écran d'appel s'il est encore affiché.
+void _closeRoute(BuildContext route) {
+  if (route.mounted && (ModalRoute.of(route)?.isCurrent ?? false)) {
+    Navigator.of(route).pop();
   }
 }
 
@@ -432,7 +493,14 @@ class _IncomingCallWatcherState extends State<IncomingCallWatcher> {
     if (await widget.service.incoming() case Ok(:final value)) {
       if (!mounted) return;
       setState(() {
-        _incoming = value != null && !_seen.contains(value.id) ? value : null;
+        // La notification sonne déjà, ou l'appel est ouvert : pas de bandeau.
+        _incoming =
+            value != null &&
+                !_seen.contains(value.id) &&
+                !callsAnnounced.contains(value.id) &&
+                !CallViewModel.open.contains(value.id)
+            ? value
+            : null;
       });
     }
   }
@@ -454,7 +522,7 @@ class _IncomingCallWatcherState extends State<IncomingCallWatcher> {
           service: widget.service,
           session: call,
           peerName: call.callerName ?? '',
-          onClose: () => Navigator.of(route).pop(),
+          onClose: () => _closeRoute(route),
         ),
       ),
     );

@@ -3,6 +3,7 @@
 library;
 
 export 'src/call_service.dart';
+export 'src/call_viewmodel.dart';
 export 'src/call_views.dart';
 export 'src/chat_commerce.dart';
 export 'src/chat_service.dart';

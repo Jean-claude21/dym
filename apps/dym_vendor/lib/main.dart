@@ -30,6 +30,7 @@ import 'package:dym_vendor/features/wholesale/wholesale_view.dart';
 import 'package:dym_vendor/ui/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:neon_kit/neon_kit.dart';
+import 'package:stacked_services/stacked_services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -101,6 +102,7 @@ Future<void> configureServices(DymEnvironment environment) async {
       PushNotifications(
         channels: _pushChannels,
         labels: _pushLabels,
+        functionsUrl: environment.functionsUrl,
         register: (token, platform) async => (await NotificationRepository(
           neon.data,
         ).registerDevice(token: token, platform: platform, app: 'vendor')).isOk,
@@ -309,6 +311,7 @@ CallService _callService(CallRepository calls) {
   return NeonCallService(
     repository: calls,
     livekit: LiveKitCallProvider(credentials: calls.mediaCredentials),
+    device: PluginCallDevice(),
   );
 }
 
@@ -342,6 +345,14 @@ Future<void> _openPush(
     calls: CallRepository(neon.data, functions: neon.functions),
   );
   if (done) return;
+  if (locator<ChatService>().calls case final calls?) {
+    final opened = await openCallFromPush(
+      data,
+      calls: calls,
+      navigator: StackedService.navigatorKey?.currentState,
+    );
+    if (opened) return;
+  }
   final nav = StackedAppNavigator();
   final order = data['order_id'];
   final conversation = data['conversation_id'];

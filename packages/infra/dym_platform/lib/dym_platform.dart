@@ -2,6 +2,7 @@
 library;
 
 export 'src/audio_playback.dart';
+export 'src/call_device.dart';
 export 'src/call_provider.dart';
 export 'src/data_saver.dart';
 export 'src/device_locale.dart';

@@ -10,6 +10,15 @@ void main() {
     expect(pushActionsFor('order_delivered'), isEmpty);
   });
 
+  test("l'appel a sa propre notification (spec 118)", () {
+    final call = {'kind': 'incoming_call', 'call_id': 'a', 'tag': 'conv'};
+    final message = {'kind': 'new_message', 'tag': 'conv'};
+    expect(pushIdFor(call, 3).$2, 'call-a');
+    expect(pushIdFor(call, 3).$1, isNot(pushIdFor(message, 3).$1));
+    expect(pushIdFor(message, 3).$2, 'conv');
+    expect(pushIdFor({'kind': 'other'}, 3), (3, null));
+  });
+
   test('libellés gardés et relus', () {
     const labels = PushLabels(accept: 'Accept', decline: 'Decline');
     final back = PushLabels.fromJson(labels.toJson());

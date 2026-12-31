@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dym_core/dym_core.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -114,6 +115,13 @@ class PushLabels {
 }
 
 const _storageKey = 'dym.push.texts';
+
+/// Autorisation « plein écran » déjà demandée : une seule fois, sinon les
+/// réglages s'ouvriraient à chaque lancement chez qui a refusé.
+const _fullScreenKey = 'dym.push.fullscreen.asked';
+
+/// Notification d'appel : un seul appel sonne à la fois.
+const _callNotificationId = 97001;
 const _android = AndroidInitializationSettings('@mipmap/ic_launcher');
 
 /// Son et importance de chaque canal (sons dans `res/raw` des apps).
@@ -136,6 +144,36 @@ List<String> pushActionsFor(String kind) => switch (kind) {
 
 bool _isCall(String kind) => kind.startsWith('incoming_call');
 
+/// Donnée silencieuse : l'appel ne sonne plus (raccroché, pris ailleurs).
+const _callClosed = 'call_closed';
+
+/// Identifiant et sujet d'une notification : l'appel a les siens, pour être
+/// arrêté sans effacer les messages de la conversation (spec 118).
+@visibleForTesting
+(int, String?) pushIdFor(Map<String, dynamic> data, int fallback) {
+  if (_isCall('${data['kind'] ?? ''}')) {
+    return (_callNotificationId, 'call-${data['call_id']}');
+  }
+  final tag = data['tag'] is String ? data['tag'] as String : null;
+  return (tag?.hashCode ?? fallback, tag);
+}
+
+/// Fait taire la sonnerie d'un appel.
+Future<void> cancelCallRing(String callId) async {
+  if (kIsWeb) return;
+  try {
+    await FlutterLocalNotificationsPlugin().cancel(
+      _callNotificationId,
+      tag: 'call-$callId',
+    );
+  } on Object {
+    // Rien n'était affiché, ou pas de notifications sur cet appareil.
+  }
+}
+
+/// Appels déjà annoncés par une notification : l'app n'ajoute pas de bandeau.
+final Set<String> callsAnnounced = {};
+
 /// Affiche une notification construite par l'app (données seules) :
 /// boutons d'action, son du canal, appel en plein écran qui sonne.
 Future<void> _display(
@@ -149,6 +187,7 @@ Future<void> _display(
   final channel = '${data['channel'] ?? PushChannels.ordersId}';
   final spec = _channelSpecs.where((c) => c.$1 == channel).firstOrNull;
   final call = _isCall(kind);
+  final (notificationId, tag) = pushIdFor(data, id);
   final actions = [
     for (final a in pushActionsFor(kind))
       AndroidNotificationAction(
@@ -160,7 +199,8 @@ Future<void> _display(
           'decline' => labels.decline,
           _ => labels.view,
         },
-        // Le geste se termine dans l'app (session, confirmation).
+        // Le geste se termine dans l'app (session, confirmation) ; un refus
+        // d'appel se fait sans l'ouvrir, avec le jeton de l'appel.
         showsUserInterface: a != 'decline',
         inputs: a == 'reply'
             ? [AndroidNotificationActionInput(label: labels.replyHint)]
@@ -168,7 +208,7 @@ Future<void> _display(
       ),
   ];
   await plugin.show(
-    data['tag'] is String ? (data['tag'] as String).hashCode : id,
+    notificationId,
     data['title'] as String?,
     data['body'] as String?,
     NotificationDetails(
@@ -180,7 +220,7 @@ Future<void> _display(
         sound: spec?.$2 == null
             ? null
             : RawResourceAndroidNotificationSound(spec!.$2),
-        tag: data['tag'] as String?,
+        tag: tag,
         actions: actions,
         category: call
             ? AndroidNotificationCategory.call
@@ -198,7 +238,7 @@ Future<void> _display(
       // iPhone (spec 108) : son de l'événement (WAV de l'app), sujet.
       iOS: DarwinNotificationDetails(
         sound: spec?.$2 == null ? null : '${spec!.$2}.wav',
-        threadIdentifier: data['tag'] as String?,
+        threadIdentifier: tag,
         interruptionLevel: call
             ? InterruptionLevel.timeSensitive
             : InterruptionLevel.active,
@@ -228,6 +268,10 @@ Future<(PushChannels, PushLabels)> _readTexts() async {
 /// boutons arrivent en données seules ; l'app les affiche elle-même.
 @pragma('vm:entry-point')
 Future<void> dymPushBackground(RemoteMessage message) async {
+  if (message.data['kind'] == _callClosed) {
+    await cancelCallRing('${message.data['call_id']}');
+    return;
+  }
   if (message.notification != null || message.data['title'] == null) return;
   final plugin = FlutterLocalNotificationsPlugin();
   await plugin.initialize(const InitializationSettings(android: _android));
@@ -241,10 +285,34 @@ Future<void> dymPushBackground(RemoteMessage message) async {
   );
 }
 
-/// Bouton « Refuser » touché sans ouvrir l'app : rien à faire ici, l'appel
-/// sonnera 60 s au plus côté serveur (l'app relit l'état à l'ouverture).
+/// Bouton « Refuser » touché sans ouvrir l'app (spec 118) : la Function
+/// refuse l'appel avec le jeton reçu dans la notification. Sans réseau,
+/// l'appel sonne 60 s au plus chez l'autre personne.
 @pragma('vm:entry-point')
-void dymPushActionBackground(NotificationResponse response) {}
+Future<void> dymPushActionBackground(NotificationResponse response) async {
+  if (response.actionId != 'decline' || response.payload == null) return;
+  try {
+    final data = (jsonDecode(response.payload!) as Map).cast<String, dynamic>();
+    final raw = await const FlutterSecureStorage().read(key: _storageKey);
+    final base = raw == null
+        ? null
+        : (jsonDecode(raw) as Map)['functions_url'] as String?;
+    if (base == null || data['decline_token'] == null) return;
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    try {
+      final request = await client.postUrl(
+        Uri.parse('$base/v1/calls/${data['call_id']}/decline'),
+      );
+      request.headers.contentType = ContentType.json;
+      request.write(jsonEncode({'token': data['decline_token']}));
+      await (await request.close()).drain<void>();
+    } finally {
+      client.close();
+    }
+  } on Object catch (error) {
+    debugPrint('[push] refus non transmis : $error');
+  }
+}
 
 /// Notifications du téléphone (FCM, spec 069 ; sons et boutons, spec 097).
 ///
@@ -261,9 +329,13 @@ class PushNotifications {
     required this.onOpened,
     this.channels,
     this.labels,
+    this.functionsUrl,
   });
 
   final PushRegister _register;
+
+  /// Adresse des Functions, gardée pour refuser un appel app fermée.
+  final Uri? functionsUrl;
 
   /// Ouverture d'une notification touchée (ou d'un bouton).
   final PushOpened onOpened;
@@ -288,9 +360,26 @@ class PushNotifications {
     _ => 'android',
   };
 
+  /// L'app vient d'être ouverte par un appel (sonnerie plein écran, bouton
+  /// « Décrocher ») : le démarrage va droit à l'appel, sans animation.
+  static Future<bool> launchedByCall() async {
+    if (kIsWeb) return false;
+    try {
+      final launch = await FlutterLocalNotificationsPlugin()
+          .getNotificationAppLaunchDetails();
+      final payload = launch?.notificationResponse?.payload;
+      return (launch?.didNotificationLaunchApp ?? false) &&
+          payload != null &&
+          payload.isNotEmpty &&
+          _isCall('${(jsonDecode(payload) as Map)['kind']}');
+    } on Object {
+      return false;
+    }
+  }
+
   void _respond(NotificationResponse response) {
     final payload = response.payload;
-    if (payload == null) return;
+    if (payload == null || payload.isEmpty) return;
     final data = (jsonDecode(payload) as Map).map(
       (k, v) => MapEntry('$k', '$v'),
     );
@@ -326,6 +415,14 @@ class PushNotifications {
       onDidReceiveNotificationResponse: _respond,
       onDidReceiveBackgroundNotificationResponse: dymPushActionBackground,
     );
+    // Ouverte depuis une notification de l'app (ou un bouton) alors qu'elle
+    // était fermée : traité tout de suite, un appel n'attend pas.
+    final launch = await _local.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      if (launch?.notificationResponse case final response?) {
+        _respond(response);
+      }
+    }
     _names = channels?.call() ?? const PushChannels();
     _labels = labels?.call() ?? const PushLabels();
     // Libellés gardés pour l'affichage en arrière-plan (autre isolat).
@@ -335,6 +432,7 @@ class PushNotifications {
         value: jsonEncode({
           'channels': _names.toJson(),
           'labels': _labels.toJson(),
+          'functions_url': ?functionsUrl?.toString(),
         }),
       );
     } on Object {
@@ -363,7 +461,7 @@ class PushNotifications {
       );
     }
     // Plein écran pour les appels (Android 14+ : autorisation demandée).
-    await android?.requestFullScreenIntentPermission();
+    await _askFullScreenOnce(android);
 
     // Jeton d'enregistrement classique : cible de l'envoi FCM v1.
     // ignore: deprecated_member_use
@@ -389,23 +487,34 @@ class PushNotifications {
           (m) => onOpened(m.data.cast()),
         ),
       );
-    // Ouverte depuis une notification (ou un bouton) alors que l'app était
-    // fermée.
+    // Ouverte depuis une notification affichée par le système.
     if (await messaging.getInitialMessage() case final message?) {
       onOpened(message.data.cast());
     }
-    final launch = await _local.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp ?? false) {
-      if (launch?.notificationResponse case final response?) {
-        _respond(response);
-      }
+  }
+
+  Future<void> _askFullScreenOnce(
+    AndroidFlutterLocalNotificationsPlugin? android,
+  ) async {
+    const storage = FlutterSecureStorage();
+    try {
+      if (await storage.read(key: _fullScreenKey) != null) return;
+      await storage.write(key: _fullScreenKey, value: '1');
+    } on Object {
+      return;
     }
+    await android?.requestFullScreenIntentPermission();
   }
 
   /// App au premier plan : FCM n'affiche rien, on le fait.
   Future<void> _showForeground(RemoteMessage message) async {
     // Quelque chose est arrivé : temps réel et relectures repartent.
     AppPresence.instance.touch();
+    if (message.data['kind'] == _callClosed) {
+      await cancelCallRing('${message.data['call_id']}');
+      return;
+    }
+    if (message.data['call_id'] case final String id) callsAnnounced.add(id);
     final n = message.notification;
     if (n == null) {
       // Données seules (boutons, appel) : affichées par l'app.

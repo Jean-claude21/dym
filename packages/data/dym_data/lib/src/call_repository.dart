@@ -28,6 +28,16 @@ class CallRepository {
     );
   }
 
+  /// Fait sonner, ou taire, les téléphones de la personne appelée selon
+  /// l'état de l'appel (spec 118).
+  Future<Result<void>> signal(String callId) async =>
+      await _functions?.post<void>(
+        '/v1/calls/$callId/signal',
+        body: const <String, Object?>{},
+        decode: (_) {},
+      ) ??
+      const Ok(null);
+
   /// Refus : `call_in_progress`, `feature_disabled`.
   Future<Result<CallSession>> start(String conversationId, CallKind kind) =>
       _call('start_call', {
