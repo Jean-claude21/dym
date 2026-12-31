@@ -91,7 +91,9 @@ def order():
     time.sleep(4)
     c.sh('input keyevent 111')
     c.tap(r'Zogbon du matin', 30)
-    c.tap(r'^Ajouter', 30)
+    # « Ajouter · prix », pas « Ajouter aux favoris ».
+    c.tap(r'^Ajouter ·', 30)
+    c.shot('ajout')
     time.sleep(3)
     if c.find('Voir le panier'):
         c.tap('Voir le panier')
@@ -341,13 +343,51 @@ def b1():
 
 
 def c6():
-    home(c, r'^Moi')
-    c.scroll_to('Messages')
-    c.tap('Messages')
-    time.sleep(3)
+    """Conversation de la livraison : cliente → vendeuse, puis vendeuse → cliente."""
+    c.scroll_to('Discuter avec la boutique')
+    c.tap('Discuter avec la boutique')
+    v.scroll_to('Discuter avec la cliente')
+    v.tap('Discuter avec la cliente')
+    time.sleep(4)
+
+    def send(sender, receiver, text):
+        sender.type(-1, text)
+        sender.sh('input keyevent 111')
+        sender.tap('^Envoyer$', 15)
+        return receiver.wait(text, 40)
+
+    s, t = send(c, v, 'Portail-bleu'), send(v, c, 'Bien-recu')
     c.shot('messages')
-    c.tap('Essai livraison', 20)
-    raise AssertionError('à écrire : conversation à relever')
+    v.shot('messages')
+    for p in (c, v):
+        p.d.press('back')
+        time.sleep(2)
+    return within(max(s, t), 10, f'cliente → vendeuse {s} s, retour {t} s')
+
+
+def b7():
+    """Serveur d'itinéraires coupé chez la vendeuse : ligne droite, sans message d'erreur."""
+    host = re.search(r'"DYM_FUNCTIONS_URL": *"https://([^/"]+)', open('config/staging.json').read()).group(1)
+    v.adb('root')
+    time.sleep(6)
+    v.adb('wait-for-device')
+    rule = f'OUTPUT -p tcp --dport 443 -m string --string {host} --algo bm -j REJECT --reject-with tcp-reset'
+    out = v.sh(f'iptables -I {rule}; ip6tables -I {rule}; iptables -S OUTPUT')
+    assert host in out, f'coupure impossible : {out[:150]}'
+    try:
+        v.kill()
+        v.launch()
+        v.wait('Commandes', 60)
+        home(v, r'^Commandes')
+        v.tap('^En cours', 30)
+        v.tap('En route', 30)
+        image, _, detail = check_map(v, 'Suivi de la livraison', 'sans_itineraire')
+        share = maps.route_drawn(image)
+        assert not v.find('Un problème est survenu|Pas de connexion'), 'message d\'erreur affiché'
+        assert share > 0.1, f'aucune ligne ({share:.0%} de la hauteur)'
+        return f'{detail}, ligne sur {share:.0%} de la hauteur'
+    finally:
+        v.sh(f'iptables -D {rule}; ip6tables -D {rule}')
 
 
 def c1():
@@ -439,6 +479,8 @@ step('B2', 'Carte du suivi et itinéraire', b2)
 step('B3', 'Le livreur bouge sur la carte', b3)
 step('B6', 'Lien de suivi public', b6)
 step('C5', 'Réseau coupé puis rétabli', c5)
+step('C6', 'Messages dans les deux sens', c6)
+step('B7', 'Itinéraire indisponible', b7)
 step('A9', 'Code de remise : faux puis juste', a9)
 step('A10', 'Montants concordants', a10)
 step('B1', 'Carte des boutiques', b1)
@@ -446,5 +488,4 @@ step('C1', 'Refus, app cliente fermée', c1)
 step('C2', 'Annulation par la cliente', c2)
 step('C3', 'Commande, app vendeuse fermée', c3)
 step('C4', 'Signalement tranché par l\'admin', c4)
-step('C6', 'Messages dans les deux sens', c6)
 finish()
