@@ -165,6 +165,7 @@ class LiveKitCallProvider implements CallProvider {
   @override
   Future<Result<void>> join(String callId, {required bool video}) async {
     // Un appel repart de zéro : le fournisseur sert à tous les appels.
+    if (_room != null) await leave();
     _mic = true;
     _camera = false;
     _cameraBlocked = false;
@@ -189,19 +190,23 @@ class LiveKitCallProvider implements CallProvider {
             ),
           ),
         );
+        final events = room.createListener()..listen(_onEvent);
         try {
           // Sortie choisie avant le premier son : écouteur, ou haut-parleur
           // en vidéo (le téléphone est devant soi).
           _speaker = video;
           await lk.AudioManager.instance.setSpeakerOutputPreferred(_speaker);
-          _events = room.createListener()..listen(_onEvent);
           await room.connect(value.url, value.token);
           _room = room;
+          _events = events;
           await room.localParticipant?.setMicrophoneEnabled(true);
         } on Object catch (error) {
-          _room = null;
-          await _events?.dispose();
-          _events = null;
+          // Seulement cette connexion : une autre a pu prendre la suite.
+          if (identical(_room, room)) {
+            _room = null;
+            _events = null;
+          }
+          await events.dispose();
           await room.dispose();
           return Err(NetworkFailure('appel : $error'));
         }

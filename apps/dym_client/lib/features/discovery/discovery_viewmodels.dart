@@ -196,6 +196,8 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
     }
     if (await _service.choosePlace(place) is Err) return false;
     _suggestion = null;
+    // Rien de l'ancien lieu sous le nom du nouveau.
+    _config = null;
     await load();
     return true;
   }

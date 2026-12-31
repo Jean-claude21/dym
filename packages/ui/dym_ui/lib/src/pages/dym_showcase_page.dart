@@ -2,6 +2,7 @@ import 'package:dym_ui/src/pages/dym_page_frame.dart';
 import 'package:dym_ui/src/theme/dym_theme.dart';
 import 'package:dym_ui/src/tokens/dym_tokens.g.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// Modèle « Vitrine » (Accueil, Marché, Aujourd'hui) : une ligne de contexte,
 /// le titre, des actions à droite, puis l'urgent et des blocs qui défilent.
@@ -89,10 +90,8 @@ class DymShowcasePage extends StatelessWidget {
       children: [
         ...top,
         if (status is DymPageReady)
-          for (final (i, b) in blocks.indexed) ...[
-            SizedBox(height: i == 0 ? 20 : DymPageMetrics.sectionGap),
-            b,
-          ]
+          for (final (i, b) in blocks.indexed)
+            _GapAbove(gap: i == 0 ? 20 : DymPageMetrics.sectionGap, child: b)
         else
           Padding(
             padding: const EdgeInsets.only(top: 24),
@@ -130,6 +129,41 @@ class DymShowcasePage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Espace au-dessus d'un bloc ; aucun si le bloc n'affiche rien (stories ou
+/// commande en cours absentes).
+class _GapAbove extends SingleChildRenderObjectWidget {
+  const new({required this.gap, required Widget super.child});
+
+  final double gap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGapAbove(gap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGapAbove renderObject) =>
+      renderObject.gap = gap;
+}
+
+class _RenderGapAbove extends RenderShiftedBox {
+  new(this._gap) : super(null);
+
+  double get gap => _gap;
+  double _gap;
+  set gap(double value) {
+    if (_gap == value) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final box = child!..layout(constraints, parentUsesSize: true);
+    final gap = box.size.height == 0 ? 0.0 : _gap;
+    (box.parentData! as BoxParentData).offset = Offset(0, gap);
+    size = constraints.constrain(Size(box.size.width, box.size.height + gap));
   }
 }
 

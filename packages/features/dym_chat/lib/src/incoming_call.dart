@@ -15,16 +15,22 @@ Future<bool> openCallFromPush(
   if (id == null || !(data['kind'] ?? '').startsWith('incoming_call')) {
     return false;
   }
-  if (CallViewModel.open.contains(id)) return true;
+  // Android signale parfois deux fois le même geste : l'appel est inscrit comme
+  // ouvert avant toute attente, sinon il s'ouvre et se rejoint en double.
+  if (!CallViewModel.open.add(id)) return true;
   final CallSession call;
   switch (await calls.state(id)) {
     case Ok(:final value) when value.active && !value.outgoing:
       call = value;
     case _:
+      CallViewModel.open.remove(id);
       await calls.device.stopRinging(id);
       return false;
   }
-  if (navigator == null) return false;
+  if (navigator == null) {
+    CallViewModel.open.remove(id);
+    return false;
+  }
   // L'écran vit sa vie : on n'attend pas la fin de l'appel.
   final page = navigator.push<void>(
     MaterialPageRoute(

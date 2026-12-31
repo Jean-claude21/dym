@@ -19,6 +19,16 @@ void main() {
     expect(pushIdFor({'kind': 'other'}, 3), (3, null));
   });
 
+  test('geste signalé deux fois : compté une fois (spec 118)', () {
+    var now = DateTime(2026, 12, 31, 10);
+    final gestures = PushGestures(clock: () => now);
+    expect(gestures.accept('reply|Oui|m1'), isTrue);
+    expect(gestures.accept('reply|Oui|m1'), isFalse);
+    expect(gestures.accept('reply|Oui|m2'), isTrue);
+    now = now.add(const Duration(seconds: 30));
+    expect(gestures.accept('reply|Oui|m2'), isTrue);
+  });
+
   test('libellés gardés et relus', () {
     const labels = PushLabels(accept: 'Accept', decline: 'Decline');
     final back = PushLabels.fromJson(labels.toJson());

@@ -72,6 +72,29 @@ Future<void> dymPushActionBackground(NotificationResponse response) async {
   }
 }
 
+/// Un même geste sur une notification, signalé deux fois par Android (au
+/// lancement de l'app puis par le plugin), ne compte qu'une fois : sinon un
+/// appel est pris en double ou une réponse envoyée deux fois.
+class PushGestures {
+  new({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+  String? _last;
+  DateTime? _at;
+
+  bool accept(String gesture) {
+    final now = _clock();
+    final at = _at;
+    final again =
+        gesture == _last &&
+        at != null &&
+        now.difference(at) < const Duration(seconds: 10);
+    _last = gesture;
+    _at = now;
+    return !again;
+  }
+}
+
 /// Notifications du téléphone (FCM, spec 069 ; sons et boutons, spec 097).
 ///
 /// - [start] après la connexion : autorisation (Android 13+), canaux avec
@@ -97,6 +120,7 @@ class PushNotifications {
 
   /// Ouverture d'une notification touchée (ou d'un bouton).
   final PushOpened onOpened;
+  final _gestures = PushGestures();
 
   /// Noms des canaux Android, demandés au démarrage (langue du moment).
   final PushChannels Function()? channels;
@@ -138,6 +162,9 @@ class PushNotifications {
   void _respond(NotificationResponse response) {
     final payload = response.payload;
     if (payload == null || payload.isEmpty) return;
+    if (!_gestures.accept('${response.actionId}|${response.input}|$payload')) {
+      return;
+    }
     final data = (jsonDecode(payload) as Map).map(
       (k, v) => MapEntry('$k', '$v'),
     );
