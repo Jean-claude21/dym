@@ -90,7 +90,9 @@ class CallView extends StackedView<CallViewModel> {
         : null;
     final incoming =
         call != null && call.status == CallStatus.ringing && !call.outgoing;
-    final problem = vm.microphoneDenied
+    final problem = vm.finished
+        ? null
+        : vm.microphoneDenied
         ? l10n.callMicrophoneDenied
         : vm.mediaFailed
         ? l10n.callMediaFailed
