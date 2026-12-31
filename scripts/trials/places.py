@@ -70,6 +70,7 @@ def s_gps_off():
         phone.wait('position de ton téléphone est éteinte', 25)
     finally:
         phone.sh('cmd location set-location-enabled true')
+        time.sleep(5)
 
 
 def city(lat, lng, name):

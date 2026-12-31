@@ -17,6 +17,13 @@ SERIAL = {'client': 'emulator-5554', 'vendor': 'emulator-5556'}
 RESULTS = []
 
 
+def hide(text):
+    """Aucun identifiant d'essai dans les fichiers rendus."""
+    for value in ACCOUNT.values():
+        text = text.replace(value, '***')
+    return text
+
+
 class Phone:
     def __init__(self, who):
         self.who, self.pkg, self.serial = who, PKG[who], SERIAL[who]
@@ -75,7 +82,7 @@ class Phone:
         try:
             self.d.screenshot(f'{OUT}/{name}_{self.who}.png')
             with open(f'{OUT}/{name}_{self.who}.txt', 'w') as f:
-                f.write('\n'.join(f'{t} [{c}] {b}' for t, c, b in self.nodes() if t))
+                f.write(hide('\n'.join(f'{t} [{c}] {b}' for t, c, b in self.nodes() if t)))
         except Exception as e:  # la capture ne doit jamais faire échouer l'essai
             print('capture', name, e)
 
@@ -120,8 +127,9 @@ class Phone:
         self.launch()
         self.tap('Continuer avec mon email', 90)
         time.sleep(2)
-        if not self.find('Mot de passe$') and self.find('mot de passe'):
-            self.tap('mot de passe')
+        if self.find('Déjà un compte'):
+            self.tap('Déjà un compte')
+            time.sleep(2)
         up = self.who.upper()
         self.type(0, ACCOUNT[f'{up}_EMAIL'])
         self.type(1, ACCOUNT[f'{up}_PASSWORD'])
@@ -160,5 +168,5 @@ def run_step(phones, number, title, fn):
 def save_logs(phones):
     for p in phones:
         with open(f'{OUT}/logcat_{p.who}.txt', 'w') as f:
-            f.write('\n'.join(l for l in p.adb('logcat', '-d').splitlines()
-                              if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase|dym', l))[-400000:])
+            f.write(hide('\n'.join(l for l in p.adb('logcat', '-d').splitlines()
+                              if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase|dym', l))[-400000:]))
