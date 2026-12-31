@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft
+**Status**: Fait ; essai réel du 2026-12-31 sur Android 14 en ligne : 10 critères sur 10 (`scripts/trials/places.py`)
 
 **Input**: Retours du porteur (2026-12-31) : le choix du pays et du quartier est incompréhensible et
 ne fonctionne pas toujours (France vide, quartier choisi ignoré) ; on commande aussi pour d'autres ;
