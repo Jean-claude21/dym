@@ -95,6 +95,7 @@ class MissionPlace {
     this.zoneName,
     this.landmark,
     this.phone,
+    this.recipientName,
     this.latitude,
     this.longitude,
   });
@@ -104,6 +105,7 @@ class MissionPlace {
     zoneName: json['zone_name'] as String?,
     landmark: json['landmark'] as String?,
     phone: json['phone'] as String?,
+    recipientName: json['recipient_name'] as String?,
     latitude: (json['latitude'] as num?)?.toDouble(),
     longitude: (json['longitude'] as num?)?.toDouble(),
   );
@@ -112,6 +114,9 @@ class MissionPlace {
   final String? zoneName;
   final String? landmark;
   final String? phone;
+
+  /// Personne qui reçoit pour la cliente ; [phone] est alors le sien.
+  final String? recipientName;
   final double? latitude;
   final double? longitude;
 }

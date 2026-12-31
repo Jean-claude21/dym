@@ -26,11 +26,9 @@
   "authCodeTip": "Nothing yet? Check your spam folder too.",
   "authCodeWrong": "This code doesn't work. Check it or ask for a new one.",
   "authProfileTitle": "Last step",
-  "authProfileSubtitle": "Your first name, your area, and you are in.",
+  "authProfileSubtitle": "Your first name, the delivery place, and you are in.",
   "authFirstNameLabel": "Your first name",
   "authFirstNameInvalid": "Enter your first name (40 characters max)",
-  "authZoneLabel": "Your address",
-  "authZoneHint": "Your neighbourhood lets us show you what is near you.",
   "authZoneRequired": "Choose your neighbourhood",
   "authStart": "Let's go",
   "errorOffline": "No connection. Check your network and try again.",
@@ -244,31 +242,22 @@
   "homeActiveOrder": "Order in progress",
   "homeSearchHint": "Search tomatoes, gari, homemade juice…",
   "homeOpenStores": "Shops near you",
-  "homeNoOpenStore": "No shop is open in your neighbourhood right now.",
+  "homeNoOpenStore": "No store open right now.",
   "homeAisles": "Aisles",
-  "homeChangeZone": "Change neighbourhood: {zone}",
   "storeOpenUntil": "Open until {time}",
   "storeOpenNow": "Open",
   "storeClosedNow": "Closed",
   "distanceMeters": "{meters} m",
   "distanceKm": "{km} km",
   "placeAndMeta": "{place} · {meta}",
-  "zonePickerTitle": "Where should we deliver?",
   "zoneUseLocation": "Use my location",
   "zoneLocating": "Finding your location…",
-  "zoneLocationUnavailable": "Location unavailable: search for your neighbourhood.",
-  "zoneSuggestion": "Are you in {zone}?",
-  "zoneConfirm": "Yes, that's right",
-  "zoneSearchLabel": "Search your neighbourhood",
-  "zoneSearchHint": "Neighbourhood or city",
-  "zoneNoResult": "No neighbourhood found. Try another name or use your location.",
-  "zoneOutsideArea": "DYM isn't in your area yet. You can still pick an area we serve, for example to order for someone close to you.",
   "aisleAll": "All",
   "aisleAnywhere": "Anywhere",
   "@aisleAnywhere": {
     "description": "All origins"
   },
-  "aisleEmpty": "Nothing in this aisle for your neighbourhood yet.",
+  "aisleEmpty": "Nothing in this aisle for this place yet.",
   "searchHint": "Search a product or a shop",
   "searchClear": "Clear search",
   "searchTabAll": "All",
@@ -1053,7 +1042,7 @@
   "adminNavModeration": "Moderation",
   "feedForYou": "For you",
   "feedFollowing": "Following",
-  "feedEmpty": "No videos in your area yet.",
+  "feedEmpty": "No videos near you yet.",
   "feedEmptyFollowing": "Videos from shops you've ordered from will show up here.",
   "feedAdd": "Add",
   "feedAdded": "{name} is in your basket.",
@@ -2170,9 +2159,6 @@
   "storeDeliveryRadiusSaved": "Delivery radius saved.",
   "errorLoadMessage": "This page could not load. Try again in a moment.",
   "authBrowse": "Browse without an account",
-  "authBrowseTitle": "Where do you want to explore DYM?",
-  "authBrowseSubtitle": "Stores that deliver to this area appear. You only create an account to order.",
-  "authBrowseAction": "Explore",
   "visitorTitle": "Sign in to continue",
   "visitorCartBody": "Create your account in a minute to fill your cart and order.",
   "visitorMeBody": "Your account keeps your orders, addresses and wallet.",
@@ -2190,10 +2176,7 @@
   "mapEmpty": "No shop in this part of the map. Move it or remove a filter.",
   "mapSeeStore": "See the shop",
   "mapDeliversWithin": "Delivers within {km} km",
-  "addressPlaceDoor": "Place my door",
-  "addressPlaceDoorHint": "Drag the map to put the pin on your door.",
   "addressPlaceDoorConfirm": "Use this spot",
-  "addressDoorPlaced": "Door placed on the map",
   "storeDeliveryMapHint": "The circle shows where you deliver.",
   "trackLiveTitle": "Live tracking",
   "trackShare": "Share tracking",
@@ -2701,5 +2684,157 @@
   "adminAutoRelaunches": "Automatic reminders",
   "adminFiguresTitle": "The figures",
   "adminAutoRefusals": "Automatic refusals",
-  "environmentLabel": "Environment: {name}"
+  "environmentLabel": "Environment: {name}",
+  "placeQuestion": "Where are we delivering?",
+  "@placeQuestion": {
+    "description": "Choix du lieu de livraison"
+  },
+  "placeLead": "Your place or a loved one's. You can change it for every order.",
+  "@placeLead": {
+    "description": "Sous-titre du choix du lieu"
+  },
+  "placeOnMap": "Choose on the map",
+  "@placeOnMap": {
+    "description": "Ouvrir la carte"
+  },
+  "placeRefused": "You haven't allowed location access. Choose the place on the map.",
+  "@placeRefused": {
+    "description": "Position refusée"
+  },
+  "placeOff": "Location is turned off on your phone. Turn it on or choose on the map.",
+  "@placeOff": {
+    "description": "GPS éteint"
+  },
+  "placeFailed": "We can't find your location right now. Choose the place on the map.",
+  "@placeFailed": {
+    "description": "Position introuvable"
+  },
+  "placeSearchHint": "Search for an area or a city",
+  "@placeSearchHint": {
+    "description": "Recherche sur la carte"
+  },
+  "placeNoResult": "No place with that name. Move the map to the right spot.",
+  "@placeNoResult": {
+    "description": "Recherche vide"
+  },
+  "placeMapLabel": "Map: move it to put the pin in the right spot",
+  "@placeMapLabel": {
+    "description": "Lecteur d'écran, carte du lieu"
+  },
+  "placeConfirm": "Deliver here",
+  "@placeConfirm": {
+    "description": "Valider le lieu"
+  },
+  "placeNone": "No store delivers here yet",
+  "@placeNone": {
+    "description": "Lieu sans boutique"
+  },
+  "placeChange": "Change place",
+  "@placeChange": {
+    "description": "Choisir un autre lieu"
+  },
+  "placeUnknown": "Place not found. Check your connection.",
+  "@placeUnknown": {
+    "description": "Nom du lieu non chargé"
+  },
+  "placeNear": "Near {city}",
+  "@placeNear": {
+    "description": "Point loin des villes servies",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "placeStores": "{count, plural, =1{1 store delivers here} other{{count} stores deliver here}}",
+  "@placeStores": {
+    "description": "Boutiques qui livrent le point",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeWhereYou": "Where are you?",
+  "@placeWhereYou": {
+    "description": "Lieu de la vendeuse ou du livreur"
+  },
+  "placeHere": "It's here",
+  "@placeHere": {
+    "description": "Valider son propre lieu"
+  },
+  "placeUnservedLead": "Nothing is removed from your cart without your OK.",
+  "@placeUnservedLead": {
+    "description": "Panier et nouveau lieu"
+  },
+  "placeRemoveProducts": "Remove these products and change",
+  "@placeRemoveProducts": {
+    "description": "Retirer du panier et changer de lieu"
+  },
+  "placeNearby": "The nearest ones",
+  "@placeNearby": {
+    "description": "Boutiques proches qui ne livrent pas ici"
+  },
+  "placeChangeFailed": "The place couldn't be changed. Try again.",
+  "@placeChangeFailed": {
+    "description": "Échec du changement de lieu"
+  },
+  "placeUnserved": "{count, plural, =1{1 store in your cart doesn't deliver to {place}} other{{count} stores in your cart don't deliver to {place}}}",
+  "@placeUnserved": {
+    "description": "Titre : boutiques du panier non livrées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeKeep": "Keep {place}",
+  "@placeKeep": {
+    "description": "Rester au lieu actuel",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "addressForMe": "For me",
+  "@addressForMe": {
+    "description": "Adresse de la cliente"
+  },
+  "addressForSomeone": "For someone else",
+  "@addressForSomeone": {
+    "description": "Adresse d'un proche"
+  },
+  "addressRecipient": "Their name",
+  "@addressRecipient": {
+    "description": "Nom de la personne qui reçoit"
+  },
+  "addressRecipientInvalid": "Enter the name of the person receiving it",
+  "@addressRecipientInvalid": {
+    "description": "Nom du proche manquant"
+  },
+  "addressRecipientPhone": "Their phone number, for the courier",
+  "@addressRecipientPhone": {
+    "description": "Téléphone du proche"
+  },
+  "addressPlaceRequired": "Choose the delivery place",
+  "@addressPlaceRequired": {
+    "description": "Lieu manquant"
+  },
+  "addressOutside": "DYM doesn't deliver to this place yet. Choose another one.",
+  "@addressOutside": {
+    "description": "Adresse hors des villes servies"
+  },
+  "deliveryRecipient": "Receiving: {name}",
+  "@deliveryRecipient": {
+    "description": "Personne qui reçoit la commande",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -257,7 +257,7 @@ abstract class DymLocalizations {
   /// Sous-titre profil
   ///
   /// In fr, this message translates to:
-  /// **'Ton prénom, ton quartier, et tu entres.'**
+  /// **'Ton prénom, le lieu de livraison, et tu entres.'**
   String get authProfileSubtitle;
 
   /// Champ prénom
@@ -271,18 +271,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Entre ton prénom (40 caractères au plus)'**
   String get authFirstNameInvalid;
-
-  /// Choix du quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Ton adresse'**
-  String get authZoneLabel;
-
-  /// Explication du quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Ton quartier sert à te proposer ce qui est près de toi.'**
-  String get authZoneHint;
 
   /// Quartier manquant
   ///
@@ -1420,7 +1408,7 @@ abstract class DymLocalizations {
   /// Aucune boutique ouverte
   ///
   /// In fr, this message translates to:
-  /// **'Aucune boutique ouverte pour l\'instant dans ton quartier.'**
+  /// **'Aucune boutique ouverte pour l\'instant.'**
   String get homeNoOpenStore;
 
   /// Section accueil
@@ -1428,12 +1416,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Rayons'**
   String get homeAisles;
-
-  /// Lecteur d'écran : sélecteur de quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer de quartier : {zone}'**
-  String homeChangeZone(String zone);
 
   /// Boutique ouverte
   ///
@@ -1471,12 +1453,6 @@ abstract class DymLocalizations {
   /// **'{place} · {meta}'**
   String placeAndMeta(String place, String meta);
 
-  /// Choix du quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Où te livrer ?'**
-  String get zonePickerTitle;
-
   /// Proposer le quartier
   ///
   /// In fr, this message translates to:
@@ -1488,48 +1464,6 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Recherche de ta position…'**
   String get zoneLocating;
-
-  /// Position refusée
-  ///
-  /// In fr, this message translates to:
-  /// **'Position indisponible : cherche ton quartier.'**
-  String get zoneLocationUnavailable;
-
-  /// Quartier proposé
-  ///
-  /// In fr, this message translates to:
-  /// **'Tu es à {zone} ?'**
-  String zoneSuggestion(String zone);
-
-  /// Confirmer le quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Oui, c\'est ça'**
-  String get zoneConfirm;
-
-  /// Recherche de quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Cherche ton quartier'**
-  String get zoneSearchLabel;
-
-  /// Aide de la recherche de quartier
-  ///
-  /// In fr, this message translates to:
-  /// **'Quartier ou ville'**
-  String get zoneSearchHint;
-
-  /// Recherche de quartier vide
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun quartier trouvé. Essaie un autre nom ou utilise ta position.'**
-  String get zoneNoResult;
-
-  /// Position hors zone
-  ///
-  /// In fr, this message translates to:
-  /// **'DYM n\'est pas encore chez toi. Tu peux choisir un quartier desservi, par exemple pour commander pour un proche.'**
-  String get zoneOutsideArea;
 
   /// Filtre de rayon
   ///
@@ -1546,7 +1480,7 @@ abstract class DymLocalizations {
   /// Rayon vide
   ///
   /// In fr, this message translates to:
-  /// **'Rien dans ce rayon pour ton quartier pour l\'instant.'**
+  /// **'Rien dans ce rayon à cet endroit pour l\'instant.'**
   String get aisleEmpty;
 
   /// Champ de recherche
@@ -5488,7 +5422,7 @@ abstract class DymLocalizations {
   /// Fil vide
   ///
   /// In fr, this message translates to:
-  /// **'Pas encore de vidéo dans ton quartier.'**
+  /// **'Pas encore de vidéo près de toi.'**
   String get feedEmpty;
 
   /// Fil des boutiques suivies vide
@@ -11365,24 +11299,6 @@ abstract class DymLocalizations {
   /// **'Découvrir sans compte'**
   String get authBrowse;
 
-  /// Titre du choix du quartier en visiteuse
-  ///
-  /// In fr, this message translates to:
-  /// **'Où veux-tu découvrir DYM ?'**
-  String get authBrowseTitle;
-
-  /// Sous-titre du choix du quartier en visiteuse
-  ///
-  /// In fr, this message translates to:
-  /// **'Les boutiques qui livrent ce quartier s\'affichent. Tu crées ton compte seulement pour commander.'**
-  String get authBrowseSubtitle;
-
-  /// Bouton qui ouvre l'app en visiteuse
-  ///
-  /// In fr, this message translates to:
-  /// **'Découvrir'**
-  String get authBrowseAction;
-
   /// Titre de l'invitation à se connecter (visiteuse)
   ///
   /// In fr, this message translates to:
@@ -11485,29 +11401,11 @@ abstract class DymLocalizations {
   /// **'Livre jusqu\'à {km} km'**
   String mapDeliversWithin(String km);
 
-  /// Adresse : placer précisément la porte sur la carte (spec 095)
-  ///
-  /// In fr, this message translates to:
-  /// **'Placer ma porte'**
-  String get addressPlaceDoor;
-
-  /// Consigne affichée sur la carte « Placer ma porte »
-  ///
-  /// In fr, this message translates to:
-  /// **'Fais glisser la carte pour mettre l\'épingle sur ta porte.'**
-  String get addressPlaceDoorHint;
-
   /// Bouton : valider la porte placée
   ///
   /// In fr, this message translates to:
   /// **'Valider cet emplacement'**
   String get addressPlaceDoorConfirm;
-
-  /// Adresse : la porte a été placée sur la carte
-  ///
-  /// In fr, this message translates to:
-  /// **'Porte placée sur la carte'**
-  String get addressDoorPlaced;
 
   /// Vendeuse : légende de la carte du rayon de livraison
   ///
@@ -14273,6 +14171,192 @@ abstract class DymLocalizations {
   /// In fr, this message translates to:
   /// **'Environnement : {name}'**
   String environmentLabel(String name);
+
+  /// Choix du lieu de livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'On livre où ?'**
+  String get placeQuestion;
+
+  /// Sous-titre du choix du lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez toi ou chez un proche. Tu peux changer à chaque commande.'**
+  String get placeLead;
+
+  /// Ouvrir la carte
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir sur la carte'**
+  String get placeOnMap;
+
+  /// Position refusée
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu n\'as pas autorisé la position. Choisis le lieu sur la carte.'**
+  String get placeRefused;
+
+  /// GPS éteint
+  ///
+  /// In fr, this message translates to:
+  /// **'La position de ton téléphone est éteinte. Allume-la ou choisis sur la carte.'**
+  String get placeOff;
+
+  /// Position introuvable
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta position est introuvable pour le moment. Choisis le lieu sur la carte.'**
+  String get placeFailed;
+
+  /// Recherche sur la carte
+  ///
+  /// In fr, this message translates to:
+  /// **'Cherche un quartier ou une ville'**
+  String get placeSearchHint;
+
+  /// Recherche vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun lieu à ce nom. Déplace la carte jusqu\'au bon endroit.'**
+  String get placeNoResult;
+
+  /// Lecteur d'écran, carte du lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte : déplace-la pour mettre l\'épingle au bon endroit'**
+  String get placeMapLabel;
+
+  /// Valider le lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer ici'**
+  String get placeConfirm;
+
+  /// Lieu sans boutique
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune boutique ne livre ici pour l\'instant'**
+  String get placeNone;
+
+  /// Choisir un autre lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de lieu'**
+  String get placeChange;
+
+  /// Nom du lieu non chargé
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu introuvable. Vérifie ta connexion.'**
+  String get placeUnknown;
+
+  /// Point loin des villes servies
+  ///
+  /// In fr, this message translates to:
+  /// **'Près de {city}'**
+  String placeNear(String city);
+
+  /// Boutiques qui livrent le point
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 boutique livre ici} other{{count} boutiques livrent ici}}'**
+  String placeStores(int count);
+
+  /// Lieu de la vendeuse ou du livreur
+  ///
+  /// In fr, this message translates to:
+  /// **'Où es-tu ?'**
+  String get placeWhereYou;
+
+  /// Valider son propre lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est ici'**
+  String get placeHere;
+
+  /// Panier et nouveau lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'est retiré de ton panier sans ton accord.'**
+  String get placeUnservedLead;
+
+  /// Retirer du panier et changer de lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ces produits et changer'**
+  String get placeRemoveProducts;
+
+  /// Boutiques proches qui ne livrent pas ici
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plus proches'**
+  String get placeNearby;
+
+  /// Échec du changement de lieu
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lieu n\'a pas pu être changé. Réessaie.'**
+  String get placeChangeFailed;
+
+  /// Titre : boutiques du panier non livrées
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 boutique de ton panier ne livre pas à {place}} other{{count} boutiques de ton panier ne livrent pas à {place}}}'**
+  String placeUnserved(int count, String place);
+
+  /// Rester au lieu actuel
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder {place}'**
+  String placeKeep(String place);
+
+  /// Adresse de la cliente
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour moi'**
+  String get addressForMe;
+
+  /// Adresse d'un proche
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour un proche'**
+  String get addressForSomeone;
+
+  /// Nom de la personne qui reçoit
+  ///
+  /// In fr, this message translates to:
+  /// **'Son nom'**
+  String get addressRecipient;
+
+  /// Nom du proche manquant
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris le nom de la personne qui reçoit'**
+  String get addressRecipientInvalid;
+
+  /// Téléphone du proche
+  ///
+  /// In fr, this message translates to:
+  /// **'Son téléphone, pour le livreur'**
+  String get addressRecipientPhone;
+
+  /// Lieu manquant
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis le lieu de livraison'**
+  String get addressPlaceRequired;
+
+  /// Adresse hors des villes servies
+  ///
+  /// In fr, this message translates to:
+  /// **'DYM ne livre pas encore à cet endroit. Choisis un autre lieu.'**
+  String get addressOutside;
+
+  /// Personne qui reçoit la commande
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçoit : {name}'**
+  String deliveryRecipient(String name);
 }
 
 class _DymLocalizationsDelegate

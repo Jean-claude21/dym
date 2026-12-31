@@ -1,3 +1,4 @@
+import 'package:dym_auth/testing.dart';
 import 'package:dym_client/features/cart/addresses/address_form_view.dart';
 import 'package:dym_client/features/cart/addresses/addresses_view.dart';
 import 'package:dym_client/features/cart/cart/cart_view.dart';
@@ -231,22 +232,26 @@ void main() {
     expect(service.events, contains('checkout_started'));
   });
 
-  testWidgets('nouvelle adresse : recherche sans liste, enregistrement', (
-    tester,
-  ) async {
+  testWidgets('nouvelle adresse pour un proche : lieu, nom, téléphone '
+      '(critère 9)', (tester) async {
     final service = memoryCart(addresses: const []);
     final done = <bool>[];
     await _pump(tester, AddressFormView(service: service, onDone: done.add));
     expect(find.textContaining('Tokoin'), findsNothing, reason: 'aucune liste');
-    await tester.enterText(find.byType(TextField).first, 'tok');
-    await tester.pumpAndSettle();
-    await _tap(tester, find.textContaining('Tokoin'));
+    expect(service.places.calls, isEmpty, reason: 'rien sans geste');
+    await _tap(tester, find.text('Pour un proche'));
+    await tester.enterText(find.byType(TextField).at(0), 'Maman Adjo');
+    await _tap(tester, find.text('Utiliser ma position'));
+    expect(find.text('Tokoin, Lomé'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(1), 'Portail vert');
     await tester.enterText(find.byType(TextField).at(2), '+228 90 11 22 33');
     await tester.pumpAndSettle();
     await _tap(tester, find.text("Enregistrer l'adresse"));
     expect(done, [true]);
-    expect((await service.addresses()).valueOrNull!.single.zoneName, 'Tokoin');
+    final saved = (await service.addresses()).valueOrNull!.single;
+    expect(saved.zoneName, 'Tokoin');
+    expect(saved.recipientName, 'Maman Adjo');
+    expect(saved.latitude, MemoryPlaceFinder.tokoin.latitude);
   });
 
   testWidgets('mini-panier : caché à 0 article, résumé sinon', (tester) async {

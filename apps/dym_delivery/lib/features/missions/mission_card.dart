@@ -148,6 +148,11 @@ class MissionCard extends StatelessWidget {
             style: t.body.copyWith(color: c.textSecondary),
           ),
           Text(_where(here), style: t.display.copyWith(fontSize: 24)),
+          if (here.recipientName case final name?)
+            Text(
+              l10n.deliveryRecipient(name),
+              style: t.body.copyWith(fontWeight: FontWeight.w600),
+            ),
           if (here.landmark case final landmark?) Text(landmark, style: t.body),
           if (onCall == null && here.phone != null)
             SelectableText(here.phone!, style: t.body),

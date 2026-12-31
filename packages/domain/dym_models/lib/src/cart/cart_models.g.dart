@@ -270,6 +270,7 @@ CustomerAddress _$CustomerAddressFromJson(Map<String, dynamic> json) =>
             (v) => (v as num?)?.toDouble(),
           ),
           isDefault: $checkedConvert('is_default', (v) => v as bool? ?? false),
+          recipientName: $checkedConvert('recipient_name', (v) => v as String?),
         );
         return val;
       },
@@ -279,6 +280,7 @@ CustomerAddress _$CustomerAddressFromJson(Map<String, dynamic> json) =>
         'cityName': 'city_name',
         'countryCode': 'country_code',
         'isDefault': 'is_default',
+        'recipientName': 'recipient_name',
       },
     );
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dym_auth/src/place/place_finder.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_models/dym_models.dart';
@@ -78,9 +79,8 @@ abstract interface class AuthService {
 
   Future<Result<CountryConfig>> countryConfig(String countryCode);
 
-  /// Quartier le plus proche de la position de l'appareil, tous pays actifs
-  /// confondus. `Ok(null)` : position refusée ou hors des zones desservies.
-  Future<Result<ZoneMatch?>> locateZone();
+  /// Choix du lieu : position, carte, recherche (spec 117).
+  PlaceFinder get places;
 
   Future<Result<AuthState>> completeProfile({
     required String firstName,
@@ -275,23 +275,12 @@ class NeonAuthService implements AuthService {
       _reference.countryConfig(countryCode);
 
   @override
-  Future<Result<ZoneMatch?>> locateZone() async {
-    switch (await _location.current()) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(value: null):
-        return const Ok(null);
-      case Ok(value: final point?):
-        final match = await _discovery.nearestZone(
-          point.latitude,
-          point.longitude,
-        );
-        if (match case Ok(value: final m?) when !m.covered) {
-          unawaited(trackOutsideCoverage(_events, m));
-        }
-        return match;
-    }
-  }
+  late final PlaceFinder places = NeonPlaceFinder(
+    discovery: _discovery,
+    reference: _reference,
+    events: _events,
+    location: _location,
+  );
 
   @override
   Future<Result<AuthState>> completeProfile({

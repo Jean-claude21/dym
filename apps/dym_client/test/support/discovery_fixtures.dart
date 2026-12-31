@@ -1,3 +1,4 @@
+import 'package:dym_auth/testing.dart';
 import 'package:dym_client/features/discovery/testing.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
@@ -184,14 +185,14 @@ List<ProductPageData> products() => [
 ];
 
 MemoryDiscoveryService memoryDiscovery({
-  ZoneMatch? zoneMatch,
+  MemoryPlaceFinder? places,
   ImageProvider Function(String key)? photos,
   List<FeatureFlag> flags = const [],
 }) => MemoryDiscoveryService(
   config: togoConfig(flags: flags),
   stores: [esi, kodjo, afi],
   products: products(),
-  zoneMatch: zoneMatch,
+  places: places,
   initialZone: 'be',
   photoResolver: photos,
 );

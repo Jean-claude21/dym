@@ -349,9 +349,6 @@ class AddressesViewModel extends _CartLoadingViewModel {
   }
 }
 
-/// Résultat d'une demande de position pour une adresse.
-enum AddressLocation { found, unavailable, outside }
-
 /// Nouvelle adresse ou modification (écran 36). La position de l'appareil,
 /// si elle est donnée, est conservée avec l'adresse.
 class AddressFormViewModel extends _CartLoadingViewModel {
@@ -360,11 +357,18 @@ class AddressFormViewModel extends _CartLoadingViewModel {
     if (a != null) {
       _kind = a.kind;
       label = a.label ?? '';
-      _zoneId = a.zoneId;
+      _forSomeone = a.recipientName != null;
+      recipient = a.recipientName ?? '';
+      _place = DeliveryPlace(
+        zoneId: a.zoneId,
+        countryCode: a.countryCode ?? '',
+        latitude: a.latitude,
+        longitude: a.longitude,
+        name: a.zoneName,
+        city: a.cityName,
+      );
       landmark = a.landmark;
       phone = a.phone;
-      _latitude = a.latitude;
-      _longitude = a.longitude;
       _isDefault = a.isDefault;
     }
   }
@@ -376,74 +380,34 @@ class AddressFormViewModel extends _CartLoadingViewModel {
 
   AddressKind _kind = AddressKind.home;
   String label = '';
-  String? _zoneId;
+
+  /// « Pour un proche » : son nom et son téléphone (spec 117).
+  bool get forSomeone => _forSomeone;
+  bool _forSomeone = false;
+  String recipient = '';
+
+  /// Lieu de l'adresse ; nul tant qu'il n'est pas choisi.
+  DeliveryPlace? get place => _place;
+  DeliveryPlace? _place;
   String landmark = '';
   String phone = '';
-  double? _latitude;
-  double? _longitude;
   bool _isDefault = false;
-  bool _locating = false;
-  AddressLocation? _location;
   bool _submitted = false;
   Failure? _saveFailure;
 
   AddressKind get kind => _kind;
-  String? get zoneId => _zoneId;
   bool get isDefault => _isDefault;
-  bool get locating => _locating;
-  AddressLocation? get location => _location;
-  bool get hasPosition => _latitude != null;
-
-  /// Porte placée à la main sur la carte (spec 095).
-  bool get doorPlaced => _doorPlaced;
-  bool _doorPlaced = false;
-
-  /// Départ de la carte : position connue, sinon centre du quartier choisi,
-  /// sinon premier quartier situé ; nul sans aucun repère.
-  GeoPoint? get doorStart {
-    if ((_latitude, _longitude) case (final lat?, final lng?)) {
-      return GeoPoint(lat, lng);
-    }
-    final zone =
-        zones.where((z) => z.id == _zoneId && z.latitude != null).firstOrNull ??
-        zones.where((z) => z.latitude != null).firstOrNull;
-    if (zone case Zone(:final latitude?, :final longitude?)) {
-      return GeoPoint(latitude, longitude);
-    }
-    return null;
-  }
-
-  /// La porte placée devient la position de l'adresse ; son quartier est
-  /// celui que la base trouve (jamais choisi d'office hors zone).
-  Future<void> placeDoor(GeoPoint point) async {
-    _locating = true;
-    _location = null;
-    notifyListeners();
-    final result = await service.zoneAt(point);
-    _locating = false;
-    switch (result) {
-      case Ok(value: final match?) when !match.covered:
-        _location = AddressLocation.outside;
-      case Ok(value: final match?):
-        _zoneId = match.zoneId;
-        _latitude = point.latitude;
-        _longitude = point.longitude;
-        _doorPlaced = true;
-        _location = AddressLocation.found;
-      case Ok() || Err():
-        _location = AddressLocation.unavailable;
-    }
-    notifyListeners();
-  }
-
   bool get ready => _config != null && !failed;
   Failure? get saveFailure => _saveFailure;
   bool get editing => initial != null;
 
-  List<Zone> get zones => _config?.zones ?? const [];
+  bool get recipientValid {
+    final n = recipient.trim().length;
+    return !_forSomeone || (n >= 2 && n <= 60);
+  }
 
-  String? cityNameOf(Zone zone) =>
-      _config?.cities.where((c) => c.id == zone.cityId).firstOrNull?.name;
+  /// Hors des villes servies, une adresse ne peut pas être livrée.
+  bool get placeValid => _place?.covered ?? false;
 
   bool get landmarkValid {
     final n = landmark.trim().length;
@@ -455,16 +419,29 @@ class AddressFormViewModel extends _CartLoadingViewModel {
   /// Erreurs affichées seulement après une tentative d'enregistrement.
   bool get showErrors => _submitted;
 
-  bool get canSave => !isBusy && !_locating;
+  bool get canSave => !isBusy;
 
   @override
   Future<void> load() async {
     await run(() async => null);
-    final zone = service.profileZoneId;
-    if (initial == null && _zoneId == null && zones.any((z) => z.id == zone)) {
-      _zoneId = zone;
-      notifyListeners();
-    }
+  }
+
+  void setForSomeone({required bool value}) {
+    if (_forSomeone == value) return;
+    _forSomeone = value;
+    // Ni mon numéro ni « Maison » pour l'adresse d'un proche.
+    if (value) _isDefault = false;
+    notifyListeners();
+  }
+
+  void setRecipient(String value) {
+    recipient = value;
+    notifyListeners();
+  }
+
+  void choosePlace(DeliveryPlace value) {
+    _place = value;
+    notifyListeners();
   }
 
   void setKind(AddressKind value) {
@@ -487,55 +464,31 @@ class AddressFormViewModel extends _CartLoadingViewModel {
     notifyListeners();
   }
 
-  /// Quartier choisi dans la recherche : la position n'y correspond plus.
-  void selectZone(String id) {
-    _zoneId = id;
-    _latitude = null;
-    _longitude = null;
-    _doorPlaced = false;
-    notifyListeners();
-  }
-
-  Future<void> locate() async {
-    if (_locating) return;
-    _locating = true;
-    _location = null;
-    notifyListeners();
-    final result = await service.locate();
-    _locating = false;
-    switch (result) {
-      // Hors zone (spec 065) : le quartier n'est jamais choisi d'office.
-      case Ok(value: final place?) when place.match?.covered == false:
-        _location = AddressLocation.outside;
-      case Ok(value: final place?) when place.match != null:
-        _zoneId = place.match!.zoneId;
-        _latitude = place.point.latitude;
-        _longitude = place.point.longitude;
-        _location = AddressLocation.found;
-      case Ok() || Err():
-        _location = AddressLocation.unavailable;
-    }
-    notifyListeners();
-  }
-
   /// Enregistre ; `true` si l'adresse est enregistrée.
   Future<bool> save() async {
     _submitted = true;
     _saveFailure = null;
     notifyListeners();
-    final zone = _zoneId;
-    if (zone == null || !landmarkValid || !phoneValid) return false;
+    final place = _place;
+    if (place == null ||
+        !placeValid ||
+        !recipientValid ||
+        !landmarkValid ||
+        !phoneValid) {
+      return false;
+    }
     final result = await runBusyFuture(
       service.saveAddress(
         AddressInput(
           id: initial?.id ?? service.newId(),
-          kind: _kind,
+          kind: _forSomeone ? AddressKind.other : _kind,
+          recipientName: _forSomeone ? recipient.trim() : null,
           label: label.trim().isEmpty ? null : label.trim(),
-          zoneId: zone,
+          zoneId: place.zoneId,
           landmark: landmark.trim(),
           phone: phone.trim(),
-          latitude: _latitude,
-          longitude: _longitude,
+          latitude: place.latitude,
+          longitude: place.longitude,
           isDefault: _isDefault,
         ),
       ),

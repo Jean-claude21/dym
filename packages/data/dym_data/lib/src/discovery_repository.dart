@@ -61,8 +61,15 @@ class DiscoveryRepository {
   }
 
   /// Fil personnel de l'accueil (spec 027) pour [zoneId].
-  Future<Result<HomeFeed>> homeFeed(String zoneId) =>
-      _object('home_feed', {'p_zone': zoneId}, HomeFeed.fromJson);
+  Future<Result<HomeFeed>> homeFeed(
+    String? zoneId, {
+    double? latitude,
+    double? longitude,
+  }) => _object('home_feed', {
+    'p_zone': zoneId,
+    'p_latitude': ?latitude,
+    'p_longitude': ?longitude,
+  }, HomeFeed.fromJson);
 
   /// Quartier le plus proche d'une position (rien si hors des villes ouvertes).
   Future<Result<ZoneMatch?>> nearestZone(
@@ -86,9 +93,13 @@ class DiscoveryRepository {
   Future<Result<ProductPageData>> productPage(
     String productId, {
     String? zoneId,
+    double? latitude,
+    double? longitude,
   }) => _required('product_page', {
     'p_product': productId,
     'p_zone': zoneId,
+    'p_latitude': ?latitude,
+    'p_longitude': ?longitude,
   }, ProductPageData.fromJson);
 
   Future<Result<T>> _object<T>(
@@ -139,6 +150,59 @@ class DiscoveryRepository {
         }
         try {
           return Ok(decode(value));
+        } on Object catch (error) {
+          return Err(ServerFailure('réponse illisible : ${error.runtimeType}'));
+        }
+    }
+  }
+
+  // ---------------------------------------------------------------- spec 117
+
+  /// Nom du lieu sous l'épingle et nombre de boutiques qui y livrent.
+  Future<Result<ZoneMatch?>> placePreview(double latitude, double longitude) =>
+      _nullable('place_preview', {
+        'p_latitude': latitude,
+        'p_longitude': longitude,
+      }, ZoneMatch.fromJson);
+
+  /// Quartiers et villes connus, tous pays ouverts.
+  Future<Result<List<KnownPlace>>> searchPlaces(String query) =>
+      _list('search_places', {'p_query': query}, KnownPlace.fromJson);
+
+  /// Boutiques du panier qui ne livrent pas ce lieu.
+  Future<Result<List<UnservedStore>>> cartUnserved(
+    String zoneId, {
+    double? latitude,
+    double? longitude,
+  }) => _list('cart_unserved', {
+    'p_zone': zoneId,
+    'p_latitude': latitude,
+    'p_longitude': longitude,
+  }, UnservedStore.fromJson);
+
+  /// Retire du panier les produits de ces boutiques, à la demande.
+  Future<Result<void>> removeStoresFromCart(List<String> storeIds) async =>
+      (await _data.rpc<Object?>(
+        'cart_remove_stores',
+        params: {'p_stores': storeIds},
+      )).map((_) {});
+
+  Future<Result<List<T>>> _list<T>(
+    String fn,
+    Map<String, Object?> params,
+    T Function(Map<String, dynamic>) decode,
+  ) async {
+    switch (await _data.rpc<Object?>(fn, params: params)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        if (value is! List) {
+          return const Err(ServerFailure('réponse illisible'));
+        }
+        try {
+          return Ok([
+            for (final row in value) decode(row as Map<String, dynamic>),
+          ]);
         } on Object catch (error) {
           return Err(ServerFailure('réponse illisible : ${error.runtimeType}'));
         }

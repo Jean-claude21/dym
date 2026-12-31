@@ -7,17 +7,30 @@ part of 'vendor_orders.dart';
 // **************************************************************************
 
 VendorOrderDelivery _$VendorOrderDeliveryFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('VendorOrderDelivery', json, ($checkedConvert) {
-      final val = VendorOrderDelivery(
-        zoneName: $checkedConvert('zone_name', (v) => v as String?),
-        cityName: $checkedConvert('city_name', (v) => v as String?),
-        landmark: $checkedConvert('landmark', (v) => v as String?),
-        phone: $checkedConvert('phone', (v) => v as String?),
-        latitude: $checkedConvert('latitude', (v) => (v as num?)?.toDouble()),
-        longitude: $checkedConvert('longitude', (v) => (v as num?)?.toDouble()),
-      );
-      return val;
-    }, fieldKeyMap: const {'zoneName': 'zone_name', 'cityName': 'city_name'});
+    $checkedCreate(
+      'VendorOrderDelivery',
+      json,
+      ($checkedConvert) {
+        final val = VendorOrderDelivery(
+          zoneName: $checkedConvert('zone_name', (v) => v as String?),
+          cityName: $checkedConvert('city_name', (v) => v as String?),
+          landmark: $checkedConvert('landmark', (v) => v as String?),
+          phone: $checkedConvert('phone', (v) => v as String?),
+          recipientName: $checkedConvert('recipient_name', (v) => v as String?),
+          latitude: $checkedConvert('latitude', (v) => (v as num?)?.toDouble()),
+          longitude: $checkedConvert(
+            'longitude',
+            (v) => (v as num?)?.toDouble(),
+          ),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'zoneName': 'zone_name',
+        'cityName': 'city_name',
+        'recipientName': 'recipient_name',
+      },
+    );
 
 VendorOrderPayment _$VendorOrderPaymentFromJson(Map<String, dynamic> json) =>
     $checkedCreate(

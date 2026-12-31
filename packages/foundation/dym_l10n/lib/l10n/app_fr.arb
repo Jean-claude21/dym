@@ -105,7 +105,7 @@
   "@authProfileTitle": {
     "description": "Titre profil"
   },
-  "authProfileSubtitle": "Ton prénom, ton quartier, et tu entres.",
+  "authProfileSubtitle": "Ton prénom, le lieu de livraison, et tu entres.",
   "@authProfileSubtitle": {
     "description": "Sous-titre profil"
   },
@@ -116,14 +116,6 @@
   "authFirstNameInvalid": "Entre ton prénom (40 caractères au plus)",
   "@authFirstNameInvalid": {
     "description": "Prénom invalide"
-  },
-  "authZoneLabel": "Ton adresse",
-  "@authZoneLabel": {
-    "description": "Choix du quartier"
-  },
-  "authZoneHint": "Ton quartier sert à te proposer ce qui est près de toi.",
-  "@authZoneHint": {
-    "description": "Explication du quartier"
   },
   "authZoneRequired": "Choisis ton quartier",
   "@authZoneRequired": {
@@ -976,22 +968,13 @@
   "@homeOpenStores": {
     "description": "Section accueil"
   },
-  "homeNoOpenStore": "Aucune boutique ouverte pour l'instant dans ton quartier.",
+  "homeNoOpenStore": "Aucune boutique ouverte pour l'instant.",
   "@homeNoOpenStore": {
     "description": "Aucune boutique ouverte"
   },
   "homeAisles": "Rayons",
   "@homeAisles": {
     "description": "Section accueil"
-  },
-  "homeChangeZone": "Changer de quartier : {zone}",
-  "@homeChangeZone": {
-    "description": "Lecteur d'écran : sélecteur de quartier",
-    "placeholders": {
-      "zone": {
-        "type": "String"
-      }
-    }
   },
   "storeOpenUntil": "Ouvert jusqu'à {time}",
   "@storeOpenUntil": {
@@ -1040,10 +1023,6 @@
       }
     }
   },
-  "zonePickerTitle": "Où te livrer ?",
-  "@zonePickerTitle": {
-    "description": "Choix du quartier"
-  },
   "zoneUseLocation": "Utiliser ma position",
   "@zoneUseLocation": {
     "description": "Proposer le quartier"
@@ -1051,39 +1030,6 @@
   "zoneLocating": "Recherche de ta position…",
   "@zoneLocating": {
     "description": "Position en cours"
-  },
-  "zoneLocationUnavailable": "Position indisponible : cherche ton quartier.",
-  "@zoneLocationUnavailable": {
-    "description": "Position refusée"
-  },
-  "zoneSuggestion": "Tu es à {zone} ?",
-  "@zoneSuggestion": {
-    "description": "Quartier proposé",
-    "placeholders": {
-      "zone": {
-        "type": "String"
-      }
-    }
-  },
-  "zoneConfirm": "Oui, c'est ça",
-  "@zoneConfirm": {
-    "description": "Confirmer le quartier"
-  },
-  "zoneSearchLabel": "Cherche ton quartier",
-  "@zoneSearchLabel": {
-    "description": "Recherche de quartier"
-  },
-  "zoneSearchHint": "Quartier ou ville",
-  "@zoneSearchHint": {
-    "description": "Aide de la recherche de quartier"
-  },
-  "zoneNoResult": "Aucun quartier trouvé. Essaie un autre nom ou utilise ta position.",
-  "@zoneNoResult": {
-    "description": "Recherche de quartier vide"
-  },
-  "zoneOutsideArea": "DYM n'est pas encore chez toi. Tu peux choisir un quartier desservi, par exemple pour commander pour un proche.",
-  "@zoneOutsideArea": {
-    "description": "Position hors zone"
   },
   "aisleAll": "Tous",
   "@aisleAll": {
@@ -1093,7 +1039,7 @@
   "@aisleAnywhere": {
     "description": "Toutes les origines"
   },
-  "aisleEmpty": "Rien dans ce rayon pour ton quartier pour l'instant.",
+  "aisleEmpty": "Rien dans ce rayon à cet endroit pour l'instant.",
   "@aisleEmpty": {
     "description": "Rayon vide"
   },
@@ -4230,7 +4176,7 @@
   "@feedFollowing": {
     "description": "Onglet du fil : boutiques où la cliente a commandé"
   },
-  "feedEmpty": "Pas encore de vidéo dans ton quartier.",
+  "feedEmpty": "Pas encore de vidéo près de toi.",
   "@feedEmpty": {
     "description": "Fil vide"
   },
@@ -7978,18 +7924,6 @@
   "@authBrowse": {
     "description": "Lien de la bienvenue cliente : parcourir l'app sans s'inscrire"
   },
-  "authBrowseTitle": "Où veux-tu découvrir DYM ?",
-  "@authBrowseTitle": {
-    "description": "Titre du choix du quartier en visiteuse"
-  },
-  "authBrowseSubtitle": "Les boutiques qui livrent ce quartier s'affichent. Tu crées ton compte seulement pour commander.",
-  "@authBrowseSubtitle": {
-    "description": "Sous-titre du choix du quartier en visiteuse"
-  },
-  "authBrowseAction": "Découvrir",
-  "@authBrowseAction": {
-    "description": "Bouton qui ouvre l'app en visiteuse"
-  },
   "visitorTitle": "Connecte-toi pour continuer",
   "@visitorTitle": {
     "description": "Titre de l'invitation à se connecter (visiteuse)"
@@ -8063,21 +7997,9 @@
       }
     }
   },
-  "addressPlaceDoor": "Placer ma porte",
-  "@addressPlaceDoor": {
-    "description": "Adresse : placer précisément la porte sur la carte (spec 095)"
-  },
-  "addressPlaceDoorHint": "Fais glisser la carte pour mettre l'épingle sur ta porte.",
-  "@addressPlaceDoorHint": {
-    "description": "Consigne affichée sur la carte « Placer ma porte »"
-  },
   "addressPlaceDoorConfirm": "Valider cet emplacement",
   "@addressPlaceDoorConfirm": {
     "description": "Bouton : valider la porte placée"
-  },
-  "addressDoorPlaced": "Porte placée sur la carte",
-  "@addressDoorPlaced": {
-    "description": "Adresse : la porte a été placée sur la carte"
   },
   "storeDeliveryMapHint": "Le cercle montre où tu livres.",
   "@storeDeliveryMapHint": {
@@ -10020,6 +9942,158 @@
   "environmentLabel": "Environnement : {name}",
   "@environmentLabel": {
     "description": "Environnement technique affiché hors production.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeQuestion": "On livre où ?",
+  "@placeQuestion": {
+    "description": "Choix du lieu de livraison"
+  },
+  "placeLead": "Chez toi ou chez un proche. Tu peux changer à chaque commande.",
+  "@placeLead": {
+    "description": "Sous-titre du choix du lieu"
+  },
+  "placeOnMap": "Choisir sur la carte",
+  "@placeOnMap": {
+    "description": "Ouvrir la carte"
+  },
+  "placeRefused": "Tu n'as pas autorisé la position. Choisis le lieu sur la carte.",
+  "@placeRefused": {
+    "description": "Position refusée"
+  },
+  "placeOff": "La position de ton téléphone est éteinte. Allume-la ou choisis sur la carte.",
+  "@placeOff": {
+    "description": "GPS éteint"
+  },
+  "placeFailed": "Ta position est introuvable pour le moment. Choisis le lieu sur la carte.",
+  "@placeFailed": {
+    "description": "Position introuvable"
+  },
+  "placeSearchHint": "Cherche un quartier ou une ville",
+  "@placeSearchHint": {
+    "description": "Recherche sur la carte"
+  },
+  "placeNoResult": "Aucun lieu à ce nom. Déplace la carte jusqu'au bon endroit.",
+  "@placeNoResult": {
+    "description": "Recherche vide"
+  },
+  "placeMapLabel": "Carte : déplace-la pour mettre l'épingle au bon endroit",
+  "@placeMapLabel": {
+    "description": "Lecteur d'écran, carte du lieu"
+  },
+  "placeConfirm": "Livrer ici",
+  "@placeConfirm": {
+    "description": "Valider le lieu"
+  },
+  "placeNone": "Aucune boutique ne livre ici pour l'instant",
+  "@placeNone": {
+    "description": "Lieu sans boutique"
+  },
+  "placeChange": "Changer de lieu",
+  "@placeChange": {
+    "description": "Choisir un autre lieu"
+  },
+  "placeUnknown": "Lieu introuvable. Vérifie ta connexion.",
+  "@placeUnknown": {
+    "description": "Nom du lieu non chargé"
+  },
+  "placeNear": "Près de {city}",
+  "@placeNear": {
+    "description": "Point loin des villes servies",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "placeStores": "{count, plural, =1{1 boutique livre ici} other{{count} boutiques livrent ici}}",
+  "@placeStores": {
+    "description": "Boutiques qui livrent le point",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeWhereYou": "Où es-tu ?",
+  "@placeWhereYou": {
+    "description": "Lieu de la vendeuse ou du livreur"
+  },
+  "placeHere": "C'est ici",
+  "@placeHere": {
+    "description": "Valider son propre lieu"
+  },
+  "placeUnservedLead": "Rien n'est retiré de ton panier sans ton accord.",
+  "@placeUnservedLead": {
+    "description": "Panier et nouveau lieu"
+  },
+  "placeRemoveProducts": "Retirer ces produits et changer",
+  "@placeRemoveProducts": {
+    "description": "Retirer du panier et changer de lieu"
+  },
+  "placeNearby": "Les plus proches",
+  "@placeNearby": {
+    "description": "Boutiques proches qui ne livrent pas ici"
+  },
+  "placeChangeFailed": "Le lieu n'a pas pu être changé. Réessaie.",
+  "@placeChangeFailed": {
+    "description": "Échec du changement de lieu"
+  },
+  "placeUnserved": "{count, plural, =1{1 boutique de ton panier ne livre pas à {place}} other{{count} boutiques de ton panier ne livrent pas à {place}}}",
+  "@placeUnserved": {
+    "description": "Titre : boutiques du panier non livrées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeKeep": "Garder {place}",
+  "@placeKeep": {
+    "description": "Rester au lieu actuel",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "addressForMe": "Pour moi",
+  "@addressForMe": {
+    "description": "Adresse de la cliente"
+  },
+  "addressForSomeone": "Pour un proche",
+  "@addressForSomeone": {
+    "description": "Adresse d'un proche"
+  },
+  "addressRecipient": "Son nom",
+  "@addressRecipient": {
+    "description": "Nom de la personne qui reçoit"
+  },
+  "addressRecipientInvalid": "Écris le nom de la personne qui reçoit",
+  "@addressRecipientInvalid": {
+    "description": "Nom du proche manquant"
+  },
+  "addressRecipientPhone": "Son téléphone, pour le livreur",
+  "@addressRecipientPhone": {
+    "description": "Téléphone du proche"
+  },
+  "addressPlaceRequired": "Choisis le lieu de livraison",
+  "@addressPlaceRequired": {
+    "description": "Lieu manquant"
+  },
+  "addressOutside": "DYM ne livre pas encore à cet endroit. Choisis un autre lieu.",
+  "@addressOutside": {
+    "description": "Adresse hors des villes servies"
+  },
+  "deliveryRecipient": "Reçoit : {name}",
+  "@deliveryRecipient": {
+    "description": "Personne qui reçoit la commande",
     "placeholders": {
       "name": {
         "type": "String"

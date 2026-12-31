@@ -95,7 +95,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get authProfileSubtitle =>
-      'Your first name, your area, and you are in.';
+      'Your first name, the delivery place, and you are in.';
 
   @override
   String get authFirstNameLabel => 'Your first name';
@@ -103,13 +103,6 @@ class DymLocalizationsEn extends DymLocalizations {
   @override
   String get authFirstNameInvalid =>
       'Enter your first name (40 characters max)';
-
-  @override
-  String get authZoneLabel => 'Your address';
-
-  @override
-  String get authZoneHint =>
-      'Your neighbourhood lets us show you what is near you.';
 
   @override
   String get authZoneRequired => 'Choose your neighbourhood';
@@ -776,16 +769,10 @@ class DymLocalizationsEn extends DymLocalizations {
   String get homeOpenStores => 'Shops near you';
 
   @override
-  String get homeNoOpenStore =>
-      'No shop is open in your neighbourhood right now.';
+  String get homeNoOpenStore => 'No store open right now.';
 
   @override
   String get homeAisles => 'Aisles';
-
-  @override
-  String homeChangeZone(String zone) {
-    return 'Change neighbourhood: $zone';
-  }
 
   @override
   String storeOpenUntil(String time) {
@@ -814,39 +801,10 @@ class DymLocalizationsEn extends DymLocalizations {
   }
 
   @override
-  String get zonePickerTitle => 'Where should we deliver?';
-
-  @override
   String get zoneUseLocation => 'Use my location';
 
   @override
   String get zoneLocating => 'Finding your location…';
-
-  @override
-  String get zoneLocationUnavailable =>
-      'Location unavailable: search for your neighbourhood.';
-
-  @override
-  String zoneSuggestion(String zone) {
-    return 'Are you in $zone?';
-  }
-
-  @override
-  String get zoneConfirm => 'Yes, that\'s right';
-
-  @override
-  String get zoneSearchLabel => 'Search your neighbourhood';
-
-  @override
-  String get zoneSearchHint => 'Neighbourhood or city';
-
-  @override
-  String get zoneNoResult =>
-      'No neighbourhood found. Try another name or use your location.';
-
-  @override
-  String get zoneOutsideArea =>
-      'DYM isn\'t in your area yet. You can still pick an area we serve, for example to order for someone close to you.';
 
   @override
   String get aisleAll => 'All';
@@ -855,7 +813,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get aisleAnywhere => 'Anywhere';
 
   @override
-  String get aisleEmpty => 'Nothing in this aisle for your neighbourhood yet.';
+  String get aisleEmpty => 'Nothing in this aisle for this place yet.';
 
   @override
   String get searchHint => 'Search a product or a shop';
@@ -3188,7 +3146,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get feedFollowing => 'Following';
 
   @override
-  String get feedEmpty => 'No videos in your area yet.';
+  String get feedEmpty => 'No videos near you yet.';
 
   @override
   String get feedEmptyFollowing =>
@@ -6780,16 +6738,6 @@ class DymLocalizationsEn extends DymLocalizations {
   String get authBrowse => 'Browse without an account';
 
   @override
-  String get authBrowseTitle => 'Where do you want to explore DYM?';
-
-  @override
-  String get authBrowseSubtitle =>
-      'Stores that deliver to this area appear. You only create an account to order.';
-
-  @override
-  String get authBrowseAction => 'Explore';
-
-  @override
   String get visitorTitle => 'Sign in to continue';
 
   @override
@@ -6847,17 +6795,7 @@ class DymLocalizationsEn extends DymLocalizations {
   }
 
   @override
-  String get addressPlaceDoor => 'Place my door';
-
-  @override
-  String get addressPlaceDoorHint =>
-      'Drag the map to put the pin on your door.';
-
-  @override
   String get addressPlaceDoorConfirm => 'Use this spot';
-
-  @override
-  String get addressDoorPlaced => 'Door placed on the map';
 
   @override
   String get storeDeliveryMapHint => 'The circle shows where you deliver.';
@@ -8596,5 +8534,128 @@ class DymLocalizationsEn extends DymLocalizations {
   @override
   String environmentLabel(String name) {
     return 'Environment: $name';
+  }
+
+  @override
+  String get placeQuestion => 'Where are we delivering?';
+
+  @override
+  String get placeLead =>
+      'Your place or a loved one\'s. You can change it for every order.';
+
+  @override
+  String get placeOnMap => 'Choose on the map';
+
+  @override
+  String get placeRefused =>
+      'You haven\'t allowed location access. Choose the place on the map.';
+
+  @override
+  String get placeOff =>
+      'Location is turned off on your phone. Turn it on or choose on the map.';
+
+  @override
+  String get placeFailed =>
+      'We can\'t find your location right now. Choose the place on the map.';
+
+  @override
+  String get placeSearchHint => 'Search for an area or a city';
+
+  @override
+  String get placeNoResult =>
+      'No place with that name. Move the map to the right spot.';
+
+  @override
+  String get placeMapLabel => 'Map: move it to put the pin in the right spot';
+
+  @override
+  String get placeConfirm => 'Deliver here';
+
+  @override
+  String get placeNone => 'No store delivers here yet';
+
+  @override
+  String get placeChange => 'Change place';
+
+  @override
+  String get placeUnknown => 'Place not found. Check your connection.';
+
+  @override
+  String placeNear(String city) {
+    return 'Near $city';
+  }
+
+  @override
+  String placeStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stores deliver here',
+      one: '1 store delivers here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeWhereYou => 'Where are you?';
+
+  @override
+  String get placeHere => 'It\'s here';
+
+  @override
+  String get placeUnservedLead =>
+      'Nothing is removed from your cart without your OK.';
+
+  @override
+  String get placeRemoveProducts => 'Remove these products and change';
+
+  @override
+  String get placeNearby => 'The nearest ones';
+
+  @override
+  String get placeChangeFailed => 'The place couldn\'t be changed. Try again.';
+
+  @override
+  String placeUnserved(int count, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stores in your cart don\'t deliver to $place',
+      one: '1 store in your cart doesn\'t deliver to $place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeKeep(String place) {
+    return 'Keep $place';
+  }
+
+  @override
+  String get addressForMe => 'For me';
+
+  @override
+  String get addressForSomeone => 'For someone else';
+
+  @override
+  String get addressRecipient => 'Their name';
+
+  @override
+  String get addressRecipientInvalid =>
+      'Enter the name of the person receiving it';
+
+  @override
+  String get addressRecipientPhone => 'Their phone number, for the courier';
+
+  @override
+  String get addressPlaceRequired => 'Choose the delivery place';
+
+  @override
+  String get addressOutside =>
+      'DYM doesn\'t deliver to this place yet. Choose another one.';
+
+  @override
+  String deliveryRecipient(String name) {
+    return 'Receiving: $name';
   }
 }

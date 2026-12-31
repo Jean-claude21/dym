@@ -1,3 +1,4 @@
+import 'package:dym_auth/testing.dart';
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
@@ -13,12 +14,21 @@ class MemoryDiscoveryService implements DiscoveryService {
     required this.config,
     this.stores = const [],
     this.products = const [],
-    this.zoneMatch,
+    MemoryPlaceFinder? places,
     this.cityDeliveryMinutes = 20,
     this.photoResolver,
     this.reviews = const {},
     String? initialZone,
-  }) : _zone = ValueNotifier(initialZone);
+  }) : places = places ?? MemoryPlaceFinder(),
+       _zone = ValueNotifier(initialZone),
+       place = ValueNotifier(
+         initialZone == null
+             ? null
+             : DeliveryPlace(
+                 zoneId: initialZone,
+                 countryCode: config.country.code,
+               ),
+       );
 
   /// Avis par boutique (tests, galerie).
   final Map<String, StoreReviews> reviews;
@@ -34,8 +44,15 @@ class MemoryDiscoveryService implements DiscoveryService {
   /// Fiches complètes (la liste en est dérivée).
   final List<ProductPageData> products;
 
-  /// Quartier proposé par la position (`null` : refusée).
-  final ZoneMatch? zoneMatch;
+  @override
+  final MemoryPlaceFinder places;
+
+  @override
+  final ValueNotifier<DeliveryPlace?> place;
+
+  /// Boutiques du panier qui ne livrent pas le prochain lieu.
+  List<UnservedStore> unserved = const [];
+  final removed = <String>[];
   final int cityDeliveryMinutes;
   final ImageProvider Function(String key)? photoResolver;
   final ValueNotifier<String?> _zone;
@@ -59,13 +76,9 @@ class MemoryDiscoveryService implements DiscoveryService {
   ValueListenable<String?> get zone => _zone;
 
   @override
-  void selectZone(String zoneId) => _zone.value = zoneId;
-
-  @override
   Future<Result<CountryConfig>> countryConfig() async {
     final failed = _fail<CountryConfig>('countryConfig');
     if (failed != null) return failed;
-    _zone.value ??= config.zones.firstOrNull?.id;
     return Ok(config);
   }
 
@@ -83,10 +96,14 @@ class MemoryDiscoveryService implements DiscoveryService {
   /// Fil personnel renvoyé par [homeFeed].
   HomeFeed feed = const HomeFeed();
 
+  /// Aucune boutique ne livre : elles sont seulement proches.
+  bool nearbyOnly = false;
+
   @override
   Future<Result<DiscoverResult>> discover() async {
     final failed = _fail<DiscoverResult>('discover');
     if (failed != null) return failed;
+    if (nearbyOnly) return Ok(DiscoverResult(nearby: stores));
     final zoneId = _zone.value;
     final list = [...stores]
       ..sort((a, b) {
@@ -110,51 +127,33 @@ class MemoryDiscoveryService implements DiscoveryService {
     );
   }
 
-  @override
-  Future<Result<ZoneMatch?>> locateZone() async =>
-      _fail('locateZone') ?? Ok(zoneMatch);
-
-  /// Lieux choisis (spec 110) et panier d'un autre pays simulé.
+  /// Lieux choisis (« TG:be »).
   final moves = <String>[];
-  String? cartCountry;
-  int cartItems = 0;
-  bool cartCleared = false;
 
-  /// Référentiels des autres pays (choix du quartier ailleurs).
+  /// Référentiels des autres pays.
   final otherConfigs = <String, CountryConfig>{};
 
   @override
-  Future<Result<PlaceChange>> moveTo(String zoneId, String countryCode) async {
-    moves.add('$countryCode:$zoneId');
-    _zone.value = zoneId;
-    final other = otherConfigs[countryCode];
-    if (other != null) config = other;
-    return Ok(
-      PlaceChange(
-        countryCode: countryCode,
-        countryChanged: true,
-        cartCountry: cartCountry,
-        cartItems: cartItems,
-      ),
-    );
+  Future<Result<PlaceChange>> choosePlace(DeliveryPlace place) async {
+    final failed = _fail<PlaceChange>('choosePlace');
+    if (failed != null) return failed;
+    moves.add('${place.countryCode}:${place.zoneId}');
+    config = otherConfigs[place.countryCode] ?? config;
+    this.place.value = place;
+    _zone.value = place.zoneId;
+    return Ok(PlaceChange(countryCode: place.countryCode));
   }
 
   @override
-  Future<Result<void>> clearCart() async {
-    cartCleared = true;
-    cartItems = 0;
+  Future<Result<List<UnservedStore>>> unservedAt(DeliveryPlace place) async =>
+      Ok(unserved);
+
+  @override
+  Future<Result<void>> removeStores(List<String> storeIds) async {
+    removed.addAll(storeIds);
+    unserved = const [];
     return const Ok(null);
   }
-
-  @override
-  Future<Result<CountryConfig>> countryConfigOf(String countryCode) async =>
-      switch (otherConfigs[countryCode]) {
-        final c? => Ok(c),
-        null =>
-          countryCode == config.country.code
-              ? Ok(config)
-              : const Err(NotFoundFailure('pays')),
-      };
 
   /// Position renvoyée par [myPosition] (`null` : refusée).
   GeoPoint? position;

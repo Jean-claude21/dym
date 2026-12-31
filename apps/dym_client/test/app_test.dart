@@ -221,7 +221,7 @@ void main() {
       WidgetTester tester,
       Result<AuthState> result, {
       String env = 'dev',
-      VisitorPlaceStore? visitor,
+      DeliveryPlaceStore? visitor,
     }) async {
       final navigator = _Navigator();
       await _pump(
@@ -232,7 +232,7 @@ void main() {
             auth: _Auth(result),
             environment: _env(env),
             navigator: navigator,
-            visitor: visitor ?? VisitorPlaceStore(persist: false),
+            visitor: visitor ?? DeliveryPlaceStore(persist: false),
           ),
         ),
       );
@@ -242,8 +242,8 @@ void main() {
     testWidgets('visiteuse déjà venue : accueil sans connexion (spec 093)', (
       tester,
     ) async {
-      final visitor = VisitorPlaceStore(persist: false)
-        ..value = const VisitorPlace(zoneId: 'z-be', countryCode: 'TG');
+      final visitor = DeliveryPlaceStore(persist: false)
+        ..value = const DeliveryPlace(zoneId: 'z-be', countryCode: 'TG');
       final nav = await start(
         tester,
         const Ok(AuthState.signedOut()),

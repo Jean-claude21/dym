@@ -26,10 +26,9 @@ class SignInView extends StatelessWidget {
         ? locator<LocalePreference>()
         : null,
     onReady: (_) => StackedAppNavigator().toHome(),
-    onBrowse: (zoneId, countryCode) async {
-      await locator<VisitorPlaceStore>().save(
-        VisitorPlace(zoneId: zoneId, countryCode: countryCode),
-      );
+    placeStore: locator<DeliveryPlaceStore>(),
+    onBrowse: (place) async {
+      await locator<DeliveryPlaceStore>().save(place);
       StackedAppNavigator().toHome();
     },
   );

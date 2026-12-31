@@ -8,13 +8,27 @@ import 'package:dym_platform/dym_platform.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Accès de l'app cliente à la découverte. Le quartier choisi est partagé
-/// par les écrans (accueil, rayon, recherche, fiche). Remplaçable en test.
+/// Accès de l'app cliente à la découverte. Le lieu de livraison est partagé
+/// par les écrans (accueil, rayon, recherche, fiche) : son point décide des
+/// boutiques, son quartier le nomme (spec 117). Remplaçable en test.
 abstract interface class DiscoveryService {
-  /// Quartier de livraison choisi (au départ : celui du profil).
+  /// Lieu de livraison : celui choisi sur ce téléphone, sinon le profil.
+  ValueListenable<DeliveryPlace?> get place;
+
+  /// Quartier du lieu (contenus et services encore rattachés au quartier).
   ValueListenable<String?> get zone;
 
-  void selectZone(String zoneId);
+  /// Choix d'un lieu : position, carte, recherche.
+  PlaceFinder get places;
+
+  /// Change de lieu : pays, devise, boutiques et référentiel suivent.
+  Future<Result<PlaceChange>> choosePlace(DeliveryPlace place);
+
+  /// Boutiques du panier qui ne livrent pas [place].
+  Future<Result<List<UnservedStore>>> unservedAt(DeliveryPlace place);
+
+  /// Retire du panier les produits de ces boutiques, à la demande.
+  Future<Result<void>> removeStores(List<String> storeIds);
 
   /// Référentiel du pays (quartiers, rayons, origines, unités, devise).
   Future<Result<CountryConfig>> countryConfig();
@@ -24,20 +38,6 @@ abstract interface class DiscoveryService {
 
   /// Fil personnel de l'accueil (spec 027) pour le quartier choisi.
   Future<Result<HomeFeed>> homeFeed();
-
-  /// Quartier proposé à partir de la position (`null` : position refusée
-  /// ou hors des villes ouvertes). La position n'est pas conservée.
-  Future<Result<ZoneMatch?>> locateZone();
-
-  /// Lieu dans n'importe quel pays ouvert (spec 110) : quartier, pays et
-  /// référentiel suivent ; panier d'un autre pays signalé.
-  Future<Result<PlaceChange>> moveTo(String zoneId, String countryCode);
-
-  /// Vide le panier.
-  Future<Result<void>> clearCart();
-
-  /// Référentiel d'un autre pays (choix du quartier ailleurs).
-  Future<Result<CountryConfig>> countryConfigOf(String countryCode);
 
   /// Recherche ou rayon, dans le quartier choisi.
   Future<Result<SearchResults>> search(SearchQuery query);
@@ -52,7 +52,7 @@ abstract interface class DiscoveryService {
     bool openOnly = false,
   });
 
-  /// Dernière position trouvée sur demande (jamais conservée hors session).
+  /// Dernière position trouvée, sinon le lieu choisi.
   GeoPoint? get lastPosition;
 
   /// Position de l'appareil, sur demande (`null` : refusée ou indisponible).
@@ -95,16 +95,16 @@ class NeonDiscoveryService implements DiscoveryService {
     required this._reference,
     required this._events,
     required this._auth,
-    required this._location,
     required this._environment,
     required this._reviews,
     this._visitor,
-  }) : _zone = ValueNotifier(
-         _auth.me?.profile?.zoneId ?? _visitor?.value?.zoneId,
-       );
+  }) {
+    _sync();
+    _visitor?.addListener(_sync);
+  }
 
-  /// Lieu de la visiteuse sans compte (spec 093).
-  final VisitorPlaceStore? _visitor;
+  /// Lieu choisi sur ce téléphone, avec ou sans compte (spec 117).
+  final DeliveryPlaceStore? _visitor;
 
   final ReviewRepository _reviews;
 
@@ -116,38 +116,64 @@ class NeonDiscoveryService implements DiscoveryService {
   final ReferenceRepository _reference;
   final EventsRepository _events;
   final AuthService _auth;
-  final LocationProvider _location;
   final DymEnvironment _environment;
-  final ValueNotifier<String?> _zone;
+  final _place = ValueNotifier<DeliveryPlace?>(null);
+  final _zone = ValueNotifier<String?>(null);
   CountryConfig? _config;
 
-  /// Position de l'appareil trouvée (spec 094) : les boutiques sont cherchées
-  /// autour d'elle ; un quartier choisi à la main l'efface.
-  GeoPoint? _point;
+  /// Dernière position donnée par l'appareil (jamais gardée hors session).
+  GeoPoint? _position;
 
-  String? get _countryCode =>
-      _auth.me?.profile?.countryCode ?? _visitor?.value?.countryCode;
+  String? get _countryCode => _place.value?.countryCode;
+
+  @override
+  ValueListenable<DeliveryPlace?> get place => _place;
 
   @override
   ValueListenable<String?> get zone => _zone;
 
   @override
-  void selectZone(String zoneId) {
-    _point = null;
-    _zone.value = zoneId;
+  PlaceFinder get places => _auth.places;
+
+  /// Lieu en vigueur. Celui du téléphone passe avant le profil s'il vient de
+  /// la visite, ou de ce compte tant que le profil n'a pas changé ailleurs.
+  void _sync() {
+    final me = _auth.me;
+    final device = _visitor?.value;
+    final profile = me?.profile;
+    final mine =
+        device != null &&
+        (device.owner == null ||
+            (me != null &&
+                device.owner == me.userId &&
+                (profile == null || device.zoneId == profile.zoneId)));
+    _place.value = mine
+        ? device
+        : switch (profile?.zoneId) {
+            final zoneId? => DeliveryPlace(
+              zoneId: zoneId,
+              countryCode: profile!.countryCode,
+            ),
+            null => null,
+          };
+    _zone.value = _place.value?.zoneId;
+  }
+
+  /// Lieu choisi en visite, puis connexion : il devient celui du compte.
+  Future<void> _adopt() async {
+    final device = _visitor?.value;
+    if (device == null || device.owner != null || _auth.me?.profile == null) {
+      return;
+    }
+    await choosePlace(device);
   }
 
   @override
-  Future<Result<PlaceChange>> moveTo(String zoneId, String countryCode) async {
-    PlaceChange change;
-    if (_auth.me == null) {
-      // Visiteuse : lieu gardé sur l'appareil.
-      await _visitor?.save(
-        VisitorPlace(zoneId: zoneId, countryCode: countryCode),
-      );
-      change = PlaceChange(countryCode: countryCode);
-    } else {
-      switch (await _discovery.setMyPlace(zoneId)) {
+  Future<Result<PlaceChange>> choosePlace(DeliveryPlace place) async {
+    final me = _auth.me;
+    var change = PlaceChange(countryCode: place.countryCode);
+    if (me?.profile case final profile? when profile.zoneId != place.zoneId) {
+      switch (await _discovery.setMyPlace(place.zoneId)) {
         case Ok(:final value):
           change = value;
         case Err(:final failure):
@@ -156,80 +182,74 @@ class NeonDiscoveryService implements DiscoveryService {
       // Profil relu : pays, devise et rayons suivent partout.
       await _auth.bootstrap();
     }
-    if (_config?.country.code != countryCode) _config = null;
-    _zone.value = zoneId;
+    await _visitor?.save(place.ownedBy(me?.userId));
+    _sync();
     return Ok(change);
   }
 
   @override
-  Future<Result<void>> clearCart() => _discovery.clearCart();
+  Future<Result<List<UnservedStore>>> unservedAt(DeliveryPlace place) async =>
+      _auth.me == null
+      ? const Ok([])
+      : await _discovery.cartUnserved(
+          place.zoneId,
+          latitude: place.latitude,
+          longitude: place.longitude,
+        );
 
   @override
-  Future<Result<CountryConfig>> countryConfigOf(String countryCode) =>
-      _reference.countryConfig(countryCode);
+  Future<Result<void>> removeStores(List<String> storeIds) =>
+      _discovery.removeStoresFromCart(storeIds);
 
   @override
   Future<Result<CountryConfig>> countryConfig() async {
+    _sync();
+    await _adopt();
     final code = _countryCode;
     final cached = _config;
     // Référentiel gardé tant que le pays ne change pas (spec 110).
     if (cached != null && cached.country.code == code) return Ok(cached);
     if (code == null) return const Err(UnauthenticatedFailure('profil'));
     final result = await _reference.countryConfig(code);
-    if (result case Ok(:final value)) {
-      _config = value;
-      // Visiteur sans quartier : premier quartier de la première ville.
-      _zone.value ??= value.cities.isEmpty
-          ? null
-          : value.zonesOf(value.cities.first.id).firstOrNull?.id;
-    }
+    if (result case Ok(:final value)) _config = value;
     return result;
   }
 
   @override
   Future<Result<HomeFeed>> homeFeed() async {
-    final zoneId = _zone.value;
-    if (zoneId == null) return const Ok(HomeFeed());
-    return await _discovery.homeFeed(zoneId);
-  }
-
-  @override
-  Future<Result<DiscoverResult>> discover() async {
-    final zoneId = _zone.value;
-    final point = _point;
-    if (zoneId == null && point == null) return const Ok(DiscoverResult());
-    return await _discovery.discover(
-      zoneId,
-      latitude: point?.latitude,
-      longitude: point?.longitude,
+    final place = _place.value;
+    if (place == null) return const Ok(HomeFeed());
+    return await _discovery.homeFeed(
+      place.zoneId,
+      latitude: place.latitude,
+      longitude: place.longitude,
     );
   }
 
   @override
-  Future<Result<ZoneMatch?>> locateZone() async {
-    final position = await _location.current();
-    switch (position) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(value: null):
-        return const Ok(null);
-      case Ok(value: final point?):
-        // Tous les pays ouverts : la position décide (spec 110).
-        final match = await _discovery.nearestZone(
-          point.latitude,
-          point.longitude,
-        );
-        if (match case Ok(value: final m?) when !m.covered) {
-          unawaited(trackOutsideCoverage(_events, m));
-        }
-        if (match case Ok(value: final m?) when m.covered) _point = point;
-        return match;
-    }
+  Future<Result<DiscoverResult>> discover() async {
+    final place = _place.value;
+    if (place == null) return const Ok(DiscoverResult());
+    return await _discovery.discover(
+      place.zoneId,
+      latitude: place.latitude,
+      longitude: place.longitude,
+    );
   }
 
   @override
-  Future<Result<SearchResults>> search(SearchQuery query) =>
-      _discovery.search(query.copyWith(zoneId: query.zoneId ?? _zone.value));
+  Future<Result<SearchResults>> search(SearchQuery query) {
+    final place = _place.value;
+    return _discovery.search(
+      query.zoneId != null
+          ? query
+          : query.copyWith(
+              zoneId: place?.zoneId,
+              latitude: place?.latitude,
+              longitude: place?.longitude,
+            ),
+    );
+  }
 
   @override
   Future<Result<List<PublicStore>>> mapStores({
@@ -249,12 +269,12 @@ class NeonDiscoveryService implements DiscoveryService {
   );
 
   @override
-  GeoPoint? get lastPosition => _point;
+  GeoPoint? get lastPosition => _position ?? _place.value?.point;
 
   @override
   Future<Result<GeoPoint?>> myPosition() async {
-    final result = await _location.current();
-    if (result case Ok(value: final point?)) _point = point;
+    final result = await places.locate();
+    if (result case Ok(value: final point?)) _position = point;
     return result;
   }
 
@@ -288,7 +308,12 @@ class NeonDiscoveryService implements DiscoveryService {
 
   @override
   Future<Result<ProductPageData>> productPage(String productId) =>
-      _discovery.productPage(productId, zoneId: _zone.value);
+      _discovery.productPage(
+        productId,
+        zoneId: _zone.value,
+        latitude: _place.value?.latitude,
+        longitude: _place.value?.longitude,
+      );
 
   @override
   ImageProvider photo(String objectKey) =>

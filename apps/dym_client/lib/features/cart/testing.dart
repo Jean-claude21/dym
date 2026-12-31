@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dym_auth/testing.dart';
 import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
@@ -76,9 +77,10 @@ class MemoryCartService implements CartService {
     this.paymentMethods = const [],
     List<CustomerAddress> addresses = const [],
     Map<String, int> initialLines = const {},
-    this.located,
+    MemoryPlaceFinder? places,
     this.photoResolver,
-  }) : _addresses = [...addresses],
+  }) : places = places ?? MemoryPlaceFinder(),
+       _addresses = [...addresses],
        _lines = {...initialLines} {
     _view.value = _quote();
   }
@@ -97,7 +99,8 @@ class MemoryCartService implements CartService {
   final int? freeThresholdMinor;
   final int cityDeliveryMinutes;
   final List<PaymentMethod> paymentMethods;
-  final LocatedPlace? located;
+  @override
+  final MemoryPlaceFinder places;
   final ImageProvider Function(String key)? photoResolver;
 
   final List<CustomerAddress> _addresses;
@@ -125,9 +128,6 @@ class MemoryCartService implements CartService {
     failNext = null;
     return Err(failure);
   }
-
-  @override
-  String? profileZoneId;
 
   @override
   ValueListenable<CartView> get cart => _view;
@@ -336,6 +336,7 @@ class MemoryCartService implements CartService {
       id: address.id,
       kind: address.kind,
       label: address.label,
+      recipientName: address.recipientName,
       zoneId: zone.id,
       zoneName: zone.name,
       cityName:
@@ -367,6 +368,7 @@ class MemoryCartService implements CartService {
         id: a.id,
         kind: a.kind,
         label: a.label,
+        recipientName: a.recipientName,
         zoneId: a.zoneId,
         zoneName: a.zoneName,
         cityName: a.cityName,
@@ -408,17 +410,6 @@ class MemoryCartService implements CartService {
     _publish();
     return Ok(_sorted);
   }
-
-  @override
-  Future<Result<LocatedPlace?>> locate() async =>
-      _fail<LocatedPlace?>('locate') ?? Ok(located);
-
-  /// Quartier renvoyé par [zoneAt] (par défaut : celui de [located]).
-  ZoneMatch? zoneAtMatch;
-
-  @override
-  Future<Result<ZoneMatch?>> zoneAt(GeoPoint point) async =>
-      _fail<ZoneMatch?>('zoneAt') ?? Ok(zoneAtMatch ?? located?.match);
 
   /// Créneaux renvoyés (spec 033).
   DeliverySlots deliverySlots = const DeliverySlots();

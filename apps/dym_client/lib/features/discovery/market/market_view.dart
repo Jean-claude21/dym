@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/discovery_viewmodels.dart';
+import 'package:dym_client/features/discovery/home/place_sheet.dart';
 import 'package:dym_client/features/discovery/map/store_map_view.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_core/dym_core.dart';
@@ -234,7 +235,9 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
                 onSelected: (value) => vm.setOpenOnly(value: value),
               ),
               const SizedBox(height: 8),
-              if (stores.isEmpty)
+              if (vm.result.stores.isEmpty)
+                NoStoreHere(viewModel: vm, onOpenStore: onOpenStore)
+              else if (stores.isEmpty)
                 Text(
                   l10n.homeNoOpenStore,
                   style: t.body.copyWith(color: c.textSecondary),

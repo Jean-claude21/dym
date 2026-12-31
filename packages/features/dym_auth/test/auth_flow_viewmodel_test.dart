@@ -1,9 +1,21 @@
 import 'package:dym_auth/dym_auth.dart';
+import 'package:dym_auth/src/place/place_viewmodels.dart';
+import 'package:dym_auth/testing.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_auth_service.dart';
+
+const _be = DeliveryPlace(
+  zoneId: 'z-be',
+  countryCode: 'TG',
+  latitude: 6.137,
+  longitude: 1.24,
+  name: 'Bè',
+  city: 'Lomé',
+);
 
 void main() {
   late FakeAuthService service;
@@ -39,17 +51,14 @@ void main() {
 
     vm.setCode('482913');
     await pumpEventQueue();
-    // Position demandée d'emblée à l'ouverture du profil (aucun pays figé).
-    expect(service.calls.sublist(service.calls.length - 2), [
-      'verify:awa.mensah@gmail.com:482913',
-      'locate',
-    ]);
+    expect(service.calls.last, 'verify:awa.mensah@gmail.com:482913');
     expect(vm.step, AuthStep.profile);
-    expect(vm.zones, hasLength(7));
+    // La position n'est jamais demandée d'office (spec 117, critère 1).
+    expect(service.places.calls, isEmpty);
 
     vm
       ..setFirstName(' Awa ')
-      ..selectZone('z-be')
+      ..choosePlace(_be)
       ..setTermsAccepted(accepted: true);
     expect(vm.canSubmitProfile, isTrue);
     await vm.submitProfile();
@@ -168,7 +177,7 @@ void main() {
     await vm.startProfile();
     vm
       ..setFirstName('Awa')
-      ..selectZone('z-be');
+      ..choosePlace(_be);
     await vm.submitProfile();
     expect(vm.authError, AuthError.termsRequired);
     expect(service.calls.where((c) => c.startsWith('profile:')), isEmpty);
@@ -189,7 +198,7 @@ void main() {
     await vm.startProfile();
     vm
       ..setFirstName('Awa')
-      ..selectZone('z-be')
+      ..choosePlace(_be)
       ..setTermsAccepted(accepted: true);
     await vm.submitProfile();
     expect(vm.authError, AuthError.sessionExpired);
@@ -210,66 +219,72 @@ void main() {
     expect(vm.back(), isFalse);
   });
 
-  test('position : quartier choisi, ou indisponible', () async {
-    final service = FakeAuthService()
-      ..locateResult = const Ok(
-        ZoneMatch(
-          zoneId: 'z-tokoin',
-          zoneName: 'Tokoin',
-          cityId: 'lome',
-          cityName: 'Lomé',
-          countryCode: 'TG',
-          distanceM: 120,
-        ),
-      );
-    final vm = AuthFlowViewModel(service: service, onReady: (_) {});
-    await vm.startProfile();
-    await vm.locate();
-    expect(vm.zoneId, 'z-tokoin');
-    expect(vm.location, ZoneLocation.found);
+  test('position : trois causes, trois réponses (critère 6)', () async {
+    final finder = MemoryPlaceFinder();
+    final choice = PlaceChoiceViewModel(finder: finder);
+    addTearDown(choice.dispose);
+    expect((await choice.useMyPosition())?.zoneId, 'tokoin');
+    expect(choice.issue, isNull);
+    expect(finder.calls.last, 'chosen:position');
 
-    service.locateResult = const Ok(
-      ZoneMatch(
-        zoneId: 'ailleurs',
-        zoneName: 'Ailleurs',
-        cityId: 'x',
-        cityName: 'X',
-        countryCode: 'TG',
-        distanceM: 1,
-      ),
-    );
-    await vm.locate();
-    expect(vm.location, ZoneLocation.outside);
-    expect(vm.zoneId, 'z-tokoin', reason: 'choix précédent conservé');
-
-    service.locateResult = const Err(NetworkFailure('hors ligne'));
-    await vm.locate();
-    expect(vm.location, ZoneLocation.unavailable);
+    for (final (answer, issue) in <(Result<GeoPoint?>, PlaceIssue)>[
+      (const Err(ForbiddenFailure('refusée')), PlaceIssue.refused),
+      (const Ok(null), PlaceIssue.off),
+      (const Err(UnknownFailure('délai')), PlaceIssue.failed),
+    ]) {
+      finder.position = answer;
+      expect(await choice.useMyPosition(), isNull);
+      expect(choice.issue, issue);
+    }
   });
 
-  test('position hors du rayon de service : rien imposé (spec 065)', () async {
-    final service = FakeAuthService()
-      ..locateResult = const Ok(
-        ZoneMatch(
-          zoneId: 'z-tokoin',
-          zoneName: 'Tokoin',
-          cityId: 'lome',
-          cityName: 'Lomé',
-          countryCode: 'TG',
-          distanceM: 640000,
-          covered: false,
+  test('carte : nom du point, recherche, validation', () async {
+    final finder = MemoryPlaceFinder(
+      known: const [
+        KnownPlace(
+          name: 'Cocody',
+          cityName: 'Abidjan',
+          latitude: 5.35,
+          longitude: -3.98,
         ),
-      );
-    final vm = AuthFlowViewModel(service: service, onReady: (_) {});
-    await vm.startProfile();
-    expect(vm.location, ZoneLocation.outside);
-    expect(vm.zoneId, isNull, reason: 'aucun quartier choisi d’office');
-    vm.selectZone('z-tokoin');
-    expect(
-      vm.zoneId,
-      'z-tokoin',
-      reason: 'commander pour un proche reste possible',
+      ],
     );
+    final map = PlaceMapViewModel(finder: finder, searchDelay: Duration.zero);
+    addTearDown(map.dispose);
+    await map.load();
+    expect(map.close, isFalse, reason: 'aucun repère : vue large');
+    expect(map.place?.name, 'Tokoin');
+    map.searchChanged('coc');
+    await pumpEventQueue();
+    expect(map.results.single.name, 'Cocody');
+    finder.known = const [];
+    map.searchChanged('zzz');
+    await pumpEventQueue();
+    expect(map.noResult, isTrue);
+    finder.place = null;
+    await map.moved(const GeoPoint(5.35, -3.98));
+    expect(map.unnamed, isTrue);
+    expect(map.confirm(), isNull, reason: 'rien à valider sans nom');
+  });
+
+  test('inscription : le lieu de la visite est repris, puis gardé', () async {
+    final store = DeliveryPlaceStore(persist: false)..value = _be;
+    final service = FakeAuthService();
+    final vm = AuthFlowViewModel(
+      service: service,
+      onReady: (_) {},
+      placeStore: store,
+    );
+    addTearDown(vm.dispose);
+    await vm.startProfile();
+    expect(vm.place, _be);
+    vm
+      ..setFirstName('Awa')
+      ..setTermsAccepted(accepted: true);
+    await vm.submitProfile();
+    expect(service.calls.last, 'profile:Awa:z-be:fr');
+    expect(store.value?.owner, 'u1');
+    expect(store.value?.latitude, _be.latitude);
   });
 
   test('langue du profil : celle du pays si l’app la parle', () async {
@@ -283,7 +298,7 @@ void main() {
     await vm.startProfile();
     vm
       ..setFirstName('Awa')
-      ..selectZone(vm.zones.first.id)
+      ..choosePlace(_be)
       ..setTermsAccepted(accepted: true);
     await vm.submitProfile();
     expect(service.calls.last, endsWith(':fr'), reason: 'téléphone en anglais');
@@ -295,6 +310,7 @@ void main() {
       supportedLocales: const ['en'],
     );
     await other.startProfile();
+    other.choosePlace(_be);
     expect(other.profileLocale, 'en', reason: 'langue du pays non traduite');
   });
 
@@ -304,17 +320,15 @@ void main() {
     final visitor = AuthFlowViewModel(
       service: service,
       onReady: ready.add,
-      onBrowse: (zone, country) => places.add('$zone/$country'),
+      onBrowse: (place) => places.add('${place.zoneId}/${place.countryCode}'),
     );
     addTearDown(visitor.dispose);
     expect(visitor.canBrowse, isTrue);
-    await visitor.chooseBrowse();
+    visitor.chooseBrowse();
     expect(visitor.step, AuthStep.profile);
     expect(visitor.browsing, isTrue);
-    expect(visitor.canSubmitProfile, isFalse, reason: 'quartier à choisir');
-    visitor
-      ..selectZone('z-be')
-      ..submitBrowse();
+    expect(service.places.calls, isEmpty, reason: 'rien sans geste');
+    visitor.choosePlace(_be);
     expect(places, ['z-be/TG']);
     expect(ready, isEmpty, reason: 'aucune session ouverte');
     expect(visitor.back(), isTrue);
