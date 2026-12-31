@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_vendor/app/app.locator.dart';
 import 'package:dym_vendor/features/store/store_service.dart';
 import 'package:dym_vendor/ui/navigation.dart';
@@ -65,7 +66,8 @@ class StartupViewModel extends BaseViewModel {
         : Future.any([_intro.future, Future<void>.delayed(_introDelay)]);
     _introDelay = Duration.zero;
     final result = await runBusyFuture(_auth.bootstrap());
-    await intro;
+    // Ouverte par un appel (spec 118) : on décroche, sans animation.
+    if (intro != null && !await PushNotifications.launchedByCall()) await intro;
     switch (result) {
       case Ok(value: AuthState(status: AuthStatus.ready)):
         await _routeByStore();

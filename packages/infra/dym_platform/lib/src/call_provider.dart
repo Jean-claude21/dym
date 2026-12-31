@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dym_core/dym_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:record/record.dart';
 
 /// Accès au média d'un appel, émis par la Function (spec 084).
 typedef CallMediaCredentials = ({String url, String token});
@@ -29,6 +30,23 @@ abstract interface class CallProvider {
 
   Future<void> setMicrophone({required bool on});
   Future<void> setSpeaker({required bool on});
+
+  /// Caméra de la personne (appel vidéo).
+  bool get cameraOn;
+
+  /// Caméra refusée ou absente : l'appel continue en voix.
+  bool get cameraBlocked;
+  Future<void> setCamera({required bool on});
+
+  /// Passe de la caméra avant à la caméra arrière, et retour.
+  Future<void> flipCamera();
+
+  /// L'autre personne était là et n'y est plus (raccroché, app tuée, réseau
+  /// perdu pour de bon) : l'appel est fini.
+  bool get peerLeft;
+
+  /// Connexion perdue, en cours de rétablissement.
+  bool get reconnecting;
 
   /// Vidéo de l'autre personne et la sienne ; `null` sans vidéo.
   Widget? remoteVideo();
@@ -74,6 +92,24 @@ class SimulatedCallProvider implements CallProvider {
   }
 
   @override
+  bool get cameraOn => false;
+
+  @override
+  bool get cameraBlocked => false;
+
+  @override
+  Future<void> setCamera({required bool on}) async {}
+
+  @override
+  Future<void> flipCamera() async {}
+
+  @override
+  bool get peerLeft => false;
+
+  @override
+  bool get reconnecting => false;
+
+  @override
   Widget? remoteVideo() => null;
 
   @override
@@ -108,8 +144,36 @@ class LiveKitCallProvider implements CallProvider {
   @override
   bool get speakerOn => _speaker;
 
+  bool _camera = false;
+  bool _cameraBlocked = false;
+  bool _front = true;
+  bool _peerLeft = false;
+  bool _reconnecting = false;
+
+  @override
+  bool get cameraOn => _camera;
+
+  @override
+  bool get cameraBlocked => _cameraBlocked;
+
+  @override
+  bool get peerLeft => _peerLeft;
+
+  @override
+  bool get reconnecting => _reconnecting;
+
   @override
   Future<Result<void>> join(String callId, {required bool video}) async {
+    // Un appel repart de zéro : le fournisseur sert à tous les appels.
+    _mic = true;
+    _camera = false;
+    _cameraBlocked = false;
+    _front = true;
+    _peerLeft = false;
+    _reconnecting = false;
+    if (!await _microphoneAllowed()) {
+      return const Err(ForbiddenFailure('micro'));
+    }
     final access = await _credentials(callId);
     switch (access) {
       case Err(:final failure):
@@ -126,20 +190,78 @@ class LiveKitCallProvider implements CallProvider {
           ),
         );
         try {
-          await room.connect(value.url, value.token);
-          _room = room;
-          _events = room.createListener()..listen((_) => _changes.ping());
-          await room.localParticipant?.setMicrophoneEnabled(true);
-          if (video) await room.localParticipant?.setCameraEnabled(true);
+          // Sortie choisie avant le premier son : écouteur, ou haut-parleur
+          // en vidéo (le téléphone est devant soi).
           _speaker = video;
           await lk.AudioManager.instance.setSpeakerOutputPreferred(_speaker);
-          _changes.ping();
-          return const Ok(null);
+          _events = room.createListener()..listen(_onEvent);
+          await room.connect(value.url, value.token);
+          _room = room;
+          await room.localParticipant?.setMicrophoneEnabled(true);
         } on Object catch (error) {
+          _room = null;
+          await _events?.dispose();
+          _events = null;
           await room.dispose();
           return Err(NetworkFailure('appel : $error'));
         }
+        if (video) await setCamera(on: true);
+        _changes.ping();
+        return const Ok(null);
     }
+  }
+
+  Future<bool> _microphoneAllowed() async {
+    final recorder = AudioRecorder();
+    try {
+      return await recorder.hasPermission();
+    } finally {
+      await recorder.dispose();
+    }
+  }
+
+  void _onEvent(lk.RoomEvent event) {
+    switch (event) {
+      case lk.ParticipantDisconnectedEvent():
+        _peerLeft = _room?.remoteParticipants.isEmpty ?? true;
+      case lk.ParticipantConnectedEvent():
+        _peerLeft = false;
+      case lk.RoomReconnectingEvent():
+        _reconnecting = true;
+      case lk.RoomReconnectedEvent():
+        _reconnecting = false;
+      default:
+    }
+    _changes.ping();
+  }
+
+  @override
+  Future<void> setCamera({required bool on}) async {
+    try {
+      await _room?.localParticipant?.setCameraEnabled(on);
+      _camera = on;
+      _cameraBlocked = false;
+    } on Object {
+      // Refusée ou prise par une autre app : la voix continue.
+      _camera = false;
+      _cameraBlocked = on;
+    }
+    _changes.ping();
+  }
+
+  @override
+  Future<void> flipCamera() async {
+    final track = _track(_room?.localParticipant);
+    if (track is! lk.LocalVideoTrack) return;
+    try {
+      await track.setCameraPosition(
+        _front ? lk.CameraPosition.back : lk.CameraPosition.front,
+      );
+      _front = !_front;
+    } on Object {
+      // Une seule caméra : on garde celle-ci.
+    }
+    _changes.ping();
   }
 
   @override
@@ -184,7 +306,11 @@ class LiveKitCallProvider implements CallProvider {
         : lk.VideoTrackRenderer(
             track,
             fit: lk.VideoViewFit.cover,
-            mirrorMode: lk.VideoViewMirrorMode.mirror,
+            // Miroir pour la caméra avant seulement : l'arrière montre un
+            // produit, il doit rester lisible.
+            mirrorMode: _front
+                ? lk.VideoViewMirrorMode.mirror
+                : lk.VideoViewMirrorMode.off,
           );
   }
 

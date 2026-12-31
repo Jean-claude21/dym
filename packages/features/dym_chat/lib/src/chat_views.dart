@@ -659,7 +659,12 @@ class ChatView extends StackedView<ChatViewModel> {
         conversationId: conversationId,
         kind: kind,
         peerName: name,
-        onClose: () => Navigator.of(route).pop(),
+        onClose: () {
+          // L'écran se ferme aussi tout seul après la fin.
+          if (route.mounted && (ModalRoute.of(route)?.isCurrent ?? false)) {
+            Navigator.of(route).pop();
+          }
+        },
       ),
     ),
   );
@@ -1973,9 +1978,9 @@ class _CallBubble extends StatelessWidget {
     final call = message.call;
     final video = call?.kind == CallKind.video;
     final label = switch (call?.status) {
-      CallStatus.ended => l10n.callSummaryEnded(
-        ((call?.durationS ?? 0) / 60).ceil(),
-      ),
+      // Jamais « 0 min » : un appel coupé aussitôt dit seulement sa fin.
+      CallStatus.ended when (call?.durationS ?? 0) == 0 => l10n.callEnded,
+      CallStatus.ended => l10n.callSummaryEnded((call!.durationS! / 60).ceil()),
       CallStatus.declined => l10n.callDeclined,
       _ => l10n.callMissed,
     };

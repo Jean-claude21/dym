@@ -4452,7 +4452,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get callAudio => 'Appeler';
 
   @override
-  String get callVideo => 'Appel vidéo « Montre-moi »';
+  String get callVideo => 'Appel vidéo';
 
   @override
   String get callRinging => 'Ça sonne…';
@@ -6566,6 +6566,26 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get importBackToCatalog => 'Voir le catalogue';
+
+  @override
+  String get callReconnecting => 'Connexion perdue, on te reconnecte…';
+
+  @override
+  String get callMicrophoneDenied =>
+      'Micro refusé. Autorise-le dans les réglages du téléphone, puis rappelle.';
+
+  @override
+  String get callCameraDenied =>
+      'Caméra indisponible : l\'appel continue en voix.';
+
+  @override
+  String get callCameraOn => 'Caméra';
+
+  @override
+  String get callCameraOff => 'Caméra coupée';
+
+  @override
+  String get callCameraFlip => 'Tourner';
 
   @override
   String get callMicrophoneOn => 'Micro ouvert';

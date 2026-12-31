@@ -5895,7 +5895,7 @@
   "@callAudio": {
     "description": "Appel audio"
   },
-  "callVideo": "Appel vidéo « Montre-moi »",
+  "callVideo": "Appel vidéo",
   "@callVideo": {
     "description": "Appel vidéo"
   },
@@ -7639,6 +7639,30 @@
   "importBackToCatalog": "Voir le catalogue",
   "@importBackToCatalog": {
     "description": "Import en masse : retour"
+  },
+  "callReconnecting": "Connexion perdue, on te reconnecte…",
+  "@callReconnecting": {
+    "description": "État d'un appel dont le réseau a coupé (spec 118)."
+  },
+  "callMicrophoneDenied": "Micro refusé. Autorise-le dans les réglages du téléphone, puis rappelle.",
+  "@callMicrophoneDenied": {
+    "description": "Appel sans micro : la personne l'a refusé (spec 118)."
+  },
+  "callCameraDenied": "Caméra indisponible : l'appel continue en voix.",
+  "@callCameraDenied": {
+    "description": "Appel vidéo sans caméra (spec 118)."
+  },
+  "callCameraOn": "Caméra",
+  "@callCameraOn": {
+    "description": "Bouton d'appel : caméra allumée, toucher pour couper."
+  },
+  "callCameraOff": "Caméra coupée",
+  "@callCameraOff": {
+    "description": "Bouton d'appel : caméra coupée, toucher pour rallumer."
+  },
+  "callCameraFlip": "Tourner",
+  "@callCameraFlip": {
+    "description": "Bouton d'appel : passer de la caméra avant à l'arrière."
   },
   "callMicrophoneOn": "Micro ouvert",
   "@callMicrophoneOn": {

@@ -19,6 +19,8 @@ export interface PushMessage {
    * (accepter, répondre, décrocher) et, pour un appel, en plein écran avec sonnerie.
    */
   dataOnly?: boolean;
+  /** Rien à afficher (spec 118) : l'app agit, par exemple elle arrête la sonnerie. */
+  silent?: boolean;
 }
 
 /** Notifications à boutons ou appels : affichées par l'app (données seules). */
@@ -176,7 +178,17 @@ export function fcmPushSender(
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
             body: JSON.stringify({
-              message: message.dataOnly
+              message: message.silent
+                ? {
+                    token: device,
+                    data: message.data,
+                    android: { priority: "high", ttl: "60s" },
+                    apns: {
+                      headers: { "apns-priority": "5", "apns-push-type": "background" },
+                      payload: { aps: { "content-available": 1 } },
+                    },
+                  }
+                : message.dataOnly
                 ? {
                     token: device,
                     // Données seules : titre, texte, canal et sujet passent à l'app.
@@ -265,6 +277,10 @@ export async function dispatchPushes(
     try {
       const conversation =
         typeof push.params?.conversation_id === "string" ? push.params.conversation_id : null;
+      const callId =
+        push.kind.startsWith("incoming_call") && typeof push.params?.call_id === "string"
+          ? push.params.call_id
+          : null;
       const result = await sender.send({
         tokens: push.tokens,
         title: push.text.title,
@@ -274,15 +290,19 @@ export async function dispatchPushes(
         ...(mediaBase && push.image_key
           ? { image: `${mediaBase.replace(/\/$/, "")}/${push.image_key}` }
           : {}),
-        ...(conversation ?? push.order_id ? { tag: (conversation ?? push.order_id) as string } : {}),
+        // Appel : sujet à part, pour l'arrêter sans effacer les messages (spec 118).
+        ...(callId ? { tag: `call-${callId}` } : conversation ?? push.order_id ? { tag: (conversation ?? push.order_id) as string } : {}),
         data: {
           kind: push.kind,
           ...(push.order_id ? { order_id: push.order_id } : {}),
           ...(push.purchase_id ? { purchase_id: push.purchase_id } : {}),
           // Message : le toucher ouvre la conversation.
           ...(conversation ? { conversation_id: conversation } : {}),
-          // Appel : « Refuser » depuis la notification (spec 097).
-          ...(typeof push.params?.call_id === "string" ? { call_id: push.params.call_id } : {}),
+          // Appel : décrocher ou refuser depuis la notification (specs 097 et 118).
+          ...(callId ? { call_id: callId } : {}),
+          ...(callId && typeof push.params?.decline_token === "string"
+            ? { decline_token: push.params.decline_token }
+            : {}),
         },
       });
       invalid.push(...result.invalidTokens);

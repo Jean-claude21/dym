@@ -69,7 +69,8 @@ class StartupViewModel extends BaseViewModel {
         : Future.any([_intro.future, Future<void>.delayed(_introDelay)]);
     _introDelay = Duration.zero;
     final result = await runBusyFuture(_auth.bootstrap());
-    await intro;
+    // Ouverte par un appel (spec 118) : on décroche, sans animation.
+    if (intro != null && !await PushNotifications.launchedByCall()) await intro;
     switch (result) {
       case Ok(value: AuthState(status: AuthStatus.ready)):
         _navigator.toHome();

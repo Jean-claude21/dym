@@ -186,7 +186,7 @@ export function createApp(deps: AppDeps) {
   registerOpsAssist(app, deps.verifyToken, deps.opsAssist);
   registerOrderPhotoRoutes(app, deps.verifyToken, deps.orderPhotos);
   registerMessagingRoutes(app, deps.verifyToken, deps.messaging);
-  registerCallRoutes(app, deps.verifyToken, deps.calls);
+  registerCallRoutes(app, deps.verifyToken, deps.calls, deps.push?.sender);
   registerMcpRoutes(app, deps.mcp);
   registerReviewRoutes(app, deps.verifyToken, deps.reviews);
   registerSearchAiRoutes(app, deps.verifyToken, deps.searchAi);
