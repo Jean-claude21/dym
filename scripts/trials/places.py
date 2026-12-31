@@ -35,7 +35,8 @@ def question(lat, lng, granted=True):
     if granted:
         phone.sh(f'pm grant {phone.pkg} {FINE}')
         phone.sh(f'pm grant {phone.pkg} {COARSE}')
-    time.sleep(4)
+    # Laisse le téléphone oublier la ville précédente.
+    time.sleep(20)
     phone.launch()
     phone.tap('Découvrir sans compte', 90)
     phone.wait('On livre où', 20)
@@ -109,6 +110,8 @@ def s_map():
     phone.shot('carte')
     phone.tap('^Livrer ici')
     phone.wait('Livraison à Agoè', 40)
+    phone.wait('Boutiques près de toi', 20)
+    assert not phone.find('Aucune boutique ne livre'), "boutiques de l'ancien lieu"
 
 
 def s_far():

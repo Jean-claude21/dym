@@ -68,7 +68,14 @@ class Phone:
 
     def tap(self, rx, secs=25):
         self.wait(rx, secs)
+        # Un volet qui se déplie bouge encore : on touche quand il est posé.
         b = self.find(rx)[2]
+        for _ in range(8):
+            time.sleep(0.4)
+            now = self.find(rx)
+            if now and now[2] == b:
+                break
+            b = now[2] if now else b
         self.d.click((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
 
     def type(self, index, value):

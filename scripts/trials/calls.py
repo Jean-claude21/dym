@@ -73,12 +73,25 @@ def s_caller_name():
     vendor.wait_note("Awa", 5)
 
 
+def sound_ok():
+    for p in (client, vendor):
+        assert not p.find('Son indisponible'), f'{p.who} : son indisponible'
+
+
+def sees_peer(p, name):
+    """En vidéo, le nom monte en haut de l'écran ; sans image, il reste au milieu."""
+    top = p.find(name)[2][1]
+    assert top < 600, f"{p.who} : pas d'image de l'autre personne"
+
+
 def s_answer():
     vendor.sh('cmd statusbar expand-notifications')
     time.sleep(1)
     vendor.shot('notification')
     vendor.tap('^Décrocher', 15)
     talking()
+    time.sleep(20)
+    sound_ok()
 
 
 def s_background():
@@ -89,6 +102,7 @@ def s_background():
     vendor.wait_note('En communication|appel', 5)
     vendor.shot('hors_app')
     client.launch()
+    vendor.launch()
     talking()
 
 
@@ -146,6 +160,9 @@ def s_video():
     time.sleep(12)
     for p in (client, vendor):
         p.shot('video')
+    sees_peer(client, 'Essai appels')
+    sees_peer(vendor, 'Awa')
+    sound_ok()
 
 
 def s_video_controls():
