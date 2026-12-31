@@ -102,7 +102,13 @@ class MyRunsViewModel extends BaseViewModel {
     config ??= (await service.countryConfig()).valueOrNull;
     switch (await service.mine()) {
       case Ok(:final value):
+        final hadActive = hasActive;
         runs = value;
+        // Course prise : la cliente et la boutique voient le livreur tout de
+        // suite, sans attendre l'envoi régulier (spec 121).
+        if (_pinger != null && !hadActive && hasActive) {
+          unawaited(service.ping());
+        }
       case Err(failure: final f):
         failure = f;
     }

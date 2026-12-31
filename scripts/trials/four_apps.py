@@ -194,10 +194,22 @@ def check_map(p, label, name, courier=True):
     return image, where, detail
 
 
+def wait_pin(p, label, secs):
+    """Secondes avant que l'épingle du livreur soit sur la carte de [p]."""
+    box, t0 = map_box(p, label), time.time()
+    while time.time() - t0 < secs:
+        if maps.spot(p.d.screenshot().convert('RGB').crop(tuple(box)), maps.PINS['livreur']):
+            return round(time.time() - t0, 1)
+        time.sleep(1)
+    raise AssertionError(f'{p.who} : livreur absent de la carte après {secs} s')
+
+
 def b4():
+    # La position part dès que la course commence : 20 s au plus chez la vendeuse.
+    seen_at = wait_pin(v, 'Suivi de la livraison', 20)
     _, w1, d1 = check_map(l, 'Suivi de la livraison', 'livreur')
     _, w2, d2 = check_map(v, 'Suivi de la livraison', 'vendeuse')
-    return f'livreur {d1}, vendeuse {d2}'
+    return f'livreur visible en {seen_at} s ; livreur {d1}, vendeuse {d2}'
 
 
 def b5():
@@ -292,6 +304,7 @@ def c5():
     l.gps(6.1650, 1.2245)
     c.sh('svc wifi enable; svc data enable')
     time.sleep(35)
+    c.scroll_to('Arrive|En route', up=True)
     assert c.find('En route'), 'suivi perdu après le retour du réseau'
     assert kept, 'carte ou code de remise perdus pendant la coupure'
     return 'message affiché, carte et code gardés' if offline else 'suivi repris, mais aucun message pendant la coupure'
@@ -299,9 +312,9 @@ def c5():
 
 def a9():
     c.scroll_to('Code de remise', up=True)
+    # Le numéro du livreur est dans le même bloc : le code est ce qui suit la phrase d'aide.
     line = next(t for t, _, _ in c.nodes() if 'Code de remise' in t)
-    codes = re.findall(r'\b(\d ?\d ?\d ?\d)\b', c.text())
-    code = next((re.sub(r'\D', '', x) for x in re.findall(r'\d ?\d ?\d ?\d', line)), None) or re.sub(r'\D', '', codes[0])
+    code = re.sub(r'\D', '', re.search(r'Code de remise.*?(\d ?\d ?\d ?\d)\s*$', line).group(1))
     l.gps(*DOOR)
 
     def hand(value):
@@ -401,6 +414,9 @@ def b7():
     out = v.sh(f'iptables -I {rule}; ip6tables -I {rule}; iptables -S OUTPUT')
     assert host in out, f'coupure impossible : {out[:150]}'
     try:
+        # Loin de la porte : la ligne droite doit se voir.
+        l.gps(6.1545, 1.2150)
+        time.sleep(40)
         v.kill()
         v.launch()
         v.wait('Commandes', 60)

@@ -223,6 +223,22 @@ void main() {
       expect(service.gestures, contains('release:o2'));
     });
 
+    test('position envoyée dès la course prise, une seule fois', () async {
+      final service = MemoryMissionsService(
+        config: _togo(),
+        current: _kofi,
+        open: [_mission('o1')],
+      );
+      final vm = MyRunsViewModel(service: service);
+      await vm.start(live: true);
+      expect(service.pings, 0);
+      await service.accept(_mission('o1'));
+      await vm.load();
+      await vm.load();
+      expect(service.pings, 1);
+      vm.dispose();
+    });
+
     testWidgets('écran : geste suivant affiché', (tester) async {
       final service = MemoryMissionsService(
         config: _togo(),
