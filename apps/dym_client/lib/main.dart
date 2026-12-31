@@ -65,8 +65,9 @@ Future<void> configureServices(DymEnvironment environment) async {
   final reference = ReferenceRepository(neon.data);
   final locale = LocalePreference(store: const DeviceLocaleStore());
   await locale.load();
-  // Visiteuse sans compte (spec 093) : quartier gardé sur l'appareil.
-  final visitor = VisitorPlaceStore();
+  // Lieu de livraison gardé sur l'appareil, avec ou sans compte (spec 117).
+  final visitor = DeliveryPlaceStore();
+  await visitor.load();
   // Économie de données (spec 103) : choix gardé sur l'appareil.
   final dataSaver = DataSaverPreference();
   await dataSaver.load();
@@ -116,7 +117,6 @@ Future<void> configureServices(DymEnvironment environment) async {
         reference: reference,
         events: EventsRepository(neon.data, app: EventApp.client),
         auth: auth,
-        location: const PluginLocationProvider(),
         environment: environment,
         reviews: ReviewRepository(data: neon.data, functions: neon.functions),
         visitor: visitor,
@@ -324,10 +324,8 @@ Future<void> configureServices(DymEnvironment environment) async {
         addresses: AddressRepository(neon.data),
         orders: OrderRepository(functions: neon.functions, data: neon.data),
         reference: reference,
-        discovery: DiscoveryRepository(neon.data),
         events: EventsRepository(neon.data, app: EventApp.client),
         auth: auth,
-        location: const PluginLocationProvider(),
         environment: environment,
         live: live,
       )..onAccountNeeded = () => StackedAppNavigator().toSignInOverApp(),

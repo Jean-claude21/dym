@@ -1,7 +1,9 @@
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
+import 'package:dym_map/dym_map.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -148,9 +150,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'Awa');
     expect(find.textContaining('Tokoin'), findsNothing, reason: 'aucune liste');
-    await tester.enterText(find.byType(TextField).at(1), 'tok');
-    await tester.pump();
-    await tester.tap(find.textContaining('Tokoin'));
+    await tester.tap(find.text('Utiliser ma position'));
     await tester.pump();
     expect(find.text('Tokoin, Lomé'), findsOneWidget);
     // Sans l'accord sur les conditions : rien n'est créé.
@@ -164,67 +164,53 @@ void main() {
     await tester.tap(find.text("C'est parti"));
     await tester.pump(const Duration(milliseconds: 400));
     expect(ready, ['Awa']);
-    expect(service.calls.last, 'profile:Awa:z-tokoin:fr');
+    expect(service.calls.last, 'profile:Awa:tokoin:fr');
   });
 
-  testWidgets('recherche de quartier : sans accents, cibles ≥ 48 dp', (
+  testWidgets('position refusée : le dire, la carte reste possible', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      AuthFlowView(
-        service: FakeAuthService(),
-        onReady: (_) {},
-        startWithProfile: true,
-      ),
-    );
-    await tester.enterText(find.byType(TextField).at(1), 'be');
-    await tester.pump();
-    expect(find.textContaining('Bè'), findsNWidgets(2), reason: 'Bè, Bè Kpota');
-    final row = tester.getSize(
-      find
-          .ancestor(
-            of: find.textContaining('Bè').first,
-            matching: find.byType(InkWell),
-          )
-          .first,
-    );
-    expect(row.height, greaterThanOrEqualTo(48));
-    await tester.enterText(find.byType(TextField).at(1), 'zzz');
-    await tester.pump();
-    expect(find.textContaining('Aucun quartier trouvé'), findsOneWidget);
-  });
-
-  testWidgets('adresse par la position, ou message si indisponible', (
-    tester,
-  ) async {
+    DymMap.engine = FakeMapEngine();
     final service = FakeAuthService()
-      ..locateResult = const Ok(
-        ZoneMatch(
-          zoneId: 'z-agoe',
-          zoneName: 'Agoè',
-          cityId: 'lome',
+      ..places.position = const Err(ForbiddenFailure('refusée'))
+      ..places.known = const [
+        KnownPlace(
+          name: 'Agoè',
           cityName: 'Lomé',
-          countryCode: 'TG',
-          distanceM: 240,
+          latitude: 6.23,
+          longitude: 1.2,
         ),
-      );
+      ];
+    final chosen = <DeliveryPlace>[];
     await _pump(
       tester,
-      AuthFlowView(service: service, onReady: (_) {}, startWithProfile: true),
+      AuthFlowView(service: service, onReady: (_) {}, onBrowse: chosen.add),
     );
-    await tester.tap(find.text('Utiliser ma position'));
-    await tester.pump();
-    expect(service.calls, contains('locate'));
-    expect(find.text('Agoè, Lomé'), findsOneWidget);
+    await tester.ensureVisible(find.text('Découvrir sans compte'));
+    await tester.tap(find.text('Découvrir sans compte'));
+    await tester.pumpAndSettle();
+    expect(find.text('On livre où ?'), findsOneWidget);
+    expect(find.text('Togo'), findsNothing, reason: 'aucune liste de pays');
+    expect(service.places.calls, isEmpty, reason: 'rien sans geste');
 
-    service.locateResult = const Ok(null);
     await tester.tap(find.text('Utiliser ma position'));
     await tester.pump();
-    expect(
-      find.text('Position indisponible : cherche ton quartier.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining("Tu n'as pas autorisé"), findsOneWidget);
+    expect(chosen, isEmpty);
+
+    await tester.tap(find.text('Choisir sur la carte'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tokoin, Lomé'), findsOneWidget);
+    expect(find.text('12 boutiques livrent ici'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'ago');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.textContaining('Agoè'));
+    await tester.pumpAndSettle();
+    expect(service.places.calls.last, 'describe:6.23,1.2');
+    await tester.tap(find.text('Livrer ici'));
+    await tester.pumpAndSettle();
+    expect(chosen.single.zoneId, 'tokoin');
+    expect(service.places.calls.last, 'chosen:map');
   });
 
   testWidgets('langue choisie sur la bienvenue : appliquée et gardée', (

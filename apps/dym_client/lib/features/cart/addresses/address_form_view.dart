@@ -1,18 +1,17 @@
+import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/cart/cart_viewmodels.dart';
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
-import 'package:dym_map/dym_map.dart';
 import 'package:dym_models/dym_models.dart';
-import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
-/// Écran 36 : nouvelle adresse ou modification. Le quartier est choisi par
-/// la position ou par une recherche (aucune liste affichée d'avance).
+/// Écran 36 : nouvelle adresse ou modification. Pour moi ou pour
+/// un proche, puis le point (position ou carte), le repère et le téléphone.
 class AddressFormView extends StackedView<AddressFormViewModel> {
   const new({
     required this.service,
@@ -95,12 +94,14 @@ class _Form extends StatefulWidget {
 
 class _FormState extends State<_Form> {
   late final _label = TextEditingController(text: widget.vm.label);
+  late final _recipient = TextEditingController(text: widget.vm.recipient);
   late final _landmark = TextEditingController(text: widget.vm.landmark);
   late final _phone = TextEditingController(text: widget.vm.phone);
 
   @override
   void dispose() {
     _label.dispose();
+    _recipient.dispose();
     _landmark.dispose();
     _phone.dispose();
     super.dispose();
@@ -113,20 +114,55 @@ class _FormState extends State<_Form> {
     final l10n = DymLocalizations.of(context);
     final vm = widget.vm;
     final children = <Widget>[
+      // La question d'abord : pour qui ?
       Wrap(
         spacing: DymTokenSpace.s2,
-        runSpacing: DymTokenSpace.s1,
         children: [
-          for (final kind in AddressKind.values)
-            DymFilterChip(
-              label: addressTitle(l10n, kind, null),
-              icon: addressIcon(kind),
-              selected: vm.kind == kind,
-              onTap: () => vm.setKind(kind),
-            ),
+          DymFilterChip(
+            label: l10n.addressForMe,
+            icon: Icons.person_outline_rounded,
+            selected: !vm.forSomeone,
+            onTap: () => vm.setForSomeone(value: false),
+          ),
+          DymFilterChip(
+            label: l10n.addressForSomeone,
+            icon: Icons.favorite_outline_rounded,
+            selected: vm.forSomeone,
+            onTap: () => vm.setForSomeone(value: true),
+          ),
         ],
       ),
-      if (vm.kind == AddressKind.other) ...[
+      const SizedBox(height: DymTokenSpace.s4),
+      if (vm.forSomeone)
+        DymTextField(
+          label: l10n.addressRecipient,
+          controller: _recipient,
+          maxLength: 60,
+          textCapitalization: TextCapitalization.words,
+          autofillHints: const [AutofillHints.name],
+          onChanged: vm.setRecipient,
+          status: vm.showErrors && !vm.recipientValid
+              ? DymFieldStatus.error
+              : DymFieldStatus.none,
+          message: vm.showErrors && !vm.recipientValid
+              ? l10n.addressRecipientInvalid
+              : null,
+        )
+      else
+        Wrap(
+          spacing: DymTokenSpace.s2,
+          runSpacing: DymTokenSpace.s1,
+          children: [
+            for (final kind in AddressKind.values)
+              DymFilterChip(
+                label: addressTitle(l10n, kind, null),
+                icon: addressIcon(kind),
+                selected: vm.kind == kind,
+                onTap: () => vm.setKind(kind),
+              ),
+          ],
+        ),
+      if (!vm.forSomeone && vm.kind == AddressKind.other) ...[
         const SizedBox(height: DymTokenSpace.s2),
         DymTextField(
           label: l10n.addressLabel,
@@ -139,59 +175,48 @@ class _FormState extends State<_Form> {
       const SizedBox(height: DymTokenSpace.s4),
       Text(l10n.addressWhere, style: t.title),
       const SizedBox(height: DymTokenSpace.s2),
-      DymPlacePicker(
-        places: [
-          for (final zone in vm.zones)
-            DymPlace(id: zone.id, name: zone.name, detail: vm.cityNameOf(zone)),
-        ],
-        selectedId: vm.zoneId,
-        onSelected: vm.selectZone,
-        searchLabel: l10n.zoneSearchLabel,
-        searchHint: l10n.zoneSearchHint,
-        noResultLabel: l10n.zoneNoResult,
-        onLocate: vm.locate,
-        locateLabel: vm.locating ? l10n.zoneLocating : l10n.zoneUseLocation,
-        locating: vm.locating,
-        message: switch (vm.location) {
-          AddressLocation.unavailable => l10n.zoneLocationUnavailable,
-          AddressLocation.outside => l10n.zoneOutsideArea,
-          AddressLocation.found || null => null,
-        },
-      ),
-      const SizedBox(height: DymTokenSpace.s2),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton.icon(
-          onPressed: vm.locating || vm.doorStart == null
-              ? null
-              : () => _placeDoor(context, vm),
-          icon: const Icon(Icons.pin_drop_rounded),
-          label: Text(l10n.addressPlaceDoor),
-        ),
-      ),
-      if (vm.hasPosition)
-        Padding(
-          padding: const EdgeInsets.only(top: DymTokenSpace.s2),
-          child: Row(
-            children: [
-              Icon(Icons.my_location_rounded, size: 18, color: c.brand),
-              const SizedBox(width: DymTokenSpace.s1),
-              Flexible(
-                child: Text(
-                  vm.doorPlaced
-                      ? l10n.addressDoorPlaced
-                      : l10n.addressPositionSaved,
-                  style: t.label.copyWith(
-                    color: c.brandDeep,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+      if (vm.place case final place?)
+        Row(
+          children: [
+            Icon(Icons.place_outlined, color: c.brand),
+            const SizedBox(width: DymTokenSpace.s2),
+            Expanded(
+              child: Text(
+                placeLabel(l10n, place),
+                style: t.body.copyWith(fontWeight: FontWeight.w600),
               ),
-            ],
-          ),
+            ),
+            TextButton(
+              onPressed: () async {
+                final next = await showPlaceMap(
+                  context,
+                  finder: vm.service.places,
+                  initial: place.point,
+                  confirmLabel: l10n.addressPlaceDoorConfirm,
+                  showStores: false,
+                );
+                if (next != null) vm.choosePlace(next);
+              },
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: c.brandDeep,
+              ),
+              child: Text(l10n.placeChange),
+            ),
+          ],
+        )
+      else
+        PlaceChoice(
+          finder: vm.service.places,
+          onChosen: vm.choosePlace,
+          primary: false,
+          confirmLabel: l10n.addressPlaceDoorConfirm,
+          showStores: false,
         ),
-      if (vm.showErrors && vm.zoneId == null)
-        CartIssue(label: l10n.authZoneRequired),
+      if (vm.place != null && !vm.placeValid)
+        CartIssue(label: l10n.addressOutside)
+      else if (vm.showErrors && vm.place == null)
+        CartIssue(label: l10n.addressPlaceRequired),
       // Le libellé du champ suffit : pas de titre qui le répète.
       const SizedBox(height: DymTokenSpace.s4),
       DymTextField(
@@ -212,7 +237,7 @@ class _FormState extends State<_Form> {
       ),
       const SizedBox(height: DymTokenSpace.s4),
       DymTextField(
-        label: l10n.addressPhone,
+        label: vm.forSomeone ? l10n.addressRecipientPhone : l10n.addressPhone,
         controller: _phone,
         icon: Icons.phone_rounded,
         keyboardType: TextInputType.phone,
@@ -226,11 +251,12 @@ class _FormState extends State<_Form> {
             : null,
       ),
       const SizedBox(height: DymTokenSpace.s4),
-      DymSwitchTile(
-        title: l10n.addressMakeDefault,
-        value: vm.isDefault,
-        onChanged: (v) => vm.setDefault(value: v),
-      ),
+      if (!vm.forSomeone)
+        DymSwitchTile(
+          title: l10n.addressMakeDefault,
+          value: vm.isDefault,
+          onChanged: (v) => vm.setDefault(value: v),
+        ),
       if (vm.saveFailure != null)
         CartIssue(
           label: vm.saveFailure is NetworkFailure
@@ -241,53 +267,6 @@ class _FormState extends State<_Form> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       children: [for (final w in children) DymContentWidth.form(child: w)],
-    );
-  }
-}
-
-/// « Placer ma porte » : carte plein écran, épingle fixe, validation.
-Future<void> _placeDoor(BuildContext context, AddressFormViewModel vm) async {
-  final start = vm.doorStart;
-  if (start == null) return;
-  final point = await Navigator.of(
-    context,
-  ).push<GeoPoint>(MaterialPageRoute(builder: (_) => _DoorPage(start: start)));
-  if (point != null) await vm.placeDoor(point);
-}
-
-class _DoorPage extends StatefulWidget {
-  const new({required this.start});
-
-  final GeoPoint start;
-
-  @override
-  State<_DoorPage> createState() => _DoorPageState();
-}
-
-class _DoorPageState extends State<_DoorPage> {
-  late GeoPoint _point = widget.start;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = DymLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.addressPlaceDoor)),
-      body: DymPinPlacer(
-        initial: DymLatLng(widget.start.latitude, widget.start.longitude),
-        hint: l10n.addressPlaceDoorHint,
-        semanticLabel: l10n.addressPlaceDoor,
-        onChanged: (p) => _point = GeoPoint(p.latitude, p.longitude),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(DymTokenSpace.s4),
-          child: DymButton(
-            label: l10n.addressPlaceDoorConfirm,
-            icon: Icons.check_rounded,
-            onPressed: () => Navigator.of(context).pop(_point),
-          ),
-        ),
-      ),
     );
   }
 }

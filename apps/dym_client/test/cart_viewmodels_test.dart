@@ -1,4 +1,4 @@
-import 'package:dym_client/features/cart/cart_service.dart';
+import 'package:dym_auth/testing.dart';
 import 'package:dym_client/features/cart/cart_viewmodels.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
@@ -119,10 +119,8 @@ void main() {
       expect(vm.showErrors, isTrue);
       expect(vm.landmarkValid, isFalse);
 
-      await vm.locate();
-      expect(vm.zoneId, 'agoe');
-      expect(vm.hasPosition, isTrue);
       vm
+        ..choosePlace(MemoryPlaceFinder.tokoin)
         ..setLandmark('Derrière l’église')
         ..setPhone('+228 91 00 00 00');
       expect(await vm.save(), isTrue);
@@ -131,88 +129,56 @@ void main() {
       expect(saved.hasPosition, isTrue);
     });
 
-    test('quartier choisi par recherche : la position est oubliée', () async {
+    test('hors des villes servies : adresse refusée', () async {
       final vm = AddressFormViewModel(service: memoryCart());
       await vm.load();
-      await vm.locate();
-      vm.selectZone('tokoin');
-      expect(vm.hasPosition, isFalse);
-    });
-
-    test('position hors zone : quartier non choisi (spec 065)', () async {
-      final vm = AddressFormViewModel(
-        service: memoryCart(
-          located: const LocatedPlace(
-            GeoPoint(5.36, -4.01),
-            ZoneMatch(
-              zoneId: 'be',
-              zoneName: 'Bè',
-              cityId: 'lome',
-              cityName: 'Lomé',
-              countryCode: 'TG',
-              distanceM: 640000,
-              covered: false,
-            ),
+      vm
+        ..choosePlace(
+          const DeliveryPlace(
+            zoneId: 'be',
+            countryCode: 'TG',
+            latitude: 5.36,
+            longitude: -4.01,
+            city: 'Lomé',
+            covered: false,
           ),
-        ),
-      );
-      await vm.load();
-      await vm.locate();
-      expect(vm.location, AddressLocation.outside);
-      expect(vm.zoneId, isNull);
-      expect(vm.hasPosition, isFalse);
+        )
+        ..setLandmark('Derrière l’église')
+        ..setPhone('+228 91 00 00 00');
+      expect(vm.placeValid, isFalse);
+      expect(await vm.save(), isFalse);
     });
 
-    test(
-      'porte placée sur la carte : quartier et position (spec 095)',
-      () async {
-        const match = ZoneMatch(
-          zoneId: 'be',
-          zoneName: 'Bè',
-          cityId: 'lome',
-          cityName: 'Lomé',
-          countryCode: 'TG',
-          distanceM: 300,
-        );
-        final service = memoryCart()..zoneAtMatch = match;
-        final vm = AddressFormViewModel(service: service);
-        await vm.load();
-        await vm.placeDoor(const GeoPoint(6.13, 1.22));
-        expect(vm.zoneId, 'be');
-        expect(vm.doorPlaced, isTrue);
-        expect(vm.doorStart?.latitude, 6.13);
-        vm.selectZone('tokoin');
-        expect(vm.doorPlaced, isFalse);
-        expect(vm.hasPosition, isFalse);
-      },
-    );
-
-    test('porte placée hors zone : rien n’est retenu', () async {
-      final service = memoryCart()
-        ..zoneAtMatch = const ZoneMatch(
-          zoneId: 'be',
-          zoneName: 'Bè',
-          cityId: 'lome',
-          cityName: 'Lomé',
-          countryCode: 'TG',
-          distanceM: 640000,
-          covered: false,
-        );
-      final vm = AddressFormViewModel(service: service);
-      await vm.load();
-      await vm.placeDoor(const GeoPoint(5.36, -4.01));
-      expect(vm.location, AddressLocation.outside);
-      expect(vm.hasPosition, isFalse);
-    });
-
-    test('position indisponible : message, saisie possible', () async {
+    test('pour un proche : son nom, jamais l’adresse habituelle '
+        '(critère 9)', () async {
       final service = memoryCart();
       final vm = AddressFormViewModel(service: service);
       await vm.load();
-      service.failNext = const NetworkFailure('gps');
-      await vm.locate();
-      expect(vm.location, AddressLocation.unavailable);
-      expect(vm.zoneId, isNull);
+      vm
+        ..setForSomeone(value: true)
+        ..choosePlace(MemoryPlaceFinder.tokoin)
+        ..setLandmark('Derrière l’église')
+        ..setPhone('+228 91 00 00 00');
+      expect(await vm.save(), isFalse, reason: 'nom manquant');
+      vm.setRecipient('Maman Adjo');
+      expect(await vm.save(), isTrue);
+      final all = (await service.addresses()).valueOrNull!;
+      final saved = all.firstWhere((a) => a.recipientName != null);
+      expect(saved.recipientName, 'Maman Adjo');
+      expect(saved.isDefault, isFalse);
+      expect(all.firstWhere((a) => a.isDefault).id, 'home');
+    });
+
+    test('le nom du proche part bien au serveur', () {
+      const input = AddressInput(
+        id: 'a1',
+        kind: AddressKind.other,
+        zoneId: 'be',
+        landmark: 'Portail bleu',
+        phone: '+228 91 00 00 00',
+        recipientName: 'Maman Adjo',
+      );
+      expect(input.toJson()['recipient_name'], 'Maman Adjo');
     });
 
     test('mes adresses : par défaut et suppression', () async {

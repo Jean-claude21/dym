@@ -50,24 +50,12 @@ class CheckoutSelection {
   );
 }
 
-/// Position de l'appareil et quartier le plus proche (`null` : hors zone).
-@immutable
-class LocatedPlace {
-  const new(this.point, this.match);
-
-  final GeoPoint point;
-  final ZoneMatch? match;
-}
-
 /// Panier, adresses et commande de l'app cliente. Le panier courant est
 /// partagé (mini-panier, panier, livraison). Montants et refus viennent de la
 /// base. Remplaçable en test.
 abstract interface class CartService {
   /// Changements en direct (statut des commandes envoyées, spec 068).
   Stream<LiveSignal> get live;
-
-  /// Quartier choisi à l'inscription, s'il existe.
-  String? get profileZoneId;
 
   /// Dernier panier lu (vide avant la première lecture).
   ValueListenable<CartView> get cart;
@@ -108,11 +96,8 @@ abstract interface class CartService {
 
   Future<Result<List<CustomerAddress>>> setDefaultAddress(String id);
 
-  /// Position de l'appareil et quartier proposé ; `Ok(null)` : refusée.
-  Future<Result<LocatedPlace?>> locate();
-
-  /// Quartier d'un point placé sur la carte (« Placer ma porte », spec 095).
-  Future<Result<ZoneMatch?>> zoneAt(GeoPoint point);
+  /// Choix du lieu de l'adresse : position, carte, recherche (spec 117).
+  PlaceFinder get places;
 
   /// Commande le panier avec la sélection courante. Une nouvelle tentative
   /// après une erreur réseau réutilise la même clé d'idempotence.
@@ -147,10 +132,8 @@ class NeonCartService implements CartService {
     required this._addresses,
     required this._orders,
     required this._reference,
-    required this._discovery,
     required this._events,
     required this._auth,
-    required this._location,
     required this._environment,
     this._pages = const PluginPaymentPageOpener(),
     this._live = LiveFeed.none,
@@ -165,10 +148,8 @@ class NeonCartService implements CartService {
   final AddressRepository _addresses;
   final OrderRepository _orders;
   final ReferenceRepository _reference;
-  final DiscoveryRepository _discovery;
   final EventsRepository _events;
   final AuthService _auth;
-  final LocationProvider _location;
   final DymEnvironment _environment;
   final ExternalPageOpener _pages;
   final _retryKeys = <String, String>{};
@@ -176,9 +157,6 @@ class NeonCartService implements CartService {
   CheckoutSelection _selection = const CheckoutSelection();
   CountryConfig? _config;
   String? _orderKey;
-
-  @override
-  String? get profileZoneId => _auth.me?.profile?.zoneId;
 
   @override
   ValueListenable<CartView> get cart => _view;
@@ -289,34 +267,7 @@ class NeonCartService implements CartService {
       _addresses.setDefault(id);
 
   @override
-  Future<Result<ZoneMatch?>> zoneAt(GeoPoint point) => _discovery.nearestZone(
-    point.latitude,
-    point.longitude,
-    countryCode: _view.value.countryCode,
-  );
-
-  @override
-  Future<Result<LocatedPlace?>> locate() async {
-    switch (await _location.current()) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(value: null):
-        return const Ok(null);
-      case Ok(value: final point?):
-        final match = await _discovery.nearestZone(
-          point.latitude,
-          point.longitude,
-          countryCode: _view.value.countryCode,
-        );
-        if (match case Ok(value: final m?) when !m.covered) {
-          unawaited(trackOutsideCoverage(_events, m));
-        }
-        return switch (match) {
-          Ok(:final value) => Ok(LocatedPlace(point, value)),
-          Err(:final failure) => Err(failure),
-        };
-    }
-  }
+  PlaceFinder get places => _auth.places;
 
   @override
   Future<Result<DeliverySlots>> slots() => _orders.slots();

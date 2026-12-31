@@ -10,6 +10,7 @@ import 'package:dym_auth/src/steps/welcome_step.dart';
 import 'package:dym_auth/src/whatsapp_sign_in.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
@@ -29,6 +30,7 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
     this.initialStep = AuthStep.welcome,
     this.initialEmail = '',
     this.onBrowse,
+    this.placeStore,
     this.whatsApp,
     this.legalBase,
     this.localePreference,
@@ -48,7 +50,10 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
   final String initialEmail;
 
   /// Découvrir sans compte (cliente seulement, spec 093).
-  final void Function(String zoneId, String countryCode)? onBrowse;
+  final void Function(DeliveryPlace place)? onBrowse;
+
+  /// Lieu déjà choisi sur ce téléphone (spec 117).
+  final DeliveryPlaceStore? placeStore;
 
   /// Connexion WhatsApp (spec 105) ; nulle : pas proposée.
   final WhatsAppSignIn? whatsApp;
@@ -64,6 +69,7 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
     service: service,
     onReady: onReady,
     onBrowse: onBrowse,
+    placeStore: placeStore,
     whatsApp: whatsApp,
     locale: Localizations.localeOf(context).languageCode,
     chosenLocale: () => localePreference?.chosen,
@@ -112,6 +118,7 @@ class AuthFlowView extends StackedView<AuthFlowViewModel> {
       AuthStep.profile => ProfileStep(
         viewModel: viewModel,
         legalBase: legalBase,
+        delivers: variant == AuthVariant.client,
       ),
     };
     return PopScope(

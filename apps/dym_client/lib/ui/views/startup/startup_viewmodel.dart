@@ -14,19 +14,19 @@ class StartupViewModel extends BaseViewModel {
     AuthService? auth,
     DymEnvironment? environment,
     AppNavigator? navigator,
-    VisitorPlaceStore? visitor,
+    DeliveryPlaceStore? visitor,
     this._introDelay = defaultIntro,
   }) : _auth = auth ?? locator<AuthService>(),
        _environment = environment ?? locator<DymEnvironment>(),
        _navigator = navigator ?? StackedAppNavigator(),
        _visitor =
            visitor ??
-           (locator.isRegistered<VisitorPlaceStore>()
-               ? locator<VisitorPlaceStore>()
+           (locator.isRegistered<DeliveryPlaceStore>()
+               ? locator<DeliveryPlaceStore>()
                : null);
 
   /// Lieu de la visiteuse sans compte (spec 093) ; nul : pas de visite.
-  final VisitorPlaceStore? _visitor;
+  final DeliveryPlaceStore? _visitor;
 
   /// Attente maximale de l'entrée animée du splash au premier lancement :
   /// l'écran change quand elle est jouée ([introFinished]), au plus tard
@@ -77,9 +77,10 @@ class StartupViewModel extends BaseViewModel {
       case Ok(value: AuthState(status: AuthStatus.needsProfile)):
         _navigator.toSignIn(startWithProfile: true);
       case Ok():
-        // Sans session : la visiteuse qui a déjà choisi un quartier découvre
+        // Sans session : la visiteuse qui a déjà choisi un lieu découvre
         // directement l'app ; sinon, bienvenue.
-        if (await _visitor?.load() != null) {
+        final place = await _visitor?.load();
+        if (place != null && place.owner == null) {
           _navigator.toHome();
         } else {
           _navigator.toSignIn();

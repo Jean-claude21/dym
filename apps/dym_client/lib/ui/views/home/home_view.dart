@@ -4,6 +4,7 @@ import 'package:dym_account/dym_account.dart';
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_chat/dym_chat.dart';
 import 'package:dym_client/app/app.locator.dart';
+import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/cart/widgets/cart_widgets.dart';
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/content/data_saver.dart';
@@ -317,7 +318,13 @@ class _HomeViewState extends State<HomeView> {
           },
           onFavorites: _navigator.toFavorites,
           onReorder: _reorder,
-          onShoppingLists: _navigator.toShoppingLists,
+          onShoppingLists: _visitor ? null : _navigator.toShoppingLists,
+          savedPlaces: _visitor || !hasCart
+              ? null
+              : locator<CartService>().addresses,
+          onPlaceChanged: _visitor || !hasCart
+              ? null
+              : () => unawaited(locator<CartService>().refresh()),
           onInbox: _visitor ? _signIn : _openInbox,
           inboxUnread: _inbox,
           floating: hasCart ? const DockedMiniCart() : null,

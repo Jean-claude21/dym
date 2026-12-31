@@ -11,41 +11,52 @@ class GeoPoint {
   final double longitude;
 }
 
-/// Position actuelle, sur demande de l'utilisatrice. `null` : refusée,
-/// service désactivé ou indisponible (l'app propose alors la liste).
+/// Position actuelle. `Ok(null)` : service de position éteint ;
+/// `Err(ForbiddenFailure)` : refusée ; autre `Err` : introuvable.
 abstract interface class LocationProvider {
-  Future<Result<GeoPoint?>> current();
+  /// [ask] faux : ne demande jamais l'autorisation (geste de l'app, pas de la
+  /// personne) ; sans accord déjà donné, la réponse est un refus.
+  Future<Result<GeoPoint?>> current({bool ask = true});
 }
 
-/// Implémentation `geolocator` : précision réduite (le quartier suffit),
-/// délai court pour la 3G.
+/// Implémentation `geolocator` : précision d'un pâté de maisons, délai court
+/// pour la 3G, dernière position connue si le GPS tarde.
 class PluginLocationProvider implements LocationProvider {
   const new();
 
   @override
-  Future<Result<GeoPoint?>> current() async {
+  Future<Result<GeoPoint?>> current({bool ask = true}) async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) return const Ok(null);
       var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
+      if (permission == LocationPermission.denied && ask) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever ||
-          permission == LocationPermission.unableToDetermine) {
-        return const Ok(null);
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        return const Err(ForbiddenFailure('position refusée'));
       }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
+      if (!await Geolocator.isLocationServiceEnabled()) return const Ok(null);
+      final position = await _position();
       return Ok(GeoPoint(position.latitude, position.longitude));
     } on Object catch (error) {
       return Err(
         UnknownFailure('position indisponible : ${error.runtimeType}'),
       );
+    }
+  }
+
+  Future<Position> _position() async {
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 12),
+        ),
+      );
+    } on Object {
+      final last = await Geolocator.getLastKnownPosition();
+      if (last == null) rethrow;
+      return last;
     }
   }
 }

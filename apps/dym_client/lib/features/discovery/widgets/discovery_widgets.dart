@@ -43,7 +43,8 @@ String storeMeta(BuildContext context, PublicStore store) {
       ? l10n.storeClosesIn(left)
       : l10n.storeOpenUntil(store.closesAt!);
   final distance = store.distanceM;
-  final place = distance == null
+  // « 0 m » ne dit rien : la boutique est au point choisi.
+  final place = distance == null || distance < 50
       ? store.zoneName
       : l10n.placeAndMeta(store.zoneName, formatDistance(context, distance));
   final meta = l10n.placeAndMeta(place, status);

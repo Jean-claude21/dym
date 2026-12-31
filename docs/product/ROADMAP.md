@@ -236,6 +236,7 @@ inscription, onboarding compris) : une page n'est terminée que propre et confor
 | `base-au-repos` | L'app se repose après 5 min sans geste : temps réel fermé, relectures en pause ; un geste ou un push la réveille ; jamais sans relais push (décision 0028) | 3 h | 🟡 Spec 115 (code et tests ; reste la mesure en staging) |
 | `dernieres-demandes` | Le Composer montre les quatre dernières demandes de la personne, gardées sur son téléphone seulement, à toucher ou à effacer | 1 h | ✅ Spec 116 |
 | `appels-fiables` | Appels audio et vidéo qui sonnent tout de suite, même app fermée ; « Décrocher » prend l'appel, « Refuser » marche sans ouvrir l'app ; l'appel continue hors de l'app ; écran d'appel refait | 8 h | 🟡 Spec 118 (code et tests ; reste l'essai entre deux téléphones) |
+| `lieu-de-livraison` | « On livre où ? » : ma position ou la carte ; le point décide des boutiques, le quartier ne sert qu'à le nommer ; plus proches quand rien ne livre ; panier protégé ; « Pour moi / Pour un proche » | 10 h | 🟡 Spec 117 (reste l'essai sur téléphone) |
 
 Gate : les huit parcours rejoués sur un Android d'entrée de gamme en plein soleil, 60 images/s au
 défilement, ouverture en moins de 3 s, validés par le porteur produit. La phase s'ouvre quand le

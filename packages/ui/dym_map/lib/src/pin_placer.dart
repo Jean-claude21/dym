@@ -11,8 +11,9 @@ class DymPinPlacer extends StatefulWidget {
   const new({
     required this.initial,
     required this.onChanged,
-    required this.hint,
     super.key,
+    this.hint,
+    this.onReady,
     this.initialZoom = 17,
     this.areas = const [],
     this.semanticLabel,
@@ -23,7 +24,10 @@ class DymPinPlacer extends StatefulWidget {
   final ValueChanged<DymLatLng> onChanged;
 
   /// Consigne affichée en haut (« Faites glisser la carte… »).
-  final String hint;
+  final String? hint;
+
+  /// Commandes de la carte (y aller depuis une recherche).
+  final ValueChanged<DymMapControls>? onReady;
   final List<DymMapArea> areas;
   final String? semanticLabel;
 
@@ -48,6 +52,7 @@ class _DymPinPlacerState extends State<DymPinPlacer> {
             initialZoom: widget.initialZoom,
             areas: widget.areas,
             semanticLabel: widget.semanticLabel,
+            onReady: widget.onReady,
             onCameraIdle: (view) {
               if (mounted) setState(() => _moving = false);
               widget.onChanged(view.center);
@@ -63,25 +68,26 @@ class _DymPinPlacerState extends State<DymPinPlacer> {
             ),
           ),
         ),
-        Positioned(
-          left: DymTokenSpace.s4,
-          right: DymTokenSpace.s4,
-          top: DymTokenSpace.s4,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(DymTokenRadius.card),
-                border: Border.all(color: c.hairline),
-                boxShadow: const [DymTokenShadows.floating],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(DymTokenSpace.s3),
-                child: Text(widget.hint, style: t.body),
+        if (widget.hint case final hint?)
+          Positioned(
+            left: DymTokenSpace.s4,
+            right: DymTokenSpace.s4,
+            top: DymTokenSpace.s4,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(DymTokenRadius.card),
+                  border: Border.all(color: c.hairline),
+                  boxShadow: const [DymTokenShadows.floating],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(DymTokenSpace.s3),
+                  child: Text(hint, style: t.body),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

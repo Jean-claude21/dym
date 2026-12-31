@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dym_client/features/discovery/discovery_service.dart';
 import 'package:dym_client/features/discovery/discovery_viewmodels.dart';
+import 'package:dym_client/features/discovery/home/place_sheet.dart';
 import 'package:dym_client/features/discovery/widgets/discovery_widgets.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -34,7 +35,15 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     this.floating,
     this.favorites,
     this.onFavorites,
+    this.savedPlaces,
+    this.onPlaceChanged,
   });
+
+  /// Adresses enregistrées, proposées dans « On livre où ? » ; nul : visite.
+  final Future<Result<List<CustomerAddress>>> Function()? savedPlaces;
+
+  /// Lieu changé : le panier se relit.
+  final VoidCallback? onPlaceChanged;
 
   /// Favoris de la cliente (spec 030) : rangée « Tes favoris » ; nul : rien.
   final Future<Result<Favorites>> Function()? favorites;
@@ -82,8 +91,7 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
 
   @override
   void onViewModelReady(DiscoveryHomeViewModel viewModel) =>
-      // La position décide du lieu (spec 110) : proposée après l'affichage.
-      unawaited(viewModel.load().then((_) => viewModel.locateOnStart()));
+      unawaited(viewModel.load().then((_) => viewModel.suggestOnStart()));
 
   @override
   Widget builder(
@@ -131,6 +139,8 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     final again = {
       for (final item in [...?last?.items, ...vm.favorites]) item.id: item,
     }.values.toList();
+    Future<void> changePlace() =>
+        showPlaceSheet(context, vm, saved: savedPlaces, onDone: onPlaceChanged);
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
 
     Widget shelf(
@@ -160,7 +170,7 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     );
 
     return DymShowcasePage(
-      eyebrow: _ZoneButton(viewModel: vm),
+      eyebrow: PlaceButton(viewModel: vm, onTap: changePlace),
       title: title,
       actions: actions,
       onRefresh: vm.load,
@@ -176,17 +186,13 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
               onMic: onSearch,
               micLabel: l10n.voiceSearchAction,
             ),
-            // Ailleurs qu'ici (autre ville, autre pays) : y passer.
-            if (vm.suggestsElsewhere)
+            // Ailleurs que le lieu du profil (autre ville, autre pays).
+            if (vm.suggestion case final here?)
               _ElsewhereBanner(
-                city: vm.suggestion!.cityName,
-                onMove: vm.moveToSuggestion,
+                city: here.city ?? '',
+                onMove: () =>
+                    moveToPlace(context, vm, here, onDone: onPlaceChanged),
                 onDismiss: vm.dismissSuggestion,
-              ),
-            if (vm.cartElsewhere != null)
-              _CartElsewhereBanner(
-                onClear: vm.clearCartElsewhere,
-                onKeep: vm.keepCartElsewhere,
               ),
           ],
         ),
@@ -261,39 +267,41 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
               ],
             ),
           ),
-        DymShowcaseBlock(
-          title: l10n.homeOpenStores,
-          child: open.isEmpty && closed.isEmpty
-              ? Text(
-                  l10n.homeNoOpenStore,
-                  style: context.dym.text.body.copyWith(
-                    color: context.dym.colors.textSecondary,
+        if (vm.result.stores.isEmpty)
+          DymShowcaseBlock(
+            child: NoStoreHere(
+              viewModel: vm,
+              onChange: changePlace,
+              onOpenStore: onOpenStore,
+            ),
+          )
+        else
+          DymShowcaseBlock(
+            title: l10n.homeOpenStores,
+            child: Column(
+              children: [
+                // Ouvertes : grande photo, note et délai ; fermées : ligne.
+                for (final (i, store) in open.indexed) ...[
+                  if (i > 0) const SizedBox(height: 20),
+                  _StoreCover(
+                    store: store,
+                    service: vm.service,
+                    config: vm.config,
+                    onTap: () => onOpenStore(store.id),
                   ),
-                )
-              : Column(
-                  children: [
-                    // Ouvertes : grande photo, note et délai ; fermées : ligne.
-                    for (final (i, store) in open.indexed) ...[
-                      if (i > 0) const SizedBox(height: 20),
-                      _StoreCover(
-                        store: store,
-                        service: vm.service,
-                        config: vm.config,
-                        onTap: () => onOpenStore(store.id),
-                      ),
-                    ],
-                    if (open.isNotEmpty && closed.isNotEmpty)
-                      const SizedBox(height: 12),
-                    for (final store in closed)
-                      StoreRow(
-                        store: store,
-                        service: vm.service,
-                        config: vm.config,
-                        onTap: () => onOpenStore(store.id),
-                      ),
-                  ],
-                ),
-        ),
+                ],
+                if (open.isNotEmpty && closed.isNotEmpty)
+                  const SizedBox(height: 12),
+                for (final store in closed)
+                  StoreRow(
+                    store: store,
+                    service: vm.service,
+                    config: vm.config,
+                    onTap: () => onOpenStore(store.id),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -587,176 +595,6 @@ class _StoreCover extends StatelessWidget {
   }
 }
 
-class _ZoneButton extends StatelessWidget {
-  const new({required this.viewModel});
-
-  final DiscoveryHomeViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    final l10n = DymLocalizations.of(context);
-    final zone = viewModel.zone?.name ?? '';
-    final city = viewModel.cityName;
-    final label = city == null ? zone : '$zone, $city';
-    final minutes = viewModel.result.estimateMinutes;
-    // Une ligne : « Livraison à Bè, Lomé · 35 min ⌄ ».
-    return Semantics(
-      button: true,
-      label: l10n.homeChangeZone(label),
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(DymTokenRadius.button),
-        onTap: () {
-          unawaited(viewModel.loadCountries());
-          unawaited(showZonePicker(context, viewModel));
-        },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.place_outlined, size: 16, color: c.brand),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: '${l10n.homeDeliverTo} '),
-                      TextSpan(
-                        text: label,
-                        style: TextStyle(
-                          color: c.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (minutes != null)
-                        TextSpan(text: ' · ${l10n.homeMinutes(minutes)}'),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.label.copyWith(color: c.textSecondary),
-                ),
-              ),
-              Icon(Icons.expand_more_rounded, size: 18, color: c.textSecondary),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Choix du quartier : position proposée (à confirmer) ou recherche.
-Future<void> showZonePicker(
-  BuildContext context,
-  DiscoveryHomeViewModel viewModel,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (sheet) => ListenableBuilder(
-    listenable: viewModel,
-    builder: (sheet, _) {
-      final c = sheet.dym.colors;
-      final t = sheet.dym.text;
-      final l10n = DymLocalizations.of(sheet);
-      final config = viewModel.pickerConfig;
-      final suggestion = viewModel.suggestion;
-      Future<void> pick(String zoneId) async {
-        Navigator.pop(sheet);
-        await viewModel.pickZone(zoneId);
-      }
-
-      return DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.95,
-        builder: (sheet, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            Text(l10n.zonePickerTitle, style: t.display.copyWith(fontSize: 28)),
-            const SizedBox(height: DymTokenSpace.s3),
-            if (suggestion != null)
-              Container(
-                padding: const EdgeInsets.all(DymTokenSpace.s3),
-                decoration: BoxDecoration(
-                  color: c.tintVertTendre,
-                  borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.zoneSuggestion(suggestion.zoneName),
-                      style: t.title.copyWith(fontSize: 19),
-                    ),
-                    const SizedBox(height: DymTokenSpace.s2),
-                    DymButton(
-                      label: l10n.zoneConfirm,
-                      icon: Icons.check_rounded,
-                      onPressed: () {
-                        Navigator.pop(sheet);
-                        unawaited(viewModel.moveToSuggestion());
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            if (suggestion != null) const SizedBox(height: DymTokenSpace.s3),
-            // Autres pays ouverts (spec 110).
-            if (viewModel.countries.length > 1) ...[
-              Wrap(
-                spacing: DymTokenSpace.s1,
-                runSpacing: DymTokenSpace.s1,
-                children: [
-                  for (final country in viewModel.countries)
-                    ChoiceChip(
-                      label: Text(
-                        country.name.resolve(
-                          Localizations.localeOf(sheet).languageCode,
-                        ),
-                      ),
-                      selected: country.code == config?.country.code,
-                      onSelected: (_) =>
-                          unawaited(viewModel.browseCountry(country.code)),
-                    ),
-                ],
-              ),
-              const SizedBox(height: DymTokenSpace.s3),
-            ],
-            DymPlacePicker(
-              places: [
-                for (final city in config?.cities ?? const <City>[])
-                  for (final zone in config!.zonesOf(city.id))
-                    DymPlace(id: zone.id, name: zone.name, detail: city.name),
-              ],
-              selectedId: viewModel.zoneId,
-              onSelected: (id) => unawaited(pick(id)),
-              searchLabel: l10n.zoneSearchLabel,
-              searchHint: l10n.zoneSearchHint,
-              noResultLabel: l10n.zoneNoResult,
-              onLocate: suggestion == null ? viewModel.locate : null,
-              locateLabel: viewModel.locating
-                  ? l10n.zoneLocating
-                  : l10n.zoneUseLocation,
-              locating: viewModel.locating,
-              message: viewModel.locationOutside
-                  ? l10n.zoneOutsideArea
-                  : viewModel.locationUnavailable
-                  ? l10n.zoneLocationUnavailable
-                  : null,
-            ),
-          ],
-        ),
-      );
-    },
-  ),
-);
-
 /// Carte « Racheter tes dernières courses » (spec 027).
 class _ReorderCard extends StatelessWidget {
   const new({required this.order, required this.onReorder});
@@ -875,58 +713,6 @@ class _ElsewhereBanner extends StatelessWidget {
                 label: l10n.homeElsewhereAction(city),
                 icon: Icons.storefront_rounded,
                 onPressed: () => unawaited(onMove()),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Panier rempli dans un autre pays : le vider, ou le garder pour y revenir.
-class _CartElsewhereBanner extends StatelessWidget {
-  const new({required this.onClear, required this.onKeep});
-
-  final Future<void> Function() onClear;
-  final VoidCallback onKeep;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dym.colors;
-    final t = context.dym.text;
-    final l10n = DymLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: DymTokenSpace.s2),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.muted,
-          borderRadius: BorderRadius.circular(DymTokenRadius.tile),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(DymTokenSpace.s3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.cartElsewhereText, style: t.body),
-              const SizedBox(height: DymTokenSpace.s2),
-              Row(
-                children: [
-                  Expanded(
-                    child: DymButton(
-                      label: l10n.cartElsewhereClear,
-                      variant: DymButtonVariant.secondary,
-                      onPressed: () => unawaited(onClear()),
-                    ),
-                  ),
-                  const SizedBox(width: DymTokenSpace.s2),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: onKeep,
-                      child: Text(l10n.cartElsewhereKeep),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

@@ -171,9 +171,15 @@ class DiscoverResult {
     this.estimateMinutes,
     this.stores = const [],
     this.sponsored = const [],
+    this.nearby = const [],
   });
 
   factory fromJson(Map<String, dynamic> json) => _$DiscoverResultFromJson(json);
+
+  /// Aucune boutique ne livre ici : les plus proches, avec leur distance
+  /// (spec 117). Vide dès qu'une boutique livre.
+  @JsonKey(defaultValue: <PublicStore>[])
+  final List<PublicStore> nearby;
 
   /// « Livré en … min » (nul : aucune boutique ouverte).
   final int? estimateMinutes;
@@ -233,10 +239,16 @@ class SearchQuery {
     this.sort = SearchSort.relevance,
     this.limit = 20,
     this.offset = 0,
+    this.latitude,
+    this.longitude,
   });
 
   final String? text;
   final String? zoneId;
+
+  /// Point où l'on livre (spec 117) ; il passe avant le quartier.
+  final double? latitude;
+  final double? longitude;
   final String? categoryId;
   final String? origin;
   final int? minPriceMinor;
@@ -267,21 +279,30 @@ class SearchQuery {
     'p_sort': sort.code,
     'p_limit': limit,
     'p_offset': offset,
+    'p_latitude': ?latitude,
+    'p_longitude': ?longitude,
   };
 
-  SearchQuery copyWith({String? text, String? zoneId, int? offset}) =>
-      SearchQuery(
-        text: text ?? this.text,
-        zoneId: zoneId ?? this.zoneId,
-        categoryId: categoryId,
-        origin: origin,
-        minPriceMinor: minPriceMinor,
-        maxPriceMinor: maxPriceMinor,
-        availableOnly: availableOnly,
-        sort: sort,
-        limit: limit,
-        offset: offset ?? this.offset,
-      );
+  SearchQuery copyWith({
+    String? text,
+    String? zoneId,
+    int? offset,
+    double? latitude,
+    double? longitude,
+  }) => SearchQuery(
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    text: text ?? this.text,
+    zoneId: zoneId ?? this.zoneId,
+    categoryId: categoryId,
+    origin: origin,
+    minPriceMinor: minPriceMinor,
+    maxPriceMinor: maxPriceMinor,
+    availableOnly: availableOnly,
+    sort: sort,
+    limit: limit,
+    offset: offset ?? this.offset,
+  );
 }
 
 /// Catégorie de boutique vue par une cliente.
@@ -416,9 +437,13 @@ class ZoneMatch {
     required this.countryCode,
     required this.distanceM,
     this.covered = true,
+    this.storeCount,
   });
 
   factory fromJson(Map<String, dynamic> json) => _$ZoneMatchFromJson(json);
+
+  /// Boutiques qui livrent ce point (`place_preview`, spec 117).
+  final int? storeCount;
 
   final String zoneId;
   final String zoneName;
@@ -434,6 +459,46 @@ class ZoneMatch {
 
   /// Distance arrondie au kilomètre (événement « hors zone », sans position).
   int get distanceKm => (distanceM / 1000).round();
+}
+
+/// Lieu connu trouvé par son nom (`search_places`, spec 117) : la carte s'y
+/// ouvre.
+@immutable
+class KnownPlace {
+  const new({
+    required this.name,
+    required this.cityName,
+    required this.latitude,
+    required this.longitude,
+  });
+
+  factory fromJson(Map<String, dynamic> json) => KnownPlace(
+    name: json['name']! as String,
+    cityName: json['city_name']! as String,
+    latitude: (json['latitude']! as num).toDouble(),
+    longitude: (json['longitude']! as num).toDouble(),
+  );
+
+  final String name;
+  final String cityName;
+  final double latitude;
+  final double longitude;
+}
+
+/// Boutique du panier qui ne livre pas un nouveau lieu (`cart_unserved`).
+@immutable
+class UnservedStore {
+  const new({required this.id, required this.name, this.itemCount = 0});
+
+  factory fromJson(Map<String, dynamic> json) => UnservedStore(
+    id: json['id']! as String,
+    name: json['name']! as String,
+    itemCount: (json['item_count'] as num?)?.toInt() ?? 0,
+  );
+
+  final String id;
+  final String name;
+  final int itemCount;
 }
 
 /// Dernière commande livrée, proposée au réachat sur l'accueil (spec 027).

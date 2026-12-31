@@ -145,28 +145,43 @@ void main() {
     }
   });
 
-  testWidgets('accueil : quartier proposé par la position, confirmé', (
+  testWidgets('accueil : changer de lieu, le panier est protégé', (
     tester,
   ) async {
-    final service = memoryDiscovery(
-      zoneMatch: const ZoneMatch(
-        zoneId: 'tokoin',
-        zoneName: 'Tokoin',
-        cityId: 'lome',
-        cityName: 'Lomé',
-        countryCode: 'TG',
-        distanceM: 180,
-      ),
-    );
+    final service = memoryDiscovery()
+      ..unserved = const [
+        UnservedStore(id: 'esi', name: 'Chez Esi', itemCount: 2),
+      ];
     await _pump(
       tester,
       DiscoveryHomeView(service: service, onSearch: _noop, onOpenStore: _noop),
     );
-    expect(find.textContaining('Bè, Lomé · 35 min'), findsOneWidget);
-    await _tap(tester, find.textContaining('Bè, Lomé'));
-    expect(find.text('Tu es à Tokoin ?'), findsOneWidget);
-    await _tap(tester, find.text("Oui, c'est ça"));
-    expect(service.zone.value, 'tokoin');
+    await _tap(tester, find.textContaining('Bè, Lomé · 35 min'));
+    expect(find.text('On livre où ?'), findsOneWidget);
+    await _tap(tester, find.text('Utiliser ma position'));
+    expect(
+      find.text('1 boutique de ton panier ne livre pas à Tokoin'),
+      findsOneWidget,
+    );
+    expect(find.text('Chez Esi'), findsOneWidget);
+    await _tap(tester, find.text('Garder Bè'));
+    expect(service.zone.value, 'be');
+    expect(service.removed, isEmpty);
+  });
+
+  testWidgets('aucune boutique ici : le dire, montrer les proches '
+      '(critère 5)', (tester) async {
+    final service = memoryDiscovery()..nearbyOnly = true;
+    await _pump(
+      tester,
+      DiscoveryHomeView(service: service, onSearch: _noop, onOpenStore: _noop),
+    );
+    expect(
+      find.text("Aucune boutique ne livre ici pour l'instant"),
+      findsOneWidget,
+    );
+    expect(find.text('Changer de lieu'), findsOneWidget);
+    expect(find.text('Les plus proches'), findsOneWidget);
   });
 
   testWidgets('parcours : recherche, fiche, variante', (tester) async {
