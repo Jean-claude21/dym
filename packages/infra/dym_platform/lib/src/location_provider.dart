@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dym_core/dym_core.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:meta/meta.dart';
@@ -19,8 +21,8 @@ abstract interface class LocationProvider {
   Future<Result<GeoPoint?>> current({bool ask = true});
 }
 
-/// Implémentation `geolocator` : précision d'un pâté de maisons, délai court
-/// pour la 3G, dernière position connue si le GPS tarde.
+/// Implémentation `geolocator` : point exact (spec 117), délais courts,
+/// dernière position connue si rien ne répond.
 class PluginLocationProvider implements LocationProvider {
   const new();
 
@@ -46,17 +48,24 @@ class PluginLocationProvider implements LocationProvider {
   }
 
   Future<Position> _position() async {
-    try {
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 12),
-        ),
-      );
-    } on Object {
-      final last = await Geolocator.getLastKnownPosition();
-      if (last == null) rethrow;
-      return last;
+    // Le GPS d'abord : une précision moyenne se passe de lui et ne trouve rien
+    // sans réseau de position. Puis le réseau, puis le dernier point connu.
+    for (final (accuracy, seconds) in [
+      (LocationAccuracy.high, 12),
+      (LocationAccuracy.medium, 6),
+    ]) {
+      try {
+        return await Geolocator.getCurrentPosition(
+          locationSettings: LocationSettings(
+            accuracy: accuracy,
+            timeLimit: Duration(seconds: seconds),
+          ),
+        );
+      } on TimeoutException {
+        continue;
+      }
     }
+    return await Geolocator.getLastKnownPosition() ??
+        (throw TimeoutException('aucune position'));
   }
 }

@@ -7,7 +7,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <!-- Quartier proposé à partir de la position (spec 008), précision réduite. -->
+    <!-- Point exact (spec 117) : il décide des boutiques et guide le livreur. La personne peut
+         n'accorder que la position approximative. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Recherche à la voix (spec 018), seulement pendant l'écoute. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
