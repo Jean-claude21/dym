@@ -36,6 +36,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  geolocator_platform_interface: ^4.4.0
   stream_channel: ^2.1.4
   very_good_analysis: ^11.0.0
 

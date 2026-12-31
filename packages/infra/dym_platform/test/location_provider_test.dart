@@ -1,0 +1,84 @@
+import 'dart:async';
+
+import 'package:dym_core/dym_core.dart';
+import 'package:dym_platform/dym_platform.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
+
+/// Téléphone simulé : ne répond qu'aux précisions de [answers].
+class _Phone extends GeolocatorPlatform {
+  Map<LocationAccuracy, Position> answers = {};
+  Position? last;
+  LocationPermission permission = LocationPermission.whileInUse;
+  final asked = <LocationAccuracy>[];
+
+  @override
+  Future<LocationPermission> checkPermission() async => permission;
+
+  @override
+  Future<LocationPermission> requestPermission() async => permission;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async => true;
+
+  @override
+  Future<Position> getCurrentPosition({
+    LocationSettings? locationSettings,
+  }) async {
+    final accuracy = locationSettings!.accuracy;
+    asked.add(accuracy);
+    return answers[accuracy] ?? (throw TimeoutException('rien'));
+  }
+
+  @override
+  Future<Position?> getLastKnownPosition({
+    bool forceLocationManager = false,
+  }) async => last;
+}
+
+Position _at(double latitude) => Position(
+  latitude: latitude,
+  longitude: 1.2,
+  timestamp: DateTime(2026, 12, 31),
+  accuracy: 5,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
+);
+
+void main() {
+  late _Phone phone;
+  const provider = PluginLocationProvider();
+
+  setUp(() => GeolocatorPlatform.instance = phone = _Phone());
+
+  test('point exact demandé en premier (spec 117)', () async {
+    phone.answers = {LocationAccuracy.high: _at(6.15)};
+    expect((await provider.current()).valueOrNull?.latitude, 6.15);
+    expect(phone.asked, [LocationAccuracy.high]);
+  });
+
+  test('GPS muet : réseau, puis dernier point connu', () async {
+    phone
+      ..answers = {LocationAccuracy.medium: _at(6.2)}
+      ..last = _at(6.3);
+    expect((await provider.current()).valueOrNull?.latitude, 6.2);
+    phone.answers = {};
+    expect((await provider.current()).valueOrNull?.latitude, 6.3);
+  });
+
+  test('rien ne répond : introuvable, pas « refusée »', () async {
+    final failure = (await provider.current()).failureOrNull;
+    expect(failure, isNotNull);
+    expect(failure, isNot(isA<ForbiddenFailure>()));
+  });
+
+  test('refusée : rien n’est demandé au GPS', () async {
+    phone.permission = LocationPermission.denied;
+    expect((await provider.current()).failureOrNull, isA<ForbiddenFailure>());
+    expect(phone.asked, isEmpty);
+  });
+}
