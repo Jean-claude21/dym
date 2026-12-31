@@ -1,4 +1,3 @@
-import 'package:dym_client/features/cart/cart_service.dart';
 import 'package:dym_client/features/cart/testing.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
@@ -50,7 +49,6 @@ MemoryCartService memoryCart({
   List<CustomerAddress> addresses = const [homeAddress],
   Map<String, int>? lines,
   bool kodjoOpen = true,
-  LocatedPlace? located,
   bool online = false,
   bool withWallet = false,
 
@@ -120,19 +118,6 @@ MemoryCartService memoryCart({
   addresses: addresses,
   initialLines:
       lines ?? const {'tomates': 2, 'gombo': 1, 'bissap': 2, 'gingembre': 1},
-  located:
-      located ??
-      const LocatedPlace(
-        memoryPoint,
-        ZoneMatch(
-          zoneId: 'agoe',
-          zoneName: 'Agoè',
-          cityId: 'lome',
-          cityName: 'Lomé',
-          countryCode: 'TG',
-          distanceM: 120,
-        ),
-      ),
 );
 
 /// Montant formaté dans la devise des fixtures.

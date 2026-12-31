@@ -730,6 +730,8 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
               [?delivery.zoneName, ?delivery.cityName].join(', '),
               style: t.body.copyWith(fontWeight: FontWeight.w600),
             ),
+            if (delivery.recipientName case final name?)
+              Text(l10n.deliveryRecipient(name), style: t.body),
             if (delivery.landmark case final landmark?)
               Text(
                 l10n.vendorLandmark(landmark),

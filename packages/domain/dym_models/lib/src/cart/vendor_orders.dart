@@ -17,6 +17,7 @@ class VendorOrderDelivery {
     this.cityName,
     this.landmark,
     this.phone,
+    this.recipientName,
     this.latitude,
     this.longitude,
   });
@@ -30,6 +31,9 @@ class VendorOrderDelivery {
 
   /// Téléphone donné par la cliente pour la livraison.
   final String? phone;
+
+  /// Personne qui reçoit, quand la cliente commande pour un proche (spec 117).
+  final String? recipientName;
   final double? latitude;
   final double? longitude;
 }

@@ -51,9 +51,7 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
 
   CountryConfig? _config;
   DiscoverResult _result = const DiscoverResult();
-  bool _locating = false;
-  bool _locationUnavailable = false;
-  ZoneMatch? _suggestion;
+  DeliveryPlace? _suggestion;
 
   DiscoveryService get service => _service;
   CountryConfig? get config => _config;
@@ -63,13 +61,25 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
   HomeFeed get feed => _feed;
   HomeFeed _feed = const HomeFeed();
   bool get ready => _config != null && !failed;
-  bool get locating => _locating;
-  bool get locationUnavailable => _locationUnavailable;
 
-  /// Position hors des zones desservies (spec 065).
-  bool get locationOutside => _locationOutside;
-  bool _locationOutside = false;
-  ZoneMatch? get suggestion => _suggestion;
+  /// Lieu de livraison, nommé même quand il vient du profil.
+  DeliveryPlace? get place {
+    final p = _service.place.value;
+    final z = zone;
+    if (p == null || p.label != null || z == null) return p;
+    return DeliveryPlace(
+      zoneId: p.zoneId,
+      countryCode: p.countryCode,
+      latitude: p.latitude ?? z.latitude,
+      longitude: p.longitude ?? z.longitude,
+      name: z.name,
+      city: cityName,
+      owner: p.owner,
+    );
+  }
+
+  /// Ailleurs que le lieu du profil : proposer d'y livrer.
+  DeliveryPlace? get suggestion => _suggestion;
 
   String? get zoneId => _service.zone.value;
 
@@ -138,138 +148,54 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
     }
   });
 
-  Future<void> selectZone(String zoneId) async {
-    _suggestion = null;
-    _service.selectZone(zoneId);
-    await load();
-  }
-
-  // ---------------------------------------- position et pays (spec 110)
+  // ---------------------------------------------- lieu de livraison (spec 117)
 
   bool _autoLocated = false;
 
-  /// Panier rempli dans un autre pays que le nouveau lieu (code du pays).
-  String? cartElsewhere;
-
-  /// Le lieu proposé est dans une autre ville ou un autre pays que l'actuel.
-  bool get suggestsElsewhere {
-    final s = _suggestion;
-    if (s == null || !s.covered) return false;
-    return s.countryCode != _config?.country.code || s.cityId != zone?.cityId;
-  }
-
-  /// Au premier affichage : la position est cherchée dans tous les pays
-  /// ouverts ; ailleurs qu'ici, l'accueil propose d'y passer.
-  Future<void> locateOnStart() async {
-    if (_autoLocated) return;
+  /// Au premier affichage, sans rien demander : si la position est déjà
+  /// autorisée et que le lieu vient seulement du profil, une autre ville est
+  /// proposée. Un lieu choisi exprès n'est jamais remis en cause.
+  Future<void> suggestOnStart() async {
+    if (_autoLocated || _service.place.value?.point != null) return;
     _autoLocated = true;
-    final result = await _service.locateZone();
-    if (result case Ok(value: final match?) when match.covered) {
-      if (match.zoneId != zoneId) {
-        _suggestion = match;
-        notifyListeners();
+    final here = await _service.places.locate(ask: false);
+    if (here case Ok(value: final point?)) {
+      final found = (await _service.places.describe(point)).valueOrNull;
+      final now = place;
+      if (found == null || !found.covered || now == null || disposed) return;
+      if (found.countryCode == now.countryCode && found.city == now.city) {
+        return;
       }
-    }
-  }
-
-  /// Passe au lieu proposé ; autre pays : pays, devise et boutiques suivent.
-  Future<void> moveToSuggestion() async {
-    final match = _suggestion;
-    if (match == null) return;
-    await moveTo(match.zoneId, match.countryCode);
-  }
-
-  Future<void> moveTo(String zoneId, String countryCode) async {
-    _suggestion = null;
-    if (countryCode == _config?.country.code) {
-      await selectZone(zoneId);
-      return;
-    }
-    final result = await _service.moveTo(zoneId, countryCode);
-    if (result case Ok(:final value) when value.cartElsewhere) {
-      cartElsewhere = value.cartCountry;
-    }
-    if (result case Err(:final failure)) {
-      _failure = failure;
+      _suggestion = found;
       notifyListeners();
-      return;
     }
-    await load();
-  }
-
-  /// Panier de l'autre pays : vidé, ou gardé pour y revenir plus tard.
-  Future<void> clearCartElsewhere() async {
-    await _service.clearCart();
-    cartElsewhere = null;
-    notifyListeners();
-  }
-
-  void keepCartElsewhere() {
-    cartElsewhere = null;
-    notifyListeners();
-  }
-
-  // ------------------------------------ quartier dans un autre pays
-
-  List<Country> countries = const [];
-  CountryConfig? _pickerConfig;
-
-  /// Référentiel affiché dans le choix du quartier (pays courant par défaut).
-  CountryConfig? get pickerConfig => _pickerConfig ?? _config;
-
-  Future<void> loadCountries() async {
-    if (countries.isNotEmpty) return;
-    countries = (await _service.countries()).valueOrNull ?? const [];
-    notifyListeners();
-  }
-
-  Future<void> browseCountry(String code) async {
-    if (code == _config?.country.code) {
-      _pickerConfig = null;
-    } else if (await _service.countryConfigOf(code) case Ok(:final value)) {
-      _pickerConfig = value;
-    }
-    notifyListeners();
-  }
-
-  /// Quartier choisi dans la liste (pays courant ou autre).
-  Future<void> pickZone(String zoneId) async {
-    final country = pickerConfig?.country.code ?? _config?.country.code;
-    _pickerConfig = null;
-    if (country == null) return;
-    await moveTo(zoneId, country);
-  }
-
-  /// Propose le quartier le plus proche de la position.
-  Future<void> locate() async {
-    _locating = true;
-    _locationUnavailable = false;
-    _locationOutside = false;
-    _suggestion = null;
-    notifyListeners();
-    final result = await _service.locateZone();
-    _locating = false;
-    switch (result) {
-      case Ok(value: final match?) when !match.covered:
-        _locationOutside = true;
-      case Ok(value: final match?):
-        _suggestion = match;
-      case Ok() || Err():
-        _locationUnavailable = true;
-    }
-    notifyListeners();
-  }
-
-  Future<void> confirmSuggestion() async {
-    final match = _suggestion;
-    if (match != null) await selectZone(match.zoneId);
   }
 
   void dismissSuggestion() {
     _suggestion = null;
-    _locationUnavailable = false;
-    _locationOutside = false;
     notifyListeners();
+  }
+
+  /// Boutiques du panier qui ne livrent pas [place] ; vide : on peut y aller.
+  Future<List<UnservedStore>> unservedAt(DeliveryPlace place) async =>
+      (await _service.unservedAt(place)).valueOrNull ?? const [];
+
+  /// Change de lieu ; [without] : produits de ces boutiques retirés du panier,
+  /// avec l'accord de la cliente.
+  Future<bool> choosePlace(
+    DeliveryPlace place, {
+    List<UnservedStore> without = const [],
+  }) async {
+    if (without.isNotEmpty) {
+      final removed = await _service.removeStores([
+        for (final store in without) store.id,
+      ]);
+      if (removed is Err) return false;
+    }
+    if (await _service.choosePlace(place) is Err) return false;
+    _suggestion = null;
+    await load();
+    return true;
   }
 }
 

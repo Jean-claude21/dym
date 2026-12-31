@@ -225,29 +225,19 @@ class _Methods extends StatelessWidget {
             loading: vm.isBusy,
             onPressed: vm.chooseGoogle,
           ),
-        if (vm.googleAvailable)
-          TextButton(
-            onPressed: vm.isBusy ? null : vm.chooseEmail,
-            style: TextButton.styleFrom(
-              minimumSize: const Size.fromHeight(DymTokenSize.touchMin),
-              foregroundColor: context.dym.colors.brandDeep,
-              textStyle: context.dym.text.body.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            child: Text(l10n.authContinueEmail),
-          )
-        else
-          DymButton(
-            label: l10n.authContinueEmail,
-            icon: Icons.mail_outline_rounded,
-            onPressed: vm.isBusy ? null : vm.chooseEmail,
-          ),
+        DymButton(
+          label: l10n.authContinueEmail,
+          icon: Icons.mail_outline_rounded,
+          variant: vm.googleAvailable
+              ? DymButtonVariant.surface
+              : DymButtonVariant.primary,
+          onPressed: vm.isBusy ? null : vm.chooseEmail,
+        ),
         // Connexion WhatsApp (spec 105), quand elle est branchée.
         if (vm.whatsAppAvailable)
           DymButton(
             label: l10n.authContinueWhatsApp,
-            icon: Icons.chat_rounded,
+            leading: const DymWhatsAppLogo(),
             variant: DymButtonVariant.surface,
             onPressed: vm.isBusy ? null : vm.chooseWhatsApp,
           ),

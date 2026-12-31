@@ -1,18 +1,10 @@
+import 'package:dym_auth/testing.dart';
 import 'package:dym_client/features/discovery/discovery_viewmodels.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/discovery_fixtures.dart';
-
-const _tokoin = ZoneMatch(
-  zoneId: 'tokoin',
-  zoneName: 'Tokoin',
-  cityId: 'lome',
-  cityName: 'Lomé',
-  countryCode: 'TG',
-  distanceM: 180,
-);
 
 void main() {
   group('accueil', () {
@@ -32,43 +24,40 @@ void main() {
       ]);
     });
 
-    test('position : quartier proposé puis confirmé', () async {
-      final service = memoryDiscovery(zoneMatch: _tokoin);
+    test(
+      'lieu choisi : gardé tel quel, boutiques relues (critère 2)',
+      () async {
+        final service = memoryDiscovery();
+        final vm = DiscoveryHomeViewModel(service: service);
+        await vm.load();
+        expect(vm.place?.label, 'Bè, Lomé');
+        expect(await vm.choosePlace(MemoryPlaceFinder.tokoin), isTrue);
+        expect(service.zone.value, 'tokoin');
+        expect(vm.place?.latitude, MemoryPlaceFinder.tokoin.latitude);
+        expect(vm.place?.longitude, MemoryPlaceFinder.tokoin.longitude);
+        await vm.load();
+        expect(
+          vm.place?.name,
+          'Tokoin',
+          reason: 'un rechargement ne change rien',
+        );
+      },
+    );
+
+    test('panier non livré : rien de retiré sans accord (critère 8)', () async {
+      final service = memoryDiscovery()
+        ..unserved = const [
+          UnservedStore(id: 'esi', name: "Les jus d'Esi", itemCount: 2),
+        ];
       final vm = DiscoveryHomeViewModel(service: service);
       await vm.load();
-      await vm.locate();
-      expect(vm.suggestion?.zoneName, 'Tokoin');
-      expect(service.zone.value, 'be', reason: 'rien sans confirmation');
-      await vm.confirmSuggestion();
+      final blocked = await vm.unservedAt(MemoryPlaceFinder.tokoin);
+      expect(blocked.single.name, "Les jus d'Esi");
+      expect(service.removed, isEmpty);
+      expect(service.zone.value, 'be', reason: 'lieu inchangé');
+      await vm.choosePlace(MemoryPlaceFinder.tokoin, without: blocked);
+      expect(service.removed, ['esi']);
       expect(service.zone.value, 'tokoin');
-      expect(vm.suggestion, isNull);
-    });
-
-    test('position hors zone : message, aucun quartier proposé', () async {
-      const far = ZoneMatch(
-        zoneId: 'tokoin',
-        zoneName: 'Tokoin',
-        cityId: 'lome',
-        cityName: 'Lomé',
-        countryCode: 'TG',
-        distanceM: 640000,
-        covered: false,
-      );
-      final service = memoryDiscovery(zoneMatch: far);
-      final vm = DiscoveryHomeViewModel(service: service);
-      await vm.load();
-      await vm.locate();
-      expect(vm.locationOutside, isTrue);
-      expect(vm.suggestion, isNull);
-      expect(service.zone.value, 'be', reason: 'le quartier courant reste');
-    });
-
-    test('position refusée : la liste reste proposée', () async {
-      final vm = DiscoveryHomeViewModel(service: memoryDiscovery());
-      await vm.load();
-      await vm.locate();
-      expect(vm.locationUnavailable, isTrue);
-      expect(vm.suggestion, isNull);
     });
 
     test('hors ligne : reprise', () async {

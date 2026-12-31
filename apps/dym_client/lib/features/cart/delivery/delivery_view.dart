@@ -223,7 +223,11 @@ class _AddressChoice extends StatelessWidget {
     final c = context.dym.colors;
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
-    final title = addressTitle(l10n, address.kind, address.label);
+    final title = addressTitle(
+      l10n,
+      address.kind,
+      address.label ?? address.recipientName,
+    );
     // Ligne plate à bouton radio (maquette m4 : « Maison · Bè »).
     return Semantics(
       selected: selected,

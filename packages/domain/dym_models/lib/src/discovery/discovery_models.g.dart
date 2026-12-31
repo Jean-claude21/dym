@@ -189,6 +189,14 @@ DiscoverResult _$DiscoverResultFromJson(Map<String, dynamic> json) =>
                   .toList() ??
               const [],
         ),
+        nearby: $checkedConvert(
+          'nearby',
+          (v) =>
+              (v as List<dynamic>?)
+                  ?.map((e) => PublicStore.fromJson(e as Map<String, dynamic>))
+                  .toList() ??
+              [],
+        ),
       );
       return val;
     }, fieldKeyMap: const {'estimateMinutes': 'estimate_minutes'});
@@ -250,6 +258,7 @@ ZoneMatch _$ZoneMatchFromJson(Map<String, dynamic> json) => $checkedCreate(
       countryCode: $checkedConvert('country_code', (v) => v as String),
       distanceM: $checkedConvert('distance_m', (v) => (v as num).toInt()),
       covered: $checkedConvert('covered', (v) => v as bool? ?? true),
+      storeCount: $checkedConvert('store_count', (v) => (v as num?)?.toInt()),
     );
     return val;
   },
@@ -260,5 +269,6 @@ ZoneMatch _$ZoneMatchFromJson(Map<String, dynamic> json) => $checkedCreate(
     'cityName': 'city_name',
     'countryCode': 'country_code',
     'distanceM': 'distance_m',
+    'storeCount': 'store_count',
   },
 );

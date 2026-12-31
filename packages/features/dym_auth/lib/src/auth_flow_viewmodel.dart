@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:dym_auth/src/auth_service.dart';
+import 'package:dym_auth/src/place/place_finder.dart';
 import 'package:dym_auth/src/whatsapp_sign_in.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_platform/dym_platform.dart';
 import 'package:stacked/stacked.dart';
 
 /// Étapes du parcours de connexion.
@@ -48,18 +50,6 @@ enum AuthError {
   termsRequired,
 }
 
-/// Résultat d'une demande de position.
-enum ZoneLocation {
-  /// Quartier trouvé et choisi.
-  found,
-
-  /// Quartier trouvé dans un pays non proposé.
-  outside,
-
-  /// Position refusée ou impossible à obtenir.
-  unavailable,
-}
-
 /// Parcours bienvenue → email → code → profil, ou Google. Toute la logique est
 /// ici ; les vues ne font qu'afficher et transmettre les gestes.
 class AuthFlowViewModel extends BaseViewModel {
@@ -67,6 +57,7 @@ class AuthFlowViewModel extends BaseViewModel {
     required this._service,
     required this.onReady,
     this.onBrowse,
+    this.placeStore,
     this.whatsApp,
     this.locale = 'fr',
     this.chosenLocale,
@@ -85,9 +76,18 @@ class AuthFlowViewModel extends BaseViewModel {
   /// Appelé quand le profil est complet : la personne entre dans l'app.
   final void Function(Me me) onReady;
 
-  /// Découvrir sans compte (spec 093) : quartier et pays choisis, sans
-  /// session. Nul : parcours absent (vendeuse, livreur, admin).
-  final void Function(String zoneId, String countryCode)? onBrowse;
+  /// Découvrir sans compte (spec 093) : lieu choisi, sans session. Nul :
+  /// parcours absent (vendeuse, livreur, admin).
+  final void Function(DeliveryPlace place)? onBrowse;
+
+  /// Lieu déjà choisi sur ce téléphone : repris, jamais redemandé (spec 117).
+  final DeliveryPlaceStore? placeStore;
+
+  PlaceFinder get places => _service.places;
+
+  /// Lieu choisi pendant ce parcours, sinon celui de la visite.
+  DeliveryPlace? get place => _place;
+  DeliveryPlace? _place;
 
   /// Étape « où découvrir » : le profil sans prénom ni session.
   bool get browsing => _browsing;
@@ -109,7 +109,10 @@ class AuthFlowViewModel extends BaseViewModel {
   /// celle de l'appareil. Modifiable ensuite dans « Moi ».
   String get profileLocale {
     if (chosenLocale?.call() case final chosen?) return chosen;
-    final country = _config?.country.defaultLocale;
+    final country = _countries
+        .where((c) => c.code == _place?.countryCode)
+        .firstOrNull
+        ?.defaultLocale;
     final known = supportedLocales;
     if (country != null && (known == null || known.contains(country))) {
       return country;
@@ -130,12 +133,7 @@ class AuthFlowViewModel extends BaseViewModel {
   Timer? _resendTimer;
   String _firstName = '';
   List<Country> _countries = const [];
-  String? _countryCode;
-  CountryConfig? _config;
-  String? _zoneId;
-  bool _locating = false;
   bool _termsAccepted = false;
-  ZoneLocation? _location;
   AuthError? _error;
   bool _codeRejected = false;
 
@@ -155,27 +153,9 @@ class AuthFlowViewModel extends BaseViewModel {
   }
 
   List<Country> get countries => _countries;
-  String? get countryCode => _countryCode;
-  CountryConfig? get config => _config;
-
-  /// Quartiers proposés (toutes les villes actives du pays).
-  List<Zone> get zones => _config?.zones ?? const [];
-  String? get zoneId => _zoneId;
-  Zone? get selectedZone => zones.where((z) => z.id == _zoneId).firstOrNull;
-
-  /// Recherche de la position en cours.
-  bool get locating => _locating;
-
-  /// Résultat de la dernière demande de position (rien avant la demande).
-  ZoneLocation? get location => _location;
-
-  /// Nom de la ville d'un quartier.
-  String? cityNameOf(Zone zone) =>
-      _config?.cities.where((c) => c.id == zone.cityId).firstOrNull?.name;
 
   AuthError? get authError => _error;
-  bool get canSubmitProfile =>
-      (_browsing || firstNameValid) && _zoneId != null && !isBusy;
+  bool get canSubmitProfile => firstNameValid && _place != null && !isBusy;
 
   // --- bienvenue
 
@@ -184,21 +164,19 @@ class AuthFlowViewModel extends BaseViewModel {
     _goTo(AuthStep.email);
   }
 
-  /// « Découvrir sans compte » : choix du quartier (position ou liste).
-  Future<void> chooseBrowse() async {
+  /// « Découvrir sans compte » : choix du lieu.
+  void chooseBrowse() {
     _browsing = true;
-    await startProfile();
+    _goTo(AuthStep.profile);
   }
 
-  /// Quartier choisi : l'app s'ouvre en visiteuse.
-  void submitBrowse() {
-    final zone = _zoneId;
-    final country = _countryCode;
-    if (zone == null || country == null) {
-      _setError(AuthError.zoneRequired);
-      return;
-    }
-    onBrowse?.call(zone, country);
+  /// Lieu choisi : la visite s'ouvre tout de suite ; à l'inscription, il
+  /// reste à valider le profil.
+  void choosePlace(DeliveryPlace place) {
+    _place = place;
+    _clearError(notify: false);
+    notifyListeners();
+    if (_browsing) onBrowse?.call(place);
   }
 
   Future<void> chooseGoogle() async {
@@ -537,84 +515,29 @@ class AuthFlowViewModel extends BaseViewModel {
 
   /// Ouvre l'étape profil (après connexion ou au démarrage).
   Future<void> startProfile() async {
+    _browsing = false;
     _goTo(AuthStep.profile);
-    await loadZones();
-    // Pays et quartier détectés d'emblée depuis la position (aucun pays figé) ;
-    // sans position, la personne choisit dans la liste.
-    if (_countries.isNotEmpty) await locate();
+    // Lieu de la visite : repris s'il n'est pas à un autre compte.
+    final known = await placeStore?.load();
+    if (known != null && known.owner == null) _place ??= known;
+    notifyListeners();
+    await loadCountries();
   }
 
-  Future<void> loadZones() async {
-    _clearError();
-    final countries = await runBusyFuture(_service.countries());
-    switch (countries) {
+  /// Pays ouverts : la langue du profil suit celui du lieu.
+  Future<void> loadCountries() async {
+    if (_countries.isNotEmpty) return;
+    switch (await runBusyFuture(_service.countries())) {
       case Err(:final failure):
         _setError(_errorFor(failure));
-        return;
       case Ok(:final value):
         _countries = value;
-    }
-    if (_countries.isEmpty) {
-      _setError(AuthError.generic);
-      return;
-    }
-    await selectCountry(_countryCode ?? _countries.first.code);
-  }
-
-  Future<void> selectCountry(String code) async {
-    _countryCode = code;
-    _zoneId = null;
-    notifyListeners();
-    final result = await runBusyFuture(_service.countryConfig(code));
-    switch (result) {
-      case Ok(:final value):
-        _config = value;
         notifyListeners();
-      case Err(:final failure):
-        _setError(_errorFor(failure));
     }
   }
 
   void setFirstName(String value) {
     _firstName = value;
-    _clearError(notify: false);
-    notifyListeners();
-  }
-
-  /// Quartier le plus proche de la position ; le pays suit le quartier
-  /// trouvé.
-  Future<void> locate() async {
-    if (_locating) return;
-    _locating = true;
-    _location = null;
-    _clearError(notify: false);
-    notifyListeners();
-    final result = await _service.locateZone();
-    _locating = false;
-    switch (result) {
-      // Hors zone (spec 065) : ni pays ni quartier imposés ; la personne
-      // peut choisir un quartier desservi (commander pour un proche).
-      case Ok(value: final match?) when !match.covered:
-        _location = ZoneLocation.outside;
-      case Ok(value: final match?):
-        if (match.countryCode != _countryCode &&
-            _countries.any((c) => c.code == match.countryCode)) {
-          await selectCountry(match.countryCode);
-        }
-        if (zones.any((z) => z.id == match.zoneId)) {
-          _location = ZoneLocation.found;
-          _zoneId = match.zoneId;
-        } else {
-          _location = ZoneLocation.outside;
-        }
-      case Ok() || Err():
-        _location = ZoneLocation.unavailable;
-    }
-    notifyListeners();
-  }
-
-  void selectZone(String zoneId) {
-    _zoneId = zoneId;
     _clearError(notify: false);
     notifyListeners();
   }
@@ -633,8 +556,8 @@ class AuthFlowViewModel extends BaseViewModel {
       _setError(AuthError.firstNameInvalid);
       return;
     }
-    final zone = _zoneId;
-    if (zone == null) {
+    final place = _place;
+    if (place == null) {
       _setError(AuthError.zoneRequired);
       return;
     }
@@ -646,12 +569,13 @@ class AuthFlowViewModel extends BaseViewModel {
     final result = await runBusyFuture(
       _service.completeProfile(
         firstName: _firstName.trim(),
-        zoneId: zone,
+        zoneId: place.zoneId,
         locale: profileLocale,
       ),
     );
     switch (result) {
       case Ok(:final value):
+        await placeStore?.save(place.ownedBy(value.me?.userId));
         await _handleState(value);
       case Err(:final failure):
         _setError(_errorFor(failure));

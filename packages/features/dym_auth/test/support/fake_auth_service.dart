@@ -1,4 +1,5 @@
 import 'package:dym_auth/dym_auth.dart';
+import 'package:dym_auth/testing.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
 import 'package:dym_models/dym_models.dart';
@@ -28,7 +29,6 @@ class FakeAuthService implements AuthService {
   Result<AuthState?> googleResult = const Ok(null);
   Result<AuthState>? profileResult;
   Result<List<Country>> countriesResult = Ok([togo]);
-  Result<ZoneMatch?> locateResult = const Ok(null);
 
   static final togo = Country.fromJson(const {
     'code': 'TG',
@@ -156,10 +156,7 @@ class FakeAuthService implements AuthService {
       Ok(config);
 
   @override
-  Future<Result<ZoneMatch?>> locateZone() async {
-    calls.add('locate');
-    return locateResult;
-  }
+  final MemoryPlaceFinder places = MemoryPlaceFinder();
 
   @override
   Future<Result<AuthState>> completeProfile({

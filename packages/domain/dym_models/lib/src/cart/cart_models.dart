@@ -231,6 +231,7 @@ class CustomerAddress {
     this.latitude,
     this.longitude,
     this.isDefault = false,
+    this.recipientName,
   });
 
   factory fromJson(Map<String, dynamic> json) =>
@@ -247,6 +248,10 @@ class CustomerAddress {
   final String phone;
   final double? latitude;
   final double? longitude;
+
+  /// Personne qui reçoit quand ce n'est pas la cliente (spec 117) ; [phone]
+  /// est alors le sien.
+  final String? recipientName;
   final bool isDefault;
 
   bool get hasPosition => latitude != null && longitude != null;
@@ -265,6 +270,7 @@ class AddressInput {
     this.latitude,
     this.longitude,
     this.isDefault = false,
+    this.recipientName,
   });
 
   final String id;
@@ -275,6 +281,9 @@ class AddressInput {
   final String phone;
   final double? latitude;
   final double? longitude;
+
+  /// Personne qui reçoit, quand ce n'est pas la cliente (spec 117).
+  final String? recipientName;
   final bool isDefault;
 
   Map<String, Object?> toJson() => {
@@ -287,6 +296,7 @@ class AddressInput {
     'latitude': latitude,
     'longitude': longitude,
     'is_default': isDefault,
+    'recipient_name': ?recipientName,
   };
 }
 
