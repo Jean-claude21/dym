@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft
+**Status**: Fait ; essai réel du 2026-12-31 entre deux Android 14 en ligne : 14 critères sur 14
+(`scripts/trials/calls.py`). Reste à écouter le son sur deux vrais téléphones
 
 **Input**: Demande du porteur (2026-12-31) : « L'appel vidéo, il faut tester ça correctement… le son,
 le fait que l'appel doit se lancer quand on est en dehors et autres doivent être corrigés proprement. »
