@@ -501,11 +501,18 @@ class StackedAppNavigator implements AppNavigator {
               service: _cart,
               purchase: purchase,
               onHome: toHome,
-              onTrack: toOrders,
+              onTrack: () => _toSentOrders(purchase),
             ),
     ),
     (route) => route.isFirst,
   );
+
+  /// Une seule commande : son suivi, posé sur « Mes commandes ». Plusieurs
+  /// boutiques : la liste, pour choisir laquelle suivre.
+  void _toSentOrders(Purchase purchase) {
+    toOrders();
+    if (purchase.orders case [final only]) toOrder(only.id);
+  }
 
   @override
   void toOrders() {

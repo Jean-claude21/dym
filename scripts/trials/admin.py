@@ -52,6 +52,12 @@ class Admin:
         self.page.mouse.click(x + w / 2, y + h / 2)
         time.sleep(1.5)
 
+    def menu(self, label):
+        """Entrée de la barre de gauche, et non le même mot dans la page."""
+        _, x, y, w, h = next(n for n in self.nodes() if n[0].startswith(label) and n[1] + n[3] < 260 and n[4] < 60)
+        self.page.mouse.click(x + w / 2, y + h / 2)
+        time.sleep(2)
+
     def login(self):
         if self.find('J.ai un mot de passe'):
             self.tap('J.ai un mot de passe')

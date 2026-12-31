@@ -103,23 +103,27 @@ def order():
     c.shot('panier')
     seen['panier'] = c.text()
     c.tap(r'^Commander ·')
+    seen['t0'] = time.time()
     c.wait(r'Commande envoyée', 40)
 
 
 def a1():
     order()
+    v.wait('Nouvelle commande', 30)
+    seen['alerte'] = round(time.time() - seen['t0'], 1)
     seen['envoyee'] = c.text()
 
 
 def a2():
-    return within(v.wait('Nouvelle commande', 30), 10, 'alerte')
+    s = seen['alerte'] = seen.get('alerte') or v.wait('Nouvelle commande', 30)
+    return within(s, 10, 'alerte après « Commander », au plus')
 
 
 def a3():
     try:
         s = a.wait('Essai livraison', 5)
     except AssertionError:
-        a.tap('^Commandes')
+        a.menu('Commandes')
         s = a.wait('Essai livraison', 60)
     a.shot('commande')
     return within(s, 60, 'admin')
@@ -302,7 +306,7 @@ def a9():
     home(l, 'Historique')
     l.wait('Essai livraison', 30)
     a.reload()
-    a.tap('^Commandes')
+    a.menu('Commandes')
     a.wait('Livrée', 60)
     return within(max(s, t), 60, f'livrée (cliente {s} s, vendeuse {t} s)')
 
@@ -454,7 +458,7 @@ def c4():
     c.tap('Envoyer le signalement')
     time.sleep(5)
     a.reload()
-    a.tap('^Litiges')
+    a.menu('Litiges')
     a.tap('Essai livraison', 60)
     a.shot('litige')
     a.tap('Clore sans suite', 30)
