@@ -1111,7 +1111,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get deliveryTitle => 'Livraison';
 
   @override
-  String get deliveryWhere => 'Où te livrer ?';
+  String get deliveryWhere => 'On livre où ?';
 
   @override
   String get deliveryAddAddress => 'Ajouter une adresse';

@@ -1427,7 +1427,7 @@
   "@deliveryTitle": {
     "description": "Titre de l'écran livraison"
   },
-  "deliveryWhere": "Où te livrer ?",
+  "deliveryWhere": "On livre où ?",
   "@deliveryWhere": {
     "description": "Choix de l'adresse"
   },

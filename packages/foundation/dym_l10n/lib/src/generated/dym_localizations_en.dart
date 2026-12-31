@@ -1103,7 +1103,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get deliveryTitle => 'Delivery';
 
   @override
-  String get deliveryWhere => 'Where should we deliver?';
+  String get deliveryWhere => 'Where are we delivering?';
 
   @override
   String get deliveryAddAddress => 'Add an address';

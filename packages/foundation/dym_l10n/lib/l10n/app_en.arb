@@ -354,7 +354,7 @@
   "orderErrorOwnStore": "You can't order from your own store.",
   "orderErrorEmpty": "Your basket is empty.",
   "deliveryTitle": "Delivery",
-  "deliveryWhere": "Where should we deliver?",
+  "deliveryWhere": "Where are we delivering?",
   "deliveryAddAddress": "Add an address",
   "deliveryModes": "Mode per shop",
   "deliveryModeDelivery": "Delivery",

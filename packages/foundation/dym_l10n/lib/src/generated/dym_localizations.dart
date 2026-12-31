@@ -1942,7 +1942,7 @@ abstract class DymLocalizations {
   /// Choix de l'adresse
   ///
   /// In fr, this message translates to:
-  /// **'Où te livrer ?'**
+  /// **'On livre où ?'**
   String get deliveryWhere;
 
   /// Nouvelle adresse
