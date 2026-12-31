@@ -34,8 +34,11 @@ class NeonGroupBuyService implements GroupBuyService {
   Future<Result<CountryConfig>> countryConfig() => _discovery.countryConfig();
 
   @override
-  Future<Result<List<GroupOffer>>> near() =>
-      _repository.near(zoneId: _discovery.zone.value);
+  Future<Result<List<GroupOffer>>> near() => _repository.near(
+    zoneId: _discovery.place.value?.zoneId,
+    latitude: _discovery.place.value?.latitude,
+    longitude: _discovery.place.value?.longitude,
+  );
 
   @override
   Future<Result<GroupOffer>> join(GroupOffer offer, int quantity) =>

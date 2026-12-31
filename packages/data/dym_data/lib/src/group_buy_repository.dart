@@ -10,9 +10,16 @@ class GroupBuyRepository {
 
   final NeonDataClient _data;
 
-  /// Cliente : offres des boutiques qui livrent [zoneId] et ses groupes actifs.
-  Future<Result<List<GroupOffer>>> near({String? zoneId}) =>
-      _list('group_offers_near', {'p_zone': zoneId});
+  /// Cliente : offres des boutiques qui livrent ce lieu et ses groupes actifs.
+  Future<Result<List<GroupOffer>>> near({
+    String? zoneId,
+    double? latitude,
+    double? longitude,
+  }) => _list('group_offers_near', {
+    'p_zone': zoneId,
+    'p_latitude': latitude,
+    'p_longitude': longitude,
+  });
 
   /// Cliente : quantité dans le groupe ; 0 : retrait (avant le déblocage).
   Future<Result<GroupOffer>> join(String offerId, int quantity) =>

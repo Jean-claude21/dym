@@ -93,8 +93,12 @@ class NeonShoppingService implements ShoppingService {
   @override
   CopilotService copilotFor(ShoppingList list) => ListCopilotService(
     base: _copilot,
-    proposeList: () =>
-        _repository.proposal(list.id, zoneId: _discovery.zone.value),
+    proposeList: () => _repository.proposal(
+      list.id,
+      zoneId: _discovery.place.value?.zoneId,
+      latitude: _discovery.place.value?.latitude,
+      longitude: _discovery.place.value?.longitude,
+    ),
     addToCart: (variantId, quantity) async =>
         (await _cart.add(variantId, quantity: quantity)).isOk,
     onAdded: (added, refused) async {

@@ -66,10 +66,20 @@ class ShoppingListRepository {
   );
 
   /// Panier composé et chiffré en base pour la liste [id].
-  Future<Result<CopilotProposal>> proposal(String id, {String? zoneId}) async {
+  Future<Result<CopilotProposal>> proposal(
+    String id, {
+    String? zoneId,
+    double? latitude,
+    double? longitude,
+  }) async {
     final result = await _data.rpc<Object?>(
       'shopping_list_proposal',
-      params: {'p_id': id, 'p_zone': zoneId},
+      params: {
+        'p_id': id,
+        'p_zone': zoneId,
+        'p_latitude': latitude,
+        'p_longitude': longitude,
+      },
     );
     return result.map(
       (json) => CopilotProposal.fromJson(json! as Map<String, dynamic>),

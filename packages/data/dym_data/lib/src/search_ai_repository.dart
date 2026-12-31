@@ -42,10 +42,17 @@ class SearchAiRepository {
   Future<Result<List<SearchSuggestion>>> suggestions(
     String prefix, {
     String? zoneId,
+    double? latitude,
+    double? longitude,
   }) async {
     final result = await _data.rpc<Object?>(
       'search_suggestions',
-      params: {'p_prefix': prefix, 'p_zone': zoneId},
+      params: {
+        'p_prefix': prefix,
+        'p_zone': zoneId,
+        'p_latitude': latitude,
+        'p_longitude': longitude,
+      },
     );
     return result.map(
       (json) => [

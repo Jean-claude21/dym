@@ -17,10 +17,16 @@ export interface CopilotNeed {
 }
 
 /** Règles en SQL : flag, choix des produits, chiffrage, journal. */
+/** Point choisi par la personne (spec 120) : il décide des boutiques, jamais gardé ni journalisé. */
+export interface Point {
+  latitude: number;
+  longitude: number;
+}
+
 export interface CopilotStore {
   /** Modèle `intent_copilot` ; erreur `feature_disabled` si coupé. */
   context(userId: string, zoneId: string | null): Promise<AiModelConfig>;
-  pick(zoneId: string | null, needs: CopilotNeed[]): Promise<Record<string, unknown>>;
+  pick(zoneId: string | null, needs: CopilotNeed[], point: Point | null): Promise<Record<string, unknown>>;
   /** `text` : gardé seulement si rien n'est proposé (suivi A-AI-03). */
   proposed(
     userId: string,
@@ -55,7 +61,7 @@ export interface CopilotDeps {
 
 /**
  * Copilote d'intention (spec 019), derrière le flag `intent_copilot` :
- * `POST /v1/copilot/propose` `{text, zone_id}` → panier proposé, chiffré par
+ * `POST /v1/copilot/propose` `{text, zone_id, latitude, longitude}` → panier proposé, chiffré par
  * la base, groupé par boutique, avec les besoins non trouvés. En cas d'échec
  * de l'IA : 503, l'app revient à la recherche classique.
  */
@@ -67,14 +73,22 @@ export function registerCopilotRoutes(
   app.post("/v1/copilot/propose", requireUser(verifyToken), async (c) => {
     const body = await parseBody(
       c,
-      z.object({
-        text: z.string().trim().min(2).max(300),
-        zone_id: z.string().uuid().nullish(),
-      }),
+      z
+        .object({
+          text: z.string().trim().min(2).max(300),
+          zone_id: z.string().uuid().nullish(),
+          latitude: z.number().min(-90).max(90).nullish(),
+          longitude: z.number().min(-180).max(180).nullish(),
+        })
+        .refine((b) => (b.latitude == null) === (b.longitude == null), "position incomplète"),
     );
     if (!deps) throw httpErrors.unavailable("copilote non configuré");
     const userId = c.get("user").id;
     const zoneId = body.zone_id ?? null;
+    const point =
+      body.latitude != null && body.longitude != null
+        ? { latitude: body.latitude, longitude: body.longitude }
+        : null;
     const model = await deps.store.context(userId, zoneId);
     if (!deps.planner) throw httpErrors.unavailable("copilote non configuré");
     const started = performance.now();
@@ -89,7 +103,7 @@ export function registerCopilotRoutes(
       await deps.store.failed(userId, performance.now() - started);
       throw httpErrors.unavailable("copilote en échec");
     }
-    const proposal = await deps.store.pick(zoneId, needs);
+    const proposal = await deps.store.pick(zoneId, needs, point);
     await deps.store.proposed(userId, proposal, performance.now() - started, body.text);
     // Quantités pensées pour `servings` personnes : l'app les ajuste, la base rechiffre.
     return c.json(servings === null ? proposal : { ...proposal, servings, base_servings: servings });
@@ -158,8 +172,11 @@ export function pgCopilotStore(pool: pg.Pool): CopilotStore {
       );
       return raw.model;
     },
-    pick: (zoneId, needs) =>
-      one("select app.copilot_pick($1, $2::jsonb) as value", [zoneId, JSON.stringify(needs)]),
+    pick: (zoneId, needs, point) =>
+      one(
+        "select app.copilot_pick($1, $2::jsonb, p_latitude => $3, p_longitude => $4) as value",
+        [zoneId, JSON.stringify(needs), point?.latitude ?? null, point?.longitude ?? null],
+      ),
     async proposed(userId, proposal, latencyMs, text) {
       await one("select app.copilot_proposed($1, $2::jsonb, $3, $4) as value", [
         userId,

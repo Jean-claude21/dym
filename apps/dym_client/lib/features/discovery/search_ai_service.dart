@@ -77,7 +77,12 @@ class NeonSearchAiService implements SearchAiService {
 
   @override
   Future<Result<List<SearchSuggestion>>> suggestions(String prefix) =>
-      _repository.suggestions(prefix, zoneId: _discovery.zone.value);
+      _repository.suggestions(
+        prefix,
+        zoneId: _discovery.place.value?.zoneId,
+        latitude: _discovery.place.value?.latitude,
+        longitude: _discovery.place.value?.longitude,
+      );
 
   @override
   Future<Result<PickedPhoto?>> pickPhoto(PhotoSource source) =>

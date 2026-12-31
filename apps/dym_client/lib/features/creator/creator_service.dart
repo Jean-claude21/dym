@@ -149,12 +149,7 @@ class NeonCreatorService implements CreatorService {
   @override
   Future<Result<List<CatalogItem>>> searchProducts(String text) async =>
       (await _discovery.search(
-        SearchQuery(
-          text: text,
-          zoneId: _discovery.zone.value,
-          availableOnly: true,
-          limit: 10,
-        ),
+        SearchQuery(text: text, availableOnly: true, limit: 10),
       )).map((r) => r.products);
 
   @override

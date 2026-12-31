@@ -65,8 +65,12 @@ class NeonCopilotService implements CopilotService {
       false;
 
   @override
-  Future<Result<CopilotProposal>> propose(String text) =>
-      _repository.propose(text, zoneId: _discovery.zone.value);
+  Future<Result<CopilotProposal>> propose(String text) => _repository.propose(
+    text,
+    zoneId: _discovery.place.value?.zoneId,
+    latitude: _discovery.place.value?.latitude,
+    longitude: _discovery.place.value?.longitude,
+  );
 
   @override
   Future<Result<CopilotProposal>> remove(

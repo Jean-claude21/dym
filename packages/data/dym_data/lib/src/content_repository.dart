@@ -2,6 +2,8 @@ import 'package:dym_core/dym_core.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:neon_kit/neon_kit.dart';
 
+part 'content_feeds.dart';
+
 /// Média envoyé, prêt à publier.
 typedef ContentUpload = ({String contentId, String objectKey});
 
@@ -22,32 +24,6 @@ class ContentRepository {
   final NeonDataClient _data;
   final NeonFunctionsClient _functions;
   final NeonObjectUploader _uploads;
-
-  Future<Result<List<ContentItem>>> feed({
-    String? zoneId,
-    bool following = false,
-    DateTime? before,
-    String? productId,
-  }) async => (await _data.rpc<Object?>(
-    'content_feed',
-    params: {
-      'p_zone': zoneId,
-      'p_tab': following ? 'following' : 'for_you',
-      'p_before': before?.toUtc().toIso8601String(),
-      'p_product': productId,
-    },
-  )).map(_items);
-
-  Future<Result<List<StoryGroup>>> stories({String? zoneId}) async =>
-      (await _data.rpc<Object?>(
-        'content_stories',
-        params: {'p_zone': zoneId},
-      )).map(
-        (json) => [
-          for (final g in json! as List)
-            StoryGroup.fromJson(g as Map<String, dynamic>),
-        ],
-      );
 
   Future<Result<int>> productVideoCount(String productId) async =>
       (await _data.rpc<Object?>(
@@ -272,25 +248,7 @@ class ContentRepository {
   Future<Result<List<ContentItem>>> myCreatorContents() async =>
       (await _data.rpc<Object?>('my_creator_contents')).map(_items);
 
-  // ---------------------------------------------------------------- fil classé
-
-  /// Fil classé par la base (spec 037) : onglet, catégorie, décalage ;
-  /// [near] : boutiques qui livrent ici, par date (spec 101).
-  Future<Result<List<ContentItem>>> rankedFeed({
-    String? zoneId,
-    bool following = false,
-    bool near = false,
-    String? category,
-    int offset = 0,
-  }) async => (await _data.rpc<Object?>(
-    'content_feed_ranked',
-    params: {
-      'p_zone': zoneId,
-      'p_tab': near ? 'near' : (following ? 'following' : 'for_you'),
-      'p_category': category,
-      'p_offset': offset,
-    },
-  )).map(_items);
+  // ---------------------------------------------------------------- abonnements
 
   /// S'abonner à une créatrice ([creatorId]) ou une boutique ([storeId]).
   Future<Result<bool>> follow({
@@ -450,6 +408,8 @@ class ContentRepository {
   Future<Result<CopilotProposal>> recipeBasket(
     String contentId, {
     String? zoneId,
+    double? latitude,
+    double? longitude,
     int? servings,
   }) async =>
       (await _data.rpc<Object?>(
@@ -457,6 +417,8 @@ class ContentRepository {
         params: {
           'p_content': contentId,
           'p_zone': zoneId,
+          'p_latitude': latitude,
+          'p_longitude': longitude,
           'p_servings': ?servings,
         },
       )).map(

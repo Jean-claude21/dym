@@ -11,14 +11,23 @@ class CopilotRepository {
   final NeonDataClient _data;
   final NeonFunctionsClient _functions;
 
+  /// Chez les boutiques qui livrent le point donné, sinon [zoneId] (spec 120).
   /// Refus : `feature_disabled` ; 503 si l'IA ne répond pas.
-  Future<Result<CopilotProposal>> propose(String text, {String? zoneId}) =>
-      _functions.post(
-        '/v1/copilot/propose',
-        body: {'text': text, 'zone_id': zoneId},
-        decode: (json) =>
-            CopilotProposal.fromJson(json! as Map<String, dynamic>),
-      );
+  Future<Result<CopilotProposal>> propose(
+    String text, {
+    String? zoneId,
+    double? latitude,
+    double? longitude,
+  }) => _functions.post(
+    '/v1/copilot/propose',
+    body: {
+      'text': text,
+      'zone_id': zoneId,
+      'latitude': latitude,
+      'longitude': longitude,
+    },
+    decode: (json) => CopilotProposal.fromJson(json! as Map<String, dynamic>),
+  );
 
   /// Rechiffre [proposal] sans la ligne [removedVariantId] ; les besoins non
   /// trouvés sont conservés.

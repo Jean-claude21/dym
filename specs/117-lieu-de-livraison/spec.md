@@ -65,5 +65,4 @@ a pas, on dit, et bien d'autres… il faut que la passation soit fluide ». Suit
 
 - Recherche d'une adresse exacte (rue, numéro) : demande un service de cartographie, à choisir avec
   le porteur. La recherche porte sur les quartiers et villes connus de DYM.
-- Le Composer, les vidéos et les listes utilisent encore le quartier le plus proche du point, pas le
-  point lui-même.
+- Composer, vidéos et listes au point exact : fait par la spec 120.
