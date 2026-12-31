@@ -1,7 +1,7 @@
 -- « On livre où ? » (spec 117) : le point décide partout, boutiques proches, recherche d'un lieu,
 -- panier vérifié au changement de lieu, commande pour un proche.
 
-select plan(30);
+select plan(33);
 
 update public.countries set is_active = true where code in ('TG', 'CI', 'FR');
 
@@ -66,6 +66,13 @@ select ok((public.discover_stores(null, 20, now(), 45.76, 4.83) -> 'nearby' -> 0
 select is(public.discover_stores((select tokoin from _t), 20, now(), 6.153, 1.219) -> 'nearby', '[]'::jsonb,
   'boutiques sur place : pas de liste de repli');
 select is(public.discover_stores((select tokoin from _t)) -> 'nearby', '[]'::jsonb, 'quartier seul : inchangé');
+
+-- Loin de toute ville : le quartier le plus proche, même celui de la boutique, ne suffit pas (0109).
+select ok(not pg_temp.has_store(public.discover_stores((select tokoin from _t), 50, now(), 6.37, 2.39) -> 'stores'),
+  'à 130 km, quartier de la boutique comme repère : absente');
+select is((public.place_preview(6.37, 2.39) ->> 'store_count')::int, 0, 'carte : aucune boutique annoncée');
+select ok(jsonb_array_length(public.discover_stores((select tokoin from _t), 50, now(), 6.37, 2.39) -> 'nearby') > 0,
+  'les plus proches sont proposées à la place');
 
 -- Critère 7 : recherche d'un lieu, sans accent, tous pays.
 select is(public.search_places('agoe') -> 0 ->> 'name', 'Agoè', 'sans accent');
