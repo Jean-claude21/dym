@@ -248,7 +248,7 @@ class ContentRepository {
   Future<Result<List<ContentItem>>> myCreatorContents() async =>
       (await _data.rpc<Object?>('my_creator_contents')).map(_items);
 
-  // ---------------------------------------------------------------- abonnements
+  // ------------------------------------------------------------- abonnements
 
   /// S'abonner à une créatrice ([creatorId]) ou une boutique ([storeId]).
   Future<Result<bool>> follow({
