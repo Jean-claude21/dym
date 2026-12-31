@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>DYM utilise ta position pour placer ta boutique sur la carte et pour partager un lieu si tu le demandes.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>DYM utilise l'appareil photo pour photographier tes produits.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

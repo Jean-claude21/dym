@@ -1,7 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Neon (Auth, Data API, Functions, photos) : absente du gabarit en release. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Quartier proposé à partir de la position à l'inscription (dym_auth), précision réduite. -->
+    <!-- Point exact (spec 117) : il décide des boutiques et guide le livreur. La personne peut
+         n'accorder que la position approximative. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Appel qui sonne en plein écran, même verrouillé (spec 097). -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
