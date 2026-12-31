@@ -4,146 +4,14 @@ Chaque critère est écrit avant l'essai et rendu « réussi » ou « échoué �
 n'arrête pas les suivantes. Les captures vont dans `essai/`. Comptes d'essai du staging,
 lus dans E2E_CALLS (jamais affichés).
 """
-import os
-import re
-import subprocess
 import sys
 import time
-import traceback
 
-import uiautomator2 as u2
-
-OUT = 'essai'
-os.makedirs(OUT, exist_ok=True)
-ACCOUNT = dict(l.split('=', 1) for l in os.environ['E2E_CALLS'].split() if '=' in l)
-for _value in ACCOUNT.values():
-    print(f'::add-mask::{_value}')
-PKG = {'client': os.environ.get('PKG_CLIENT', 'africa.dym.dym_client'), 'vendor': os.environ.get('PKG_VENDOR', 'africa.dym.dym_vendor')}
-SERIAL = {'client': 'emulator-5554', 'vendor': 'emulator-5556'}
-RESULTS = []
-
-
-class Phone:
-    def __init__(self, who):
-        self.who, self.pkg, self.serial = who, PKG[who], SERIAL[who]
-        self.adb('install', '-r', f'dym_{who}.apk')
-        for p in ('RECORD_AUDIO', 'CAMERA', 'POST_NOTIFICATIONS', 'BLUETOOTH_CONNECT'):
-            self.sh(f'pm grant {self.pkg} android.permission.{p}')
-        self.sh('settings put system screen_off_timeout 1800000')
-        self.sh('settings put global window_animation_scale 0')
-        self.sh('settings put global transition_animation_scale 0')
-        self.sh('settings put system system_locales fr-FR')
-        self.d = u2.connect(self.serial)
-        self.d.settings['wait_timeout'] = 5
-
-    def adb(self, *a):
-        r = subprocess.run(['adb', '-s', self.serial, *a], capture_output=True, text=True, timeout=300)
-        return r.stdout + r.stderr
-
-    def sh(self, c):
-        return self.adb('shell', c)
-
-    def nodes(self):
-        out = []
-        for m in re.finditer(r'<node ([^>]*?)/?>', self.d.dump_hierarchy()):
-            a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
-            t = ' | '.join(x for x in (a.get('text'), a.get('content-desc'), a.get('hint')) if x)
-            b = [int(x) for x in re.findall(r'\d+', a.get('bounds', ''))]
-            if len(b) == 4:
-                out.append((t.replace('&#10;', ' / ').replace('&#39;', "'"), a.get('class', ''), b))
-        return out
-
-    def find(self, rx):
-        return next((n for n in self.nodes() if re.search(rx, n[0])), None)
-
-    def wait(self, rx, secs=25):
-        t0 = time.time()
-        while time.time() - t0 < secs:
-            if self.find(rx):
-                return round(time.time() - t0, 1)
-            time.sleep(0.4)
-        raise AssertionError(f'{self.who} : « {rx} » absent après {secs} s')
-
-    def tap(self, rx, secs=25):
-        self.wait(rx, secs)
-        b = self.find(rx)[2]
-        self.d.click((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
-
-    def type(self, index, value):
-        f = [n for n in self.nodes() if 'EditText' in n[1]][index][2]
-        self.d.click((f[0] + f[2]) // 2, (f[1] + f[3]) // 2)
-        time.sleep(1)
-        self.sh(f"input text '{value}'")
-        time.sleep(1)
-
-    def shot(self, name):
-        try:
-            self.d.screenshot(f'{OUT}/{name}_{self.who}.png')
-            with open(f'{OUT}/{name}_{self.who}.txt', 'w') as f:
-                f.write('\n'.join(f'{t} [{c}] {b}' for t, c, b in self.nodes() if t))
-        except Exception as e:  # la capture ne doit jamais faire échouer l'essai
-            print('capture', name, e)
-
-    def launch(self):
-        self.sh(f'monkey -p {self.pkg} -c android.intent.category.LAUNCHER 1')
-
-    def alive(self):
-        return bool(self.sh(f'pidof {self.pkg}').strip())
-
-    def kill(self):
-        """App fermée par Android (et non « arrêt forcé », qui bloque les notifications)."""
-        self.sh('input keyevent HOME')
-        time.sleep(3)
-        self.sh(f'am kill {self.pkg}')
-        time.sleep(2)
-
-    def notes(self):
-        return self.sh('dumpsys notification --noredact')
-
-    def wait_note(self, rx, secs=30):
-        t0 = time.time()
-        while time.time() - t0 < secs:
-            if any(self.pkg in b and re.search(rx, b) for b in self.notes().split('NotificationRecord(')):
-                return round(time.time() - t0, 1)
-            time.sleep(0.5)
-        raise AssertionError(f'{self.who} : pas de notification « {rx} » en {secs} s')
-
-    def wait_no_note(self, rx, secs=20):
-        t0 = time.time()
-        while time.time() - t0 < secs:
-            if not any(self.pkg in b and re.search(rx, b) for b in self.notes().split('NotificationRecord(')):
-                return round(time.time() - t0, 1)
-            time.sleep(0.5)
-        raise AssertionError(f'{self.who} : la notification « {rx} » reste')
-
-    def login(self):
-        self.launch()
-        self.tap('Continuer avec mon email', 90)
-        time.sleep(2)
-        if not self.find('Mot de passe$') and self.find('mot de passe'):
-            self.tap('mot de passe')
-        up = self.who.upper()
-        self.type(0, ACCOUNT[f'{up}_EMAIL'])
-        self.type(1, ACCOUNT[f'{up}_PASSWORD'])
-        self.d.press('back')
-        time.sleep(1)
-        button = [n for n in self.nodes() if n[0] == 'Se connecter'][-1][2]
-        self.d.click((button[0] + button[2]) // 2, (button[1] + button[3]) // 2)
-        time.sleep(15)
+from phone import Phone, report, run_step, save_logs
 
 
 def step(number, title, fn):
-    t0 = time.time()
-    try:
-        detail, ok = fn() or '', True
-    except Exception as e:
-        detail, ok = f'{type(e).__name__} : {e}', False
-        traceback.print_exc()
-    RESULTS.append((number, title, ok, detail))
-    print(f'{"RÉUSSI" if ok else "ÉCHOUÉ"} [{number}] {title} ({time.time() - t0:.0f} s) {detail}', flush=True)
-    for p in (client, vendor):
-        p.shot(f'{len(RESULTS):02d}_{"ok" if ok else "ko"}_{number}')
-    return ok
+    return run_step((client, vendor), number, title, fn)
 
 
 client, vendor = Phone('client'), Phone('vendor')
@@ -330,12 +198,5 @@ step('10', "L'autre app est tuée : l'appel se termine", s_peer_dies)
 step('11', 'Personne ne répond : « Appel manqué »', s_missed)
 step('6', "Un appel resté ouvert ne bloque pas le suivant", s_next_call)
 
-for p in (client, vendor):
-    with open(f'{OUT}/logcat_{p.who}.txt', 'w') as f:
-        f.write('\n'.join(l for l in p.adb('logcat', '-d').splitlines()
-                          if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase', l))[-400000:])
-with open(f'{OUT}/rapport.md', 'w') as f:
-    f.write('| Critère | Résultat | Détail |\n|---|---|---|\n')
-    f.writelines(f'| {n} {t} | {"réussi" if ok else "échoué"} | {d} |\n' for n, t, ok, d in RESULTS)
-print(open(f'{OUT}/rapport.md').read())
-sys.exit(0 if all(r[2] for r in RESULTS) else 1)
+save_logs((client, vendor))
+sys.exit(report())
