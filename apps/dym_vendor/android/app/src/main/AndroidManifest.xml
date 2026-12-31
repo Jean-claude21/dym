@@ -58,6 +58,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- « Refuser » dans la notification d'appel, sans ouvrir l'app (spec 118) : sans ce
+             composant, Android ne transmet pas le geste. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
+            android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
