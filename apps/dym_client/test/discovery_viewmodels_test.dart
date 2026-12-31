@@ -44,6 +44,20 @@ void main() {
       },
     );
 
+    test("changement de lieu : rien de l'ancien lieu pendant la relecture "
+        '(spec 117)', () async {
+      final vm = DiscoveryHomeViewModel(service: memoryDiscovery());
+      await vm.load();
+      final shown = <bool>[];
+      vm.addListener(() {
+        if (vm.isBusy) shown.add(vm.ready);
+      });
+      await vm.choosePlace(MemoryPlaceFinder.tokoin);
+      expect(shown, isNotEmpty);
+      expect(shown, everyElement(isFalse));
+      expect(vm.ready, isTrue);
+    });
+
     test('panier non livré : rien de retiré sans accord (critère 8)', () async {
       final service = memoryDiscovery()
         ..unserved = const [

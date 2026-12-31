@@ -536,6 +536,35 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
+    testWidgets('geste signalé deux fois : un seul écran, un seul appel pris '
+        '(spec 118)', (tester) async {
+      final key = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: key,
+          theme: DymTheme.light(),
+          locale: const Locale('fr'),
+          localizationsDelegates: DymLocalizations.localizationsDelegates,
+          supportedLocales: DymLocalizations.supportedLocales,
+          home: const SizedBox(),
+        ),
+      );
+      final calls = ringing(kind: CallKind.video);
+      Future<bool> push() => openCallFromPush(
+        {'kind': 'incoming_call', 'call_id': 'call1', 'action': 'answer'},
+        calls: calls,
+        navigator: key.currentState,
+      );
+      final both = Future.wait([push(), push()]);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(await both, [isTrue, isTrue]);
+      expect(find.byType(CallView, skipOffstage: false), findsOneWidget);
+      await tester.tap(find.text('Raccrocher'));
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     test("résumé d'appel lu dans le message", () {
       final summary = CallSummary.maybeFromJson(const {
         'kind': 'video',

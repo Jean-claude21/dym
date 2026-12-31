@@ -202,7 +202,9 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
       blocks: [
         if (activeOrder case final banner?) DymShowcaseBlock(child: banner),
         if (stories case final row?) DymShowcaseBlock(bleed: true, child: row),
-        if (copilotOn) DymShowcaseBlock(child: _WhatToEat(onTap: copilot)),
+        // Sans boutique, rien à composer : l'action est « Changer de lieu ».
+        if (copilotOn && vm.result.stores.isNotEmpty)
+          DymShowcaseBlock(child: _WhatToEat(onTap: copilot)),
         // Produits de la commande disparus du catalogue : on la refait entière.
         if (last != null && (last.items.isEmpty || onOpenProduct == null))
           DymShowcaseBlock(
