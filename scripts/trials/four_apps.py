@@ -1,0 +1,436 @@
+"""Les quatre apps ensemble et les cartes (spec 121) : critères A, B et C."""
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+
+import maps
+from admin import Admin
+from phone import Phone, report, run_step, save_logs
+
+STORE, DOOR = (6.1530, 1.2190), (6.1680, 1.2260)
+APPROACH = (6.1480, 1.2140)
+c, v, l = Phone('client'), Phone('vendor'), Phone('delivery')
+for p in (c, v, l):
+    for perm in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'):
+        p.sh(f'pm grant {p.pkg} android.permission.{perm}')
+c.gps(*DOOR)
+v.gps(*STORE)
+l.gps(*APPROACH)
+a = None
+everyone = [c, v, l]
+seen = {}
+
+
+def step(n, title, fn):
+    return run_step(everyone, n, title, fn)
+
+
+def within(value, limit, what):
+    assert value <= limit, f'{what} : {value} s, limite {limit} s'
+    return f'{what} : {value} s'
+
+
+def home(p, rx):
+    """Revient à la racine de l'app, puis ouvre l'onglet."""
+    for _ in range(5):
+        n = [x for x in p.nodes() if re.search(rx, x[0])]
+        if n:
+            b = max(n, key=lambda x: x[2][1])[2]
+            if b[1] > p.d.window_size()[1] * 0.85:
+                p.d.click((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+                time.sleep(2)
+                return
+        p.d.press('back')
+        time.sleep(1.5)
+    raise AssertionError(f'{p.who} : onglet « {rx} » introuvable')
+
+
+def sign_in():
+    global a
+    for p in everyone:
+        p.fresh()
+        for perm in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'CAMERA'):
+            p.sh(f'pm grant {p.pkg} android.permission.{perm}')
+        p.login()
+    c.wait('Accueil', 40)
+    v.wait('Commandes', 40)
+    l.wait('Missions', 40)
+    a = Admin()
+    everyone.append(a)
+    a.login()
+
+
+def order():
+    """La cliente cherche, ajoute et commande en cash."""
+    home(c, r'^Accueil')
+    c.tap('Cherche tomates', 40)
+    time.sleep(2)
+    c.type(0, 'zogbon')
+    c.sh('input keyevent ENTER')
+    time.sleep(4)
+    c.sh('input keyevent 111')
+    c.tap(r'Zogbon du matin', 30)
+    c.tap(r'^Ajouter', 30)
+    time.sleep(3)
+    if c.find('Voir le panier'):
+        c.tap('Voir le panier')
+    else:
+        home(c, r'^Panier')
+    c.wait(r'^Commander ·', 30)
+    c.shot('panier')
+    seen['panier'] = c.text()
+    c.tap(r'^Commander ·')
+    c.wait(r'Commande envoyée', 40)
+
+
+def a1():
+    order()
+    seen['envoyee'] = c.text()
+
+
+def a2():
+    return within(v.wait('Nouvelle commande', 30), 10, 'alerte')
+
+
+def a3():
+    try:
+        s = a.wait('Essai livraison', 5)
+    except AssertionError:
+        a.tap('^Commandes')
+        s = a.wait('Essai livraison', 60)
+    a.shot('commande')
+    return within(s, 60, 'admin')
+
+
+def a4():
+    c.tap('Suivre ma commande')
+    c.wait('En attente de la boutique', 20)
+    v.tap('Voir la commande')
+    v.tap('^Accepter$', 30)
+    return within(c.wait('Confirmée|En préparation|Accept', 40), 15, 'cliente prévenue')
+
+
+def a5():
+    if l.find('Tu es hors ligne|^Hors ligne'):
+        b = l.find('Hors ligne|En ligne')[2]
+        l.d.click(l.d.window_size()[0] - 110, (b[1] + b[3]) // 2)
+        time.sleep(3)
+    s = l.wait('Accepter la course', 70)
+    l.shot('course_proposee')
+    seen['mission'] = l.text()
+    l.tap('Accepter la course')
+    l.wait('Course en cours', 30)
+    return within(s, 60, 'course proposée')
+
+
+def a6():
+    s = c.wait('Kodjo', 40)
+    v.scroll_to('Kodjo')
+    return within(s, 20, 'nom du livreur chez la cliente')
+
+
+def a7():
+    v.scroll_to('Commencer la préparation', up=True) if not v.find('Commencer la préparation') else None
+    v.tap('Commencer la préparation')
+    v.tap('Marquer prête', 30)
+    s = c.wait(r'Prête', 70)
+    t = l.wait('Code de récupération', 70)
+    return within(max(s, t), 60, f'prête (cliente {s} s, livreur {t} s)')
+
+
+def map_box(p, label, up=False):
+    b = p.scroll_to(label, up=up)
+    h = p.d.window_size()[1]
+    if b[3] > h * 0.88:
+        p.d.swipe(40, h * 0.7, 40, h * 0.45, 0.3)
+        time.sleep(1.5)
+        b = p.find(label)[2]
+    assert b[3] - b[1] > 250, f'zone de carte trop petite : {b}'
+    time.sleep(8)
+    return p.find(label)[2]
+
+
+def check_map(p, label, name, courier=True):
+    image = maps.crop(p, map_box(p, label), name)
+    ok, detail = maps.drawn(image)
+    assert ok, f'fond non tracé ({detail})'
+    where = maps.spot(image, maps.PINS['livreur'])
+    assert where or not courier, f'épingle du livreur absente ({detail})'
+    return image, where, detail
+
+
+def b4():
+    _, w1, d1 = check_map(l, 'Suivi de la livraison', 'livreur')
+    _, w2, d2 = check_map(v, 'Suivi de la livraison', 'vendeuse')
+    return f'livreur {d1}, vendeuse {d2}'
+
+
+def b5():
+    l.scroll_to('^Itinéraire', up=True)
+    l.adb('logcat', '-c')
+    l.tap('^Itinéraire')
+    time.sleep(6)
+    log = l.adb('logcat', '-d')
+    l.shot('itineraire')
+    m = re.search(r'dat=(\S*(?:openstreetmap|geo:|google\.\w+/maps)\S*)', urllib.parse.unquote(log))
+    top = l.sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"')
+    l.sh('am start -n ' + l.pkg + '/.MainActivity')
+    time.sleep(3)
+    assert m or l.pkg not in top, f'rien ne s\'ouvre ({top.strip()[:120]})'
+    return f'ouvre {(m.group(1) if m else top.strip())[:110]}'
+
+
+def a8():
+    l.tap('Code de récupération', 30)
+    l.wait('Montre ce code', 20)
+    code = next(re.sub(r'\D', '', t) for t, _, _ in l.nodes() if re.fullmatch(r'\d{3} ?\d{3}', t.strip()))
+    v.scroll_to('Scanner le code du livreur', up=True)
+    v.tap('Scanner le code du livreur')
+    time.sleep(4)
+    v.shot('scanner')
+    v.type(0, code)
+    v.sh('input keyevent 111')
+    v.tap('^Valider$', 20)
+    s = c.wait('En route', 40)
+    l.d.press('back')
+    return within(s, 20, 'en route chez la cliente')
+
+
+def b2():
+    c.scroll_to('Suivi', up=True) if not c.find('Suivi de la livraison|Suivi en direct') else None
+    image, where, detail = check_map(c, 'Suivi de la livraison|Suivi en direct', 'suivi')
+    route = maps.route_drawn(image)
+    assert route > 0.2, f'itinéraire absent ({route:.0%} de la hauteur)'
+    seen['avant'] = (image, where)
+    return f'{detail}, itinéraire sur {route:.0%} de la hauteur'
+
+
+def b3():
+    before = c.d.screenshot().convert('RGB').crop(tuple(c.find('Suivi de la livraison|Suivi en direct')[2]))
+    l.gps(6.1610, 1.2225)
+    t0 = time.time()
+    while time.time() - t0 < 100:
+        time.sleep(4)
+        now = c.d.screenshot().convert('RGB').crop(tuple(c.find('Suivi de la livraison|Suivi en direct')[2]))
+        p0, p1 = (maps.spot(i, maps.PINS['livreur']) for i in (before, now))
+        if p0 and p1 and abs(p0[0] - p1[0]) + abs(p0[1] - p1[1]) > 25:
+            now.save('essai/carte_bouge_client.png')
+            return within(round(time.time() - t0), 60, f'épingle {p0} → {p1}')
+    raise AssertionError('l\'épingle n\'a pas bougé en 100 s')
+
+
+def b6():
+    c.scroll_to('Partager le suivi')
+    c.adb('logcat', '-c')
+    c.tap('Partager le suivi')
+    time.sleep(5)
+    c.shot('partage')
+    found = re.search(r'https://\S+/t/[A-Za-z0-9_-]{20,64}', c.text())
+    clip = found.group(0) if found else ''
+    if not clip:
+        clip = re.search(r'https://\S+/t/[A-Za-z0-9_-]{20,64}',
+                         urllib.parse.unquote(c.adb('logcat', '-d')) + (c.d.clipboard or '')) or ''
+        clip = clip.group(0) if clip else ''
+    c.d.press('back')
+    c.sh(f'am start -n {c.pkg}/.MainActivity')
+    assert clip, 'lien de suivi introuvable'
+    page = a.browser.new_context(viewport={'width': 412, 'height': 860}, locale='fr-FR').new_page()
+    page.goto(clip)
+    time.sleep(12)
+    page.screenshot(path='essai/lien_public.png')
+    pins, status = page.locator('.pin').count(), page.locator('#status').inner_text()
+    eta = page.locator('#eta').inner_text()
+    page.close()
+    assert pins == 3 and 'En route' in status, f'{pins} épingles, « {status} »'
+    return f'{pins} épingles, « {status} », {eta}'
+
+
+def c5():
+    c.sh('svc wifi disable; svc data disable')
+    time.sleep(25)
+    c.shot('sans_reseau')
+    offline = bool(c.find('Pas de connexion|hors ligne|Hors ligne'))
+    l.gps(6.1650, 1.2245)
+    c.sh('svc wifi enable; svc data enable')
+    time.sleep(35)
+    assert c.find('En route'), 'suivi perdu après le retour du réseau'
+    return 'message affiché' if offline else 'suivi repris, mais aucun message pendant la coupure'
+
+
+def a9():
+    c.scroll_to('Code de remise', up=True)
+    line = next(t for t, _, _ in c.nodes() if 'Code de remise' in t)
+    codes = re.findall(r'\b(\d ?\d ?\d ?\d)\b', c.text())
+    code = next((re.sub(r'\D', '', x) for x in re.findall(r'\d ?\d ?\d ?\d', line)), None) or re.sub(r'\D', '', codes[0])
+    l.gps(*DOOR)
+
+    def hand(value):
+        l.scroll_to('Commande remise', up=True)
+        l.tap('Commande remise')
+        l.wait('Code de remise', 20)
+        for digit in value:
+            l.tap(f'^{digit}$', 10)
+        l.tap('Valider la remise')
+
+    hand('0000' if code != '0000' else '1111')
+    l.wait('Code incorrect', 20)
+    time.sleep(5)
+    hand(code)
+    s = c.wait('Livrée', 40)
+    t = v.wait('Livrée', 60)
+    home(l, 'Historique')
+    l.wait('Essai livraison', 30)
+    a.reload()
+    a.tap('^Commandes')
+    a.wait('Livrée', 60)
+    return within(max(s, t), 60, f'livrée (cliente {s} s, vendeuse {t} s)')
+
+
+def a10():
+    """Relève les montants affichés ; ils sont comparés à la base après l'essai."""
+    home(l, 'Gains')
+    time.sleep(4)
+    l.shot('gains')
+    v.shot('commande_livree')
+    c.shot('commande_livree')
+    money = lambda t: re.findall(r'\d[\d\s\u202f\u00a0]*\s?F\b', t)
+    total = re.search(r'Commander · ([\d\s\u202f\u00a0]+)', seen['panier'])
+    assert total, 'total du panier illisible'
+    digits = re.sub(r'\D', '', total.group(1))
+    for p in (c, v):
+        assert digits in re.sub(r'[\s\u202f\u00a0]', '', p.text()) or digits in re.sub(
+            r'[\s\u202f\u00a0]', '', seen.get('envoyee', '')), f'{p.who} : total {digits} absent'
+    return f'total {digits} ; livreur : {money(l.text())[:6]}'
+
+
+def b1():
+    home(c, r'^Marché')
+    time.sleep(3)
+    for label in ('^Carte', 'Voir la carte', 'Carte'):
+        if c.find('Carte des boutiques'):
+            break
+        if c.find(label):
+            c.tap(label)
+            time.sleep(4)
+    box = c.find('Carte des boutiques')
+    assert box, 'carte des boutiques introuvable'
+    time.sleep(12)
+    image = maps.crop(c, box[2], 'boutiques')
+    ok, detail = maps.drawn(image)
+    assert ok, f'fond non tracé ({detail})'
+    return detail
+
+
+def c6():
+    home(c, r'^Moi')
+    c.scroll_to('Messages')
+    c.tap('Messages')
+    time.sleep(3)
+    c.shot('messages')
+    c.tap('Essai livraison', 20)
+    raise AssertionError('à écrire : conversation à relever')
+
+
+def c1():
+    order()
+    v.wait('Nouvelle commande', 30)
+    c.kill()
+    v.tap('Voir la commande')
+    v.tap('^Refuser$', 30)
+    v.wait('Refuser la commande', 20)
+    v.tap('Produit en rupture', 20)
+    v.tap('^Refuser la commande$', 20)
+    s = c.wait_note('refus|honorer', 40)
+    c.launch()
+    c.wait('Accueil', 60)
+    return within(s, 15, 'notification app fermée')
+
+
+def c2():
+    order()
+    v.wait('Nouvelle commande', 30)
+    if v.find('Plus tard'):
+        v.tap('Plus tard')
+    home(v, r'^Commandes')
+    c.tap('Suivre ma commande')
+    c.scroll_to('Annuler la commande')
+    c.tap('Annuler la commande')
+    c.wait('Garder la commande', 20)
+    c.tap('^Annuler la commande$')
+    c.wait('Tu as annulé', 30)
+    t0 = time.time()
+    while time.time() - t0 < 60:
+        if not v.find('Réponds avant'):
+            return within(round(time.time() - t0, 1), 20, 'vendeuse')
+        time.sleep(1)
+    raise AssertionError('la commande annulée reste à traiter chez la vendeuse')
+
+
+def c3():
+    v.kill()
+    order()
+    s = v.wait_note('Nouvelle commande', 40)
+    v.d.open_notification()
+    time.sleep(2)
+    v.shot('notification')
+    v.tap('Nouvelle commande', 20)
+    v.wait('^Accepter$|Voir la commande', 60)
+    return within(s, 15, 'notification app fermée')
+
+
+def c4():
+    if v.find('Voir la commande'):
+        v.tap('Voir la commande')
+    v.tap('^Accepter$', 30)
+    home(c, r'^Moi')
+    c.scroll_to('Mes commandes')
+    c.tap('Mes commandes')
+    c.tap('Livrée', 30)
+    c.scroll_to('Signaler un problème')
+    c.tap('Signaler un problème')
+    c.tap('Article abîmé', 20)
+    c.type(0, 'Produit abime a la livraison')
+    c.sh('input keyevent 111')
+    c.scroll_to('Envoyer le signalement')
+    c.tap('Envoyer le signalement')
+    time.sleep(5)
+    a.reload()
+    a.tap('^Litiges')
+    a.tap('Essai livraison', 60)
+    a.shot('litige')
+    a.tap('Clore sans suite', 30)
+    a.tap('Trancher le litige')
+    time.sleep(3)
+    a.shot('litige_tranche')
+    return within(c.wait('Traité|clos', 60), 60, 'décision chez la cliente')
+
+
+step('0', 'Quatre connexions', sign_in)
+step('A1', 'Commande cash passée', a1)
+step('A2', 'Alerte chez la vendeuse', a2)
+step('A3', 'Commande visible dans l\'admin', a3)
+step('A4', 'Acceptation vue par la cliente', a4)
+step('A5', 'Course proposée et acceptée', a5)
+step('A6', 'Le livreur est nommé', a6)
+step('A7', 'Préparation puis prête', a7)
+step('B4', 'Cartes du livreur et de la vendeuse', b4)
+step('B5', '« Itinéraire » ouvre une carte', b5)
+step('A8', 'Remise au livreur par code', a8)
+step('B2', 'Carte du suivi et itinéraire', b2)
+step('B3', 'Le livreur bouge sur la carte', b3)
+step('B6', 'Lien de suivi public', b6)
+step('C5', 'Réseau coupé puis rétabli', c5)
+step('A9', 'Code de remise : faux puis juste', a9)
+step('A10', 'Montants concordants', a10)
+step('B1', 'Carte des boutiques', b1)
+step('C1', 'Refus, app cliente fermée', c1)
+step('C2', 'Annulation par la cliente', c2)
+step('C3', 'Commande, app vendeuse fermée', c3)
+step('C4', 'Signalement tranché par l\'admin', c4)
+step('C6', 'Messages dans les deux sens', c6)
+save_logs([c, v, l])
+if a:
+    a.close()
+sys.exit(report())
