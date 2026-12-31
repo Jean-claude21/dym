@@ -43,6 +43,9 @@ jobs:
       - name: Thème à jour avec les tokens
         run: dart run melos run tokens:check
 
+      - name: Taille des fichiers
+        run: node scripts/file-length.mjs
+
       - name: Analyse
         run: dart run melos run analyze
 

@@ -233,10 +233,11 @@ inscription, onboarding compris) : une page n'est terminée que propre et confor
 | `suivi-erreurs` | Erreurs du serveur attrapées par les apps (5xx, réponse illisible, erreur inconnue) signalées à Sentry par lieu, sans donnée personnelle ; branchement vérifié dans les quatre projets | 1 h | ✅ Spec 092 |
 | `last-pages` | Grille de relecture des captures (`REVUE_CAPTURES.md`), espacements, jaune des moments forts, cartes produit identiques, rayon et accueil resserrés ; toutes les captures relues et corrigées | 4 h | ✅ Spec 064 |
 | `reponse-d-abord` | Refonte UX et UI des quatre apps selon `docs/design/PRINCIPES.md` : pages restructurées, éléments déplacés ou supprimés ; entrée Google d'abord, mot de passe, code ; pages légales et choix de langue | 30 h | 🟡 Spec 114 (fusionnée, staging à jour le 2026-12-30 ; reste l'essai sur téléphone) |
-| `base-au-repos` | L'app se repose après 5 min sans geste : temps réel fermé, relectures en pause ; un geste ou un push la réveille ; jamais sans relais push (décision 0028) | 3 h | 🟡 Spec 115 (code et tests ; reste la mesure en staging) |
+| `base-au-repos` | L'app se repose après 5 min sans geste : temps réel fermé, relectures en pause ; un geste ou un push la réveille ; jamais sans relais push (décision 0028) | 3 h | ✅ Spec 115 (mesuré le 2026-12-31 : 0,6 CU-h en un jour d’essais, base endormie) |
 | `dernieres-demandes` | Le Composer montre les quatre dernières demandes de la personne, gardées sur son téléphone seulement, à toucher ou à effacer | 1 h | ✅ Spec 116 |
 | `appels-fiables` | Appels audio et vidéo qui sonnent tout de suite, même app fermée ; « Décrocher » prend l'appel, « Refuser » marche sans ouvrir l'app ; l'appel continue hors de l'app ; écran d'appel refait | 8 h | 🟡 Spec 118 (code et tests ; reste l'essai entre deux téléphones) |
 | `lieu-de-livraison` | « On livre où ? » : ma position ou la carte ; le point décide des boutiques, le quartier ne sert qu'à le nommer ; plus proches quand rien ne livre ; panier protégé ; « Pour moi / Pour un proche » | 10 h | 🟡 Spec 117 (reste l'essai sur téléphone) |
+| `fichiers-courts` | Fichiers de plus de 500 lignes découpés par sujet, sans rien changer aux écrans ; la CI refuse les nouveaux | 3 h | ✅ Spec 119 (dix classes d'un seul tenant en exception, plafonnées) |
 
 Gate : les huit parcours rejoués sur un Android d'entrée de gamme en plein soleil, 60 images/s au
 défilement, ouverture en moins de 3 s, validés par le porteur produit. La phase s'ouvre quand le
