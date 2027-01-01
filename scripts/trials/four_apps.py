@@ -69,6 +69,12 @@ def home(p, rx):
 def sign_in():
     global a
     for p in everyone:
+        # Certains téléphones simulés démarrent sans Wi-Fi et perdent leurs notifications.
+        p.sh('svc wifi enable; svc data enable')
+        t0 = time.time()
+        while 'Wifi is connected' not in p.sh('cmd wifi status') and time.time() - t0 < 60:
+            time.sleep(2)
+        print(f'{p.who} : Wi-Fi', 'connecté' if 'Wifi is connected' in p.sh('cmd wifi status') else 'ABSENT')
         p.fresh()
         for perm in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'CAMERA'):
             p.sh(f'pm grant {p.pkg} android.permission.{perm}')
@@ -541,6 +547,22 @@ def c3():
     return within(s, 15, 'notification app fermée')
 
 
+def c7():
+    """Vendeuse sans réseau plus de 60 s, app fermée : l'alerte l'attend."""
+    v.kill()
+    before = v.note_keys('Nouvelle commande')
+    v.sh('svc wifi disable; svc data disable')
+    try:
+        time.sleep(3)
+        order()
+        time.sleep(90)
+        assert not v.note_keys('Nouvelle commande') - before, 'le réseau de la vendeuse n\'était pas coupé'
+    finally:
+        v.sh('svc wifi enable; svc data enable')
+    s = v.wait_new_note('Nouvelle commande', before, time.time(), 120)
+    return within(s, 120, 'alerte après le retour du réseau')
+
+
 def c4():
     if v.find('Voir la commande'):
         v.tap('Voir la commande')
@@ -598,4 +620,5 @@ step('C1', 'Refus, app cliente fermée', c1)
 step('C2', 'Annulation par la cliente', c2)
 step('C3', 'Commande, app vendeuse fermée', c3)
 step('C4', 'Signalement tranché par l\'admin', c4)
+step('C7', 'Alerte gardée pour une vendeuse sans réseau', c7)
 finish()

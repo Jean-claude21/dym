@@ -179,6 +179,17 @@ describe("transitions", () => {
         apns: { payload: { aps: { alert: { title: "T", body: "B" }, sound: "dym_order.wav", "thread-id": "o-1" } } },
       },
     });
+    // Téléphone sans réseau (spec 121) : la commande attend, l'appel non.
+    for (const [kind, ttl] of [
+      ["new_order", "1200s"],
+      ["mission_available", "1200s"],
+      ["new_message", "86400s"],
+      ["incoming_call", "60s"],
+      ["incoming_call_video", "60s"],
+    ]) {
+      await sender.send({ tokens: ["tel"], title: "T", body: "B", data: { kind: kind! }, dataOnly: true });
+      expect(bodies.at(-1)).toMatchObject({ message: { android: { priority: "high", ttl } } });
+    }
   });
 
   it("encaissement", async () => {

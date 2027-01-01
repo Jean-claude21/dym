@@ -56,6 +56,7 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 | C4 | La cliente signale un problème, l'admin tranche | la cliente voit la décision |
 | C5 | Réseau de la cliente coupé puis rétabli pendant la course | message juste, puis suivi à jour seul |
 | C6 | Message de la cliente, réponse de la vendeuse | moins de 10 s dans chaque sens |
+| C7 | Commande passée quand la vendeuse est sans réseau depuis plus de 90 s, app fermée *(ajouté le 2027-01-01)* | l'alerte arrive au retour du réseau, en 120 s au plus |
 
 ## Hors de portée d'un émulateur
 
@@ -90,6 +91,7 @@ Les 24 critères sont réussis, sans blocage d'une app.
 | Onglet « Cuisine » apparu après coup : « Panier » et « Moi » se décalaient sous le doigt | Sa place est gardée dès l'ouverture |
 | Carte blanche et livreur figé après être passé par une autre app (essai 18) | Carte dessinée dans l'image de l'app, sans écran virtuel |
 | « Pas de connexion » redit après le retour du réseau (essai 18) | Une réponse dépassée par une plus récente est ignorée |
+| Alerte de commande, de course ou de message perdue après 60 s sans réseau | Gardée 20 min (commande, course) ou 24 h (message) ; 60 s pour un appel |
 | GPS rallumé toutes les 30 s | Un seul suivi ouvert pour toute la course |
 
 ## Limites
