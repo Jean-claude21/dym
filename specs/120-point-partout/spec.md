@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Code et tests faits ; staging à mettre à jour
+**Status**: Fait, en staging le 2026-12-31 ; vérifié sur cinq villes et 11 parcours réels
 
 **Input**: demande du porteur du 2026-12-31 : la latitude et la longitude décident de tout, le quartier
 ne sert plus qu'à nommer. La spec 117 l'a fait pour l'Accueil, la recherche et la fiche produit ; restaient
