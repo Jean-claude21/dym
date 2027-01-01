@@ -192,9 +192,20 @@ class TrackingViewModel extends _OrdersLoadingViewModel {
     if (first case Ok(:final value)) _tracking = value;
     if (!first.isOk) return;
     _liveTimer ??= Timer.periodic(const Duration(seconds: 15), (_) async {
-      if (await service.liveTracking(orderId) case Ok(:final value)) {
-        _tracking = value;
-        notifyListeners();
+      switch (await service.liveTracking(orderId)) {
+        case Ok() when _offline:
+          // Réseau revenu : toute la page se met à jour.
+          await refresh();
+        case Ok(:final value):
+          _tracking = value;
+          notifyListeners();
+        case Err(failure: NetworkFailure()) when !_offline:
+          // Dit tout de suite, sans attendre la relecture de la commande :
+          // la carte affichée n'avance plus.
+          _offline = true;
+          notifyListeners();
+        case Err():
+          break;
       }
     });
   }

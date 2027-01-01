@@ -98,6 +98,7 @@ class MemoryOrdersService implements OrdersService {
   @override
   Future<Result<LiveTracking>> liveTracking(String orderId) async {
     trackingReads++;
+    if (offline) return const Err(_noNetwork);
     final t = liveTrackings[orderId];
     return t == null ? const Err(NotFoundFailure('suivi')) : Ok(t);
   }

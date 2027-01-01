@@ -438,11 +438,20 @@ void main() {
     expect(find.byType(DymMap), findsOneWidget);
     service.offline = true;
     map.offline = true;
-    await tester.pump(const Duration(seconds: 61));
+    // Dit en 15 s au plus, puis toujours là après la relecture de la commande.
+    for (final wait in const [16, 50]) {
+      await tester.pump(Duration(seconds: wait));
+      await tester.pump();
+      expect(find.textContaining('Pas de connexion'), findsOneWidget);
+      expect(find.text('4821'), findsOneWidget);
+      expect(find.byType(DymMap), findsOneWidget);
+    }
+    service.offline = false;
+    map.offline = false;
+    await tester.pump(const Duration(seconds: 16));
     await tester.pump();
-    expect(find.textContaining('Pas de connexion'), findsOneWidget);
+    expect(find.textContaining('Pas de connexion'), findsNothing);
     expect(find.text('4821'), findsOneWidget);
-    expect(find.byType(DymMap), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
