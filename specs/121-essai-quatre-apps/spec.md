@@ -44,6 +44,7 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 | B6 | Lien de suivi partagé, dans un navigateur sans compte | carte, épingles, minutes |
 | B7 | Itinéraire indisponible | ligne droite en vert clair, pas d'erreur *(écrit d'abord « en pointillés » : le trait clair se distingue déjà du vrai trajet)* |
 | B8 | Le livreur se guide avec une autre app de cartes : il avance toujours chez la cliente *(ajouté le 2027-01-01, avant son premier essai)* | moins de 60 s, notification visible chez le livreur |
+| B9 | Cinq retours dans l'app depuis l'accueil du téléphone *(ajouté le 2027-01-01)* | fond de carte présent à chaque fois, le livreur bouge encore |
 
 ### C. Quand ça ne se passe pas bien
 
@@ -87,6 +88,8 @@ Les 24 critères sont réussis, sans blocage d'une app.
 | « Arrive dans 48 min » avec un livreur à quelques minutes (vu sur les captures de l'essai 15) | Une fois parti, l'heure suit sa position, sur tous les écrans (migration 0112) |
 | App cliente : GPS précis allumé à chaque ouverture pour reconnaître la ville (blocage de l'essai 16) | Position récente ou réseau, sans GPS |
 | Onglet « Cuisine » apparu après coup : « Panier » et « Moi » se décalaient sous le doigt | Sa place est gardée dès l'ouverture |
+| Carte blanche et livreur figé après être passé par une autre app (essai 18) | Carte dessinée dans l'image de l'app, sans écran virtuel |
+| « Pas de connexion » redit après le retour du réseau (essai 18) | Une réponse dépassée par une plus récente est ignorée |
 | GPS rallumé toutes les 30 s | Un seul suivi ouvert pour toute la course |
 
 ## Limites

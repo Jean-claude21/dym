@@ -93,11 +93,18 @@ class MemoryOrdersService implements OrdersService {
   /// Suivis en direct par commande (spec 096).
   final liveTrackings = <String, LiveTracking>{};
   int trackingReads = 0;
+
+  /// Prochaine lecture du suivi, retenue jusqu'à sa réponse (tests).
+  Completer<Result<LiveTracking>>? heldLive;
   final sharedTrackings = <String>[];
 
   @override
   Future<Result<LiveTracking>> liveTracking(String orderId) async {
     trackingReads++;
+    if (heldLive case final held?) {
+      heldLive = null;
+      return await held.future;
+    }
     if (offline) return const Err(_noNetwork);
     final t = liveTrackings[orderId];
     return t == null ? const Err(NotFoundFailure('suivi')) : Ok(t);

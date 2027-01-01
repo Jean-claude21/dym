@@ -327,12 +327,32 @@ def b6():
     return f'{pins} épingles, « {status} », {eta}'
 
 
+def b9():
+    """Quitter l'app puis revenir : le fond de carte est là et le livreur bouge encore."""
+    c.scroll_to('Arrive|En route', up=True)
+    for turn in range(5):
+        c.d.press('home')
+        time.sleep(3)
+        c.sh(f'am start -n {c.pkg}/.MainActivity')
+        time.sleep(4)
+        image, where, detail = check_map(c, 'Suivi de la livraison|Suivi en direct', f'retour_{turn}')
+    l.gps(6.1610, 1.2215)
+    t0 = time.time()
+    while time.time() - t0 < 75:
+        time.sleep(3)
+        image, now, detail = check_map(c, 'Suivi de la livraison|Suivi en direct', 'retour_bouge')
+        if now and where and abs(now[0] - where[0]) + abs(now[1] - where[1]) > 20:
+            return f'5 retours, {detail}, livreur {where} → {now} : {round(time.time() - t0)} s'
+    raise AssertionError(f'livreur figé après le retour ({where})')
+
+
 def c5():
     c.scroll_to('Arrive|En route', up=True)
     c.sh('svc wifi disable; svc data disable')
     try:
         time.sleep(25)
         c.shot('sans_reseau')
+        check_map(c, 'Suivi de la livraison|Suivi en direct', 'sans_reseau')
         offline = bool(c.find('Pas de connexion|hors ligne|Hors ligne'))
         kept = bool(c.find('Code de remise')) and bool(c.find('Suivi de la livraison'))
         l.gps(6.1650, 1.2245)
@@ -345,6 +365,7 @@ def c5():
     assert not c.find('Pas de connexion'), 'message de coupure resté affiché'
     assert kept, 'carte ou code de remise perdus pendant la coupure'
     assert offline, 'aucun message pendant la coupure'
+    check_map(c, 'Suivi de la livraison|Suivi en direct', 'apres_coupure')
     return 'message affiché, carte et code gardés, puis suivi à jour'
 
 
@@ -566,6 +587,7 @@ step('B2', 'Carte du suivi et itinéraire', b2)
 step('B3', 'Le livreur bouge sur la carte', b3)
 step('B8', 'Le livreur avance, app de cartes ouverte', b8)
 step('B6', 'Lien de suivi public', b6)
+step('B9', 'Carte intacte au retour dans l\'app', b9)
 step('C5', 'Réseau coupé puis rétabli', c5)
 step('C6', 'Messages dans les deux sens', c6)
 step('B7', 'Itinéraire indisponible', b7)

@@ -279,6 +279,12 @@ class _MapLibreViewState extends State<_MapLibreView>
       container: true,
       child: MapLibreMap(
         styleString: _style!,
+        // Android : la carte est dessinée dans l'image de l'app. Le mode par
+        // défaut passe par un écran virtuel, qui peut mourir quand l'app va en
+        // arrière-plan : au retour, fond blanc et livreur figé (spec 121).
+        androidView: const AndroidMapView(
+          surface: AndroidMapSurface.textureView,
+        ),
         initialCameraPosition: CameraPosition(
           target: LatLng(
             spec.initialCenter.latitude,

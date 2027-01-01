@@ -62,9 +62,29 @@ abstract class _OrdersLoadingViewModel extends BaseViewModel {
     }
   }
 
+  int _asked = 0;
+  int _answered = 0;
+
+  /// Numéro d'une demande au serveur, à rendre avec [_isLate].
+  int _ask() => ++_asked;
+
+  /// Réponse dépassée par une plus récente : une demande partie pendant une
+  /// coupure échoue parfois après le retour du réseau, et redirait « Pas de
+  /// connexion » à tort (spec 121).
+  bool _isLate(int ask) {
+    if (ask < _answered) return true;
+    _answered = ask;
+    return false;
+  }
+
   /// Relecture silencieuse.
   Future<void> refresh() async {
+    final ask = _ask();
     final failure = await read();
+    if (_isLate(ask)) {
+      notifyListeners();
+      return;
+    }
     _offline = failure is NetworkFailure;
     notifyListeners();
   }
@@ -192,7 +212,10 @@ class TrackingViewModel extends _OrdersLoadingViewModel {
     if (first case Ok(:final value)) _tracking = value;
     if (!first.isOk) return;
     _liveTimer ??= Timer.periodic(const Duration(seconds: 15), (_) async {
-      switch (await service.liveTracking(orderId)) {
+      final ask = _ask();
+      final answer = await service.liveTracking(orderId);
+      if (_isLate(ask)) return;
+      switch (answer) {
         case Ok() when _offline:
           // Réseau revenu : toute la page se met à jour.
           await refresh();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dym_client/features/orders/disputes_views.dart';
 import 'package:dym_client/features/orders/live_map_card.dart';
 import 'package:dym_client/features/orders/orders_viewmodels.dart';
@@ -453,6 +455,37 @@ void main() {
     expect(find.textContaining('Pas de connexion'), findsNothing);
     expect(find.text('4821'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('une demande de la coupure, échouée après le retour du réseau, '
+      'ne redit pas « Pas de connexion » (spec 121)', (tester) async {
+    final service = _service()
+      ..liveTrackings['o2'] = const LiveTracking(
+        orderId: 'o2',
+        status: 'out_for_delivery',
+        storeName: 'Étal',
+      );
+    final vm = TrackingViewModel(
+      service: service,
+      orderId: 'o2',
+      refreshEvery: null,
+    );
+    await vm.load();
+    // Demande A, partie pendant la coupure et sans réponse ; B réussit.
+    final late = service.heldLive = Completer<Result<LiveTracking>>();
+    await tester.pump(const Duration(seconds: 15));
+    expect(service.heldLive, isNull);
+    await tester.pump(const Duration(seconds: 15));
+    late.complete(const Err(NetworkFailure('trop lent')));
+    await tester.pump();
+    expect(vm.offline, isFalse);
+
+    // Un échec qui n'est suivi d'aucune réponse est toujours dit.
+    service.offline = true;
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pump();
+    expect(vm.offline, isTrue);
+    vm.dispose();
   });
 
   testWidgets('44 : textes traduits, tout lire', (tester) async {
