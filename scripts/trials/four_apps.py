@@ -248,7 +248,11 @@ def b2():
     route = maps.route_drawn(image)
     assert route > 0.2, f'itinéraire absent ({route:.0%} de la hauteur)'
     seen['avant'] = (image, where)
-    return f'{detail}, itinéraire sur {route:.0%} de la hauteur'
+    # L'heure annoncée suit le livreur (à 3 km ici), et non l'estimation du départ (50 min).
+    c.scroll_to('Arrive|En route', up=True)
+    c.wait(r'dans ([1-9]|1\d|2[0-5]) min', 75)
+    left = re.search(r'dans (\d+) min', c.find(r'dans \d+ min')[0]).group(1)
+    return f'{detail}, itinéraire sur {route:.0%} de la hauteur, arrive dans {left} min'
 
 
 def b3():

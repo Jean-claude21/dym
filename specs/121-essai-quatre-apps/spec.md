@@ -37,7 +37,7 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 | N° | Critère | Réussi si |
 |---|---|---|
 | B1 | Carte des boutiques (cliente) : fond, épingles, fiche au toucher | rues visibles, fiche ouverte |
-| B2 | Suivi (cliente) : boutique, porte, livreur et itinéraire | tous dans le cadre |
+| B2 | Suivi (cliente) : boutique, porte, livreur et itinéraire ; heure annoncée qui suit le livreur *(ajouté le 2027-01-01)* | tous dans le cadre, minutes cohérentes avec la distance |
 | B3 | Le livreur bouge : son épingle bouge chez la cliente | moins de 60 s |
 | B4 | Course (livreur) et commande (vendeuse) : même carte | fond et épingles visibles |
 | B5 | « Itinéraire » ouvre une carte au bon endroit | coordonnées de la boutique |
@@ -84,6 +84,7 @@ Les 24 critères sont réussis, sans blocage d'une app.
 | Recharger l'admin déconnectait | Session relue d'abord ; le rôle suffit, sans profil de cliente |
 | Livreur invisible jusqu'à 30 s après l'acceptation | Premier point envoyé tout de suite |
 | Livreur perdu de vue quand il ouvrait son app de cartes, « Gains » ou « Moi » | Suivi tenu par le service (`RunTracker`), service Android visible pendant la course |
+| « Arrive dans 48 min » avec un livreur à quelques minutes (vu sur les captures de l'essai 15) | Une fois parti, l'heure suit sa position, sur tous les écrans (migration 0112) |
 | GPS rallumé toutes les 30 s | Un seul suivi ouvert pour toute la course |
 
 ## Limites

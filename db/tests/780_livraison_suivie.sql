@@ -1,7 +1,7 @@
 -- Livraison suivie (spec 096) : frais par distance, suivi et lien partagé, code de récupération,
 -- injoignable et SOS, livreurs de la boutique, validation des comptes.
 
-select plan(33);
+select plan(37);
 
 create temporary table _t as
 select tests.create_user('awa@example.com') as awa,
@@ -132,6 +132,25 @@ select is((public.store_confirm_pickup((select order1 from _t), '000000') ->> 'o
           or (select code from _t) = '000000', (select code from _t) = '000000', 'mauvais code refusé');
 select is(public.store_confirm_pickup((select order1 from _t), (select code from _t)) ->> 'status',
   'out_for_delivery', 'scan : la commande part avec le livreur');
+
+-- Heure annoncée une fois le livreur parti (spec 121) : la même que les minutes du suivi.
+select tests.logout();
+select is(round(extract(epoch from app.order_eta((select order1 from _t)) - now()) / 60)::int,
+  (app.tracking_json((select order1 from _t), true) ->> 'eta_minutes')::int, 'heure annoncée = position du livreur');
+select is((app.order_json((select order1 from _t), 'client') ->> 'eta_at')::timestamptz,
+  app.order_eta((select order1 from _t)), 'la cliente lit cette heure');
+update public.courier_positions set updated_at = now() - interval '6 minutes' where user_id = (select kofi from _t);
+select is(app.order_eta((select order1 from _t)), (select o.accepted_at + make_interval(mins => s.prep_time_minutes
+    + (select c.delivery_minutes from public.cities c join public.zones z on z.city_id = c.id
+       where z.id = (pu.address ->> 'zone_id')::uuid))
+  from public.orders o join public.stores s on s.id = o.store_id join public.purchases pu on pu.id = o.purchase_id
+  where o.id = (select order1 from _t)), 'position trop vieille : estimation de départ');
+update public.courier_positions set updated_at = now() where user_id = (select kofi from _t);
+update public.purchases set address = address - 'latitude' - 'longitude'
+where id = (select purchase_id from public.orders where id = (select order1 from _t));
+select ok(app.order_eta((select order1 from _t)) < now() + interval '1 day'
+  and app.tracking_json((select order1 from _t), true) ->> 'eta_minutes' is null
+  and app.order_eta((select order1 from _t)) is not null, 'porte sans point : estimation de départ');
 
 -- Injoignable et SOS.
 select tests.login_as((select kofi from _t));
