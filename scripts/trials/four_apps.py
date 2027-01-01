@@ -2,6 +2,7 @@
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 
@@ -87,8 +88,8 @@ def sign_in():
     a.login()
 
 
-def order():
-    """La cliente cherche, ajoute et commande en cash."""
+def order(watch=None):
+    """La cliente cherche, ajoute et commande en cash ; [watch] observe un autre téléphone dès l'envoi."""
     home(c, r'^Accueil')
     c.tap('Cherche tomates', 40)
     time.sleep(2)
@@ -110,19 +111,29 @@ def order():
     seen['panier'] = c.text()
     c.tap(r'^Commander ·')
     seen['t0'] = time.time()
+    if watch:
+        watch.start()
     c.wait(r'Commande envoyée', 40)
 
 
 def a1():
-    order()
-    v.wait('Nouvelle commande', 30)
-    seen['alerte'] = round(time.time() - seen['t0'], 1)
+    def watch():
+        # La vendeuse est lue en même temps que la cliente : l'attente de l'une ne compte pas pour l'autre.
+        try:
+            v.wait('Nouvelle commande', 40)
+            seen['alerte'] = round(time.time() - seen['t0'], 1)
+        except Exception as error:
+            seen['alerte_erreur'] = error
+
+    thread = threading.Thread(target=watch, daemon=True)
+    order(thread)
     seen['envoyee'] = c.text()
+    thread.join(60)
 
 
 def a2():
-    s = seen['alerte'] = seen.get('alerte') or v.wait('Nouvelle commande', 30)
-    return within(s, 10, 'alerte après « Commander », au plus')
+    assert 'alerte' in seen, f"aucune alerte chez la vendeuse ({seen.get('alerte_erreur')})"
+    return within(seen['alerte'], 10, 'alerte après « Commander », au plus')
 
 
 def a3():
