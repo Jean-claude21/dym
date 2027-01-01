@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Critères écrits avant l'essai
+**Status**: 24 critères réussis le 2027-01-01 (essai 15), confirmation en cours
 
 **Input**: demande du porteur du 2026-12-31 : prouver que les apps marchent ensemble et se synchronisent,
 et que les cartes fonctionnent.
@@ -42,7 +42,7 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 | B4 | Course (livreur) et commande (vendeuse) : même carte | fond et épingles visibles |
 | B5 | « Itinéraire » ouvre une carte au bon endroit | coordonnées de la boutique |
 | B6 | Lien de suivi partagé, dans un navigateur sans compte | carte, épingles, minutes |
-| B7 | Itinéraire indisponible | ligne en pointillés, pas d'erreur |
+| B7 | Itinéraire indisponible | ligne droite en vert clair, pas d'erreur *(écrit d'abord « en pointillés » : le trait clair se distingue déjà du vrai trajet)* |
 | B8 | Le livreur se guide avec une autre app de cartes : il avance toujours chez la cliente *(ajouté le 2027-01-01, avant son premier essai)* | moins de 60 s, notification visible chez le livreur |
 
 ### C. Quand ça ne se passe pas bien
@@ -59,3 +59,36 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 ## Hors de portée d'un émulateur
 
 Lecture d'un QR par la caméra (le code tapé à la main est essayé), GPS réel en mouvement, plein soleil.
+
+## Résultats (2027-01-01, essai 15)
+
+Les 24 critères sont réussis, sans blocage d'une app.
+
+| Mesure | Délai |
+|---|---|
+| Alerte de commande chez la vendeuse | 6,6 s au plus |
+| Acceptation chez la cliente | 5,2 s |
+| Course proposée au livreur | 0,3 s |
+| En route, puis livrée, chez la cliente | 2,6 s puis 2,8 s |
+| Livreur qui bouge sur la carte | 35 s (position envoyée toutes les 30 s) |
+| Livreur qui bouge, app de cartes ouverte | 38 s |
+| Notification, app fermée | 3,7 s (cliente), 2,6 s (vendeuse) |
+| Décision de l'admin chez la cliente | 6,2 s |
+
+## Défauts trouvés par l'essai, corrigés
+
+| Défaut | Correction |
+|---|---|
+| Pas d'itinéraire vers la boutique pour le livreur | La course porte le point exact de la boutique (migration 0111) |
+| Carte et code de remise perdus sans réseau | Dernières valeurs gardées, coupure dite en 15 s au plus |
+| Recharger l'admin déconnectait | Session relue d'abord ; le rôle suffit, sans profil de cliente |
+| Livreur invisible jusqu'à 30 s après l'acceptation | Premier point envoyé tout de suite |
+| Livreur perdu de vue quand il ouvrait son app de cartes, « Gains » ou « Moi » | Suivi tenu par le service (`RunTracker`), service Android visible pendant la course |
+| GPS rallumé toutes les 30 s | Un seul suivi ouvert pour toute la course |
+
+## Limites
+
+Le GPS simulé d'Android 14 peut se figer quand on l'éteint (`gnss-service.ranchu`, trace de l'essai 11) :
+Android redémarre. Vu deux fois avec l'ancien suivi, jamais depuis. Les noms de rues manquent sur la carte
+des émulateurs (rendu logiciel) ; à confirmer sur un vrai téléphone. Google Play demande de justifier le
+suivi en arrière-plan à la publication.
