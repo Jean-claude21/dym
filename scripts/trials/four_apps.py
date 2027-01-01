@@ -570,7 +570,8 @@ def c4():
     home(c, r'^Moi')
     c.scroll_to('Mes commandes')
     c.tap('Mes commandes')
-    c.tap(r'^Essai livraison / Le [^/]+ / 1.950', 30)
+    # 1 950 F la nuit (livraison +20 %), 1 850 F le jour.
+    c.tap(r'^Essai livraison / Le [^/]+ / 1.[89]50', 30)
     c.wait('^Livrée', 30)
     c.scroll_to('Signaler un problème')
     c.tap('Signaler un problème')
@@ -585,7 +586,7 @@ def c4():
     a.menu('Litiges')
     a.tap('Essai livraison', 60)
     # Le premier litige de la liste s'ouvre d'abord : ne jamais trancher celui d'une autre commande.
-    a.wait('^Commande .* Essai livraison .*950', 30)
+    a.wait('^Commande .* Essai livraison .*[89]50', 30)
     a.shot('litige')
     a.tap('Clore sans suite', 30)
     a.tap('Trancher le litige')
