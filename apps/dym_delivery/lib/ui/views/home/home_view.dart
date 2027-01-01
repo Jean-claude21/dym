@@ -62,6 +62,13 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
+  @override
+  void dispose() {
+    // Déconnexion : la position n'est plus envoyée.
+    _missions.stopTracking();
+    super.dispose();
+  }
+
   /// Fil de la commande (cliente, boutique, livreur) : ouvert dès que la
   /// course est acceptée.
   Future<void> _openChat(String orderId) async {

@@ -27,15 +27,9 @@ class MyRunsViewModel extends BaseViewModel {
         active: () => runs?.any((r) => r.status != 'delivered') ?? false,
         every: const Duration(seconds: 60),
       );
-      // Position envoyée toutes les 30 s pendant une course (spec 096).
-      _pinger ??= Timer.periodic(const Duration(seconds: 30), (_) {
-        if (hasActive) unawaited(service.ping());
-      });
     }
     return load();
   }
-
-  Timer? _pinger;
 
   /// Course en cours (non livrée).
   bool get hasActive => runs?.any((r) => !r.delivered) ?? false;
@@ -44,7 +38,6 @@ class MyRunsViewModel extends BaseViewModel {
   void dispose() {
     unawaited(_live?.cancel());
     _refresher?.dispose();
-    _pinger?.cancel();
     super.dispose();
   }
 

@@ -147,6 +147,18 @@ void main() {
       expect((await start(tester, _ready)).routes, ['home']);
     });
 
+    testWidgets('admin sans profil de cliente : tableau de bord', (
+      tester,
+    ) async {
+      const state = Ok(
+        AuthState(
+          AuthStatus.needsProfile,
+          Me(userId: 'u1', roles: {UserRole.admin}),
+        ),
+      );
+      expect((await start(tester, state)).routes, ['home']);
+    });
+
     testWidgets('compte non admin : accès réservé (SC-005)', (tester) async {
       final nav = await start(tester, const Err(ForbiddenFailure('non')));
       expect(nav.routes, ['signIn:accessDenied']);

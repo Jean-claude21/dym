@@ -26,10 +26,12 @@ class StartupViewModel extends BaseViewModel {
   Future<void> runStartupLogic() async {
     final result = await runBusyFuture(_auth.bootstrap());
     switch (result) {
-      case Ok(value: AuthState(status: AuthStatus.ready)):
-        _navigator.toHome();
-      case Ok():
+      case Ok(value: AuthState(status: AuthStatus.signedOut)):
         _navigator.toSignIn();
+      case Ok():
+        // Comme à la connexion : le rôle suffit, un membre de l'équipe peut
+        // n'avoir aucun profil de cliente (spec 121).
+        _navigator.toHome();
       case Err(failure: ForbiddenFailure()):
         _navigator.toSignIn(notice: AdminNotice.accessDenied);
       case Err(failure: NetworkFailure()):

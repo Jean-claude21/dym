@@ -1103,7 +1103,7 @@ class DymLocalizationsEn extends DymLocalizations {
   String get deliveryTitle => 'Delivery';
 
   @override
-  String get deliveryWhere => 'Where should we deliver?';
+  String get deliveryWhere => 'Where are we delivering?';
 
   @override
   String get deliveryAddAddress => 'Add an address';
@@ -6843,6 +6843,16 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get courierSosTitle => 'Alert the DYM team?';
+
+  @override
+  String get courierTrackingTitle => 'Delivery in progress';
+
+  @override
+  String get courierTrackingText =>
+      'The customer and the shop can see where you are until the handover.';
+
+  @override
+  String get courierTrackingChannel => 'Location during a delivery';
 
   @override
   String get courierSosBody =>

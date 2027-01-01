@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_data/dym_data.dart';
+import 'package:dym_delivery/features/missions/run_tracker.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_platform/dym_platform.dart';
 
@@ -59,8 +60,9 @@ abstract interface class MissionsService {
   /// Lien de suivi de la course en cours, à envoyer à un proche (spec 104).
   Future<Result<Uri>> shareRun(Mission mission);
 
-  /// Envoie la position pendant une course (rien hors course).
-  Future<void> ping();
+  /// Arrête l'envoi de la position (déconnexion). Il démarre et s'arrête seul
+  /// avec les courses lues par [mine].
+  void stopTracking();
 }
 
 /// Implémentation Neon.
@@ -73,6 +75,8 @@ class NeonMissionsService implements MissionsService {
     this._live = LiveFeed.none,
     this._delivery,
     this._location,
+    this._watcher,
+    this._notice,
     this._trackingBase,
   });
 
@@ -82,6 +86,19 @@ class NeonMissionsService implements MissionsService {
   /// Adresse publique des Functions (page `/t/<jeton>`).
   final Uri? _trackingBase;
   final LocationProvider? _location;
+
+  /// Position suivie pendant une course, et sa notification.
+  final LocationWatcher? _watcher;
+  final LocationNotice Function()? _notice;
+
+  late final RunTracker? _tracker = switch ((_delivery, _watcher, _notice)) {
+    (final delivery?, final watcher?, final notice?) => RunTracker(
+      watch: () => watcher.watch(notice: notice()),
+      send: (p) async => (await delivery.ping(p.latitude, p.longitude)).isOk,
+      onCheck: mine,
+    ),
+    _ => null,
+  };
 
   @override
   Future<Result<String>> pickupCode(Mission mission) async =>
@@ -117,14 +134,7 @@ class NeonMissionsService implements MissionsService {
   }
 
   @override
-  Future<void> ping() async {
-    final delivery = _delivery;
-    final location = _location;
-    if (delivery == null || location == null) return;
-    if ((await location.current()).valueOrNull case final point?) {
-      await delivery.ping(point.latitude, point.longitude);
-    }
-  }
+  void stopTracking() => _tracker?.follow(active: false);
 
   final LiveFeed _live;
 
@@ -176,7 +186,13 @@ class NeonMissionsService implements MissionsService {
   Future<Result<List<Mission>>> available() => _couriers.available();
 
   @override
-  Future<Result<List<Mission>>> mine() => _couriers.mine();
+  Future<Result<List<Mission>>> mine() async {
+    final runs = await _couriers.mine();
+    if (runs case Ok(:final value)) {
+      _tracker?.follow(active: value.any((r) => !r.delivered));
+    }
+    return runs;
+  }
 
   @override
   Future<Result<Mission>> accept(Mission mission) =>
@@ -404,7 +420,7 @@ class MemoryMissionsService implements MissionsService {
   final pickupCodes = <String, String>{};
   final unreachable = <String>[];
   int sosCount = 0;
-  int pings = 0;
+  int stops = 0;
 
   @override
   Future<Result<String>> pickupCode(Mission mission) async {
@@ -431,5 +447,5 @@ class MemoryMissionsService implements MissionsService {
   }
 
   @override
-  Future<void> ping() async => pings++;
+  void stopTracking() => stops++;
 }

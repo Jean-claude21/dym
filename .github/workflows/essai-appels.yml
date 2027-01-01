@@ -1,10 +1,10 @@
 # Essais réels sur Android en ligne, contre le staging : appels entre deux téléphones
-# (spec 118) et choix du lieu (spec 117). Comptes d'essai : secret E2E_CALLS. Poussé sur une branche `trial/**`.
+# (spec 118) et choix du lieu (spec 117). Comptes d'essai : secret E2E_CALLS. Poussé sur une branche `trial/appels**`.
 name: Essais réels
 
 on:
   push:
-    branches: ["trial/**"]
+    branches: ["trial/appels**"]
   workflow_dispatch:
 
 permissions:

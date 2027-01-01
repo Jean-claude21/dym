@@ -225,7 +225,7 @@ void main() {
         onAddAddress: () async => false,
       ),
     );
-    expect(find.text('Où te livrer ?'), findsOneWidget);
+    expect(find.text('On livre où ?'), findsOneWidget);
     expect(find.text('Je récupère'), findsOneWidget, reason: 'Esi seulement');
     await _tap(tester, find.text('Je récupère'));
     expect(service.cart.value.deliveryFeeMinor, 500);

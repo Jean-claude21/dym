@@ -33,6 +33,16 @@ export function isActionable(kind: string): boolean {
   );
 }
 
+/**
+ * Durée de garde chez Google quand le téléphone est sans réseau (spec 121). Un appel ne sonne
+ * plus après 60 s ; une commande ou une course reste à prendre jusqu'au refus automatique
+ * (20 min) ; un message garde son intérêt une journée.
+ */
+export function pushTtl(kind: string): string {
+  if (kind.startsWith("incoming_call")) return "60s";
+  return kind === "new_order" || kind === "mission_available" ? "1200s" : "86400s";
+}
+
 /** Son du canal (fichier `res/raw` des apps), pour les notifications affichées par le système. */
 const channelSounds: Record<string, string> = {
   dym_orders_v2: "dym_order",
@@ -199,7 +209,7 @@ export function fcmPushSender(
                       ...(message.channel ? { channel: message.channel } : {}),
                       ...(message.tag ? { tag: message.tag } : {}),
                     },
-                    android: { priority: "high", ttl: "60s" },
+                    android: { priority: "high", ttl: pushTtl(message.data.kind ?? "") },
                     // iPhone (spec 108) : iOS n'affiche pas les données seules ; alerte et son.
                     apns: apnsFor(message),
                   }

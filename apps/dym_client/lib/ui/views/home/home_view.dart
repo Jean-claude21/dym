@@ -111,7 +111,11 @@ class _HomeViewState extends State<HomeView> {
           : null);
   bool _copilotOn = false;
   bool _contentOn = false;
-  bool get _cuisine => _copilotOn || _contentOn;
+
+  /// Vrai tant que le serveur n'a pas dit ce qui est actif : l'onglet garde sa
+  /// place, pour ne pas décaler les autres sous le doigt (spec 121).
+  late bool _cuisinePending = _content != null || _copilot != null;
+  bool get _cuisine => _cuisinePending || _copilotOn || _contentOn;
 
   /// Valeurs des lignes de « Moi » : commandes en cours, solde du wallet.
   int _activeOrders = 0;
@@ -162,22 +166,21 @@ class _HomeViewState extends State<HomeView> {
     if (!_visitor && locator.isRegistered<PushNotifications>()) {
       unawaited(locator<PushNotifications>().start());
     }
-    final content = _content;
-    if (content != null) {
-      unawaited(
-        content.enabled().then((on) {
-          if (mounted && on) setState(() => _contentOn = true);
-        }),
-      );
-    }
-    final copilot = _copilot;
-    if (copilot != null) {
-      unawaited(
-        copilot.enabled().then((on) {
-          if (mounted && on) setState(() => _copilotOn = true);
-        }),
-      );
-    }
+    if (_cuisinePending) unawaited(_readCuisine());
+  }
+
+  Future<void> _readCuisine() async {
+    final [contentOn, copilotOn] = await Future.wait([
+      _content?.enabled() ?? Future.value(false),
+      _copilot?.enabled() ?? Future.value(false),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _contentOn = contentOn;
+      _copilotOn = copilotOn;
+      _cuisinePending = false;
+      if (!_cuisine && _tab == ClientTab.cuisine) _tab = ClientTab.home;
+    });
   }
 
   List<ClientTab> get _tabs => [
@@ -356,6 +359,10 @@ class _HomeViewState extends State<HomeView> {
           },
           onOpenProduct: _navigator.toProduct,
           floating: miniCart,
+        ),
+        ClientTab.cuisine when _cuisinePending => const Padding(
+          padding: EdgeInsets.all(20),
+          child: DymSkeleton(),
         ),
         ClientTab.cuisine => CuisineView(
           copilot: _copilotOn ? _copilot : null,

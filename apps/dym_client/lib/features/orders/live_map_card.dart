@@ -64,7 +64,7 @@ class LiveMapCard extends StatelessWidget {
           semanticLabel: l10n.trackLiveTitle,
           onReady: (controls) {
             if (bounds != null && pins.length > 1) {
-              unawaited(controls.fit(bounds));
+              unawaited(controls.fit(bounds, padding: dymPinFitPadding));
             }
           },
         ),

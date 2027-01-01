@@ -9,11 +9,13 @@ import uiautomator2 as u2
 
 OUT = 'essai'
 os.makedirs(OUT, exist_ok=True)
-ACCOUNT = dict(l.split('=', 1) for l in os.environ.get('E2E_CALLS', '').split() if '=' in l)
+ACCOUNT = dict(l.split('=', 1) for l in (os.environ.get('E2E_FOUR') or os.environ.get('E2E_CALLS', '')).split() if '=' in l)
 for _value in ACCOUNT.values():
     print(f'::add-mask::{_value}')
-PKG = {'client': 'africa.dym.dym_client', 'vendor': 'africa.dym.dym_vendor'}
-SERIAL = {'client': 'emulator-5554', 'vendor': 'emulator-5556'}
+PKG = {w: f'africa.dym.dym_{w}' for w in ('client', 'vendor', 'delivery')}
+# Ports des émulateurs : EMU_PORT est le premier (5554 par défaut).
+_port = int(os.environ.get('EMU_PORT', 5554))
+SERIAL = {w: f'emulator-{_port + 2 * i}' for i, w in enumerate(PKG)}
 RESULTS = []
 
 
@@ -85,6 +87,27 @@ class Phone:
         self.sh(f"input text '{value}'")
         time.sleep(1)
 
+    def text(self):
+        return ' ¦ '.join(t for t, _, _ in self.nodes() if t)
+
+    def scroll_to(self, rx, tries=12, up=False):
+        """Fait défiler la page jusqu'au texte ; rend ses limites à l'écran."""
+        w, h = self.d.window_size()
+        for _ in range(tries):
+            n = self.find(rx)
+            if n and n[2][1] < h * 0.86 and n[2][3] > h * 0.1:
+                return n[2]
+            y = (0.35, 0.7) if up else (0.7, 0.35)
+            self.d.swipe(w * 0.04, h * y[0], w * 0.04, h * y[1], 0.3)
+            time.sleep(1.2)
+        n = self.find(rx)
+        if n:
+            return n[2]
+        raise AssertionError(f'{self.who} : « {rx} » introuvable en défilant')
+
+    def gps(self, lat, lng):
+        self.adb('emu', 'geo', 'fix', str(lng), str(lat))
+
     def shot(self, name):
         try:
             self.d.screenshot(f'{OUT}/{name}_{self.who}.png')
@@ -97,6 +120,11 @@ class Phone:
         """App comme au premier lancement, en français."""
         self.sh(f'pm clear {self.pkg}')
         self.sh(f'cmd locale set-app-locales {self.pkg} --locales fr-FR')
+
+    def frozen(self):
+        """Blocages (ANR) et plantages de notre app, lus dans le journal."""
+        log = self.adb('logcat', '-d')
+        return re.findall(rf'ANR in {re.escape(self.pkg)}|Process: {re.escape(self.pkg)}, PID', log)
 
     def launch(self):
         self.sh(f'monkey -p {self.pkg} -c android.intent.category.LAUNCHER 1')
@@ -113,6 +141,19 @@ class Phone:
 
     def notes(self):
         return self.sh('dumpsys notification --noredact')
+
+    def note_keys(self, rx):
+        """Notifications de l'app qui correspondent, avec leur heure : une relance compte comme nouvelle."""
+        return {(b[:60], tuple(re.findall(r'(?:mUpdateTimeMs|when|mCreationTimeMs)=(\d+)', b)))
+                for b in self.notes().split('NotificationRecord(') if self.pkg in b and re.search(rx, b)}
+
+    def wait_new_note(self, rx, before, since, secs=40):
+        """Secondes entre [since] et une notification absente de [before]."""
+        while time.time() - since < secs:
+            if self.note_keys(rx) - before:
+                return round(time.time() - since, 1)
+            time.sleep(0.5)
+        raise AssertionError(f'{self.who} : pas de nouvelle notification « {rx} » en {secs} s')
 
     def wait_note(self, rx, secs=30):
         t0 = time.time()
@@ -176,4 +217,9 @@ def save_logs(phones):
     for p in phones:
         with open(f'{OUT}/logcat_{p.who}.txt', 'w') as f:
             f.write(hide('\n'.join(l for l in p.adb('logcat', '-d').splitlines()
-                              if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase|dym', l))[-400000:]))
+                              if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase|dym|Watchdog|lowmemorykiller|lmkd|DEBUG', l))[-400000:]))
+        # Pile de chaque fil au moment d'un blocage, et raison d'un redémarrage d'Android.
+        with open(f'{OUT}/blocages_{p.who}.txt', 'w') as f:
+            for tag in ('data_app_anr', 'data_app_crash', 'data_app_native_crash', 'system_server_watchdog', 'system_server_crash',
+                        'SYSTEM_TOMBSTONE'):
+                f.write(hide(f'##### {tag}\n' + p.adb('shell', 'dumpsys', 'dropbox', '--print', tag)[:300000] + '\n'))

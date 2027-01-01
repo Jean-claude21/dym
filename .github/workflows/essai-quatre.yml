@@ -1,0 +1,160 @@
+# Essai réel des quatre apps ensemble et des cartes (spec 121) : trois téléphones Android en
+# ligne et l'admin dans Chromium, contre le staging. Comptes : secret E2E_FOUR. Poussé sur `trial/quatre**`.
+name: Essai quatre apps
+
+on:
+  push:
+    branches: ["trial/quatre**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        app: [dym_client, dym_vendor, dym_delivery]
+    steps:
+      - uses: actions/checkout@v4
+      # Cache et non artefact : un artefact de dépôt public se télécharge librement.
+      - id: apk
+        uses: actions/cache@v4
+        with:
+          path: ${{ matrix.app }}.apk
+          key: apk-${{ matrix.app }}-${{ hashFiles('apps/**/*.dart', 'apps/**/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+      - if: steps.apk.outputs.cache-hit != 'true'
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.apk.outputs.cache-hit != 'true'
+        env:
+          CLIENT: ${{ secrets.GOOGLE_SERVICES_DYM_CLIENT }}
+          VENDOR: ${{ secrets.GOOGLE_SERVICES_DYM_VENDOR }}
+          DELIVERY: ${{ secrets.GOOGLE_SERVICES_DYM_DELIVERY }}
+        run: |
+          case "${{ matrix.app }}" in dym_client) GS="$CLIENT";; dym_vendor) GS="$VENDOR";; *) GS="$DELIVERY";; esac
+          printf '%s' "$GS" > apps/${{ matrix.app }}/android/app/google-services.json
+          flutter config --jdk-dir "$JAVA_HOME"
+          flutter pub get
+          cd apps/${{ matrix.app }}
+          flutter build apk --release --target-platform android-x64 \
+            --dart-define-from-file=../../config/staging.json
+          cp build/app/outputs/flutter-apk/app-release.apk ../../${{ matrix.app }}.apk
+
+
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: web
+        uses: actions/cache@v4
+        with:
+          path: admin-web
+          key: web-admin-${{ hashFiles('apps/dym_admin/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+      - if: steps.web.outputs.cache-hit != 'true'
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - if: steps.web.outputs.cache-hit != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+      - if: steps.web.outputs.cache-hit != 'true'
+        run: |
+          flutter pub get
+          cd apps/dym_admin
+          flutter build web --release --dart-define-from-file=../../config/staging.json
+          cp -r build/web ../../admin-web
+
+  quatre:
+    needs: [apk, admin]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EMU_PORT: 5560
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: dym_client.apk
+          key: apk-dym_client-${{ hashFiles('apps/**/*.dart', 'apps/**/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: dym_vendor.apk
+          key: apk-dym_vendor-${{ hashFiles('apps/**/*.dart', 'apps/**/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: dym_delivery.apk
+          key: apk-dym_delivery-${{ hashFiles('apps/**/*.dart', 'apps/**/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: admin-web
+          key: web-admin-${{ hashFiles('apps/dym_admin/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+          fail-on-cache-miss: true
+      - name: Trois émulateurs
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          IMG="system-images;android-34;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          port=$EMU_PORT
+          for n in client vendor delivery; do
+            echo no | avdmanager create avd -n $n -k "$IMG" -d pixel_6
+            nohup emulator -avd $n -port $port -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio -memory 2304 -cores 2 -camera-back emulated > $n.log 2>&1 &
+            port=$((port + 2))
+          done
+          for p in 5560 5562 5564; do
+            timeout 420 adb -s emulator-$p wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' \
+              || { tail -20 *.log; free -m; exit 1; }
+          done
+          # Écran d'entrée de gamme, sans animations ; les alertes de lenteur d'Android sont masquées,
+          # mais celles de nos apps restent dans le journal et font échouer l'essai.
+          for p in 5560 5562 5564; do
+            A="adb -s emulator-$p shell"
+            $A wm size 720x1600; $A wm density 280
+            for k in window_animation_scale transition_animation_scale animator_duration_scale; do $A settings put global $k 0; done
+            $A settings put global hide_error_dialogs 1
+            for app in com.google.android.youtube com.google.android.apps.photos com.google.android.apps.youtube.music com.google.android.apps.messaging com.google.android.googlequicksearchbox; do
+              $A pm disable-user --user 0 $app > /dev/null 2>&1 || true
+            done
+          done
+          # Départ quand la machine est calme (5 min au plus).
+          for i in $(seq 30); do
+            load=$(cut -d. -f1 /proc/loadavg); echo "charge $load"; [ "$load" -lt 5 ] && break; sleep 10
+          done
+          adb devices; free -m
+      - name: Les quatre apps
+        env:
+          E2E_FOUR: ${{ secrets.E2E_FOUR }}
+        run: |
+          pip install -q uiautomator2 playwright pillow
+          python -m playwright install --with-deps chromium > /dev/null
+          (cd admin-web && nohup python -m http.server 5558 > /dev/null 2>&1 &)
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python scripts/trials/four_apps.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-quatre
+          path: essai/
+          retention-days: 3

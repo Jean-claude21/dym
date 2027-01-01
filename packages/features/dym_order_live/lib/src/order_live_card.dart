@@ -60,7 +60,7 @@ class OrderLiveCard extends StackedView<OrderLiveViewModel> {
         '${r(b.northEast.latitude)},${r(b.northEast.longitude)}';
     if (vm.fittedKey == key) return;
     vm.fittedKey = key;
-    unawaited(controls.fit(bounds));
+    unawaited(controls.fit(bounds, padding: dymPinFitPadding));
   }
 
   @override

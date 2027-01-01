@@ -238,6 +238,7 @@ inscription, onboarding compris) : une page n'est terminée que propre et confor
 | `appels-fiables` | Appels audio et vidéo qui sonnent tout de suite, même app fermée ; « Décrocher » prend l'appel, « Refuser » marche sans ouvrir l'app ; l'appel continue hors de l'app ; écran d'appel refait | 8 h | ✅ Spec 118 (essai réel entre deux téléphones : 14 sur 14) |
 | `lieu-de-livraison` | « On livre où ? » : ma position ou la carte ; le point décide des boutiques, le quartier ne sert qu'à le nommer ; plus proches quand rien ne livre ; panier protégé ; « Pour moi / Pour un proche » | 10 h | ✅ Spec 117 (essai réel sur téléphone : 10 sur 10) |
 | `point-partout` | Composer, recettes, vidéos, stories, listes, achats groupés et suggestions suivent le point exact ; la boutique la plus proche passe devant | 3 h | ✅ Spec 120 |
+| `essai-quatre-apps` | Cliente, vendeuse, livreur et admin en même temps sur de vraies apps, cartes comprises : 24 critères ; itinéraire vers la boutique, suivi du livreur pendant toute la course, coupure de réseau, session de l'admin | 8 h | ✅ Spec 121 |
 | `fichiers-courts` | Fichiers de plus de 500 lignes découpés par sujet, sans rien changer aux écrans ; la CI refuse les nouveaux | 3 h | ✅ Spec 119 (neuf classes d'un seul tenant en exception, plafonnées) |
 
 Gate : les huit parcours rejoués sur un Android d'entrée de gamme en plein soleil, 60 images/s au

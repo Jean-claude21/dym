@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_client/app/config_error_app.dart';
+import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/ui/navigation.dart';
 import 'package:dym_client/ui/views/home/home_view.dart';
 import 'package:dym_client/ui/views/startup/startup_view.dart';
@@ -14,6 +17,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/discovery_fixtures.dart';
+
+/// Contenus dont l'état (actifs ou non) arrive plus tard.
+class _SlowContent extends MemoryContentService {
+  new(this.answer) : super(discovery: memoryDiscovery());
+
+  final Future<bool> answer;
+
+  @override
+  Future<bool> enabled() => answer;
+}
 
 class _Auth implements AuthService {
   new(this.bootstrapResult);
@@ -340,6 +353,40 @@ void main() {
           );
         }
       }
+    }
+
+    for (final on in [true, false]) {
+      testWidgets(
+        'Cuisine garde sa place pendant la lecture, active : $on (spec 121)',
+        (tester) async {
+          final answer = Completer<bool>();
+          await _pump(
+            tester,
+            HomeView(
+              service: _Auth(const Ok(AuthState.signedOut())),
+              discovery: memoryDiscovery(),
+              navigator: _Navigator(),
+              content: _SlowContent(answer.future),
+            ),
+          );
+          final cart = tester.getCenter(find.text('Panier').first);
+          await tester.tap(find.text('Cuisine').first);
+          await tester.pump();
+          expect(find.byType(DymSkeleton), findsWidgets);
+
+          answer.complete(on);
+          await tester.pump();
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          if (on) {
+            expect(tester.getCenter(find.text('Panier').first), cart);
+          } else {
+            // Coupée : l'onglet part et l'accueil revient.
+            expect(find.text('Cuisine'), findsNothing);
+            expect(find.text('Boutiques près de toi'), findsOneWidget);
+          }
+        },
+      );
     }
 
     testWidgets('déconnexion depuis « Moi » : retour à la connexion', (

@@ -1111,7 +1111,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get deliveryTitle => 'Livraison';
 
   @override
-  String get deliveryWhere => 'Où te livrer ?';
+  String get deliveryWhere => 'On livre où ?';
 
   @override
   String get deliveryAddAddress => 'Ajouter une adresse';
@@ -6886,6 +6886,16 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get courierSosTitle => 'Alerter l\'équipe DYM ?';
+
+  @override
+  String get courierTrackingTitle => 'Course en cours';
+
+  @override
+  String get courierTrackingText =>
+      'La cliente et la boutique voient où tu es jusqu\'à la remise.';
+
+  @override
+  String get courierTrackingChannel => 'Position pendant une course';
 
   @override
   String get courierSosBody =>

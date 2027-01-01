@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dym_client/features/orders/disputes_views.dart';
 import 'package:dym_client/features/orders/live_map_card.dart';
 import 'package:dym_client/features/orders/orders_viewmodels.dart';
@@ -7,6 +9,7 @@ import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_map/dym_map.dart';
 import 'package:dym_models/dym_models.dart';
+import 'package:dym_order_live/dym_order_live.dart';
 import 'package:dym_platform/dym_platform.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
@@ -85,6 +88,21 @@ AppNotification _notif(String id, String kind, {bool read = false}) =>
       readAt: read ? DateTime.utc(2026, 10, 5, 9) : null,
       createdAt: DateTime.utc(2026, 10, 5, 10, 50),
     );
+
+class _LiveService implements OrderLiveService {
+  new(this._tracking);
+
+  final LiveTracking _tracking;
+  bool offline = false;
+
+  @override
+  Future<Result<LiveTracking>> tracking(String orderId) async =>
+      offline ? const Err(NetworkFailure('hors ligne')) : Ok(_tracking);
+
+  @override
+  Future<Result<DeliveryRoute>> route(List<TrackPoint> points) async =>
+      const Err(NetworkFailure('hors ligne'));
+}
 
 MemoryOrdersService _service() => MemoryOrdersService(
   config: togoConfig(),
@@ -399,6 +417,75 @@ void main() {
     expect(find.text('Code de remise'), findsOneWidget);
     expect(find.text('4821'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('réseau coupé : carte et code de remise restent (spec 121)', (
+    tester,
+  ) async {
+    const live = LiveTracking(
+      orderId: 'o2',
+      status: 'accepted',
+      storeName: "Étal d'Akossiwa",
+      store: TrackPoint(6.13, 1.22),
+      destination: TrackPoint(6.14, 1.23),
+    );
+    final service = _service()
+      ..handoverCodes['o2'] = '4821'
+      ..liveTrackings['o2'] = live;
+    final map = _LiveService(live);
+    await _pump(
+      tester,
+      TrackingView(service: service, orderId: 'o2', onBack: () {}, live: map),
+    );
+    expect(find.byType(DymMap), findsOneWidget);
+    service.offline = true;
+    map.offline = true;
+    // Dit en 15 s au plus, puis toujours là après la relecture de la commande.
+    for (final wait in const [16, 50]) {
+      await tester.pump(Duration(seconds: wait));
+      await tester.pump();
+      expect(find.textContaining('Pas de connexion'), findsOneWidget);
+      expect(find.text('4821'), findsOneWidget);
+      expect(find.byType(DymMap), findsOneWidget);
+    }
+    service.offline = false;
+    map.offline = false;
+    await tester.pump(const Duration(seconds: 16));
+    await tester.pump();
+    expect(find.textContaining('Pas de connexion'), findsNothing);
+    expect(find.text('4821'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('une demande de la coupure, échouée après le retour du réseau, '
+      'ne redit pas « Pas de connexion » (spec 121)', (tester) async {
+    final service = _service()
+      ..liveTrackings['o2'] = const LiveTracking(
+        orderId: 'o2',
+        status: 'out_for_delivery',
+        storeName: 'Étal',
+      );
+    final vm = TrackingViewModel(
+      service: service,
+      orderId: 'o2',
+      refreshEvery: null,
+    );
+    await vm.load();
+    // Demande A, partie pendant la coupure et sans réponse ; B réussit.
+    final late = service.heldLive = Completer<Result<LiveTracking>>();
+    await tester.pump(const Duration(seconds: 15));
+    expect(service.heldLive, isNull);
+    await tester.pump(const Duration(seconds: 15));
+    late.complete(const Err(NetworkFailure('trop lent')));
+    await tester.pump();
+    expect(vm.offline, isFalse);
+
+    // Un échec qui n'est suivi d'aucune réponse est toujours dit.
+    service.offline = true;
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pump();
+    expect(vm.offline, isTrue);
+    vm.dispose();
   });
 
   testWidgets('44 : textes traduits, tout lire', (tester) async {

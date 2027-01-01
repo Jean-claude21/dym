@@ -11,6 +11,7 @@ class _Phone extends GeolocatorPlatform {
   Position? last;
   LocationPermission permission = LocationPermission.whileInUse;
   final asked = <LocationAccuracy>[];
+  final streamed = <LocationSettings?>[];
 
   @override
   Future<LocationPermission> checkPermission() async => permission;
@@ -28,6 +29,12 @@ class _Phone extends GeolocatorPlatform {
     final accuracy = locationSettings!.accuracy;
     asked.add(accuracy);
     return answers[accuracy] ?? (throw TimeoutException('rien'));
+  }
+
+  @override
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    streamed.add(locationSettings);
+    return Stream.fromIterable([_at(6.1), _at(6.2)]);
   }
 
   @override
@@ -80,5 +87,41 @@ void main() {
     phone.permission = LocationPermission.denied;
     expect((await provider.current()).failureOrNull, isA<ForbiddenFailure>());
     expect(phone.asked, isEmpty);
+  });
+
+  test('geste de l’app : point récent, GPS jamais allumé (spec 121)', () async {
+    phone
+      ..answers = {
+        LocationAccuracy.high: _at(6.15),
+        LocationAccuracy.medium: _at(6.2),
+      }
+      ..last = _at(6.3);
+    Future<double?> silent(Duration age) async => (await PluginLocationProvider(
+      clock: () => DateTime(2026, 12, 31).add(age),
+    ).current(ask: false)).valueOrNull?.latitude;
+
+    expect(await silent(const Duration(minutes: 5)), 6.3);
+    expect(phone.asked, isEmpty);
+    // Trop vieux : le réseau, toujours sans GPS.
+    expect(await silent(const Duration(hours: 2)), 6.2);
+    expect(phone.asked, [LocationAccuracy.medium]);
+  });
+
+  const notice = LocationNotice(title: 'Course', text: 'Suivi', channel: 'c');
+
+  test('suivi continu : un seul GPS ouvert, points dans l’ordre', () async {
+    final points = await provider.watch(notice: notice).toList();
+    expect(points.map((p) => p.latitude), [6.1, 6.2]);
+    expect(phone.streamed, hasLength(1));
+    expect(phone.asked, isEmpty);
+  });
+
+  test('suivi continu refusé : erreur, GPS jamais ouvert', () async {
+    phone.permission = LocationPermission.deniedForever;
+    await expectLater(
+      provider.watch(notice: notice),
+      emitsError(isA<PermissionDeniedException>()),
+    );
+    expect(phone.streamed, isEmpty);
   });
 }

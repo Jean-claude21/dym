@@ -25,6 +25,12 @@ void main() {
     }
   });
 
+  test('cadre sur des épingles : la plus haute tient en entier', () {
+    // 24 : marge fixe de `fit` autour des points.
+    expect(24 + dymPinFitPadding.top, greaterThan(dymPinSize.height));
+    expect(24, greaterThan(dymPinSize.width / 2));
+  });
+
   test('cadre autour de points', () {
     final b = DymBounds.around(const [
       DymLatLng(49.4, 1),

@@ -114,9 +114,16 @@ class TrackingBody extends StatelessWidget {
       if (vm.showMap) ...[
         gap,
         if (service != null)
-          OrderLiveCard(service: service, orderId: order.id, bare: true)
+          // La clé garde la carte quand un message s'insère au-dessus d'elle :
+          // sans réseau, une carte recréée resterait vide (spec 121).
+          OrderLiveCard(
+            key: const ValueKey('order-live'),
+            service: service,
+            orderId: order.id,
+            bare: true,
+          )
         else
-          LiveMapCard(vm: vm),
+          LiveMapCard(key: const ValueKey('order-map'), vm: vm),
       ],
       const SizedBox(height: 28),
       TrackingOrder(
@@ -137,7 +144,10 @@ class TrackingBody extends StatelessWidget {
     ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-      children: [for (final w in blocks) DymContentWidth.form(child: w)],
+      children: [
+        // La clé du bloc passe à son enveloppe : c'est elle que la liste suit.
+        for (final w in blocks) DymContentWidth.form(key: w.key, child: w),
+      ],
     );
   }
 
