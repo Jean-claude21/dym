@@ -239,6 +239,55 @@ void main() {
       vm.dispose();
     });
 
+    testWidgets('« Itinéraire » : la boutique, puis la porte de la cliente', (
+      tester,
+    ) async {
+      Mission run(String status) => Mission(
+        orderId: 'o1',
+        status: status,
+        createdAt: DateTime(2026, 12, 31, 9),
+        deliveryFeeMinor: 450,
+        currencyCode: 'XOF',
+        itemCount: 1,
+        next: status == 'ready' ? const [] : const ['delivered'],
+        store: const MissionPlace(
+          name: 'Étal de Kodjo',
+          latitude: 6.153,
+          longitude: 1.219,
+        ),
+        customer: const MissionPlace(
+          name: 'Awa',
+          latitude: 6.168,
+          longitude: 1.226,
+        ),
+      );
+      final opened = <(double, double)>[];
+      for (final status in ['ready', 'out_for_delivery']) {
+        final service = MemoryMissionsService(
+          config: _togo(),
+          current: _kofi,
+          accepted: [run(status)],
+        );
+        await tester.pumpWidget(
+          _app(
+            ListView(
+              children: [
+                MyRunsView(
+                  key: UniqueKey(),
+                  service: service,
+                  onRoute: (lat, lng) => opened.add((lat, lng)),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Itinéraire'));
+      }
+      expect(opened, [(6.153, 1.219), (6.168, 1.226)]);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('écran : geste suivant affiché', (tester) async {
       final service = MemoryMissionsService(
         config: _togo(),
