@@ -17,7 +17,8 @@ class GeoPoint {
 /// `Err(ForbiddenFailure)` : refusée ; autre `Err` : introuvable.
 abstract interface class LocationProvider {
   /// [ask] faux : ne demande jamais l'autorisation (geste de l'app, pas de la
-  /// personne) ; sans accord déjà donné, la réponse est un refus.
+  /// personne) ; sans accord déjà donné, la réponse est un refus. Ce geste ne
+  /// sert qu'à reconnaître la ville : le GPS n'est pas allumé pour lui.
   Future<Result<GeoPoint?>> current({bool ask = true});
 }
 
@@ -44,7 +45,11 @@ abstract interface class LocationWatcher {
 /// Implémentation `geolocator` : point exact (spec 117), délais courts,
 /// dernière position connue si rien ne répond.
 class PluginLocationProvider implements LocationProvider, LocationWatcher {
-  const new();
+  const new({this.clock = DateTime.now});
+
+  final DateTime Function() clock;
+
+  static const _recent = Duration(minutes: 30);
 
   @override
   Future<Result<GeoPoint?>> current({bool ask = true}) async {
@@ -58,7 +63,7 @@ class PluginLocationProvider implements LocationProvider, LocationWatcher {
         return const Err(ForbiddenFailure('position refusée'));
       }
       if (!await Geolocator.isLocationServiceEnabled()) return const Ok(null);
-      final position = await _position();
+      final position = ask ? await _position() : await _around();
       return Ok(GeoPoint(position.latitude, position.longitude));
     } on Object catch (error) {
       return Err(
@@ -93,6 +98,20 @@ class PluginLocationProvider implements LocationProvider, LocationWatcher {
             )
           : const LocationSettings(),
     ).map((p) => GeoPoint(p.latitude, p.longitude));
+  }
+
+  /// Point récent ou donné par le réseau, sans allumer le GPS (spec 121).
+  Future<Position> _around() async {
+    final last = await Geolocator.getLastKnownPosition();
+    if (last != null && clock().difference(last.timestamp) < _recent) {
+      return last;
+    }
+    return await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 6),
+      ),
+    );
   }
 
   Future<Position> _position() async {

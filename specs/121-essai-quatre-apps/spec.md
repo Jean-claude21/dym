@@ -85,11 +85,13 @@ Les 24 critères sont réussis, sans blocage d'une app.
 | Livreur invisible jusqu'à 30 s après l'acceptation | Premier point envoyé tout de suite |
 | Livreur perdu de vue quand il ouvrait son app de cartes, « Gains » ou « Moi » | Suivi tenu par le service (`RunTracker`), service Android visible pendant la course |
 | « Arrive dans 48 min » avec un livreur à quelques minutes (vu sur les captures de l'essai 15) | Une fois parti, l'heure suit sa position, sur tous les écrans (migration 0112) |
+| App cliente : GPS précis allumé à chaque ouverture pour reconnaître la ville (blocage de l'essai 16) | Position récente ou réseau, sans GPS |
+| Onglet « Cuisine » apparu après coup : « Panier » et « Moi » se décalaient sous le doigt | Sa place est gardée dès l'ouverture |
 | GPS rallumé toutes les 30 s | Un seul suivi ouvert pour toute la course |
 
 ## Limites
 
 Le GPS simulé d'Android 14 peut se figer quand on l'éteint (`gnss-service.ranchu`, trace de l'essai 11) :
-Android redémarre. Vu deux fois avec l'ancien suivi, jamais depuis. Les noms de rues manquent sur la carte
+Android redémarre. Vu deux fois avec l'ancien suivi du livreur, puis une fois dans l'app cliente (essai 16). Les noms de rues manquent sur la carte
 des émulateurs (rendu logiciel) ; à confirmer sur un vrai téléphone. Google Play demande de justifier le
 suivi en arrière-plan à la publication.

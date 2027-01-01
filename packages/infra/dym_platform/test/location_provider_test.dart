@@ -89,6 +89,24 @@ void main() {
     expect(phone.asked, isEmpty);
   });
 
+  test('geste de l’app : point récent, GPS jamais allumé (spec 121)', () async {
+    phone
+      ..answers = {
+        LocationAccuracy.high: _at(6.15),
+        LocationAccuracy.medium: _at(6.2),
+      }
+      ..last = _at(6.3);
+    Future<double?> silent(Duration age) async => (await PluginLocationProvider(
+      clock: () => DateTime(2026, 12, 31).add(age),
+    ).current(ask: false)).valueOrNull?.latitude;
+
+    expect(await silent(const Duration(minutes: 5)), 6.3);
+    expect(phone.asked, isEmpty);
+    // Trop vieux : le réseau, toujours sans GPS.
+    expect(await silent(const Duration(hours: 2)), 6.2);
+    expect(phone.asked, [LocationAccuracy.medium]);
+  });
+
   const notice = LocationNotice(title: 'Course', text: 'Suivi', channel: 'c');
 
   test('suivi continu : un seul GPS ouvert, points dans l’ordre', () async {
