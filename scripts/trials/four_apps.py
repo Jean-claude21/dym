@@ -532,10 +532,13 @@ def c4():
     c.sh('input keyevent 111')
     time.sleep(1)
     c.tap('Envoyer le signalement')
+    c.tap('Voir le signalement', 30)
     c.wait('En cours de traitement', 30)
     a.reload()
     a.menu('Litiges')
     a.tap('Essai livraison', 60)
+    # Le premier litige de la liste s'ouvre d'abord : ne jamais trancher celui d'une autre commande.
+    a.wait('^Commande .* Essai livraison .*950', 30)
     a.shot('litige')
     a.tap('Clore sans suite', 30)
     a.tap('Trancher le litige')
