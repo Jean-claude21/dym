@@ -7,7 +7,7 @@ const MAX = 500;
 const EXCEPTIONS = {
   'apps/dym_admin/lib/features/ops/testing.dart': 2178,
   'packages/features/dym_chat/lib/src/chat_viewmodels.dart': 1038,
-  'apps/dym_client/lib/ui/navigation.dart': 950,
+  'apps/dym_client/lib/ui/navigation.dart': 856,
   'apps/dym_client/lib/features/discovery/product/product_page_view.dart': 732,
   'packages/features/dym_chat/lib/src/testing.dart': 719,
   'packages/features/dym_auth/lib/src/auth_flow_viewmodel.dart': 661,
