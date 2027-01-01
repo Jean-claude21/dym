@@ -90,7 +90,7 @@ class Phone:
     def text(self):
         return ' ¦ '.join(t for t, _, _ in self.nodes() if t)
 
-    def scroll_to(self, rx, tries=8, up=False):
+    def scroll_to(self, rx, tries=12, up=False):
         """Fait défiler la page jusqu'au texte ; rend ses limites à l'écran."""
         w, h = self.d.window_size()
         for _ in range(tries):
@@ -100,6 +100,9 @@ class Phone:
             y = (0.35, 0.7) if up else (0.7, 0.35)
             self.d.swipe(w * 0.04, h * y[0], w * 0.04, h * y[1], 0.3)
             time.sleep(1.2)
+        n = self.find(rx)
+        if n:
+            return n[2]
         raise AssertionError(f'{self.who} : « {rx} » introuvable en défilant')
 
     def gps(self, lat, lng):

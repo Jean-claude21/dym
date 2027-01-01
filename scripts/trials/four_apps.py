@@ -324,20 +324,24 @@ def b6():
 
 
 def c5():
-    c.sh('svc wifi disable; svc data disable')
-    time.sleep(25)
     c.scroll_to('Arrive|En route', up=True)
-    c.shot('sans_reseau')
-    offline = bool(c.find('Pas de connexion|hors ligne|Hors ligne'))
-    kept = bool(c.find('Code de remise')) and bool(c.find('Suivi de la livraison'))
-    l.gps(6.1650, 1.2245)
-    c.sh('svc wifi enable; svc data enable')
+    c.sh('svc wifi disable; svc data disable')
+    try:
+        time.sleep(25)
+        c.shot('sans_reseau')
+        offline = bool(c.find('Pas de connexion|hors ligne|Hors ligne'))
+        kept = bool(c.find('Code de remise')) and bool(c.find('Suivi de la livraison'))
+        l.gps(6.1650, 1.2245)
+    finally:
+        # Toujours rétabli : sinon tous les critères suivants échouent à tort.
+        c.sh('svc wifi enable; svc data enable')
     time.sleep(35)
     c.scroll_to('Arrive|En route', up=True)
     assert c.find('En route'), 'suivi perdu après le retour du réseau'
+    assert not c.find('Pas de connexion'), 'message de coupure resté affiché'
     assert kept, 'carte ou code de remise perdus pendant la coupure'
     assert offline, 'aucun message pendant la coupure'
-    return 'message affiché, carte et code gardés'
+    return 'message affiché, carte et code gardés, puis suivi à jour'
 
 
 def a9():
