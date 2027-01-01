@@ -8067,6 +8067,18 @@
   "@courierSosTitle": {
     "description": "Livreur : confirmation de l'alerte SOS"
   },
+  "courierTrackingTitle": "Course en cours",
+  "@courierTrackingTitle": {
+    "description": "Livreur : notification pendant le suivi de sa position"
+  },
+  "courierTrackingText": "La cliente et la boutique voient où tu es jusqu'à la remise.",
+  "@courierTrackingText": {
+    "description": "Livreur : ce que fait le suivi de sa position"
+  },
+  "courierTrackingChannel": "Position pendant une course",
+  "@courierTrackingChannel": {
+    "description": "Canal Android du suivi de position du livreur"
+  },
   "courierSosBody": "L'équipe reçoit ta position et te rappelle tout de suite. En cas de danger, appelle aussi les secours.",
   "@courierSosBody": {
     "description": "Livreur : explication de l'alerte SOS"

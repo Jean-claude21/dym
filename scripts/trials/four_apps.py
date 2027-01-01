@@ -265,6 +265,34 @@ def b3():
     raise AssertionError('l\'épingle n\'a pas bougé en 100 s')
 
 
+def b8():
+    """Le livreur se guide avec une autre app : la cliente le voit toujours avancer."""
+    l.scroll_to('^Itinéraire', up=True)
+    l.tap('^Itinéraire')
+    time.sleep(5)
+    top = l.sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"')
+    assert l.pkg not in top, 'l\'app livreur est restée devant'
+    note = bool(l.note_keys('Course en cours'))
+    # Assez longtemps pour qu'Android coupe une app sans service visible.
+    time.sleep(75)
+    l.shot('autre_app')
+    before = c.d.screenshot().convert('RGB').crop(tuple(c.find('Suivi de la livraison|Suivi en direct')[2]))
+    l.gps(6.1560, 1.2200)
+    t0 = time.time()
+    moved = None
+    while time.time() - t0 < 100 and not moved:
+        time.sleep(4)
+        now = c.d.screenshot().convert('RGB').crop(tuple(c.find('Suivi de la livraison|Suivi en direct')[2]))
+        p0, p1 = (maps.spot(i, maps.PINS['livreur']) for i in (before, now))
+        if p0 and p1 and abs(p0[0] - p1[0]) + abs(p0[1] - p1[1]) > 25:
+            moved = f'épingle {p0} → {p1}', round(time.time() - t0)
+    l.sh('am start -n ' + l.pkg + '/.MainActivity')
+    time.sleep(3)
+    assert moved, 'la cliente ne voit plus le livreur avancer'
+    assert note, 'aucune notification de suivi chez le livreur'
+    return within(moved[1], 60, moved[0])
+
+
 def b6():
     # Chrome s'ouvre sans son écran de bienvenue : l'adresse partagée se lit dans sa barre.
     c.sh('am set-debug-app --persistent com.android.chrome')
@@ -525,6 +553,7 @@ step('B5', '« Itinéraire » ouvre une carte', b5)
 step('A8', 'Remise au livreur par code', a8)
 step('B2', 'Carte du suivi et itinéraire', b2)
 step('B3', 'Le livreur bouge sur la carte', b3)
+step('B8', 'Le livreur avance, app de cartes ouverte', b8)
 step('B6', 'Lien de suivi public', b6)
 step('C5', 'Réseau coupé puis rétabli', c5)
 step('C6', 'Messages dans les deux sens', c6)

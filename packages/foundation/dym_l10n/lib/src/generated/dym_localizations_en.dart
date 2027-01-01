@@ -6845,6 +6845,16 @@ class DymLocalizationsEn extends DymLocalizations {
   String get courierSosTitle => 'Alert the DYM team?';
 
   @override
+  String get courierTrackingTitle => 'Delivery in progress';
+
+  @override
+  String get courierTrackingText =>
+      'The customer and the shop can see where you are until the handover.';
+
+  @override
+  String get courierTrackingChannel => 'Location during a delivery';
+
+  @override
   String get courierSosBody =>
       'The team gets your location and calls you right away. If you are in danger, also call emergency services.';
 

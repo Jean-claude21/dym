@@ -6888,6 +6888,16 @@ class DymLocalizationsFr extends DymLocalizations {
   String get courierSosTitle => 'Alerter l\'équipe DYM ?';
 
   @override
+  String get courierTrackingTitle => 'Course en cours';
+
+  @override
+  String get courierTrackingText =>
+      'La cliente et la boutique voient où tu es jusqu\'à la remise.';
+
+  @override
+  String get courierTrackingChannel => 'Position pendant une course';
+
+  @override
   String get courierSosBody =>
       'L\'équipe reçoit ta position et te rappelle tout de suite. En cas de danger, appelle aussi les secours.';
 

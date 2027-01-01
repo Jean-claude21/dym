@@ -11491,6 +11491,24 @@ abstract class DymLocalizations {
   /// **'Alerter l\'équipe DYM ?'**
   String get courierSosTitle;
 
+  /// Livreur : notification pendant le suivi de sa position
+  ///
+  /// In fr, this message translates to:
+  /// **'Course en cours'**
+  String get courierTrackingTitle;
+
+  /// Livreur : ce que fait le suivi de sa position
+  ///
+  /// In fr, this message translates to:
+  /// **'La cliente et la boutique voient où tu es jusqu\'à la remise.'**
+  String get courierTrackingText;
+
+  /// Canal Android du suivi de position du livreur
+  ///
+  /// In fr, this message translates to:
+  /// **'Position pendant une course'**
+  String get courierTrackingChannel;
+
   /// Livreur : explication de l'alerte SOS
   ///
   /// In fr, this message translates to:

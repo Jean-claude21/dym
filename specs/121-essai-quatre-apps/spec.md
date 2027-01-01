@@ -43,6 +43,7 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 | B5 | « Itinéraire » ouvre une carte au bon endroit | coordonnées de la boutique |
 | B6 | Lien de suivi partagé, dans un navigateur sans compte | carte, épingles, minutes |
 | B7 | Itinéraire indisponible | ligne en pointillés, pas d'erreur |
+| B8 | Le livreur se guide avec une autre app de cartes : il avance toujours chez la cliente *(ajouté le 2027-01-01, avant son premier essai)* | moins de 60 s, notification visible chez le livreur |
 
 ### C. Quand ça ne se passe pas bien
 

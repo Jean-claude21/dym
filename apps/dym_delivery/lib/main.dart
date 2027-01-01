@@ -128,6 +128,8 @@ Future<void> configureServices(DymEnvironment environment) async {
         live: live,
         delivery: DeliveryRepository(neon.data),
         location: const PluginLocationProvider(),
+        watcher: const PluginLocationProvider(),
+        notice: _trackingNotice,
         trackingBase: environment.functionsUrl,
       ),
     );
@@ -146,6 +148,22 @@ PushChannels _pushChannels() {
     missions: t.pushChannelMissions,
     general: t.pushChannelGeneral,
     calls: t.pushChannelCalls,
+  );
+}
+
+/// Notification visible tant que la position est suivie (spec 121).
+LocationNotice _trackingNotice() {
+  final chosen = locator<LocalePreference>().value?.languageCode;
+  final device = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  final code = chosen ?? device;
+  final supported = DymLocalizations.supportedLocales.any(
+    (l) => l.languageCode == code,
+  );
+  final t = lookupDymLocalizations(Locale(supported ? code : 'fr'));
+  return LocationNotice(
+    title: t.courierTrackingTitle,
+    text: t.courierTrackingText,
+    channel: t.courierTrackingChannel,
   );
 }
 
