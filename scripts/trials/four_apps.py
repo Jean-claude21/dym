@@ -526,9 +526,9 @@ def c4():
     c.tap('Article abîmé', 20)
     c.type(0, 'Produit abime a la livraison')
     c.sh('input keyevent 111')
-    c.scroll_to('Envoyer le signalement')
+    time.sleep(1)
     c.tap('Envoyer le signalement')
-    time.sleep(5)
+    c.wait('En cours de traitement', 30)
     a.reload()
     a.menu('Litiges')
     a.tap('Essai livraison', 60)
@@ -537,7 +537,7 @@ def c4():
     a.tap('Trancher le litige')
     time.sleep(3)
     a.shot('litige_tranche')
-    return within(c.wait('Traité|clos', 60), 60, 'décision chez la cliente')
+    return within(c.wait('Signalement clos sans remboursement', 90), 60, 'décision chez la cliente')
 
 
 step('0', 'Quatre connexions', sign_in)
