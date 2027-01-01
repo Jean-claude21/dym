@@ -214,4 +214,9 @@ def save_logs(phones):
     for p in phones:
         with open(f'{OUT}/logcat_{p.who}.txt', 'w') as f:
             f.write(hide('\n'.join(l for l in p.adb('logcat', '-d').splitlines()
-                              if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase|dym', l))[-400000:]))
+                              if re.search(r'flutter|AndroidRuntime|livekit|FCM|Firebase|dym|Watchdog|lowmemorykiller|lmkd|DEBUG', l))[-400000:]))
+        # Pile de chaque fil au moment d'un blocage, et raison d'un redémarrage d'Android.
+        with open(f'{OUT}/blocages_{p.who}.txt', 'w') as f:
+            for tag in ('data_app_anr', 'data_app_crash', 'data_app_native_crash', 'system_server_watchdog', 'system_server_crash',
+                        'SYSTEM_TOMBSTONE'):
+                f.write(hide(f'##### {tag}\n' + p.adb('shell', 'dumpsys', 'dropbox', '--print', tag)[:300000] + '\n'))
