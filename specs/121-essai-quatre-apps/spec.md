@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: 24 critères réussis le 2027-01-01 (essai 15), confirmation en cours
+**Status**: terminé le 2027-01-01, 27 étapes réussies deux fois de suite (essais 24 et 25)
 
 **Input**: demande du porteur du 2026-12-31 : prouver que les apps marchent ensemble et se synchronisent,
 et que les cartes fonctionnent.
@@ -62,20 +62,24 @@ est déplacé pendant la course. Les délais sont mesurés entre le geste et l'a
 
 Lecture d'un QR par la caméra (le code tapé à la main est essayé), GPS réel en mouvement, plein soleil.
 
-## Résultats (2027-01-01, essai 15)
+## Résultats (2027-01-01, essais 24 et 25)
 
-Les 24 critères sont réussis, sans blocage d'une app.
+La connexion et les 26 critères sont réussis deux fois de suite avec le même code, sans blocage d'une app.
 
-| Mesure | Délai |
-|---|---|
-| Alerte de commande chez la vendeuse | 6,6 s au plus |
-| Acceptation chez la cliente | 5,2 s |
-| Course proposée au livreur | 0,3 s |
-| En route, puis livrée, chez la cliente | 2,6 s puis 2,8 s |
-| Livreur qui bouge sur la carte | 35 s (position envoyée toutes les 30 s) |
-| Livreur qui bouge, app de cartes ouverte | 38 s |
-| Notification, app fermée | 3,7 s (cliente), 2,6 s (vendeuse) |
-| Décision de l'admin chez la cliente | 6,2 s |
+| Mesure | Essai 24 | Essai 25 |
+|---|---|---|
+| Alerte de commande chez la vendeuse | 2,6 s | 2,0 s |
+| Acceptation chez la cliente | 4,8 s | 3,4 s |
+| Course proposée au livreur | 0,2 s | 0,2 s |
+| En route, puis livrée, chez la cliente | 2,0 s puis 1,5 s | 1,9 s puis 1,9 s |
+| Livreur qui bouge sur la carte | 51 s | 21 s |
+| Livreur qui bouge, app de cartes ouverte | 34 s | 17 s |
+| Notification, app fermée (cliente, vendeuse) | 3,6 s, 3,8 s | 4,0 s, 3,1 s |
+| Alerte gardée, après le retour du réseau | 1,2 s | 0,6 s |
+| Décision de l'admin chez la cliente | 6,1 s | 5,9 s |
+
+Le livreur met jusqu'à une cinquantaine de secondes à bouger : position envoyée toutes les 30 s au plus,
+relue toutes les 10 s. À revoir avec la grande carte de suivi.
 
 ## Défauts trouvés par l'essai, corrigés
 
