@@ -219,7 +219,8 @@ def l6_story():
     c.d.click(b[0] + 70, (b[1] + b[3]) // 2)
     c.wait('^Fermer', 15)
     c.shot('statut')
-    c.tap('^Fermer')
+    # Les statuts défilent seuls : après le dernier, l'accueil revient sans rien toucher.
+    c.wait('^Accueil', 40)
 
 
 def l7_studio():
@@ -286,11 +287,12 @@ def l9_basket():
     last('^Enregistrer$')
     c.wait('Panier gardé', 15)
     time.sleep(5)
-    c.tap("Plus d'actions")
-    c.tap('Vider')
-    time.sleep(2)
-    if c.find('Vider le panier'):
-        last('^Vider')
+    # Pas de bouton « Vider » : chaque article descend à zéro, comme le ferait la cliente.
+    for _ in range(40):
+        less = c.find('^Un de moins|^Retirer')
+        if not less:
+            break
+        click(less[2])
     assert cart_count() == 0, "le panier n'est pas vide"
     me('^Mes courses')
     c.scroll_to('Petit dejeuner')
