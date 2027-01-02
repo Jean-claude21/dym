@@ -257,7 +257,7 @@ abstract class DymLocalizations {
   /// Sous-titre profil
   ///
   /// In fr, this message translates to:
-  /// **'Ton prénom, le lieu de livraison, et tu entres.'**
+  /// **'Ton prénom, où tu es, et tu entres.'**
   String get authProfileSubtitle;
 
   /// Champ prénom

@@ -38,7 +38,8 @@ def sign_up(hands, tag, email, password, name, place='tokoin'):
     hands.tap('^Choisir sur la carte')
     time.sleep(8)
     hands.type(0, place)
-    hands.tap(f'(?i)^{place}', 20)
+    # Le résultat « Tokoin · Lomé », et non le champ où le mot vient d'être écrit.
+    hands.tap(f'(?i)^{place} · ', 20)
     time.sleep(5)
     hands.tap("^(C'est ici|Livrer ici)", 20)
     hands.wait('Dernière étape', 15)

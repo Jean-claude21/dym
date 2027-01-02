@@ -105,7 +105,7 @@
   "@authProfileTitle": {
     "description": "Titre profil"
   },
-  "authProfileSubtitle": "Ton prénom, le lieu de livraison, et tu entres.",
+  "authProfileSubtitle": "Ton prénom, où tu es, et tu entres.",
   "@authProfileSubtitle": {
     "description": "Sous-titre profil"
   },

@@ -94,8 +94,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get authProfileTitle => 'Dernière étape';
 
   @override
-  String get authProfileSubtitle =>
-      'Ton prénom, le lieu de livraison, et tu entres.';
+  String get authProfileSubtitle => 'Ton prénom, où tu es, et tu entres.';
 
   @override
   String get authFirstNameLabel => 'Ton prénom';

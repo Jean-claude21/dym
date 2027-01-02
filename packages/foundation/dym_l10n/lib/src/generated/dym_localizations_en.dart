@@ -95,7 +95,7 @@ class DymLocalizationsEn extends DymLocalizations {
 
   @override
   String get authProfileSubtitle =>
-      'Your first name, the delivery place, and you are in.';
+      'Your first name, where you are, and you are in.';
 
   @override
   String get authFirstNameLabel => 'Your first name';

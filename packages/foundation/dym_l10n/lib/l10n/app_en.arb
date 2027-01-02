@@ -26,7 +26,7 @@
   "authCodeTip": "Nothing yet? Check your spam folder too.",
   "authCodeWrong": "This code doesn't work. Check it or ask for a new one.",
   "authProfileTitle": "Last step",
-  "authProfileSubtitle": "Your first name, the delivery place, and you are in.",
+  "authProfileSubtitle": "Your first name, where you are, and you are in.",
   "authFirstNameLabel": "Your first name",
   "authFirstNameInvalid": "Enter your first name (40 characters max)",
   "authZoneRequired": "Choose your neighbourhood",
