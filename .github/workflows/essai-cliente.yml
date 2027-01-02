@@ -13,6 +13,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Nom calculé une seule fois : la compilation crée des fichiers qui le changeraient.
+    outputs:
+      key: ${{ steps.apk.outputs.cache-primary-key }}
     steps:
       - uses: actions/checkout@v4
       # Cache et non artefact : un artefact de dépôt public se télécharge librement.
@@ -51,7 +54,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: dym_client.apk
-          key: apk-dym_client-${{ hashFiles('apps/dym_client/**/*.dart', 'apps/dym_client/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+          key: ${{ steps.apk.outputs.cache-primary-key }}
 
   cliente:
     needs: apk
@@ -78,7 +81,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: dym_client.apk
-          key: apk-dym_client-${{ hashFiles('apps/dym_client/**/*.dart', 'apps/dym_client/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+          key: ${{ needs.apk.outputs.key }}
           fail-on-cache-miss: true
       - name: Émulateur
         if: steps.choix.outputs.jouer == 'true'
