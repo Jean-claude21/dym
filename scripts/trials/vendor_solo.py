@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
+import orders
 import phone as trial
 from hands import Hands
 from partner import Partner
@@ -43,8 +44,8 @@ def save_price(amount):
     v.scroll_to('Zogbon du matin')
     v.tap('Zogbon du matin')
     v.wait('Modifier le produit|Prix et stock', 20)
-    v.scroll_to('^Prix')
-    price = next(i for i, n in enumerate(v.fields()) if re.search(r'1.?\d00', n[0]))
+    v.scroll_to(r'1.?\d00 \| Prix')
+    price = next(i for i, n in enumerate(v.fields()) if re.search(r'\| Prix$', n[0]))
     v.write(price, amount, clear=True)
     v.shot('prix')
     v.scroll_to('^Enregistrer')
@@ -64,7 +65,8 @@ def v4_price_stock():
 
 
 def v19_open():
-    v.tab('Boutique')
+    v.tab("Aujourd'hui")
+    v.scroll_to('^Ouverte', up=True)
     v.tap('^Ouverte')
     until(lambda: not client.rpc('store_page', p_store=STORE)['store']['open_now'], 'la cliente la voit ouverte')
     v.tap('^Fermée')
@@ -85,7 +87,7 @@ def v6_till():
     before = owner.rpc('my_till')
     v.row('Boutique', '^Mon argent')
     v.tap('^Caisse', 20) if v.find('^Caisse') else None
-    v.tap('Nouvelle vente', 20)
+    v.tap('Vente cash', 20)
     time.sleep(2)
     v.shot('vente')
     v.write(0, f'2 zogbon {RUN}')
@@ -97,8 +99,12 @@ def v6_till():
 
 
 def v5_today():
+    order = orders.place(client)
+    orders.advance(owner, order, *orders.READY, ('ready', 'out_for_delivery'), ('out_for_delivery', 'delivered'))
     v.tab("Aujourd'hui")
-    time.sleep(4)
+    v.scroll_to('^Bonjour', up=True)
+    v.d.swipe(360, 500, 360, 1200, 0.3)
+    time.sleep(5)
     board = owner.rpc('my_vendor_dashboard', p_period='day')
     v.shot('aujourdhui')
     numbers = {re.sub(r'\D', '', t) for t in re.findall(r'\d[\d\s\u202f\u00a0]*', v.text())}
@@ -106,6 +112,15 @@ def v5_today():
     assert money, f'aucun montant au tableau : {list(board)}'
     assert any(str(x) in numbers for x in money.values()), f'{money} absents de l\'écran'
     return str(money)[:90]
+
+
+def sheet(button):
+    """Ouvre une feuille et attend son premier champ."""
+    v.tap(button, 20)
+    end = time.time() + 10
+    while not v.fields():
+        assert time.time() < end, f'« {button} » n\'ouvre rien'
+        time.sleep(1)
 
 
 def v7_credit():
@@ -120,11 +135,12 @@ def v7_credit():
     v.scroll_to(name)
     if not v.find('Elle prend à crédit'):
         v.tap(name)
-    v.tap('Elle prend à crédit', 20)
+    sheet('Elle prend à crédit')
     v.write(0, 2000)
     v.last('^(Enregistrer|Elle prend)')
     until(lambda: owner.rpc('my_credits')['total_minor'] == start + 2000, 'dette de 2000 absente')
-    v.tap('Elle rembourse', 20)
+    time.sleep(2)
+    sheet('Elle rembourse')
     v.write(0, 500)
     v.last('^(Enregistrer|Elle rembourse)')
     until(lambda: owner.rpc('my_credits')['total_minor'] == start + 1500, 'reste de 1500 absent')
@@ -193,10 +209,13 @@ def v11_broadcast():
 
 def v12_share():
     v.row('Boutique', '^Partager ma boutique')
-    time.sleep(5)
+    time.sleep(6)
     v.shot('partage')
-    link = re.search(r'https?://[^\s¦|]+', urllib.parse.unquote(v.text()))
-    assert link, 'aucun lien dans le partage'
+    # Sans WhatsApp, Android ouvre le même lien dans le navigateur : il porte le message et l'adresse.
+    sent = v.sh("dumpsys activity activities | grep -oE 'dat=[^ ]+|url=[^ ]+'") + ' ' + v.sh('dumpsys activity intents')
+    links = re.findall(r'https?://[^\s¦|&"}]+', urllib.parse.unquote_plus(sent + ' ' + v.text()))
+    link = [x for x in links if 'wa.me' not in x and 'whatsapp' not in x]
+    assert link, f'aucun lien de boutique dans le partage ({len(links)} liens vus)'
     request = urllib.request.Request(link[0], headers={'user-agent': 'Mozilla/5.0'})
     with urllib.request.urlopen(request, timeout=30) as page:
         assert 'Essai livraison' in page.read().decode(), 'la page ne montre pas la boutique'
@@ -214,6 +233,7 @@ def v13_wholesale():
     v.tap('Nouvelle offre', 20)
     time.sleep(2)
     v.shot('gros')
+    v.last('^Zogbon du matin')
     v.write(0, 1000)
     v.write(1, 10)
     v.scroll_to("Publier l'offre")
@@ -229,6 +249,7 @@ def v14_group():
     v.tap('Nouvelle offre groupée', 20)
     time.sleep(2)
     v.shot('offre_groupee')
+    v.last('^Zogbon du matin')
     v.write(0, 1100)
     v.write(1, 2)
     v.scroll_to("Publier l'offre")
@@ -295,7 +316,10 @@ def v18_pro():
 def v2_product():
     v.tab('Catalogue')
     v.tap('Ajouter un produit')
-    v.tap('Choisir dans la galerie', 20)
+    v.wait('Choisir dans la galerie', 20)
+    time.sleep(3)
+    v.shot('ajout')
+    v.tap('Choisir dans la galerie')
     time.sleep(5)
     v.first_photo()
     v.wait('Proposé par DYM|Remplis la fiche', 60)

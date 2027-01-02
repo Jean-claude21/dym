@@ -140,5 +140,28 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('nouvelle offre : publier attend un produit choisi', (
+      tester,
+    ) async {
+      final service = _Wholesale()
+        ..state = const WholesaleBoard(isWholesaler: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: DymTheme.light(),
+          locale: const Locale('fr'),
+          localizationsDelegates: DymLocalizations.localizationsDelegates,
+          supportedLocales: DymLocalizations.supportedLocales,
+          home: WholesaleView(service: service, onBack: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nouvelle offre'));
+      await tester.pumpAndSettle();
+      final publish = tester.widget<DymButton>(
+        find.widgetWithText(DymButton, "Publier l'offre"),
+      );
+      expect(publish.onPressed, isNull);
+    });
   });
 }

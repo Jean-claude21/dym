@@ -1,7 +1,7 @@
 import 'package:dym_client/features/wallet/qr_pay_view.dart';
 import 'package:dym_client/features/wallet/testing.dart';
-import 'package:dym_models/dym_models.dart';
 import 'package:dym_l10n/dym_l10n.dart';
+import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +53,7 @@ void main() {
   testWidgets('le code tapé reste quand le clavier s’ouvre et se ferme', (
     tester,
   ) async {
-    // Petit téléphone : clavier ouvert, le champ peut sortir de la partie visible.
+    // Petit téléphone : clavier ouvert, le champ peut sortir de l'écran.
     tester.view
       ..physicalSize = const Size(411, 914)
       ..devicePixelRatio = 1;
