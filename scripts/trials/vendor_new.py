@@ -52,9 +52,7 @@ def v1_open():
     v.last('^Continuer$')
     v.wait('^Paiement et horaires', 25)
     v.shot('page_3')
-    v.scroll_to('(?i)^(cash|espèces)')
-    v.tap('(?i)^(cash|espèces)')
-    v.shot('page_3_remplie')
+    # Le cash est proposé déjà coché : rien à toucher.
     v.last('^Ouvrir ma boutique$')
     v.wait('Ta boutique est ouverte|^Commandes', 40)
     v.shot('ouverte')

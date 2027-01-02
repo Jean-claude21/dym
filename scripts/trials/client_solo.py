@@ -9,6 +9,7 @@ import time
 
 import mailbox
 import phone as trial
+from partner import Partner
 from phone import Phone, report, run_step, save_logs
 
 c = Phone('client')
@@ -126,7 +127,10 @@ def l1_signup():
     c.d.click(b[0] + 40, (b[1] + b[3]) // 2)
     time.sleep(1)
     last("^C'est parti$")
-    return f"code reçu en {waited} s, accueil en {c.wait('^Accueil', 60)} s"
+    home = c.wait('^Accueil', 60)
+    # Le mot de passe choisi doit rouvrir le compte : le code ne doit pas l'avoir effacé.
+    Partner(EMAIL, PASSWORD)
+    return f'code reçu en {waited} s, accueil en {home} s, mot de passe accepté'
 
 
 def l3_photo():

@@ -28,24 +28,18 @@ class Desk(Admin):
     def alive(self):
         return True
 
-    def focused(self):
-        """Nom et contenu du champ actif."""
-        return self.page.evaluate("""() => { const e = document.activeElement;
-          return /INPUT|TEXTAREA/.test(e.tagName) ? [e.getAttribute('aria-label') || '', e.value] : ['', null]; }""")
-
     def write(self, label, text):
         time.sleep(1)
         box = self.page.locator(f'flt-semantics input[aria-label*="{label}"], flt-semantics textarea[aria-label*="{label}"]')
         box = box if box.count() else self.page.locator('flt-semantics input, flt-semantics textarea')
-        for attempt in range(4):
-            # Une fenêtre qui s'ouvre place déjà le curseur : la toucher encore ferait perdre la saisie.
-            if attempt or label not in self.focused()[0]:
-                box.last.click()
-                time.sleep(0.8)
+        for _ in range(4):
+            # Le dernier champ du nom est celui de la fenêtre ouverte, pas son homonyme derrière elle.
+            box.last.click()
+            time.sleep(0.8)
             self.page.keyboard.press('Control+A')
             self.page.keyboard.type(str(text), delay=30)
             time.sleep(1.5)
-            if self.focused()[1] == str(text):
+            if box.last.input_value() == str(text):
                 return
         raise AssertionError(f'admin : « {label} » ne reçoit pas la saisie')
 
