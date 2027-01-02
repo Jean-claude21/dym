@@ -43,6 +43,7 @@ app, notification ou base). L'argent reste simulé. Ordre : cliente, vendeuse, l
 | L20 | Racheter une commande passée | articles au panier |
 | L21 | Moi : prénom, anglais puis français, demande d'aide | changements gardés, demande visible |
 | L22 | Supprimer son compte | retour à l'entrée, connexion refusée ensuite |
+| L23 | Mot de passe oublié *(déjà codé, à prouver)* | code reçu, nouveau mot de passe accepté, ancien refusé |
 
 ### V. Vendeuse
 
@@ -101,7 +102,7 @@ app, notification ou base). L'argent reste simulé. Ordre : cliente, vendeuse, l
 
 ## Suite prévue, après ces essais
 
-Connexion Google à configurer avec le porteur, mot de passe oublié, puis les manques notés : grande carte de
+Connexion Google à configurer avec le porteur, puis les manques notés : grande carte de
 suivi et position plus rapide, recherche d'une rue, commande sans réseau, contrôle des livreurs et production.
 
 ## Résultats
