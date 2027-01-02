@@ -5,7 +5,6 @@ Critères L1, L3 à L10 et L21 à L23, écrits dans la spec avant l'essai. Aucun
 import re
 import secrets
 import sys
-import threading
 import time
 
 import mailbox
@@ -19,14 +18,6 @@ TAG = f'dym-e2e-solo-{RUN}'
 trial.ACCOUNT['CLIENT_EMAIL'] = EMAIL = mailbox.address(TAG)
 trial.ACCOUNT['CLIENT_PASSWORD'] = PASSWORD = secrets.token_hex(8)
 print(f'::add-mask::{EMAIL}\n::add-mask::{PASSWORD}')
-LOME = (6.153, 1.219)
-
-
-def feed():
-    """L'émulateur oublie vite sa position : elle est répétée."""
-    while True:
-        c.gps(*LOME)
-        time.sleep(2)
 
 
 def step(number, title, fn):
@@ -107,9 +98,16 @@ def l1_signup():
     write(0, 'Essivi')
     hide_keyboard()
     c.shot('derniere_etape')
-    if c.find('^Utiliser ma position'):
-        c.tap('^Utiliser ma position')
-        time.sleep(8)
+    # Sur la carte, sans GPS : celui d'Android 14 simulé se fige (limite notée en spec 121).
+    # « Utiliser ma position » est prouvé par places.py.
+    c.tap('^Choisir sur la carte')
+    time.sleep(8)
+    write(0, 'tokoin')
+    c.tap('^Tokoin', 20)
+    c.wait('boutiques? livre', 25)
+    c.shot('carte')
+    c.tap('^Livrer ici')
+    c.wait('Dernière étape', 15)
     c.scroll_to("J'accepte les conditions")
     last("^C'est parti$")
     time.sleep(3)
@@ -386,9 +384,8 @@ def l22_delete():
 
 c.sh('svc wifi enable; svc data enable')
 c.fresh()
-for perm in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO'):
+for perm in ('POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO'):
     c.sh(f'pm grant {c.pkg} android.permission.{perm}')
-threading.Thread(target=feed, daemon=True).start()
 if step('L1', 'Créer un compte avec e-mail et mot de passe', l1_signup):
     step('L3', 'Chercher par photo', l3_photo)
     step('L4', 'Composer un panier', l4_compose)
