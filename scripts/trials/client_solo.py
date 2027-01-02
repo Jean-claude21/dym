@@ -1,6 +1,6 @@
 """Cliente seule (spec 122) : compte neuf créé dans l'app, puis chaque fonction qui n'engage aucune boutique.
 
-Critères L1, L3 à L10, L21 et L22, écrits dans la spec avant l'essai. Aucune commande n'est passée.
+Critères L1, L3 à L10 et L21 à L23, écrits dans la spec avant l'essai. Aucune commande n'est passée.
 """
 import re
 import secrets
@@ -8,13 +8,15 @@ import sys
 import threading
 import time
 
+import mailbox
 import phone as trial
 from phone import Phone, report, run_step, save_logs
 
 c = Phone('client')
 RUN = secrets.token_hex(3)
 # Compte d'essai jetable : même forme que les autres, pour être rangé avec eux.
-trial.ACCOUNT['CLIENT_EMAIL'] = EMAIL = f'dym-e2e-solo-{RUN}@example.com'
+TAG = f'dym-e2e-solo-{RUN}'
+trial.ACCOUNT['CLIENT_EMAIL'] = EMAIL = mailbox.address(TAG)
 trial.ACCOUNT['CLIENT_PASSWORD'] = PASSWORD = secrets.token_hex(8)
 print(f'::add-mask::{EMAIL}\n::add-mask::{PASSWORD}')
 LOME = (6.153, 1.219)
@@ -96,7 +98,11 @@ def l1_signup():
     c.sh('input keyevent KEYCODE_MOVE_END')
     c.sh('input keyevent DEL')
     hide_keyboard()
+    since = time.time()
     last('^Créer mon compte$')
+    c.wait('Entre le code', 40)
+    digits, waited = mailbox.code(TAG, since)
+    write(0, digits)
     c.wait('Dernière étape', 40)
     write(0, 'Essivi')
     hide_keyboard()
@@ -113,7 +119,7 @@ def l1_signup():
     c.d.click(b[0] + 40, (b[1] + b[3]) // 2)
     time.sleep(1)
     last("^C'est parti$")
-    return f"accueil en {c.wait('^Accueil', 60)} s"
+    return f"code reçu en {waited} s, accueil en {c.wait('^Accueil', 60)} s"
 
 
 def l3_photo():
@@ -335,6 +341,40 @@ def l21_me():
     c.wait(f'Demande envoyée|Question d essai {RUN}', 20)
 
 
+def l23_reset():
+    """Mot de passe oublié : code reçu par e-mail, nouveau mot de passe, ancien refusé."""
+    me('Se déconnecter')
+    c.wait('Découvrir sans compte', 30)
+    c.tap('Continuer avec mon email')
+    time.sleep(2)
+    if c.find('Déjà un compte'):
+        c.tap('Déjà un compte')
+        time.sleep(1)
+    write(0, EMAIL)
+    hide_keyboard()
+    since = time.time()
+    c.tap('Mot de passe oublié')
+    c.wait('Nouveau mot de passe', 20)
+    digits, waited = mailbox.code(TAG, since)
+    fresh = secrets.token_hex(8)
+    print(f'::add-mask::{fresh}')
+    write(0, digits)
+    write(1, fresh)
+    write(2, fresh)
+    hide_keyboard()
+    c.shot('nouveau_mot_de_passe')
+    last('Enregistrer et entrer')
+    c.wait('^Accueil', 40)
+    me('Se déconnecter')
+    c.login()
+    c.wait('Email ou mot de passe incorrect', 20)
+    trial.ACCOUNT['CLIENT_PASSWORD'] = fresh
+    c.fresh()
+    c.login()
+    c.wait('^Accueil', 40)
+    return f'code reçu en {waited} s'
+
+
 def l22_delete():
     me('Supprimer mon compte')
     c.wait('Supprimer ton compte', 10)
@@ -359,6 +399,7 @@ if step('L1', 'Créer un compte avec e-mail et mot de passe', l1_signup):
     step('L9', 'Garder un panier puis le remettre', l9_basket)
     step('L10', 'Favoris', l10_favorites)
     step('L21', 'Prénom, langue, aide', l21_me)
+    step('L23', 'Mot de passe oublié', l23_reset)
     step('L22', 'Supprimer son compte', l22_delete)
 save_logs((c,))
 slow = c.frozen()
