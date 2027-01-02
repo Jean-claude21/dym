@@ -9,6 +9,7 @@ class NeonAuthPaths {
   const new({
     this.sendEmailOtp = '/email-otp/send-verification-otp',
     this.signInEmailOtp = '/sign-in/email-otp',
+    this.verifyEmail = '/email-otp/verify-email',
     this.signInEmail = '/sign-in/email',
     this.signUpEmail = '/sign-up/email',
     this.requestPasswordReset = '/email-otp/request-password-reset',
@@ -22,6 +23,9 @@ class NeonAuthPaths {
 
   final String sendEmailOtp;
   final String signInEmailOtp;
+
+  /// Confirme l'email d'un compte neuf sans toucher à son mot de passe.
+  final String verifyEmail;
 
   /// Email + mot de passe.
   final String signInEmail;

@@ -45,10 +45,14 @@ class NeonClient {
     }
 
     final authDio = dioFor(config.authUrl);
-    // Navigateur : cookies de session envoyés par le navigateur.
-    if (adapter == null) {
-      final browser = credentialsAdapter();
-      if (browser != null) authDio.httpClientAdapter = browser;
+    // Navigateur : cookies de session et origine envoyés par le navigateur.
+    final browser = credentialsAdapter();
+    if (browser == null) {
+      // Téléphone : sans origine, Neon Auth refuse l'inscription et le mot de
+      // passe oublié (MISSING_ORIGIN, constaté le 2027-01-02, spec 122).
+      authDio.options.headers['origin'] = config.authUrl.origin;
+    } else if (adapter == null) {
+      authDio.httpClientAdapter = browser;
     }
     authDio.interceptors.add(
       RetryInterceptor(dio: authDio, policy: policy, sleep: sleep),

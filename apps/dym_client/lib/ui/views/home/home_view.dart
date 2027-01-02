@@ -312,6 +312,7 @@ class _HomeViewState extends State<HomeView> {
           service: _discovery,
           firstName: _service.me?.profile?.firstName,
           onSearch: _navigator.toSearch,
+          onVoice: () => _navigator.toSearch(listen: true),
           onCopilot: _navigator.toCopilot,
           onOpenStore: _navigator.toStore,
           onOpenProduct: _navigator.toProduct,
@@ -350,6 +351,7 @@ class _HomeViewState extends State<HomeView> {
         ClientTab.market => MarketView(
           service: _discovery,
           onSearch: _navigator.toSearch,
+          onVoice: () => _navigator.toSearch(listen: true),
           onOpenAisle: _navigator.toAisle,
           onOpenStore: _navigator.toStore,
           onGroupBuys: _navigator.toGroupBuys,

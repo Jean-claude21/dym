@@ -144,6 +144,7 @@ class WalletView extends StackedView<WalletViewModel> {
 String walletErrorLabel(DymLocalizations l10n, WalletError error) =>
     switch (error) {
       WalletError.insufficient => l10n.walletErrorInsufficient,
+      WalletError.received => l10n.walletErrorReceived,
       WalletError.amount => l10n.walletErrorAmount,
       WalletError.topupDisabled => l10n.walletErrorTopupDisabled,
       WalletError.pocketLimit => l10n.walletErrorPocketLimit,

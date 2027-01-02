@@ -40,6 +40,23 @@ void main() {
     expect(vm.authError, AuthError.emailInvalid);
   });
 
+  test(
+    "refus du serveur : l'adresse n'est accusée que si c'est elle",
+    () async {
+      vm
+        ..chooseEmail()
+        ..setEmail('awa@example.com')
+        ..setPassword('motdepasse')
+        ..setPasswordAgain('motdepasse');
+      service.signUpResult = const Err(ValidationFailure('Origin is required'));
+      await vm.submitSignUp();
+      expect(vm.authError, AuthError.generic);
+      service.signUpResult = const Err(ValidationFailure('Invalid email'));
+      await vm.submitSignUp();
+      expect(vm.authError, AuthError.emailInvalid);
+    },
+  );
+
   test('parcours email complet : code, profil, prête', () async {
     vm
       ..chooseEmail()

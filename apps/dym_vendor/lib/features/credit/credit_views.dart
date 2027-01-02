@@ -55,6 +55,9 @@ class CreditView extends StackedView<CreditViewModel> {
                 backLabel: l10n.authBack,
               ),
         body: SafeArea(
+          // La barre change de hauteur entre la liste et une ardoise : une page
+          // neuve, lue au bon endroit par les lecteurs d'écran, et en haut.
+          key: ValueKey(open?.id),
           child: credits == null
               ? Center(
                   child: vm.failure == null
@@ -189,29 +192,27 @@ class CreditView extends StackedView<CreditViewModel> {
                       ),
                       const SizedBox(height: DymTokenSpace.s3),
                       DymContentWidth(
-                        child: Row(
+                        // Côte à côte, les libellés sont coupés.
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: DymButton(
-                                label: l10n.creditAddDebt,
-                                icon: Icons.add_rounded,
-                                onPressed: () =>
-                                    _sheet(context, _Entry(vm: vm, debt: true)),
-                              ),
+                            DymButton(
+                              label: l10n.creditAddDebt,
+                              icon: Icons.add_rounded,
+                              onPressed: () =>
+                                  _sheet(context, _Entry(vm: vm, debt: true)),
                             ),
-                            const SizedBox(width: DymTokenSpace.s3),
-                            Expanded(
-                              child: DymButton(
-                                label: l10n.creditAddPayment,
-                                icon: Icons.payments_rounded,
-                                variant: DymButtonVariant.secondary,
-                                onPressed: open.balanceMinor <= 0
-                                    ? null
-                                    : () => _sheet(
-                                        context,
-                                        _Entry(vm: vm, debt: false),
-                                      ),
-                              ),
+                            const SizedBox(height: DymTokenSpace.s3),
+                            DymButton(
+                              label: l10n.creditAddPayment,
+                              icon: Icons.payments_rounded,
+                              variant: DymButtonVariant.secondary,
+                              onPressed: open.balanceMinor <= 0
+                                  ? null
+                                  : () => _sheet(
+                                      context,
+                                      _Entry(vm: vm, debt: false),
+                                    ),
                             ),
                           ],
                         ),

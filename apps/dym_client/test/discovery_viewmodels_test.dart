@@ -58,6 +58,23 @@ void main() {
       expect(vm.ready, isTrue);
     });
 
+    test('jamais prêt avant de connaître les boutiques (spec 122)', () async {
+      final vm = DiscoveryHomeViewModel(service: memoryDiscovery());
+      final loading = vm.load();
+      var turns = 0;
+      while (vm.isBusy && turns++ < 50) {
+        expect(
+          vm.ready && vm.result.stores.isEmpty,
+          isFalse,
+          reason: '« aucune boutique » annoncé pendant le chargement',
+        );
+        await Future<void>.value();
+      }
+      await loading;
+      expect(vm.ready, isTrue);
+      expect(vm.result.stores, isNotEmpty);
+    });
+
     test('panier non livré : rien de retiré sans accord (critère 8)', () async {
       final service = memoryDiscovery()
         ..unserved = const [

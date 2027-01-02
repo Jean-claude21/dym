@@ -17,7 +17,8 @@ abstract interface class AppNavigator {
   void toProduct(String productId);
 
   /// Recherche (écran 29), texte facultatif lancé à l'ouverture.
-  void toSearch({String text = ''});
+  /// [listen] : écoute tout de suite, puis cherche ce qui est entendu.
+  void toSearch({String text = '', bool listen = false});
 
   /// Copilote d'intention (écran 73).
   void toCopilot();

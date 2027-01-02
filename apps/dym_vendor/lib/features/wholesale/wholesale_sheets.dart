@@ -120,16 +120,15 @@ class _NewOfferState extends State<_NewOffer> {
         DymTextField(label: l10n.creditNote, controller: _note),
       ],
       action: l10n.wholesalePublish,
-      onConfirm: () async {
-        final product = _product;
-        if (product == null) return false;
-        return await widget.vm.create(
+      onConfirm: switch (_product) {
+        null => null,
+        final product => () => widget.vm.create(
           product: product,
           priceText: _price.text,
           minText: _min.text,
           days: _days,
           note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-        );
+        ),
       },
     );
   }
@@ -146,7 +145,9 @@ class _Sheet extends StatefulWidget {
   final String title;
   final List<Widget> fields;
   final String action;
-  final Future<bool> Function() onConfirm;
+
+  /// Nul : il manque un choix, le bouton attend.
+  final Future<bool> Function()? onConfirm;
 
   @override
   State<_Sheet> createState() => _SheetState();
@@ -178,11 +179,11 @@ class _SheetState extends State<_Sheet> {
             DymButton(
               label: widget.action,
               loading: _busy,
-              onPressed: _busy
+              onPressed: _busy || widget.onConfirm == null
                   ? null
                   : () async {
                       setState(() => _busy = true);
-                      final ok = await widget.onConfirm();
+                      final ok = await widget.onConfirm!();
                       if (!context.mounted) return;
                       setState(() => _busy = false);
                       if (ok) Navigator.pop(context);

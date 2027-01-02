@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dym_auth/dym_auth.dart';
 import 'package:dym_core/dym_core.dart';
 import 'package:dym_l10n/dym_l10n.dart';
@@ -19,6 +21,23 @@ const _sizes = [
   Size(1280, 800),
   Size(1440, 900),
 ];
+
+/// Service WhatsApp dont la réponse arrive après l'affichage.
+class _LateWhatsApp implements WhatsAppSignIn {
+  new(this.answer);
+
+  final Future<({bool available, bool simulated})> answer;
+
+  @override
+  Future<({bool available, bool simulated})> status() => answer;
+
+  @override
+  Future<Result<String?>> send(String phone) async => const Ok(null);
+
+  @override
+  Future<Result<AuthState>> verify(String phone, String code) async =>
+      const Err(ValidationFailure('code'));
+}
 
 Future<void> _pump(
   WidgetTester tester,
@@ -130,6 +149,28 @@ void main() {
     );
     expect(find.text('Continuer avec Google'), findsNothing);
     expect(find.text('Continuer avec mon email'), findsOneWidget);
+  });
+
+  testWidgets('WhatsApp annoncé après coup : aucun bouton ne bouge', (
+    tester,
+  ) async {
+    final answer = Completer<({bool available, bool simulated})>();
+    await _pump(
+      tester,
+      AuthFlowView(
+        service: FakeAuthService(),
+        onReady: (_) {},
+        whatsApp: _LateWhatsApp(answer.future),
+      ),
+    );
+    final email = find.text('Continuer avec mon email');
+    final before = tester.getTopLeft(email);
+    expect(find.text('Continuer avec WhatsApp').hitTestable(), findsNothing);
+    answer.complete((available: true, simulated: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.getTopLeft(email), before);
+    expect(find.text('Continuer avec WhatsApp').hitTestable(), findsOneWidget);
   });
 
   testWidgets("parcours email jusqu'au profil, puis prête", (tester) async {

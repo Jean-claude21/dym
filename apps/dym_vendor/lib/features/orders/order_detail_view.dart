@@ -398,6 +398,7 @@ class OrderDetailView extends StackedView<OrderDetailViewModel> {
         OrderLiveCard(
           service: service,
           orderId: order.id,
+          stage: order.status,
           actions: [
             if (onOrderChat case final chat?)
               DymButton(

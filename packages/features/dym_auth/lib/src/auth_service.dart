@@ -183,12 +183,27 @@ class NeonAuthService implements AuthService {
     }
   }
 
+  /// Compte créé ici et pas encore confirmé (mémoire seulement). Son code
+  /// confirme l'email, puis le mot de passe ouvre la session. Un compte créé
+  /// ailleurs n'entre jamais ici : son ancien mot de passe ne survit pas.
+  ({String email, String password})? _unconfirmed;
+
+  bool _awaitsConfirmation(String email) =>
+      _unconfirmed?.email == email.trim().toLowerCase();
+
   @override
-  Future<Result<void>> sendEmailCode(String email) =>
-      _neon.auth.sendEmailOtp(email);
+  Future<Result<void>> sendEmailCode(String email) => _awaitsConfirmation(email)
+      ? _neon.auth.sendEmailConfirmation(email)
+      : _neon.auth.sendEmailOtp(email);
 
   @override
   Future<Result<AuthState>> verifyEmailCode(String email, String code) async {
+    if (_unconfirmed case final account? when _awaitsConfirmation(email)) {
+      final confirmed = await _neon.auth.confirmEmail(email, code);
+      if (confirmed case Err(:final failure)) return Err(failure);
+      _unconfirmed = null;
+      return await signInWithPassword(account.email, account.password);
+    }
     final session = await _neon.auth.verifyEmailOtp(email, code);
     if (session case Err(:final failure)) return Err(failure);
     return await _afterSession(recordSignIn: true);
@@ -208,7 +223,8 @@ class NeonAuthService implements AuthService {
   Future<Result<void>> signUpWithPassword(String email, String password) async {
     final created = await _neon.auth.signUpWithPassword(email, password);
     if (created is Err) return created;
-    return await _neon.auth.sendEmailOtp(email);
+    _unconfirmed = (email: email.trim().toLowerCase(), password: password);
+    return await _neon.auth.sendEmailConfirmation(email);
   }
 
   @override

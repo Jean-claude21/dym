@@ -34,7 +34,7 @@ class Admin:
         return ' ¦ '.join(n[0] for n in self.nodes())
 
     def find(self, rx):
-        hits = [n for n in self.nodes() if re.search(rx, n[0])]
+        hits = [n for n in self.nodes() if re.search(rx, n[0], re.M)]
         return min(hits, key=lambda n: n[3] * n[4]) if hits else None
 
     def wait(self, rx, secs=30):
@@ -54,7 +54,11 @@ class Admin:
 
     def menu(self, label):
         """Entrée de la barre de gauche, et non le même mot dans la page."""
-        _, x, y, w, h = next(n for n in self.nodes() if n[0].startswith(label) and n[1] + n[3] < 260 and n[4] < 60)
+        entry = lambda: next((n for n in self.nodes() if n[0].startswith(label) and n[1] + n[3] < 260 and n[4] < 60), None)
+        if not entry():  # une fenêtre restée ouverte cache le menu
+            self.page.keyboard.press('Escape')
+            time.sleep(1.5)
+        _, x, y, w, h = entry()
         self.page.mouse.click(x + w / 2, y + h / 2)
         time.sleep(2)
 

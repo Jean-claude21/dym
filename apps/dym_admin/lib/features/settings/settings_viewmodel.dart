@@ -53,8 +53,13 @@ class AdminSettingsViewModel extends AdminViewModel {
   /// Gérer les admins et leurs rôles (super-admin).
   bool get managesAdmins => access?.writes('admins') ?? true;
 
-  bool _opens(SettingsTab t) {
-    final a = access;
+  bool _opens(SettingsTab t) => opens(access, t);
+
+  /// Un rôle sans aucune section ne voit pas la configuration (spec 122).
+  static bool anyFor(AdminAccess? access) =>
+      SettingsTab.values.any((t) => opens(access, t));
+
+  static bool opens(AdminAccess? a, SettingsTab t) {
     if (a == null) return true;
     return switch (t) {
       SettingsTab.countries || SettingsTab.geography => a.reads('geography'),

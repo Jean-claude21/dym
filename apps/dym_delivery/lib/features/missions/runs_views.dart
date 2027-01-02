@@ -244,6 +244,7 @@ class MyRunsView extends StackedView<MyRunsViewModel> {
           OrderLiveCard(
             service: service,
             orderId: m.orderId,
+            stage: m.status,
             height: 260,
             actions: [
               if (onChat case final chat?)

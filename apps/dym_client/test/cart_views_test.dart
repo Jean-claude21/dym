@@ -74,6 +74,24 @@ Future<Purchase> _purchase() async {
 }
 
 void main() {
+  testWidgets('part de groupe : la ligne finit à la part, pas au-delà', (
+    tester,
+  ) async {
+    final service = memoryCart(lines: {'tomates': 1});
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => addToCart(context, 'tomates', exact: true),
+          child: const Text('part'),
+        ),
+      ),
+      scope: service,
+    );
+    await _tap(tester, find.text('part'));
+    expect(cartQuantityOf(service.cart.value, 'tomates'), 1);
+  });
+
   group('écrans 05, 34, 35, 36 et 37 aux 7 tailles, texte 130 %', () {
     for (final size in _sizes) {
       for (final locale in const [Locale('fr'), Locale('en')]) {

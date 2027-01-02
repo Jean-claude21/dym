@@ -15,6 +15,7 @@ import 'package:dym_admin/features/ops/admin_widgets.dart';
 import 'package:dym_admin/features/ops_center/ops_center_view.dart';
 import 'package:dym_admin/features/orders/orders_views.dart';
 import 'package:dym_admin/features/settings/settings_view.dart';
+import 'package:dym_admin/features/settings/settings_viewmodel.dart';
 import 'package:dym_admin/features/stores/stores_view.dart';
 import 'package:dym_admin/features/support/support_view.dart';
 import 'package:dym_admin/ui/inactivity_guard.dart';
@@ -135,8 +136,7 @@ class _AdminHomeViewState extends State<AdminHomeView> {
     }
   }
 
-  /// Onglet ouvert au rôle : lecture du domaine concerné. Les réglages
-  /// restent toujours ouverts (déconnexion, sections filtrées).
+  /// Onglet ouvert au rôle : lecture du domaine concerné.
   bool _allowed(AdminTab tab) {
     final access = _access;
     if (access == null) return true;
@@ -149,7 +149,7 @@ class _AdminHomeViewState extends State<AdminHomeView> {
       AdminTab.finance => access.reads('finance'),
       AdminTab.support => access.reads('support'),
       AdminTab.moderation => access.reads('content'),
-      AdminTab.settings => true,
+      AdminTab.settings => AdminSettingsViewModel.anyFor(access),
       AdminTab.audit => access.reads('system'),
       AdminTab.delivery => access.reads('catalog'),
       AdminTab.accounts => access.reads('stores'),

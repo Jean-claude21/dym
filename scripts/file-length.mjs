@@ -10,7 +10,7 @@ const EXCEPTIONS = {
   'apps/dym_client/lib/ui/navigation.dart': 856,
   'apps/dym_client/lib/features/discovery/product/product_page_view.dart': 732,
   'packages/features/dym_chat/lib/src/testing.dart': 719,
-  'packages/features/dym_auth/lib/src/auth_flow_viewmodel.dart': 661,
+  'packages/features/dym_auth/lib/src/auth_flow_viewmodel.dart': 612,
   'apps/dym_client/lib/features/cart/testing.dart': 623,
   'apps/dym_vendor/lib/ui/navigation.dart': 552,
   'packages/data/dym_data/lib/src/admin_repository.dart': 539,

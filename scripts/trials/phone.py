@@ -10,6 +10,8 @@ import uiautomator2 as u2
 OUT = 'essai'
 os.makedirs(OUT, exist_ok=True)
 ACCOUNT = dict(l.split('=', 1) for l in (os.environ.get('E2E_FOUR') or os.environ.get('E2E_CALLS', '')).split() if '=' in l)
+# Les comptes permanents, même quand un essai en crée un neuf à leur place.
+SECRET = dict(ACCOUNT)
 for _value in ACCOUNT.values():
     print(f'::add-mask::{_value}')
 PKG = {w: f'africa.dym.dym_{w}' for w in ('client', 'vendor', 'delivery')}
@@ -21,7 +23,7 @@ RESULTS = []
 
 def hide(text):
     """Aucun identifiant d'essai dans les fichiers rendus."""
-    for value in ACCOUNT.values():
+    for value in (*ACCOUNT.values(), *SECRET.values()):
         text = text.replace(value, '***')
     return text
 
@@ -41,7 +43,8 @@ class Phone:
         self.d.settings['wait_timeout'] = 5
 
     def adb(self, *a):
-        r = subprocess.run(['adb', '-s', self.serial, *a], capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['adb', '-s', self.serial, *a], capture_output=True, text=True, timeout=300,
+                           encoding='utf-8', errors='replace')
         return r.stdout + r.stderr
 
     def sh(self, c):
@@ -82,8 +85,15 @@ class Phone:
 
     def type(self, index, value):
         f = [n for n in self.nodes() if 'EditText' in n[1]][index][2]
-        self.d.click((f[0] + f[2]) // 2, (f[1] + f[3]) // 2)
+        # Certains champs sont annoncés plus hauts qu'ils ne sont : on touche le haut.
+        self.d.click((f[0] + f[2]) // 2, f[1] + min((f[3] - f[1]) // 2, 48))
         time.sleep(1)
+        # Le champ porte parfois son aide au-dessus de lui, et un bouton dessous : le milieu, puis le bas.
+        for y in ((f[1] + f[3]) // 2, f[3] - 40):
+            if 'mInputShown=true' in self.sh('dumpsys input_method'):
+                break
+            self.d.click((f[0] + f[2]) // 2, y)
+            time.sleep(1)
         self.sh(f"input text '{value}'")
         time.sleep(1)
 
@@ -93,11 +103,12 @@ class Phone:
     def scroll_to(self, rx, tries=12, up=False):
         """Fait défiler la page jusqu'au texte ; rend ses limites à l'écran."""
         w, h = self.d.window_size()
-        for _ in range(tries):
+        # Une page garde sa position : ce qu'on cherche peut être plus haut.
+        for turn in range(2 * tries):
             n = self.find(rx)
             if n and n[2][1] < h * 0.86 and n[2][3] > h * 0.1:
                 return n[2]
-            y = (0.35, 0.7) if up else (0.7, 0.35)
+            y = (0.35, 0.7) if up == (turn < tries) else (0.7, 0.35)
             self.d.swipe(w * 0.04, h * y[0], w * 0.04, h * y[1], 0.3)
             time.sleep(1.2)
         n = self.find(rx)
@@ -198,8 +209,14 @@ def report():
     return 0 if all(r[2] for r in RESULTS) else 1
 
 
-def run_step(phones, number, title, fn):
+# Critères à rejouer (« L3,L7 ») ; vide : tous. Une correction ne fait rejouer que ce qu'elle touche.
+ONLY = {n for n in os.environ.get('ONLY', '').split(',') if n}
+
+
+def run_step(phones, number, title, fn, always=False):
     """Joue un critère sans arrêter les suivants et photographie les téléphones."""
+    if ONLY and number not in ONLY and not always:
+        return True
     t0 = time.time()
     try:
         detail, ok = fn() or '', True

@@ -25,6 +25,7 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
     required this.onSearch,
     required this.onOpenStore,
     super.key,
+    this.onVoice,
     this.firstName,
     this.onCopilot,
     this.stories,
@@ -85,6 +86,9 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
 
   final DiscoveryService service;
   final VoidCallback onSearch;
+
+  /// Micro de la barre : écouter tout de suite ; nul : micro masqué.
+  final VoidCallback? onVoice;
   final ValueChanged<String> onOpenStore;
 
   @override
@@ -185,7 +189,7 @@ class DiscoveryHomeView extends StackedView<DiscoveryHomeViewModel> {
             DymSearchBar(
               hint: l10n.homeSearchHint,
               onTap: onSearch,
-              onMic: onSearch,
+              onMic: onVoice,
               micLabel: l10n.voiceSearchAction,
             ),
             // Ailleurs que le lieu du profil (autre ville, autre pays).

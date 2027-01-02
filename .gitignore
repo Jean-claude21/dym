@@ -58,3 +58,6 @@ tmp/
 
 # Base Postgres locale de développement (db/scripts)
 .local/
+
+# Python (scripts/trials)
+__pycache__/

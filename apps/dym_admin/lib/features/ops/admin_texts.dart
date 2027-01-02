@@ -67,7 +67,32 @@ String auditActionLabel(DymLocalizations l10n, String action) =>
       'commission_set' => l10n.adminAuditCommission,
       'delivery_fee_set' => l10n.adminAuditDeliveryFee,
       'category_created' || 'category_updated' => l10n.adminAuditCategory,
-      'role_granted' || 'role_revoked' => l10n.adminAuditRole,
+      'role_granted' ||
+      'role_revoked' ||
+      'admin_role_set' => l10n.adminAuditRole,
+      'account_deleted' => l10n.adminAuditAccountDeleted,
+      'account_reviewed' => l10n.adminAuditAccountReviewed,
+      'admin_invited' => l10n.adminAuditAdminInvited,
+      'admin_removed' => l10n.adminAuditAdminRemoved,
+      'client_viewed' => l10n.adminAuditClientViewed,
+      'vendor_viewed' => l10n.adminAuditVendorViewed,
+      'content_removed' => l10n.adminAuditContentRemoved,
+      'content_kept' => l10n.adminAuditContentKept,
+      'product_archived' => l10n.adminAuditProductArchived,
+      'delivery_incident_resolved' => l10n.adminAuditIncidentResolved,
+      'delivery_pricing_set' ||
+      'delivery_fee_bands_set' => l10n.adminAuditDeliveryFee,
+      'delivery_settings_set' ||
+      'delivery_surcharges_set' ||
+      'city_delivery_radius_set' => l10n.adminAuditDeliveryRules,
+      'feature_flag_set' => l10n.adminAuditFeatureFlag,
+      'mcp_key_created' => l10n.adminAuditMcpKeyCreated,
+      'mcp_key_revoked' => l10n.adminAuditMcpKeyRevoked,
+      'store_staff_invited' => l10n.adminAuditStaffInvited,
+      'store_staff_removed' => l10n.adminAuditStaffRemoved,
+      'store_status_changed' => l10n.adminAuditStoreStatus,
+      'ticket_closed' => l10n.adminAuditTicketClosed,
+      'ticket_replied' => l10n.adminAuditTicketReplied,
       _ => action,
     };
 
@@ -83,6 +108,13 @@ String auditEntityLabel(DymLocalizations l10n, String? type) => switch (type) {
   'payment_method' => l10n.adminEntityPaymentMethod,
   'category' => l10n.adminEntityCategory,
   'user' => l10n.adminEntityUser,
+  'content' => l10n.adminEntityContent,
+  'product' => l10n.adminEntityProduct,
+  'ticket' => l10n.adminEntityTicket,
+  'incident' => l10n.adminEntityIncident,
+  'feature_flag' => l10n.adminEntityFeature,
+  'mcp_key' => l10n.adminEntityAccessKey,
+  'email' => l10n.adminEntityEmail,
   _ => type ?? '',
 };
 

@@ -94,8 +94,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get authProfileTitle => 'Dernière étape';
 
   @override
-  String get authProfileSubtitle =>
-      'Ton prénom, le lieu de livraison, et tu entres.';
+  String get authProfileSubtitle => 'Ton prénom, où tu es, et tu entres.';
 
   @override
   String get authFirstNameLabel => 'Ton prénom';
@@ -2246,6 +2245,84 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminAuditCategory => 'Catégorie modifiée';
 
   @override
+  String get adminAuditAccountDeleted => 'Compte supprimé';
+
+  @override
+  String get adminAuditAccountReviewed => 'Compte vérifié';
+
+  @override
+  String get adminAuditAdminInvited => 'Membre de l’équipe invité';
+
+  @override
+  String get adminAuditAdminRemoved => 'Membre de l’équipe retiré';
+
+  @override
+  String get adminAuditClientViewed => 'Fiche cliente consultée';
+
+  @override
+  String get adminAuditVendorViewed => 'Fiche vendeuse consultée';
+
+  @override
+  String get adminAuditContentRemoved => 'Contenu retiré';
+
+  @override
+  String get adminAuditContentKept => 'Contenu conservé';
+
+  @override
+  String get adminAuditProductArchived => 'Produit retiré';
+
+  @override
+  String get adminAuditIncidentResolved => 'Incident de livraison réglé';
+
+  @override
+  String get adminAuditDeliveryRules => 'Règles de livraison modifiées';
+
+  @override
+  String get adminAuditFeatureFlag => 'Fonction activée ou coupée';
+
+  @override
+  String get adminAuditMcpKeyCreated => 'Clé d’accès créée';
+
+  @override
+  String get adminAuditMcpKeyRevoked => 'Clé d’accès révoquée';
+
+  @override
+  String get adminAuditStaffInvited => 'Employée de boutique invitée';
+
+  @override
+  String get adminAuditStaffRemoved => 'Employée de boutique retirée';
+
+  @override
+  String get adminAuditStoreStatus => 'Statut de la boutique modifié';
+
+  @override
+  String get adminAuditTicketClosed => 'Ticket fermé';
+
+  @override
+  String get adminAuditTicketReplied => 'Réponse au support';
+
+  @override
+  String get adminEntityContent => 'Contenu';
+
+  @override
+  String get adminEntityProduct => 'Produit';
+
+  @override
+  String get adminEntityTicket => 'Ticket';
+
+  @override
+  String get adminEntityIncident => 'Incident';
+
+  @override
+  String get adminEntityFeature => 'Fonction';
+
+  @override
+  String get adminEntityAccessKey => 'Clé d’accès';
+
+  @override
+  String get adminEntityEmail => 'E-mail';
+
+  @override
   String get adminAuditRole => 'Rôle modifié';
 
   @override
@@ -2276,7 +2353,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminEntityCategory => 'Catégorie';
 
   @override
-  String get adminEntityUser => 'Équipe';
+  String get adminEntityUser => 'Compte';
 
   @override
   String get adminOrderClosed =>
@@ -3645,6 +3722,10 @@ class DymLocalizationsFr extends DymLocalizations {
 
   @override
   String get walletErrorInsufficient => 'Solde insuffisant.';
+
+  @override
+  String get walletErrorReceived =>
+      'L\'argent reçu d\'un proche se dépense dans DYM, il ne se retire pas. Choisis un montant plus petit.';
 
   @override
   String get walletErrorAmount => 'Montant invalide.';
@@ -7636,13 +7717,13 @@ class DymLocalizationsFr extends DymLocalizations {
       'Livraison terminée : cette conversation est fermée.';
 
   @override
-  String get orderLiveChat => 'Discuter avec la boutique et le livreur';
+  String get orderLiveChat => 'Discuter de la commande';
 
   @override
-  String get orderLiveChatVendor => 'Discuter avec la cliente et le livreur';
+  String get orderLiveChatVendor => 'Discuter de la commande';
 
   @override
-  String get orderLiveChatCourier => 'Discuter avec la cliente et la boutique';
+  String get orderLiveChatCourier => 'Discuter de la commande';
 
   @override
   String get orderLiveToStore => 'En route vers la boutique';

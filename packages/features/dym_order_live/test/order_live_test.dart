@@ -63,6 +63,21 @@ void main() {
     vm.dispose();
   });
 
+  test('la carte suit l’étape de la page sans attendre (spec 122)', () async {
+    final service = _Service();
+    final vm = OrderLiveViewModel(service: service, orderId: 'o1');
+    await vm.refresh();
+    vm.follow('ready');
+    service.tracking0 = _tracking('out_for_delivery', courier: _store);
+    vm.follow('ready');
+    await pumpEventQueue();
+    expect(vm.phase, LivePhase.toStore);
+    vm.follow('out_for_delivery');
+    await pumpEventQueue();
+    expect(vm.phase, LivePhase.toDoor);
+    vm.dispose();
+  });
+
   test('itinéraire indisponible : ligne droite en pointillés', () async {
     final service = _Service()..routeFails = true;
     final vm = OrderLiveViewModel(service: service, orderId: 'o1');

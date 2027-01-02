@@ -120,7 +120,6 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
   Future<void> load() => run(() async {
     final config = await _service.countryConfig();
     if (config case Err(:final failure)) return failure;
-    _config = config.valueOrNull;
     final (result, feed) = await (
       _service.discover(),
       _service.homeFeed(),
@@ -144,6 +143,8 @@ class DiscoveryHomeViewModel extends _LoadingViewModel {
     switch (result) {
       case Ok(:final value):
         _result = value;
+        // En dernier : l'écran n'annonce « aucune boutique » qu'une fois sûr.
+        _config = config.valueOrNull;
         return null;
       case Err(:final failure):
         return failure;
@@ -250,11 +251,11 @@ class AisleViewModel extends _LoadingViewModel {
   Future<void> load() => run(() async {
     final config = await _service.countryConfig();
     if (config case Err(:final failure)) return failure;
-    _config = config.valueOrNull;
     final result = await _service.search(_query(0));
     switch (result) {
       case Ok(:final value):
         _results = value;
+        _config = config.valueOrNull;
         return null;
       case Err(:final failure):
         return failure;

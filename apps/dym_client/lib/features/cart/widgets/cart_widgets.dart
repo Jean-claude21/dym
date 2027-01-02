@@ -76,17 +76,26 @@ class CartButton extends StatelessWidget {
 
 /// Ajoute une variante depuis un écran de découverte ; message en cas de
 /// refus (rupture, autre pays, hors ligne).
+///
+/// [exact] : la ligne finit à [quantity], même si le produit y était déjà. Un
+/// prix de groupe ne vaut que pour la part prise : au-delà, tout repasserait au
+/// plein tarif (spec 122).
 Future<void> addToCart(
   BuildContext context,
   String variantId, {
   int quantity = 1,
   bool confirm = false,
+  bool exact = false,
 }) async {
   final scope = CartScope.maybeOf(context);
   if (scope == null) return;
   final l10n = DymLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final result = await scope.service.add(variantId, quantity: quantity);
+  var result = await scope.service.add(variantId, quantity: quantity);
+  if (result case Ok(:final value)
+      when exact && cartQuantityOf(value, variantId) > quantity) {
+    result = await scope.service.setQuantity(variantId, quantity);
+  }
   if (result.isOk) unawaited(HapticFeedback.lightImpact());
   final message = switch (result) {
     Ok() => confirm ? l10n.cartAdded : null,
