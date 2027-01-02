@@ -189,7 +189,7 @@ class CreditView extends StackedView<CreditViewModel> {
                       ),
                       const SizedBox(height: DymTokenSpace.s3),
                       DymContentWidth(
-                        // L'un sous l'autre : côte à côte, les libellés sont coupés.
+                        // Côte à côte, les libellés sont coupés.
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [

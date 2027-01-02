@@ -97,7 +97,7 @@ def v9_second():
     until(lambda: active() == NAME, 'retour impossible à la première boutique')
 
 
-STEPS = (('V1', 'Inscription puis ouverture', v1_open), ('V13', 'Achat de gros rejoint', v13_join),
+STEPS = (('V1', 'Inscription puis ouverture', v1_open), ('V13b', 'Achat de gros rejoint', v13_join),
          ('V9', 'Seconde boutique', v9_second))
 try:
     v.sh('svc wifi enable; svc data enable')
