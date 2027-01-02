@@ -176,6 +176,7 @@ class _Fold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     expanded: open,
     child: InkWell(

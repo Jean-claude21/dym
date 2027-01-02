@@ -39,9 +39,19 @@ class Desk(Admin):
     def last(self, rx, secs=20):
         """Le bouton d'une fenêtre porte souvent le même texte que celui qui l'a ouverte : le dernier."""
         self.wait(rx, secs)
-        _, x, y, w, h = [n for n in self.nodes() if re.search(rx, n[0])][-1]
+        _, x, y, w, h = [n for n in self.nodes() if re.search(rx, n[0], re.M)][-1]
         self.page.mouse.click(x + w / 2, y + h / 2)
         time.sleep(2)
+
+    def unfold(self, rx, inside):
+        """Le titre repliable est fondu dans le texte de sa carte : on descend la carte jusqu'à l'ouvrir."""
+        _, x, y, w, h = self.find(rx)
+        for step in range(8, max(int(h), 9), 14):
+            self.page.mouse.click(x + w / 2, y + step)
+            time.sleep(1)
+            if self.find(inside):
+                return
+        raise AssertionError(f'admin : « {rx} » ne se déplie pas')
 
     def has(self, amount):
         return str(amount) in re.sub(r'[\s\u202f\u00a0]', '', self.text())
@@ -100,7 +110,7 @@ def m3_order():
     a.tap(re.escape(run['ref']))
     a.wait('Forcer un statut', 20)
     a.shot('commande')
-    a.tap('^Forcer un statut')
+    a.unfold('Forcer un statut', 'Choisis un statut')
     a.tap('Choisis un statut')
     a.last('^Acceptée')
     a.write('Raison', f'essai {RUN}')

@@ -34,7 +34,7 @@ class Admin:
         return ' ¦ '.join(n[0] for n in self.nodes())
 
     def find(self, rx):
-        hits = [n for n in self.nodes() if re.search(rx, n[0])]
+        hits = [n for n in self.nodes() if re.search(rx, n[0], re.M)]
         return min(hits, key=lambda n: n[3] * n[4]) if hits else None
 
     def wait(self, rx, secs=30):

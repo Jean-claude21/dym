@@ -179,39 +179,6 @@ class _Profile extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
-          Text(l10n.adminTeamHistory, style: t.title),
-          const SizedBox(height: 6),
-          if (s.audit.isEmpty) AdminEmpty(l10n.adminNoHistory),
-          for (final e in s.audit)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AdminPalette.line)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.history_rounded,
-                    size: 16,
-                    color: AdminPalette.ink3,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      [
-                        MaterialLocalizations.of(context)
-                            .formatShortMonthDay(e.occurredAt.toLocal()),
-                        auditActionLabel(l10n, e.action),
-                        ?e.reason,
-                        ?e.actorFirstName,
-                      ].join(' · '),
-                      style: t.label,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           if (vm.actionFailure case final failure?)
             AdminAlert(adminFailureLabel(l10n, failure)),
           const SizedBox(height: 12),
@@ -261,6 +228,41 @@ class _Profile extends StatelessWidget {
               child: Text(
                 l10n.adminSuspendHelp,
                 style: t.label.copyWith(fontSize: 12, color: AdminPalette.ink3),
+              ),
+            ),
+          // Après les actions : il s'allonge à chaque geste et les repoussait
+          // sous l'écran (spec 122).
+          const SizedBox(height: 16),
+          Text(l10n.adminTeamHistory, style: t.title),
+          const SizedBox(height: 6),
+          if (s.audit.isEmpty) AdminEmpty(l10n.adminNoHistory),
+          for (final e in s.audit)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AdminPalette.line)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.history_rounded,
+                    size: 16,
+                    color: AdminPalette.ink3,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      [
+                        MaterialLocalizations.of(context)
+                            .formatShortMonthDay(e.occurredAt.toLocal()),
+                        auditActionLabel(l10n, e.action),
+                        ?e.reason,
+                        ?e.actorFirstName,
+                      ].join(' · '),
+                      style: t.label,
+                    ),
+                  ),
+                ],
               ),
             ),
         ],
