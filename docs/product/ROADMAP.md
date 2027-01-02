@@ -275,6 +275,7 @@ restent simulés et signalés (décision 0015). Une spec à la fois, dans cet or
 | `position-pays` | La position décide du pays : « Tu es à Rouen · Voir les boutiques de Rouen », pays et devise qui suivent, panier d'un autre pays gardé ou vidé | 4 h | ✅ Spec 110 |
 | `chat-refonte` | Chat refait de bout en bout : répondre (glisser), vocal tenu ou verrouillé avec les secondes, vidéo lue dans la bulle, documents, émojis, réactions, supprimer (pour tous dans l'heure), transférer, ✓✓ reçu et lu, « écrit… », nouveaux messages, recherche, médias, filtres | 14 h | ✅ Spec 111 |
 | `chat-groupes` | Groupes : espace famille (proches ajoutés par leur code DYM, produits de toutes les boutiques) et fil de chaque achat groupé avec la boutique ; lecture, réception et « écrit… » par personne | 8 h | ✅ Spec 112 |
+| `tout-au-vert` | Chaque fonction des quatre apps jouée de bout en bout dans la vraie app, défauts corrigés ; reste deux gestes vocaux à vérifier sur un vrai téléphone | 20 h | ✅ Spec 122 |
 
 Gate : une commande passée et suivie sur la carte depuis Rouen et depuis Lomé, de la boutique à la
 porte, avec codes, notifications et chat, rejouée en entier et validée par le porteur produit.

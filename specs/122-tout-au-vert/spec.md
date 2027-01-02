@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: en cours
+**Status**: terminée, sauf les deux gestes vocaux à vérifier sur un vrai téléphone
 
 **Input**: demande du porteur du 2027-01-02 : noter chaque fonction encore « codée, pas rejouée », la jouer de
 bout en bout dans la vraie app, corriger, et passer à l'app suivante quand tout est vert.
@@ -121,6 +121,34 @@ Chaque fonction est prouvée une fois, au niveau le moins cher qui la prouve vra
 Connexion Google à configurer avec le porteur, puis les manques notés : grande carte de
 suivi et position plus rapide, recherche d'une rue, commande sans réseau, contrôle des livreurs et production.
 
-## Résultats
+## Résultats (2027-01-02)
 
-*(remplis app par app)*
+Chaque critère a été joué au moins une fois jusqu'au vert, puis un passage complet a été lancé sur le code final.
+
+| App | Au vert | Reste sur un vrai téléphone |
+|---|---|---|
+| Cliente | 22 sur 23 | L2, recherche à la voix : un téléphone simulé ne transmet pas le son |
+| Vendeuse | 19 sur 19 | La moitié « vente dictée » de V6, pour la même raison |
+| Livreur | 10 sur 10 | |
+| Admin | 11 sur 11 | |
+
+Passage complet : D1 à D10 verts du premier coup. L10 et L13 ont révélé deux défauts, corrigés puis rejoués. Les
+autres échecs venaient des scripts et ont été rejoués, sauf V11, V15 et V17 : verts plus tôt le même jour, ils
+butent ensuite sur leurs propres règles (une relance par jour, nombre d'offres limité, solde déjà versé).
+
+### Défauts trouvés en jouant les vraies apps, tous corrigés
+
+| Défaut | App |
+|---|---|
+| Inscription par e-mail et mot de passe oublié refusés sur téléphone (en-tête d'origine absent) | Cliente, vendeuse, livreur |
+| Le code de confirmation effaçait le mot de passe choisi | Cliente, vendeuse, livreur |
+| Le bouton e-mail bougeait sous le doigt à l'arrivée du bouton WhatsApp | Cliente, vendeuse, livreur |
+| Vidéos noires quand l'hébergeur les refuse : repli sur l'original | Cliente |
+| « Aucune boutique ne livre ici » affiché pendant le chargement | Cliente |
+| Le Composer pouvait choisir une boutique fermée | Cliente |
+| Part d'achat groupé ajoutée à la ligne existante : tout repassait au plein tarif | Cliente |
+| Cœur des favoris éteint par une liste arrivée après le geste | Cliente |
+| Motif d'un retrait refusé caché ou absent | Cliente, livreur |
+| « Publier l'offre » possible sans produit choisi | Vendeuse |
+| Journal sans nom lisible pour certains gestes et auteurs ; « Configuration » montrée à un rôle sans accès | Admin |
+| Carte de suivi en retard d'une étape | Cliente, vendeuse, livreur |
