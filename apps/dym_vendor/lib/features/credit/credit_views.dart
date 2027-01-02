@@ -189,29 +189,27 @@ class CreditView extends StackedView<CreditViewModel> {
                       ),
                       const SizedBox(height: DymTokenSpace.s3),
                       DymContentWidth(
-                        child: Row(
+                        // L'un sous l'autre : côte à côte, les libellés sont coupés.
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: DymButton(
-                                label: l10n.creditAddDebt,
-                                icon: Icons.add_rounded,
-                                onPressed: () =>
-                                    _sheet(context, _Entry(vm: vm, debt: true)),
-                              ),
+                            DymButton(
+                              label: l10n.creditAddDebt,
+                              icon: Icons.add_rounded,
+                              onPressed: () =>
+                                  _sheet(context, _Entry(vm: vm, debt: true)),
                             ),
-                            const SizedBox(width: DymTokenSpace.s3),
-                            Expanded(
-                              child: DymButton(
-                                label: l10n.creditAddPayment,
-                                icon: Icons.payments_rounded,
-                                variant: DymButtonVariant.secondary,
-                                onPressed: open.balanceMinor <= 0
-                                    ? null
-                                    : () => _sheet(
-                                        context,
-                                        _Entry(vm: vm, debt: false),
-                                      ),
-                              ),
+                            const SizedBox(height: DymTokenSpace.s3),
+                            DymButton(
+                              label: l10n.creditAddPayment,
+                              icon: Icons.payments_rounded,
+                              variant: DymButtonVariant.secondary,
+                              onPressed: open.balanceMinor <= 0
+                                  ? null
+                                  : () => _sheet(
+                                      context,
+                                      _Entry(vm: vm, debt: false),
+                                    ),
                             ),
                           ],
                         ),

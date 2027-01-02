@@ -57,10 +57,12 @@ def v4_price_stock():
     save_price(1400)
     save_price(1500)
     v.tab('Catalogue')
-    v.scroll_to('^Rupture')
-    v.tap('^Rupture')
+    switch = '^(En stock|Rupture), Zogbon'
+    v.scroll_to(switch)
+    v.tap(switch)
     until(lambda: not seen()['available'], 'le produit en rupture reste en vente')
-    v.tap('^En stock')
+    v.shot('rupture')
+    v.tap(switch)
     until(lambda: seen()['available'], 'le produit ne revient pas en vente')
 
 
@@ -68,9 +70,9 @@ def v19_open():
     v.tab("Aujourd'hui")
     v.scroll_to('^Ouverte', up=True)
     v.tap('^Ouverte')
-    until(lambda: not client.rpc('store_page', p_store=STORE)['store']['open_now'], 'la cliente la voit ouverte')
+    until(lambda: not client.rpc('store_page', p_store=STORE)['open_now'], 'la cliente la voit ouverte')
     v.tap('^Fermée')
-    until(lambda: client.rpc('store_page', p_store=STORE)['store']['open_now'], 'la cliente la voit fermée')
+    until(lambda: client.rpc('store_page', p_store=STORE)['open_now'], 'la cliente la voit fermée')
     v.tab('Catalogue')
     v.tap('Outils du catalogue')
     v.tap('Prix de fin de marché')
@@ -117,10 +119,16 @@ def v5_today():
 def sheet(button):
     """Ouvre une feuille et attend son premier champ."""
     v.tap(button, 20)
-    end = time.time() + 10
-    while not v.fields():
-        assert time.time() < end, f'« {button} » n\'ouvre rien'
-        time.sleep(1)
+    for retry in (True, False):
+        end = time.time() + 6
+        while time.time() < end:
+            if v.fields():
+                return
+            time.sleep(1)
+        v.shot(f'sans_feuille_{retry}')
+        assert retry, f'« {button} » n\'ouvre rien'
+        print(f'ATTENTION : premier toucher sans effet sur « {button} »', flush=True)
+        v.tap(button, 20)
 
 
 def v7_credit():
@@ -316,8 +324,12 @@ def v18_pro():
 def v2_product():
     v.tab('Catalogue')
     v.tap('Ajouter un produit')
+    # L'appareil photo s'ouvre d'abord ; en sortir laisse choisir dans la galerie.
+    time.sleep(6)
+    if not v.find('Choisir dans la galerie'):
+        v.d.press('back')
     v.wait('Choisir dans la galerie', 20)
-    time.sleep(3)
+    time.sleep(2)
     v.shot('ajout')
     v.tap('Choisir dans la galerie')
     time.sleep(5)
