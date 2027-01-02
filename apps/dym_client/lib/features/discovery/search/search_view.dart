@@ -28,6 +28,7 @@ class SearchView extends StackedView<SearchViewModel> {
     super.key,
     this.debounce = const Duration(milliseconds: 350),
     this.initialText = '',
+    this.listen = false,
     this.ai,
     this.initialPhoto,
   });
@@ -47,6 +48,9 @@ class SearchView extends StackedView<SearchViewModel> {
   /// Recherche lancée à l'ouverture (texte d'un rayon, d'une suggestion).
   final String initialText;
 
+  /// Ouvre l'écoute dès l'arrivée (micro de l'accueil et du marché).
+  final bool listen;
+
   @override
   SearchViewModel viewModelBuilder(BuildContext context) =>
       SearchViewModel(service: service, debounce: debounce, ai: ai);
@@ -65,6 +69,12 @@ class SearchView extends StackedView<SearchViewModel> {
     final t = context.dym.text;
     final l10n = DymLocalizations.of(context);
     final vm = viewModel;
+    if (listen && vm.takeListening()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!await vm.ai!.aiEnabled() || !context.mounted) return;
+        await _openVoice(context, vm);
+      });
+    }
     final results = vm.results;
     final filtersLabel = vm.activeFilters == 0
         ? l10n.searchFilters

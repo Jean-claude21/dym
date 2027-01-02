@@ -223,6 +223,31 @@ void main() {
     expect(ai.remembered.single, ('bissap', SearchSource.voice));
   });
 
+  testWidgets("micro de l'accueil : l'écoute s'ouvre, une seule fois", (
+    tester,
+  ) async {
+    final ai = MemorySearchAiService(heard: 'bissap');
+    final l10n = await DymLocalizations.delegate.load(const Locale('fr'));
+    await _pump(
+      tester,
+      SearchView(
+        service: memoryDiscovery(),
+        ai: ai,
+        listen: true,
+        onBack: _noop,
+        onOpenProduct: _noop,
+        onOpenStore: _noop,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.voiceStop));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.voiceSearch));
+    await tester.pumpAndSettle();
+    expect(find.text('Jus de bissap'), findsWidgets);
+    expect(ai.remembered.single, ('bissap', SearchSource.voice));
+  });
+
   testWidgets('historique : une puce relance la recherche, Effacer', (
     tester,
   ) async {

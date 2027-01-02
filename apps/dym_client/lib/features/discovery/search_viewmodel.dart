@@ -89,6 +89,14 @@ class SearchViewModel extends BaseViewModel {
   /// Rayons proposés avant la saisie (design « Épuré »).
   List<Category> get aisles => _config?.topCategories ?? const [];
 
+  bool _listened = false;
+
+  /// Vrai une seule fois : l'écoute demandée à l'ouverture ne se rouvre pas.
+  bool takeListening() {
+    if (_listened || ai == null) return false;
+    return _listened = true;
+  }
+
   Future<void> init({String initialText = '', PhotoSource? photo}) async {
     final config = await _service.countryConfig();
     if (config case Ok(:final value)) _config = value;

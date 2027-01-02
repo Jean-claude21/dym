@@ -22,6 +22,7 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
     required this.onOpenAisle,
     required this.onOpenStore,
     super.key,
+    this.onVoice,
     this.onGroupBuys,
     this.groupOffers,
     this.onOpenProduct,
@@ -39,6 +40,9 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
 
   final DiscoveryService service;
   final VoidCallback onSearch;
+
+  /// Micro de la barre : écouter tout de suite ; nul : micro masqué.
+  final VoidCallback? onVoice;
   final ValueChanged<String> onOpenAisle;
   final ValueChanged<String> onOpenStore;
 
@@ -141,7 +145,7 @@ class MarketView extends StackedView<DiscoveryHomeViewModel> {
         child: DymSearchBar(
           hint: l10n.homeSearchHint,
           onTap: onSearch,
-          onMic: onSearch,
+          onMic: onVoice,
           micLabel: l10n.voiceSearchAction,
         ),
       ),

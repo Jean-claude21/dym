@@ -161,8 +161,7 @@ class StackedAppNavigator implements AppNavigator {
         arguments: SignInViewArguments(startWithProfile: startWithProfile),
       );
 
-  /// Connexion ouverte par-dessus l'app (visiteuse, spec 093) : le retour
-  /// ramène à ce qu'elle découvrait.
+  /// Connexion par-dessus l'app (visiteuse, spec 093), sans quitter l'écran.
   void toSignInOverApp() => unawaited(
     _navigation.navigateTo<void>(
       Routes.signInView,
@@ -282,11 +281,12 @@ class StackedAppNavigator implements AppNavigator {
   }
 
   @override
-  void toSearch({String text = ''}) => _push(
+  void toSearch({String text = '', bool listen = false}) => _push(
     WithMiniCart(
       child: SearchView(
         service: _discovery,
         initialText: text,
+        listen: listen,
         ai: _searchAi,
         onBack: _back,
         onOpenProduct: toProduct,
