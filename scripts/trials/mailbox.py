@@ -31,6 +31,8 @@ def code(tag, since, secs=90):
             mails = []
         for mail in sorted(mails, key=lambda m: m.get('timestamp', 0), reverse=True):
             body = mail.get('text') or re.sub('<[^>]+>', ' ', mail.get('html') or '')
+            # L'adresse jetable peut contenir six chiffres de suite : elle n'est pas le code.
+            body = re.sub(r'\S+@\S+', ' ', body).replace(tag, ' ')
             found = re.search(r'(?<!\d)\d{6}(?!\d)', body)
             if found:
                 return found[0], round(time.time() - start, 1)
