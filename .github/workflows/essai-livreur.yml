@@ -1,0 +1,122 @@
+# Essai réel de l'app livreur (spec 122), contre le staging. Poussé sur `trial/livreur**`.
+name: Essai livreur
+
+on:
+  push:
+    branches: ["trial/livreur**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Nom calculé une seule fois : la compilation crée des fichiers qui le changeraient.
+    outputs:
+      key: ${{ steps.apk.outputs.cache-primary-key }}
+    steps:
+      - uses: actions/checkout@v4
+      # Cache et non artefact : un artefact de dépôt public se télécharge librement.
+      - id: apk
+        uses: actions/cache/restore@v4
+        with:
+          path: dym_delivery.apk
+          key: apk-dym_delivery-${{ hashFiles('apps/dym_delivery/**/*.dart', 'apps/dym_delivery/android/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+      - if: steps.apk.outputs.cache-hit != 'true'
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.apk.outputs.cache-hit != 'true'
+        env:
+          CLIENT: ${{ secrets.GOOGLE_SERVICES_DYM_DELIVERY }}
+        run: |
+          printf '%s' "$CLIENT" > apps/dym_delivery/android/app/google-services.json
+          flutter config --jdk-dir "$JAVA_HOME"
+          flutter pub get
+          cd apps/dym_delivery
+          flutter build apk --release --target-platform android-x64 \
+            --dart-define-from-file=../../config/staging.json
+          cp build/app/outputs/flutter-apk/app-release.apk ../../dym_delivery.apk
+      # Gardée tout de suite : un essai en échec ne doit pas faire recompiler l'app.
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: dym_delivery.apk
+          key: ${{ steps.apk.outputs.cache-primary-key }}
+
+  livreur:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # La boutique d'essai est partagée : un seul essai la modifie à la fois.
+    concurrency:
+      group: essai-boutique
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [delivery_solo]
+    steps:
+      - uses: actions/checkout@v4
+      # « [only L3,L7] » dans le message du commit : ces critères seulement, et pas de téléphone pour rien.
+      - id: choix
+        run: |
+          ONLY=$(git log -1 --format=%s | sed -n 's/.*\[only \([^]]*\)\].*/\1/p' | tr -d ' ')
+          echo "ONLY=$ONLY" >> "$GITHUB_ENV"
+          jouer=true
+          if [ -n "$ONLY" ]; then grep -qE "'(${ONLY//,/|})'" scripts/trials/${{ matrix.script }}.py || jouer=false; fi
+          echo "jouer=$jouer" >> "$GITHUB_OUTPUT"
+      - if: steps.choix.outputs.jouer == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: dym_delivery.apk
+          key: ${{ needs.apk.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Émulateur
+        if: steps.choix.outputs.jouer == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          IMG="system-images;android-34;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          echo no | avdmanager create avd -n delivery -k "$IMG" -d pixel_6
+          nohup emulator -avd delivery -port 5558 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio -memory 3072 -cores 3 -camera-back emulated > delivery.log 2>&1 &
+          timeout 420 adb -s emulator-5558 wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 delivery.log; exit 1; }
+          A="adb -s emulator-5558 shell"
+          $A wm size 720x1600; $A wm density 280
+          $A settings put global hide_error_dialogs 1
+          for i in $(seq 30); do
+            load=$(cut -d. -f1 /proc/loadavg); echo "charge $load"; [ "$load" -lt 5 ] && break; sleep 10
+          done
+      - name: Le livreur, critère par critère
+        if: steps.choix.outputs.jouer == 'true'
+        env:
+          TESTMAIL: ${{ secrets.TESTMAIL }}
+          E2E_FOUR: ${{ secrets.E2E_FOUR }}
+        run: |
+          pip install -q uiautomator2 pillow opencv-python-headless
+          mkdir -p essai
+          MEDIA=$(jq -r .DYM_MEDIA_URL config/staging.json)
+          curl -sf "$MEDIA/stores/738c1b13-cf8e-4539-9154-cf9ef287f6cb/products/a1645c3a-28c3-49c9-afb3-96cd2b9b8417.webp" -o tomates.webp
+          python -c "from PIL import Image; Image.open('tomates.webp').convert('RGB').save('essai/tomates.jpg')"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python scripts/trials/${{ matrix.script }}.py
+      - if: always() && steps.choix.outputs.jouer == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-${{ matrix.script }}
+          path: essai/
+          retention-days: 3
