@@ -61,4 +61,3 @@ tmp/
 
 # Python (scripts/trials)
 __pycache__/
-scripts/trials/emulator_controller_pb2*.py
