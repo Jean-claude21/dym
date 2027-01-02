@@ -355,7 +355,7 @@ def v2_product():
     v.last('^Publier le produit')
     new = until(lambda: [p for p in owner.rpc('my_products') if p['id'] not in known], 'produit absent', 40)
     assert client.rpc('product_page', p_product=new[0]['id']), 'produit invisible pour la cliente'
-    owner.rpc('archive_product', p_id=new[0]['id'])
+    owner.rpc('archive_product', p_id=new[0]['id'], p_archived=True)
     return new[0]['name']
 
 
