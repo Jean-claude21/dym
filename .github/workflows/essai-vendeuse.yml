@@ -16,8 +16,18 @@ jobs:
     # Nom calculé une seule fois : la compilation crée des fichiers qui le changeraient.
     outputs:
       key: ${{ steps.apk.outputs.cache-primary-key }}
+      scripts: ${{ steps.scripts.outputs.scripts }}
     steps:
       - uses: actions/checkout@v4
+      # « [only L3,L7] » dans le message du commit : seulement les scripts qui portent ces critères.
+      - id: scripts
+        run: |
+          ONLY=$(git log -1 --format=%s | sed -n 's/.*\[only \([^]]*\)\].*/\1/p' | tr -d ' ')
+          list=()
+          for f in vendor_solo vendor_new vendor_voice; do
+            if [ -z "$ONLY" ] || grep -qE "'(${ONLY//,/|})'" "scripts/trials/$f.py"; then list+=("$f"); fi
+          done
+          echo "scripts=$(jq -cn '$ARGS.positional' --args "${list[@]}")" >> "$GITHUB_OUTPUT"
       # Cache et non artefact : un artefact de dépôt public se télécharge librement.
       - id: apk
         uses: actions/cache/restore@v4
@@ -68,7 +78,7 @@ jobs:
       # Un à la fois : dans un même groupe, un troisième essai en attente annulerait le deuxième.
       max-parallel: 1
       matrix:
-        script: [vendor_solo, vendor_new, vendor_voice]
+        script: ${{ fromJSON(needs.apk.outputs.scripts) }}
     steps:
       - uses: actions/checkout@v4
       # « [only L3,L7] » dans le message du commit : ces critères seulement, et pas de téléphone pour rien.
