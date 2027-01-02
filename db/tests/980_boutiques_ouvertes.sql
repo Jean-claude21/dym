@@ -8,6 +8,11 @@ select tests.create_user('ama122@example.com') as ama, tests.create_user('afi122
 update _t set store_a = tests.open_store(ama, 'Chez Ama 122', 'tokoin'),
               store_b = tests.open_store(afi, 'Chez Afi 122', 'tokoin');
 
+-- Ouvertes à toute heure : le résultat ne dépend pas du jour où le test tourne.
+delete from public.store_hours where store_id in (select store_a from _t union select store_b from _t);
+insert into public.store_hours (store_id, weekday, opens_at, closes_at)
+select s, d, '00:00', '24:00' from _t, unnest(array[store_a, store_b]) s, generate_series(1, 7) d;
+
 create function pg_temp.sell(p_user uuid, p_store uuid, p_product uuid) returns void language plpgsql as $$
 begin
   perform tests.login_as(p_user);
