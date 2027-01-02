@@ -233,13 +233,23 @@ class _Methods extends StatelessWidget {
               : DymButtonVariant.primary,
           onPressed: vm.isBusy ? null : vm.chooseEmail,
         ),
-        // Connexion WhatsApp (spec 105), quand elle est branchée.
-        if (vm.whatsAppAvailable)
-          DymButton(
-            label: l10n.authContinueWhatsApp,
-            leading: const DymWhatsAppLogo(),
-            variant: DymButtonVariant.surface,
-            onPressed: vm.isBusy ? null : vm.chooseWhatsApp,
+        // Connexion WhatsApp (spec 105), quand elle est branchée. Sa place est
+        // gardée dès l'affichage : la réponse du serveur ne déplace pas les
+        // autres boutons sous le doigt (spec 122).
+        if (vm.whatsApp != null)
+          Visibility(
+            visible: vm.whatsAppAvailable,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: DymButton(
+              label: l10n.authContinueWhatsApp,
+              leading: const DymWhatsAppLogo(),
+              variant: DymButtonVariant.surface,
+              onPressed: vm.whatsAppAvailable && !vm.isBusy
+                  ? vm.chooseWhatsApp
+                  : null,
+            ),
           ),
       ],
     );
