@@ -108,7 +108,8 @@ jobs:
           SON=-no-audio
           # Voix : un micro virtuel, où l'essai joue une phrase.
           if [[ "${{ matrix.script }}" == *_voice ]]; then
-            sudo apt-get install -y -q pulseaudio > /dev/null
+            sudo apt-get update -q > /dev/null
+            sudo apt-get install -y -q --no-install-recommends pulseaudio pulseaudio-utils > /dev/null
             pulseaudio --start --exit-idle-time=-1
             pactl load-module module-null-sink sink_name=micro
             pactl set-default-sink micro && pactl set-default-source micro.monitor
