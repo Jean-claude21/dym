@@ -9,6 +9,7 @@ import sys
 import time
 import uuid
 
+import orders
 import phone as trial
 from partner import Partner
 from phone import Phone, report, run_step, save_logs
@@ -232,6 +233,7 @@ def l13_group():
     c.tap('Rejoindre le groupe', 20)
     time.sleep(2)
     c.shot('groupe')
+    hide_keyboard()
     last('^(Rejoindre|Valider|Enregistrer)')
     time.sleep(3)
     friend.rpc('join_group_offer', p_offer=offer['id'], p_quantity=1)
@@ -302,7 +304,6 @@ def l15_family():
     fields = [n for n in c.nodes() if 'EditText' in n[1]]
     write(len(fields) - 1, 200)
     hide_keyboard()
-    c.scroll_to('^Enregistrer')
     last('^Enregistrer')
     c.wait('sur 200', 20)
     c.shot('famille')
@@ -317,10 +318,13 @@ def l15_family():
 
 
 def l11_review():
+    # Une commande neuve, livrée : elle n'a pas encore d'avis et vient en tête.
+    order = orders.place(me_api)
+    orders.advance(vendor, order, *orders.READY, ('ready', 'out_for_delivery'), ('out_for_delivery', 'delivered'))
     me('^Mes commandes')
-    c.scroll_to('Terminées', 4) if c.find('Terminées') else None
-    c.scroll_to('Livrée')
-    c.tap('Livrée')
+    again = c.scroll_to('^(Recommander|Commander à nouveau)')
+    c.d.click(200, again[1] - 50)
+    time.sleep(3)
     c.scroll_to('Donner mon avis')
     c.tap('Donner mon avis')
     c.tap('^5 étoiles', 15)

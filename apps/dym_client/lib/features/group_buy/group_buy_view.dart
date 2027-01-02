@@ -362,7 +362,7 @@ class _JoinSheet extends StatefulWidget {
 
 class _JoinSheetState extends State<_JoinSheet> {
   late final _quantity = TextEditingController(
-    text: '${widget.offer.myQuantity ?? ''}',
+    text: '${widget.offer.myQuantity ?? 1}',
   );
   bool _busy = false;
 

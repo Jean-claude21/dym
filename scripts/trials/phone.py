@@ -84,7 +84,8 @@ class Phone:
 
     def type(self, index, value):
         f = [n for n in self.nodes() if 'EditText' in n[1]][index][2]
-        self.d.click((f[0] + f[2]) // 2, (f[1] + f[3]) // 2)
+        # Certains champs sont annoncés plus hauts qu'ils ne sont : on touche le haut.
+        self.d.click((f[0] + f[2]) // 2, f[1] + min((f[3] - f[1]) // 2, 48))
         time.sleep(1)
         self.sh(f"input text '{value}'")
         time.sleep(1)
