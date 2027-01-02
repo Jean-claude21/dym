@@ -20,8 +20,8 @@ trial.ACCOUNT['CLIENT_PASSWORD'] = PASSWORD = secrets.token_hex(8)
 print(f'::add-mask::{EMAIL}\n::add-mask::{PASSWORD}')
 
 
-def step(number, title, fn):
-    return run_step((c,), number, title, fn)
+def step(number, title, fn, always=False):
+    return run_step((c,), number, title, fn, always)
 
 
 def write(index, text):
@@ -395,7 +395,7 @@ def l22_delete():
 
 c.sh('svc wifi enable; svc data enable')
 fresh_app()
-if step('L1', 'Créer un compte avec e-mail et mot de passe', l1_signup):
+if step('L1', 'Créer un compte avec e-mail et mot de passe', l1_signup, always=True):
     step('L3', 'Chercher par photo', l3_photo)
     step('L4', 'Composer un panier', l4_compose)
     step('L5', 'Vidéo : lire, aimer, commenter, ajouter', l5_video)

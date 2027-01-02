@@ -198,8 +198,14 @@ def report():
     return 0 if all(r[2] for r in RESULTS) else 1
 
 
-def run_step(phones, number, title, fn):
+# Critères à rejouer (« L3,L7 ») ; vide : tous. Une correction ne fait rejouer que ce qu'elle touche.
+ONLY = {n for n in os.environ.get('ONLY', '').split(',') if n}
+
+
+def run_step(phones, number, title, fn, always=False):
     """Joue un critère sans arrêter les suivants et photographie les téléphones."""
+    if ONLY and number not in ONLY and not always:
+        return True
     t0 = time.time()
     try:
         detail, ok = fn() or '', True

@@ -15,6 +15,22 @@ Vraies apps sur des téléphones Android en ligne, contre le staging, avec des c
 Un critère est **vert** quand le geste est joué dans l'app et que son effet est vu là où il doit l'être (autre
 app, notification ou base). L'argent reste simulé. Ordre : cliente, vendeuse, livreur, admin.
 
+## Méthode d'essai (2027-01-02)
+
+Chaque fonction est prouvée une fois, au niveau le moins cher qui la prouve vraiment.
+
+| Ce qu'on veut savoir | Où on le prouve |
+|---|---|
+| Règle, montant, droit, cas limite | Base et tests automatiques, déjà lancés par la CI |
+| Le geste marche dans l'app | Un seul passage réel, chemin normal |
+| Deux apps se répondent | Un seul parcours commun, qui valide les critères des deux apps |
+
+- Parcours communs : L11 et V16 (avis) ; L12 et V15 (marchandage) ; L13 et V14 (groupe) ; V4 et V19 avec la cliente ;
+  D7 et L16 (wallet) ; M3, M4, M6, M8 et M9 depuis l'admin, lus chez la cliente.
+- Les données de départ sont créées par le serveur, sauf quand leur création est elle-même le critère.
+- Un critère vert n'est pas rejoué, sauf si une correction touche son code. Seuls les critères échoués repartent.
+- Un passage complet, une seule fois, avant la fusion.
+
 ## Critères *(écrits avant le premier lancement)*
 
 ### L. Cliente
