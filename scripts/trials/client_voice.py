@@ -29,7 +29,7 @@ def l2_voice():
 
 try:
     c.sh('svc wifi enable; svc data enable')
-    c.adb('emu', 'avd', 'hostmicon')
+    mic.prepare(c)
     c.fresh()
     c.sh(f'pm grant {c.pkg} android.permission.RECORD_AUDIO')
     c.sh(f'pm grant {c.pkg} android.permission.POST_NOTIFICATIONS')

@@ -113,6 +113,8 @@ jobs:
             pactl load-module module-null-sink sink_name=micro
             pactl set-default-sink micro && pactl set-default-source micro.monitor
             export QEMU_AUDIO_DRV=pa; SON=-allow-host-audio
+            sed -i '/^hw.audioInput/d' "$ANDROID_AVD_HOME"/*.avd/config.ini
+            echo 'hw.audioInput=yes' | tee -a "$ANDROID_AVD_HOME"/*.avd/config.ini
           fi
           nohup emulator -avd vendor -port 5556 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim $SON -memory 3072 -cores 3 -camera-back emulated > vendor.log 2>&1 &
           timeout 420 adb -s emulator-5556 wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 vendor.log; exit 1; }

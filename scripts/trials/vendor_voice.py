@@ -40,7 +40,7 @@ def v6_dictated():
 
 try:
     v.sh('svc wifi enable; svc data enable')
-    v.adb('emu', 'avd', 'hostmicon')
+    mic.prepare(v)
     v.fresh()
     for permission in ('POST_NOTIFICATIONS', 'RECORD_AUDIO'):
         v.sh(f'pm grant {v.pkg} android.permission.{permission}')
