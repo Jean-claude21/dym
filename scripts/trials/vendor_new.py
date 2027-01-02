@@ -59,7 +59,7 @@ def v1_open():
     me = run['me'] = Partner(email, password)
     store = run['store'] = me.rpc('my_store')['id']
     me.rpc('set_store_hours', p_hours=[{'weekday': d, 'opens_at': '00:00', 'closes_at': '23:59'} for d in range(1, 8)])
-    until(lambda: store in str(client.rpc('discover_stores', p_limit=60, **HERE)), 'la cliente ne trouve pas la boutique')
+    until(lambda: store in str(client.rpc('discover_stores', p_zone=None, p_limit=60, **HERE)), 'la cliente ne trouve pas la boutique')
     return f'code reçu en {waited} s'
 
 

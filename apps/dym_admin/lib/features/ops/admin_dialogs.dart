@@ -6,14 +6,19 @@ Future<String?> showReasonDialog(
   required String title,
   required String confirmLabel,
   bool destructive = false,
-}) => showDialog<String>(
-  context: context,
-  builder: (_) => _ReasonDialog(
-    title: title,
-    confirmLabel: confirmLabel,
-    destructive: destructive,
-  ),
-);
+}) {
+  // Un champ de la page qui garde la main recevrait la raison à la place de la
+  // fenêtre, pour qui utilise un lecteur d'écran (spec 122).
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showDialog<String>(
+    context: context,
+    builder: (_) => _ReasonDialog(
+      title: title,
+      confirmLabel: confirmLabel,
+      destructive: destructive,
+    ),
+  );
+}
 
 class _ReasonDialog extends StatefulWidget {
   const new({
