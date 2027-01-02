@@ -342,6 +342,7 @@ void main() {
       await _settle(tester);
       expect(find.text('Finances'), findsNothing);
       expect(find.text('Journal'), findsNothing);
+      expect(find.text('Configuration'), findsNothing);
       expect(find.text('Support'), findsWidgets);
       expect(tester.takeException(), isNull);
     });

@@ -2246,6 +2246,84 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminAuditCategory => 'Catégorie modifiée';
 
   @override
+  String get adminAuditAccountDeleted => 'Compte supprimé';
+
+  @override
+  String get adminAuditAccountReviewed => 'Compte vérifié';
+
+  @override
+  String get adminAuditAdminInvited => 'Membre de l’équipe invité';
+
+  @override
+  String get adminAuditAdminRemoved => 'Membre de l’équipe retiré';
+
+  @override
+  String get adminAuditClientViewed => 'Fiche cliente consultée';
+
+  @override
+  String get adminAuditVendorViewed => 'Fiche vendeuse consultée';
+
+  @override
+  String get adminAuditContentRemoved => 'Contenu retiré';
+
+  @override
+  String get adminAuditContentKept => 'Contenu conservé';
+
+  @override
+  String get adminAuditProductArchived => 'Produit retiré';
+
+  @override
+  String get adminAuditIncidentResolved => 'Incident de livraison réglé';
+
+  @override
+  String get adminAuditDeliveryRules => 'Règles de livraison modifiées';
+
+  @override
+  String get adminAuditFeatureFlag => 'Fonction activée ou coupée';
+
+  @override
+  String get adminAuditMcpKeyCreated => 'Clé d’accès créée';
+
+  @override
+  String get adminAuditMcpKeyRevoked => 'Clé d’accès révoquée';
+
+  @override
+  String get adminAuditStaffInvited => 'Employée de boutique invitée';
+
+  @override
+  String get adminAuditStaffRemoved => 'Employée de boutique retirée';
+
+  @override
+  String get adminAuditStoreStatus => 'Statut de la boutique modifié';
+
+  @override
+  String get adminAuditTicketClosed => 'Ticket fermé';
+
+  @override
+  String get adminAuditTicketReplied => 'Réponse au support';
+
+  @override
+  String get adminEntityContent => 'Contenu';
+
+  @override
+  String get adminEntityProduct => 'Produit';
+
+  @override
+  String get adminEntityTicket => 'Ticket';
+
+  @override
+  String get adminEntityIncident => 'Incident';
+
+  @override
+  String get adminEntityFeature => 'Fonction';
+
+  @override
+  String get adminEntityAccessKey => 'Clé d’accès';
+
+  @override
+  String get adminEntityEmail => 'E-mail';
+
+  @override
   String get adminAuditRole => 'Rôle modifié';
 
   @override
@@ -2276,7 +2354,7 @@ class DymLocalizationsFr extends DymLocalizations {
   String get adminEntityCategory => 'Catégorie';
 
   @override
-  String get adminEntityUser => 'Équipe';
+  String get adminEntityUser => 'Compte';
 
   @override
   String get adminOrderClosed =>

@@ -2,7 +2,7 @@
 -- recherche, statut forcé, annulation et remboursement, livreur), exécution
 -- des remboursements, boutiques, réglages d'un pays, journal d'audit.
 
-select plan(78);
+select plan(79);
 
 create temporary table _t as
 select tests.create_user('awa@example.com') as awa,
@@ -271,6 +271,8 @@ select is((public.admin_audit((select o1::text from _t), 'order_status_forced') 
   'filtre par action');
 select ok(public.admin_audit('injoignable') -> 'entries' @> jsonb_build_array(jsonb_build_object(
   'entity_id', (select o1::text from _t), 'reason', 'Vendeuse injoignable')), 'recherche dans les raisons');
+select is((public.admin_audit((select o1::text from _t), 'order_status_forced') -> 'entries' -> 0
+  ->> 'actor_first_name') is null, false, 'le journal nomme toujours son auteur');
 select ok(public.admin_audit() -> 'actions' ? 'country_activated', 'actions disponibles pour le filtre');
 
 select * from finish();

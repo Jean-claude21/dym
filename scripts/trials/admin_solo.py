@@ -100,6 +100,7 @@ def m3_order():
     a.tap(re.escape(run['ref']))
     a.wait('Forcer un statut', 20)
     a.shot('commande')
+    a.tap('^Forcer un statut')
     a.tap('Choisis un statut')
     a.last('^Acceptée')
     a.write('Raison', f'essai {RUN}')
@@ -113,10 +114,16 @@ def m3_order():
 
 
 def m4_store():
-    visible = lambda: bool((client.rpc('store_page', p_store=STORE) or {}).get('store'))
+    def visible():
+        try:
+            return bool(client.rpc('store_page', p_store=STORE))
+        except AssertionError:
+            return False
     assert visible(), 'boutique absente avant la suspension'
     a.menu('Boutiques')
     a.write('Nom de la boutique', 'Essai livraison')
+    a.page.keyboard.press('Enter')
+    time.sleep(2)
     a.tap('Essai livraison')
     a.shot('boutique')
     a.tap('Suspendre la boutique')
@@ -134,7 +141,8 @@ def m5_client():
     card = boss.rpc('admin_client', p_user=client.id)
     a.menu('Clientes')
     a.write('Prénom ou e-mail', trial.ACCOUNT['CLIENT_EMAIL'])
-    time.sleep(2)
+    a.page.keyboard.press('Enter')
+    time.sleep(3)
     a.tap('^Awa')
     a.wait('Dernières commandes', 20)
     a.shot('cliente')
@@ -159,7 +167,7 @@ def m7_finance():
     a.tap('^Revenus')
     a.tap('^Ce mois')
     time.sleep(3)
-    total = boss.rpc('admin_revenue', p_period='month')['totals'][0]
+    total = next(t for t in boss.rpc('admin_revenue', p_period='month')['totals'] if t['currency_code'] == 'XOF')
     a.shot('finances')
     for name in ('sales_minor', 'commission_minor', 'net_minor'):
         assert a.has(total[name]), f'{name} : {total[name]} absent'
@@ -192,7 +200,9 @@ def m9_price():
         a.wait('Calcul des frais', 30)
         a.write('Prise en charge', old + 100)
         a.shot('tarif')
-        a.tap('^Enregistrer')
+        # Le premier « Enregistrer » de la page est celui du calcul des frais.
+        save = min((n for n in a.nodes() if n[0].startswith('Enregistrer')), key=lambda n: n[2])
+        a.page.mouse.click(save[1] + save[3] / 2, save[2] + save[4] / 2)
         until(lambda: fee() > before, f'frais toujours à {before}')
         return f'{before} F puis {fee()} F'
     finally:
@@ -221,8 +231,11 @@ def m10_role():
         try:
             other.goto('http://localhost:5558', wait_until='load')
             a._semantics()
-            a.login()
-            a.shot('role_support')
+            try:
+                a.login()
+                time.sleep(4)
+            finally:
+                a.shot('role_support')
             seen = a.text()
         finally:
             a.page = mine

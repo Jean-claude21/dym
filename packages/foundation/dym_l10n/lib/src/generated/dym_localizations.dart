@@ -3931,6 +3931,162 @@ abstract class DymLocalizations {
   /// **'Catégorie modifiée'**
   String get adminAuditCategory;
 
+  /// Journal de l’admin : Compte supprimé
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte supprimé'**
+  String get adminAuditAccountDeleted;
+
+  /// Journal de l’admin : Compte vérifié
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte vérifié'**
+  String get adminAuditAccountReviewed;
+
+  /// Journal de l’admin : Membre de l’équipe invité
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre de l’équipe invité'**
+  String get adminAuditAdminInvited;
+
+  /// Journal de l’admin : Membre de l’équipe retiré
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre de l’équipe retiré'**
+  String get adminAuditAdminRemoved;
+
+  /// Journal de l’admin : Fiche cliente consultée
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche cliente consultée'**
+  String get adminAuditClientViewed;
+
+  /// Journal de l’admin : Fiche vendeuse consultée
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche vendeuse consultée'**
+  String get adminAuditVendorViewed;
+
+  /// Journal de l’admin : Contenu retiré
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu retiré'**
+  String get adminAuditContentRemoved;
+
+  /// Journal de l’admin : Contenu conservé
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu conservé'**
+  String get adminAuditContentKept;
+
+  /// Journal de l’admin : Produit retiré
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit retiré'**
+  String get adminAuditProductArchived;
+
+  /// Journal de l’admin : Incident de livraison réglé
+  ///
+  /// In fr, this message translates to:
+  /// **'Incident de livraison réglé'**
+  String get adminAuditIncidentResolved;
+
+  /// Journal de l’admin : Règles de livraison modifiées
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles de livraison modifiées'**
+  String get adminAuditDeliveryRules;
+
+  /// Journal de l’admin : Fonction activée ou coupée
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction activée ou coupée'**
+  String get adminAuditFeatureFlag;
+
+  /// Journal de l’admin : Clé d’accès créée
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé d’accès créée'**
+  String get adminAuditMcpKeyCreated;
+
+  /// Journal de l’admin : Clé d’accès révoquée
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé d’accès révoquée'**
+  String get adminAuditMcpKeyRevoked;
+
+  /// Journal de l’admin : Employée de boutique invitée
+  ///
+  /// In fr, this message translates to:
+  /// **'Employée de boutique invitée'**
+  String get adminAuditStaffInvited;
+
+  /// Journal de l’admin : Employée de boutique retirée
+  ///
+  /// In fr, this message translates to:
+  /// **'Employée de boutique retirée'**
+  String get adminAuditStaffRemoved;
+
+  /// Journal de l’admin : Statut de la boutique modifié
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut de la boutique modifié'**
+  String get adminAuditStoreStatus;
+
+  /// Journal de l’admin : Ticket fermé
+  ///
+  /// In fr, this message translates to:
+  /// **'Ticket fermé'**
+  String get adminAuditTicketClosed;
+
+  /// Journal de l’admin : Réponse au support
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse au support'**
+  String get adminAuditTicketReplied;
+
+  /// Journal de l’admin : Contenu
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get adminEntityContent;
+
+  /// Journal de l’admin : Produit
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit'**
+  String get adminEntityProduct;
+
+  /// Journal de l’admin : Ticket
+  ///
+  /// In fr, this message translates to:
+  /// **'Ticket'**
+  String get adminEntityTicket;
+
+  /// Journal de l’admin : Incident
+  ///
+  /// In fr, this message translates to:
+  /// **'Incident'**
+  String get adminEntityIncident;
+
+  /// Journal de l’admin : Fonction
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction'**
+  String get adminEntityFeature;
+
+  /// Journal de l’admin : Clé d’accès
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé d’accès'**
+  String get adminEntityAccessKey;
+
+  /// Journal de l’admin : E-mail
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get adminEntityEmail;
+
   /// Journal : rôle
   ///
   /// In fr, this message translates to:
@@ -3994,7 +4150,7 @@ abstract class DymLocalizations {
   /// Entité : membre
   ///
   /// In fr, this message translates to:
-  /// **'Équipe'**
+  /// **'Compte'**
   String get adminEntityUser;
 
   /// Refus : commande terminée

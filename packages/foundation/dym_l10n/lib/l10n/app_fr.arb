@@ -2999,6 +2999,110 @@
   "@adminAuditCategory": {
     "description": "Journal : catégorie"
   },
+  "adminAuditAccountDeleted": "Compte supprimé",
+  "@adminAuditAccountDeleted": {
+    "description": "Journal de l’admin : Compte supprimé"
+  },
+  "adminAuditAccountReviewed": "Compte vérifié",
+  "@adminAuditAccountReviewed": {
+    "description": "Journal de l’admin : Compte vérifié"
+  },
+  "adminAuditAdminInvited": "Membre de l’équipe invité",
+  "@adminAuditAdminInvited": {
+    "description": "Journal de l’admin : Membre de l’équipe invité"
+  },
+  "adminAuditAdminRemoved": "Membre de l’équipe retiré",
+  "@adminAuditAdminRemoved": {
+    "description": "Journal de l’admin : Membre de l’équipe retiré"
+  },
+  "adminAuditClientViewed": "Fiche cliente consultée",
+  "@adminAuditClientViewed": {
+    "description": "Journal de l’admin : Fiche cliente consultée"
+  },
+  "adminAuditVendorViewed": "Fiche vendeuse consultée",
+  "@adminAuditVendorViewed": {
+    "description": "Journal de l’admin : Fiche vendeuse consultée"
+  },
+  "adminAuditContentRemoved": "Contenu retiré",
+  "@adminAuditContentRemoved": {
+    "description": "Journal de l’admin : Contenu retiré"
+  },
+  "adminAuditContentKept": "Contenu conservé",
+  "@adminAuditContentKept": {
+    "description": "Journal de l’admin : Contenu conservé"
+  },
+  "adminAuditProductArchived": "Produit retiré",
+  "@adminAuditProductArchived": {
+    "description": "Journal de l’admin : Produit retiré"
+  },
+  "adminAuditIncidentResolved": "Incident de livraison réglé",
+  "@adminAuditIncidentResolved": {
+    "description": "Journal de l’admin : Incident de livraison réglé"
+  },
+  "adminAuditDeliveryRules": "Règles de livraison modifiées",
+  "@adminAuditDeliveryRules": {
+    "description": "Journal de l’admin : Règles de livraison modifiées"
+  },
+  "adminAuditFeatureFlag": "Fonction activée ou coupée",
+  "@adminAuditFeatureFlag": {
+    "description": "Journal de l’admin : Fonction activée ou coupée"
+  },
+  "adminAuditMcpKeyCreated": "Clé d’accès créée",
+  "@adminAuditMcpKeyCreated": {
+    "description": "Journal de l’admin : Clé d’accès créée"
+  },
+  "adminAuditMcpKeyRevoked": "Clé d’accès révoquée",
+  "@adminAuditMcpKeyRevoked": {
+    "description": "Journal de l’admin : Clé d’accès révoquée"
+  },
+  "adminAuditStaffInvited": "Employée de boutique invitée",
+  "@adminAuditStaffInvited": {
+    "description": "Journal de l’admin : Employée de boutique invitée"
+  },
+  "adminAuditStaffRemoved": "Employée de boutique retirée",
+  "@adminAuditStaffRemoved": {
+    "description": "Journal de l’admin : Employée de boutique retirée"
+  },
+  "adminAuditStoreStatus": "Statut de la boutique modifié",
+  "@adminAuditStoreStatus": {
+    "description": "Journal de l’admin : Statut de la boutique modifié"
+  },
+  "adminAuditTicketClosed": "Ticket fermé",
+  "@adminAuditTicketClosed": {
+    "description": "Journal de l’admin : Ticket fermé"
+  },
+  "adminAuditTicketReplied": "Réponse au support",
+  "@adminAuditTicketReplied": {
+    "description": "Journal de l’admin : Réponse au support"
+  },
+  "adminEntityContent": "Contenu",
+  "@adminEntityContent": {
+    "description": "Journal de l’admin : Contenu"
+  },
+  "adminEntityProduct": "Produit",
+  "@adminEntityProduct": {
+    "description": "Journal de l’admin : Produit"
+  },
+  "adminEntityTicket": "Ticket",
+  "@adminEntityTicket": {
+    "description": "Journal de l’admin : Ticket"
+  },
+  "adminEntityIncident": "Incident",
+  "@adminEntityIncident": {
+    "description": "Journal de l’admin : Incident"
+  },
+  "adminEntityFeature": "Fonction",
+  "@adminEntityFeature": {
+    "description": "Journal de l’admin : Fonction"
+  },
+  "adminEntityAccessKey": "Clé d’accès",
+  "@adminEntityAccessKey": {
+    "description": "Journal de l’admin : Clé d’accès"
+  },
+  "adminEntityEmail": "E-mail",
+  "@adminEntityEmail": {
+    "description": "Journal de l’admin : E-mail"
+  },
   "adminAuditRole": "Rôle modifié",
   "@adminAuditRole": {
     "description": "Journal : rôle"
@@ -3039,7 +3143,7 @@
   "@adminEntityCategory": {
     "description": "Entité : catégorie"
   },
-  "adminEntityUser": "Équipe",
+  "adminEntityUser": "Compte",
   "@adminEntityUser": {
     "description": "Entité : membre"
   },
