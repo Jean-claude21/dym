@@ -113,7 +113,7 @@ jobs:
             pulseaudio --start --exit-idle-time=-1
             pactl load-module module-null-sink sink_name=micro
             pactl set-default-sink micro && pactl set-default-source micro.monitor
-            export QEMU_AUDIO_DRV=pa; SON=-allow-host-audio
+            export QEMU_AUDIO_DRV=pa; SON='-allow-host-audio -grpc 8554'
             sed -i '/^hw.audioInput/d' "$ANDROID_AVD_HOME"/*.avd/config.ini
             echo 'hw.audioInput=yes' | tee -a "$ANDROID_AVD_HOME"/*.avd/config.ini
           fi
@@ -132,6 +132,10 @@ jobs:
           E2E_FOUR: ${{ secrets.E2E_FOUR }}
         run: |
           pip install -q uiautomator2 pillow
+          if [[ "${{ matrix.script }}" == *_voice ]]; then
+            pip install -q grpcio grpcio-tools
+            python -m grpc_tools.protoc -I "$ANDROID_HOME/emulator/lib" --python_out=scripts/trials --grpc_python_out=scripts/trials emulator_controller.proto
+          fi
           mkdir -p essai
           MEDIA=$(jq -r .DYM_MEDIA_URL config/staging.json)
           curl -sf "$MEDIA/stores/738c1b13-cf8e-4539-9154-cf9ef287f6cb/products/a1645c3a-28c3-49c9-afb3-96cd2b9b8417.webp" -o tomates.webp
