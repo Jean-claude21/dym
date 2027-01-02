@@ -69,7 +69,8 @@ def d2_offline():
     # D'autres boutiques proposent aussi leurs courses : on prend celle de l'essai.
     for _ in range(12):
         card = next((n[2] for n in d.nodes() if 'Essai livraison' in n[0] and 'encaisser' in n[0]), None)
-        below = [n[2] for n in d.nodes() if card and n[0] == 'Accepter la course' and n[2][1] >= card[3] - 20]
+        # Le bouton est dans la carte : même bas, à quelques points près.
+        below = [n[2] for n in d.nodes() if card and n[0] == 'Accepter la course' and card[1] < n[2][1] <= card[3]]
         if below and below[0][3] < d.d.window_size()[1] * 0.88:
             break
         w, h = d.d.window_size()
