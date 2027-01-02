@@ -96,8 +96,10 @@ def d9_share():
     link = re.search(r'https?://[^\s¦|]+', urllib.parse.unquote(d.text()))
     # Copié sans être affiché : le serveur rend au livreur le lien que son app vient de créer.
     url = link[0] if link else f"{FUNCTIONS}/t/{me.rpc('share_tracking', p_order=run['order'])['token']}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'user-agent': 'Mozilla/5.0'}), timeout=30) as page:
-        assert page.status == 200 and 'En route' in page.read().decode(), 'la page ne montre pas la course'
+    for address, proof in ((url, 'DYM'), (f'{url}/data', 'out_for_delivery')):
+        request = urllib.request.Request(address, headers={'user-agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(request, timeout=30) as page:
+            assert proof in page.read().decode(), f'la page de la course ne montre pas « {proof} »'
     if not d.find('^Missions'):
         d.d.press('back')
     return 'lien affiché dans le partage' if link else 'lien copié'
