@@ -88,6 +88,32 @@ void main() {
   }
 
   group('authentification (US2)', () {
+    test('inscription et mot de passe oublié : origine envoyée', () async {
+      // Règle constatée sur Neon Auth : sans origine, 400 MISSING_ORIGIN.
+      FakeResponse needsOrigin(FakeRequest r) =>
+          r.headers['origin'] == 'https://auth.test'
+          ? const FakeResponse(200, {'success': true})
+          : const FakeResponse(400, {'code': 'MISSING_ORIGIN'});
+      for (final path in [
+        'sign-up/email',
+        'email-otp/request-password-reset',
+        'email-otp/reset-password',
+      ]) {
+        server.on('POST', '/neondb/auth/$path', needsOrigin);
+      }
+      final created = await neon.auth.signUpWithPassword(
+        'awa@example.com',
+        'motdepasse',
+      );
+      final asked = await neon.auth.requestPasswordReset('awa@example.com');
+      final reset = await neon.auth.resetPassword(
+        email: 'awa@example.com',
+        otp: '123456',
+        password: 'nouveau-mot',
+      );
+      expect([created.isOk, asked.isOk, reset.isOk], [true, true, true]);
+    });
+
     test('Neon Auth réel : cookie de session rejoué, pas de bearer', () async {
       const cookie = '__Secure-neon-auth.session_token=abc.signature%3D';
       server

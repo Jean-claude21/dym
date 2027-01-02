@@ -649,7 +649,11 @@ class AuthFlowViewModel extends BaseViewModel {
     ValidationFailure() when _step == AuthStep.phone => AuthError.phoneInvalid,
     NotFoundFailure(message: 'google_no_account') => AuthError.googleNoAccount,
     UnauthenticatedFailure() => AuthError.sessionExpired,
-    ValidationFailure() when _step == AuthStep.email => AuthError.emailInvalid,
+    // Un autre refus du serveur n'accuse pas l'adresse, déjà vérifiée ici.
+    ValidationFailure(:final message)
+        when _step == AuthStep.email &&
+            message.toLowerCase().contains('email') =>
+      AuthError.emailInvalid,
     _ => AuthError.generic,
   };
 
