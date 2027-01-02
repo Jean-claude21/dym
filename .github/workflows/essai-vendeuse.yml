@@ -65,6 +65,8 @@ jobs:
       group: essai-boutique
     strategy:
       fail-fast: false
+      # Un à la fois : dans un même groupe, un troisième essai en attente annulerait le deuxième.
+      max-parallel: 1
       matrix:
         script: [vendor_solo, vendor_new, vendor_voice]
     steps:

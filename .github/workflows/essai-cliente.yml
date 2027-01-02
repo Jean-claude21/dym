@@ -65,6 +65,8 @@ jobs:
       group: ${{ matrix.script == 'client_duo' && 'essai-boutique' || format('solo-{0}', github.run_id) }}
     strategy:
       fail-fast: false
+      # Un à la fois : dans un même groupe, un troisième essai en attente annulerait le deuxième.
+      max-parallel: 1
       matrix:
         script: [client_solo, client_duo, client_voice]
     steps:
