@@ -3647,6 +3647,10 @@ class DymLocalizationsFr extends DymLocalizations {
   String get walletErrorInsufficient => 'Solde insuffisant.';
 
   @override
+  String get walletErrorReceived =>
+      'L\'argent reçu d\'un proche se dépense dans DYM, il ne se retire pas. Choisis un montant plus petit.';
+
+  @override
   String get walletErrorAmount => 'Montant invalide.';
 
   @override

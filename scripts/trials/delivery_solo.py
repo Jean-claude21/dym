@@ -61,12 +61,22 @@ def d2_offline():
     orders.advance(vendor, run['order'], orders.READY[0])
     time.sleep(8)
     assert not d.find('Accepter la course'), 'une course est proposée hors ligne'
+    assert not proposed(), 'le serveur propose une course hors ligne'
     d.shot('hors_ligne')
     d.tap('^Hors ligne')
     until(lambda: me.rpc('my_courier_profile')['is_online'], 'le livreur reste hors ligne')
     until(proposed, 'la course ne lui est pas proposée en ligne')
-    d.scroll_to('Accepter la course')
-    d.tap('Accepter la course')
+    # D'autres boutiques proposent aussi leurs courses : on prend celle de l'essai.
+    for _ in range(12):
+        card = next((n[2] for n in d.nodes() if 'Essai livraison' in n[0] and 'encaisser' in n[0]), None)
+        below = [n[2] for n in d.nodes() if card and n[0] == 'Accepter la course' and n[2][1] >= card[3] - 20]
+        if below and below[0][3] < d.d.window_size()[1] * 0.88:
+            break
+        w, h = d.d.window_size()
+        d.d.swipe(w * 0.04, h * 0.7, w * 0.04, h * 0.45, 0.3)
+        time.sleep(1.2)
+    assert below, "la course de l'essai n'est pas à l'écran"
+    d.click(min(below, key=lambda b: b[1]))
     until(lambda: any(m['order_id'] == run['order'] for m in me.rpc('my_missions')), 'course non prise')
 
 
@@ -164,7 +174,9 @@ def d4_cash():
 def d7_topup():
     before, code = wallet(client), client.rpc('cash_topup_code')['code']
     d.tab('Gains')
-    d.scroll_to('Créditer son wallet')
+    d.scroll_to('Point de recharge')
+    d.tap('Point de recharge')
+    d.wait('Créditer son wallet', 20)
     fields = {('montant' if 'Montant' in n[0] else 'code'): i for i, n in enumerate(d.fields())}
     d.write(fields['code'], code)
     d.scroll_to('Montant')
@@ -177,8 +189,8 @@ def d7_topup():
 
 
 def d8_withdraw():
-    if wallet(me) < 100:
-        me.rpc('wallet_topup_simulated', p_amount_minor=100, p_key=str(orders.uuid.uuid4()))
+    # L'argent reçu d'un proche ne se retire pas : 100 F à lui, à retirer.
+    me.rpc('wallet_topup_simulated', p_amount_minor=100, p_key=str(orders.uuid.uuid4()))
     before = wallet(me)
     d.tab('Gains')
     d.scroll_to('Retirer mes gains')
@@ -203,6 +215,9 @@ try:
     admin.api(f'/v1/admin/stores/{STORE}/status', status='active', reason='essai spec 122')
     vendor.rpc('set_store_open', p_open=True)
     me.rpc('set_courier_online', p_online=True)
+    for left in me.rpc('my_missions'):
+        if left['status'] in ('accepted', 'preparing', 'ready'):
+            me.rpc('release_mission', p_order=left['order_id'])
     d.login()
     d.wait('^Missions', 40)
     for number, title, fn in STEPS:

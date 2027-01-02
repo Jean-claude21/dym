@@ -90,6 +90,7 @@ String earningsProblem(DymLocalizations l10n, String code) => switch (code) {
   'invalid_code' => l10n.cashTopupInvalidCode,
   'wallet_insufficient' => l10n.walletErrorInsufficient,
   'wallet_amount_invalid' => l10n.walletErrorAmount,
+  'p2p_not_withdrawable' => l10n.walletErrorReceived,
   'feature_disabled' => l10n.earningsWithdrawDisabled,
   'offline' => l10n.errorOffline,
   _ => l10n.errorGeneric,
@@ -296,7 +297,9 @@ Future<void> _withdrawSheet(BuildContext context, EarningsViewModel vm) async {
       note: l10n.walletWithdrawSimulated,
       fields: [l10n.earningsAmount],
       action: l10n.earningsWithdraw,
-      onConfirm: (values) => vm.withdraw(values[0]),
+      onConfirm: (values) async => await vm.withdraw(values[0])
+          ? null
+          : earningsProblem(l10n, vm.problem ?? ''),
     ),
   );
 }
@@ -312,7 +315,9 @@ Future<void> _topupSheet(BuildContext context, EarningsViewModel vm) async {
       note: l10n.cashTopupHint,
       fields: [l10n.cashTopupCode, l10n.earningsAmount],
       action: l10n.cashTopupConfirm,
-      onConfirm: (values) => vm.topup(values[0], values[1]),
+      onConfirm: (values) async => await vm.topup(values[0], values[1])
+          ? null
+          : earningsProblem(l10n, vm.problem ?? ''),
     ),
   );
 }
@@ -331,7 +336,9 @@ class _FormSheet extends StatefulWidget {
   final String note;
   final List<String> fields;
   final String action;
-  final Future<bool> Function(List<String> values) onConfirm;
+
+  /// Rend nul si c'est fait, sinon la raison à montrer dans la feuille.
+  final Future<String?> Function(List<String> values) onConfirm;
 
   @override
   State<_FormSheet> createState() => _FormSheetState();
@@ -342,6 +349,7 @@ class _FormSheetState extends State<_FormSheet> {
     for (final _ in widget.fields) TextEditingController(),
   ];
   bool _busy = false;
+  String? _problem;
 
   @override
   void dispose() {
@@ -376,6 +384,18 @@ class _FormSheetState extends State<_FormSheet> {
               autofocus: i == 0,
             ),
           ],
+          if (_problem case final problem?) ...[
+            const SizedBox(height: DymTokenSpace.s2),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                problem,
+                style: context.dym.text.body.copyWith(
+                  color: context.dym.colors.pimentStrong,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: DymTokenSpace.s4),
           DymButton(
             label: widget.action,
@@ -384,12 +404,15 @@ class _FormSheetState extends State<_FormSheet> {
                 ? null
                 : () async {
                     setState(() => _busy = true);
-                    final ok = await widget.onConfirm([
+                    final problem = await widget.onConfirm([
                       for (final c in _controllers) c.text,
                     ]);
                     if (!context.mounted) return;
-                    setState(() => _busy = false);
-                    if (ok) Navigator.pop(context);
+                    setState(() {
+                      _busy = false;
+                      _problem = problem;
+                    });
+                    if (problem == null) Navigator.pop(context);
                   },
           ),
         ],

@@ -8,6 +8,7 @@ import 'package:stacked/stacked.dart';
 /// Refus affichés à l'écran.
 enum WalletError {
   insufficient,
+  received,
   amount,
   topupDisabled,
   pocketLimit,
@@ -18,6 +19,7 @@ enum WalletError {
 WalletError walletErrorOf(Failure failure) => switch (failure) {
   NetworkFailure() => WalletError.offline,
   ValidationFailure(message: 'wallet_insufficient') => WalletError.insufficient,
+  ValidationFailure(message: 'p2p_not_withdrawable') => WalletError.received,
   ValidationFailure(message: 'wallet_amount_invalid') => WalletError.amount,
   ValidationFailure(message: 'feature_disabled') => WalletError.topupDisabled,
   ValidationFailure(message: 'pocket_limit') => WalletError.pocketLimit,

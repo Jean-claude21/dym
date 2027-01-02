@@ -1180,6 +1180,7 @@
   "walletMain": "Wallet",
   "walletConfirm": "Confirm",
   "walletErrorInsufficient": "Insufficient balance.",
+  "walletErrorReceived": "Money received from someone can be spent in DYM, not withdrawn. Choose a smaller amount.",
   "walletErrorAmount": "Invalid amount.",
   "walletErrorTopupDisabled": "Top-up isn't available here.",
   "walletErrorPocketLimit": "You've reached the maximum number of pockets.",

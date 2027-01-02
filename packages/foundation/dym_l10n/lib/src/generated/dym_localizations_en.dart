@@ -3621,6 +3621,10 @@ class DymLocalizationsEn extends DymLocalizations {
   String get walletErrorInsufficient => 'Insufficient balance.';
 
   @override
+  String get walletErrorReceived =>
+      'Money received from someone can be spent in DYM, not withdrawn. Choose a smaller amount.';
+
+  @override
   String get walletErrorAmount => 'Invalid amount.';
 
   @override

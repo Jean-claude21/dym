@@ -66,6 +66,31 @@ void main() {
       expect(vm.earnings!.walletMinor, 400);
     });
 
+    testWidgets('retrait refusé : la raison est dans la feuille', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: DymTheme.light(),
+          locale: const Locale('fr'),
+          localizationsDelegates: DymLocalizations.localizationsDelegates,
+          supportedLocales: DymLocalizations.supportedLocales,
+          home: EarningsView(service: _service()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retirer mes gains'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), '5000');
+      await tester.tap(find.text('Retirer mes gains').last);
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Solde insuffisant.')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('écran : jour, wallet, cash à remettre', (tester) async {
       await tester.pumpWidget(
         MaterialApp(

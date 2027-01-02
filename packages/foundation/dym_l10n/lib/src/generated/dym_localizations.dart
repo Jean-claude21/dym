@@ -6247,6 +6247,12 @@ abstract class DymLocalizations {
   /// **'Solde insuffisant.'**
   String get walletErrorInsufficient;
 
+  /// Retrait refusé : avoir reçu d'une personne
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'argent reçu d\'un proche se dépense dans DYM, il ne se retire pas. Choisis un montant plus petit.'**
+  String get walletErrorReceived;
+
   /// Erreur montant
   ///
   /// In fr, this message translates to:
