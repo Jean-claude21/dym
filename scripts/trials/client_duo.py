@@ -159,8 +159,14 @@ def l18_qr():
     me('^Mon wallet')
     c.tap('Payer par QR', 20)
     time.sleep(3)
-    write(0, request['code'])
+    for _ in range(3):
+        write(0, request['code'])
+        if c.find(request['code']):
+            break
+        print('QR : frappe perdue par le téléphone simulé', flush=True)
+    assert c.find(request['code']), 'le champ ne reçoit pas le code'
     hide_keyboard()
+    assert c.find(request['code']), "l'app efface le code quand le clavier se ferme"
     last('^Continuer')
     c.wait('^Payer 1', 20)
     c.shot('qr_payer')
@@ -207,21 +213,29 @@ def l12_haggle():
     return f'offre de 900, accord à {agreed}'
 
 
+def groups():
+    """Les achats groupés se trouvent au Marché."""
+    tab('Marché')
+    c.scroll_to('Achats groupés entre voisins')
+    c.tap('Achats groupés entre voisins')
+    time.sleep(2)
+
+
 def l13_group():
     for offer in vendor.rpc('my_group_offers') or []:
         if offer['status'] == 'open':
             vendor.rpc('cancel_group_offer', p_offer=offer['id'])
     offer = vendor.rpc('create_group_offer', p_product=PRODUCT, p_group_price_minor=1100, p_min_quantity=2, p_days=1,
                        p_member_delivery_fee_minor=None)
-    me('^Achats groupés')
-    c.scroll_to('Zogbon du matin')
+    groups()
+    c.scroll_to('Rejoindre le groupe')
     c.tap('Rejoindre le groupe', 20)
     time.sleep(2)
     c.shot('groupe')
     last('^(Rejoindre|Valider|Enregistrer)')
     time.sleep(3)
     friend.rpc('join_group_offer', p_offer=offer['id'], p_quantity=1)
-    me('^Achats groupés')
+    groups()
     c.wait('Groupe complet', 30)
     c.scroll_to('Mettre ma part au panier')
     c.tap('Mettre ma part au panier')
@@ -245,7 +259,9 @@ def l14_space():
     detail = me_api.rpc('space_detail', p_space=space['id'])
     friend.rpc('join_space', p_code=detail['join_code'])
     variant = friend.rpc('product_page', p_product=PRODUCT)['variants'][0]['id']
-    friend.rpc('set_space_item', p_space=space['id'], p_variant=variant, p_quantity=2)
+    friend.rpc('cart_clear')
+    friend.rpc('cart_add', p_variant=variant, p_quantity=2)
+    friend.rpc('send_cart_to_space', p_space=space['id'])
     me('^Mes espaces')
     c.scroll_to(name)
     c.tap(name)
@@ -264,6 +280,7 @@ def l15_family():
     child = friend.id
     if child not in str(me_api.rpc('my_family')):
         me('^Mon wallet')
+        c.tap('^Entre proches', 20)
         c.scroll_to('Famille et argent de poche')
         c.tap('Famille et argent de poche')
         c.tap('Inviter mon enfant', 20)
@@ -274,6 +291,7 @@ def l15_family():
         c.wait('Invitation envoyée', 20)
         friend.rpc('family_accept', p_parent=me_api.id)
     me('^Mon wallet')
+    c.tap('^Entre proches', 20)
     c.scroll_to('Famille et argent de poche')
     c.tap('Famille et argent de poche')
     c.wait('Kodjo', 20)

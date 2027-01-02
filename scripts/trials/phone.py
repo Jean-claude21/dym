@@ -93,11 +93,12 @@ class Phone:
     def scroll_to(self, rx, tries=12, up=False):
         """Fait défiler la page jusqu'au texte ; rend ses limites à l'écran."""
         w, h = self.d.window_size()
-        for _ in range(tries):
+        # Une page garde sa position : ce qu'on cherche peut être plus haut.
+        for turn in range(2 * tries):
             n = self.find(rx)
             if n and n[2][1] < h * 0.86 and n[2][3] > h * 0.1:
                 return n[2]
-            y = (0.35, 0.7) if up else (0.7, 0.35)
+            y = (0.35, 0.7) if up == (turn < tries) else (0.7, 0.35)
             self.d.swipe(w * 0.04, h * y[0], w * 0.04, h * y[1], 0.3)
             time.sleep(1.2)
         n = self.find(rx)
