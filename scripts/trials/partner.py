@@ -1,6 +1,7 @@
 """L'autre personne d'un essai (vendeuse, proche, admin) : elle agit par le vrai serveur, sans téléphone."""
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -55,8 +56,10 @@ class Partner:
         try:
             return _call(url, body, self._headers)[0]
         except AssertionError as error:
-            # Un long essai dépasse la durée du jeton : on se reconnecte une fois.
-            if ' 401 ' not in str(error):
+            if ' 401 ' in str(error):  # un long essai dépasse la durée du jeton
+                self._sign_in()
+            elif 'no fn-node available' in str(error):  # refusé avant d'atteindre le serveur : rien n'a été fait
+                time.sleep(15)
+            else:
                 raise
-            self._sign_in()
             return _call(url, body, self._headers)[0]
