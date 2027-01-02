@@ -384,7 +384,7 @@ try:
     v.fresh()
     for permission in ('POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO'):
         v.sh(f'pm grant {v.pkg} android.permission.{permission}')
-    admin.api(f'/v1/admin/stores/{STORE}/status', status='active', reason='essai spec 122')
+    admin.store_status(STORE, 'active', 'essai spec 122')
     owner.rpc('set_store_open', p_open=True)
     v.login()
     v.wait('^Commandes', 40)
@@ -395,7 +395,7 @@ try:
         run_step((v,), number, title, fn)
 finally:
     # La boutique d'essai ne reste jamais visible des vraies clientes.
-    admin.api(f'/v1/admin/stores/{STORE}/status', status='suspended', reason='fin essai spec 122')
+    admin.store_status(STORE, 'suspended', 'fin essai spec 122')
     save_logs((v,))
 slow = v.frozen()
 print('Blocages :', slow or 'aucun')

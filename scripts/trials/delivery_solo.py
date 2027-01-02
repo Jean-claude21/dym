@@ -213,7 +213,7 @@ try:
     for permission in ('POST_NOTIFICATIONS', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CAMERA'):
         d.sh(f'pm grant {d.pkg} android.permission.{permission}')
     d.adb('emu', 'geo', 'fix', '1.2260', '6.1680')
-    admin.api(f'/v1/admin/stores/{STORE}/status', status='active', reason='essai spec 122')
+    admin.store_status(STORE, 'active', 'essai spec 122')
     vendor.rpc('set_store_open', p_open=True)
     me.rpc('set_courier_online', p_online=True)
     for left in me.rpc('my_missions'):
@@ -227,7 +227,7 @@ finally:
     # Ni commande ouverte ni boutique d'essai visible après l'essai.
     if run.get('order') and status() not in ('delivered', 'cancelled', 'refused'):
         admin.api(f'/v1/admin/orders/{run["order"]}/cancel', expected=status(), reason='fin essai spec 122')
-    admin.api(f'/v1/admin/stores/{STORE}/status', status='suspended', reason='fin essai spec 122')
+    admin.store_status(STORE, 'suspended', 'fin essai spec 122')
     save_logs((d,))
 slow = d.frozen()
 print('Blocages :', slow or 'aucun')

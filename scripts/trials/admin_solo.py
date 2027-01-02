@@ -39,7 +39,8 @@ class Desk(Admin):
             self.page.keyboard.press('Control+A')
             self.page.keyboard.type(str(text), delay=30)
             time.sleep(1.5)
-            if box.last.input_value() == str(text):
+            # Certains champs perdent leur nom une fois remplis : on lit celui qui a le curseur.
+            if self.page.evaluate('document.activeElement.value') == str(text):
                 return
         raise AssertionError(f'admin : « {label} » ne reçoit pas la saisie')
 
@@ -173,7 +174,7 @@ def m5_client():
 def m6_support():
     client.rpc('open_ticket', p_app='client', p_subject='other', p_body=f'Bonjour, essai {RUN}', p_order=None)
     a.menu('Support')
-    a.tap(f'essai {RUN}|^Awa', 30)
+    a.tap(f'essai {RUN}', 30)
     a.write('Écrire une réponse', f'Bien recu {RUN}')
     a.shot('support')
     a.tap('^Répondre')
@@ -282,7 +283,7 @@ STEPS = (('M2', 'Opérations en direct', m2_live), ('M1', 'Tableau de bord', m1_
          ('M7', 'Finances', m7_finance), ('M8', 'Retirer un contenu', m8_moderation),
          ('M9', 'Changer un tarif', m9_price), ('M10', 'Rôle support', m10_role), ('M11', 'Journal', m11_audit))
 try:
-    boss.api(f'/v1/admin/stores/{STORE}/status', status='active', reason='essai spec 122')
+    boss.store_status(STORE, 'active', 'essai spec 122')
     vendor.rpc('set_store_open', p_open=True)
     a.login()
     for number, title, fn in STEPS:
@@ -290,6 +291,6 @@ try:
 finally:
     if run.get('order') and status(run['order']) not in ('delivered', 'cancelled', 'refused'):
         boss.api(f'/v1/admin/orders/{run["order"]}/cancel', expected=status(run['order']), reason='fin essai spec 122')
-    boss.api(f'/v1/admin/stores/{STORE}/status', status='suspended', reason='fin essai spec 122')
+    boss.store_status(STORE, 'suspended', 'fin essai spec 122')
     a.close()
 sys.exit(report())

@@ -35,6 +35,9 @@ class NeonFavoritesService implements FavoritesService {
   final ValueNotifier<FavoriteIds> _ids = ValueNotifier(const FavoriteIds());
   bool _loaded = false;
 
+  /// Gestes confirmés : une liste demandée avant l'un d'eux est périmée.
+  int _toggles = 0;
+
   @override
   ValueListenable<FavoriteIds> get ids {
     if (!_loaded) {
@@ -46,13 +49,19 @@ class NeonFavoritesService implements FavoritesService {
 
   @override
   Future<void> refreshIds() async {
-    if (await _repository.ids() case Ok(:final value)) _ids.value = value;
+    final asked = _toggles;
+    if (await _repository.ids() case Ok(:final value)) {
+      // Un cœur touché pendant la lecture ne doit pas s'éteindre (spec 122).
+      if (asked != _toggles) return await refreshIds();
+      _ids.value = value;
+    }
   }
 
   @override
   Future<Result<bool>> toggle(FavoriteKind kind, String id) async {
     final result = await _repository.toggle(kind, id);
     if (result case Ok(:final value)) {
+      _toggles++;
       _ids.value = _ids.value.withState(kind, id, on: value);
     }
     return result;

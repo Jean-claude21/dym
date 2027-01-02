@@ -50,14 +50,14 @@ try:
     for permission in ('POST_NOTIFICATIONS', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'):
         d.sh(f'pm grant {d.pkg} android.permission.{permission}')
     d.adb('emu', 'geo', 'fix', '1.2260', '6.1680')
-    admin.api(f'/v1/admin/stores/{orders.STORE}/status', status='active', reason='essai spec 122')
+    admin.store_status(orders.STORE, 'active', 'essai spec 122')
     vendor.rpc('set_store_open', p_open=True)
     run_step((d,), 'D1', 'Inscription puis mise en ligne', d1_join)
 finally:
     if run.get('order'):
         state = client.rpc('my_order', p_id=run['order'])['status']
         admin.api(f'/v1/admin/orders/{run["order"]}/cancel', expected=state, reason='fin essai spec 122')
-    admin.api(f'/v1/admin/stores/{orders.STORE}/status', status='suspended', reason='fin essai spec 122')
+    admin.store_status(orders.STORE, 'suspended', 'fin essai spec 122')
     save_logs((d,))
 slow = d.frozen()
 print('Blocages :', slow or 'aucun')

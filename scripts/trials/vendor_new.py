@@ -102,7 +102,7 @@ try:
     v.fresh()
     for permission in ('POST_NOTIFICATIONS', 'CAMERA'):
         v.sh(f'pm grant {v.pkg} android.permission.{permission}')
-    admin.api(f'/v1/admin/stores/{orders.STORE}/status', status='active', reason='essai spec 122')
+    admin.store_status(orders.STORE, 'active', 'essai spec 122')
     akossiwa.rpc('set_store_open', p_open=True)
     for number, title, fn in STEPS:
         run_step((v,), number, title, fn)
@@ -111,7 +111,7 @@ finally:
         akossiwa.rpc('decide_wholesale_offer', p_offer=run['offer'], p_confirm=False)
     akossiwa.rpc('remove_store_staff', p_email=email)
     for store in filter(None, (orders.STORE, run.get('store'))):
-        admin.api(f'/v1/admin/stores/{store}/status', status='suspended', reason='fin essai spec 122')
+        admin.store_status(store, 'suspended', 'fin essai spec 122')
     save_logs((v,))
 slow = v.frozen()
 print('Blocages :', slow or 'aucun')

@@ -43,7 +43,8 @@ class Phone:
         self.d.settings['wait_timeout'] = 5
 
     def adb(self, *a):
-        r = subprocess.run(['adb', '-s', self.serial, *a], capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['adb', '-s', self.serial, *a], capture_output=True, text=True, timeout=300,
+                           encoding='utf-8', errors='replace')
         return r.stdout + r.stderr
 
     def sh(self, c):

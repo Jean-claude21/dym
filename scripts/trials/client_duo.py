@@ -239,6 +239,10 @@ def l13_group():
     friend.rpc('join_group_offer', p_offer=offer['id'], p_quantity=1)
     groups()
     c.wait('Groupe complet', 30)
+    # Le produit est déjà au panier : la part doit remplacer la ligne, pas s'y ajouter au plein tarif.
+    buyer = Partner(trial.ACCOUNT['CLIENT_EMAIL'], trial.ACCOUNT['CLIENT_PASSWORD'])
+    buyer.rpc('cart_clear')
+    buyer.rpc('cart_add', p_variant=offer['variant_id'], p_quantity=1)
     c.scroll_to('Mettre ma part au panier')
     c.tap('Mettre ma part au panier')
     time.sleep(3)
@@ -353,7 +357,7 @@ def start():
     c.fresh()
     for permission in ('POST_NOTIFICATIONS', 'CAMERA'):
         c.sh(f'pm grant {c.pkg} android.permission.{permission}')
-    admin.api(f'/v1/admin/stores/{STORE}/status', status='active', reason='essai spec 122')
+    admin.store_status(STORE, 'active', 'essai spec 122')
     vendor.rpc('set_store_open', p_open=True)
     c.login()
     c.wait('^Accueil', 40)
@@ -369,7 +373,7 @@ try:
         step(number, title, fn)
 finally:
     # La boutique d'essai ne reste jamais visible des vraies clientes.
-    admin.api(f'/v1/admin/stores/{STORE}/status', status='suspended', reason='fin essai spec 122')
+    admin.store_status(STORE, 'suspended', 'fin essai spec 122')
     save_logs((c,))
 slow = c.frozen()
 print('Blocages :', slow or 'aucun')

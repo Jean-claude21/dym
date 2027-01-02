@@ -318,6 +318,7 @@ class GroupOfferRow extends StatelessWidget {
                 offer.variantId,
                 quantity: offer.myQuantity!,
                 confirm: true,
+                exact: true,
               ),
             ),
           ],

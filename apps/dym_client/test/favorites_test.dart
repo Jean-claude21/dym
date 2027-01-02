@@ -1,14 +1,38 @@
+import 'dart:async';
+
 import 'package:dym_client/features/favorites/baskets_view.dart';
+import 'package:dym_client/features/favorites/favorites_service.dart';
 import 'package:dym_client/features/favorites/favorites_views.dart';
 import 'package:dym_client/features/favorites/testing.dart';
 import 'package:dym_core/dym_core.dart';
+import 'package:dym_data/dym_data.dart';
 import 'package:dym_l10n/dym_l10n.dart';
 import 'package:dym_models/dym_models.dart';
 import 'package:dym_ui/dym_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/discovery_fixtures.dart';
+
+/// La première liste n'arrive que lorsque l'essai le décide.
+class _SlowFavorites implements FavoritesRepository {
+  final first = Completer<Result<FavoriteIds>>();
+  int reads = 0;
+
+  @override
+  Future<Result<FavoriteIds>> ids() =>
+      reads++ == 0 ? first.future : SynchronousFuture(_saved);
+
+  static const Result<FavoriteIds> _saved = Ok(FavoriteIds(productIds: {'p1'}));
+
+  @override
+  Future<Result<bool>> toggle(FavoriteKind kind, String id) async =>
+      const Ok(true);
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   Widget app(Widget home) => MaterialApp(
@@ -44,6 +68,16 @@ void main() {
       ),
     ],
   );
+
+  test('cœur touché pendant la première lecture : il reste allumé', () async {
+    final repository = _SlowFavorites();
+    final service = NeonFavoritesService(repository);
+    expect(service.ids.value.contains(FavoriteKind.product, 'p1'), isFalse);
+    await service.toggle(FavoriteKind.product, 'p1');
+    repository.first.complete(const Ok(FavoriteIds()));
+    await pumpEventQueue();
+    expect(service.ids.value.contains(FavoriteKind.product, 'p1'), isTrue);
+  });
 
   group('carnet (spec 030)', () {
     testWidgets('cœur : ajout puis retrait', (tester) async {
