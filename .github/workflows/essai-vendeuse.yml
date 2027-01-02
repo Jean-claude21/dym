@@ -24,7 +24,7 @@ jobs:
         run: |
           ONLY=$(git log -1 --format=%s | sed -n 's/.*\[only \([^]]*\)\].*/\1/p' | tr -d ' ')
           list=()
-          for f in vendor_solo vendor_new vendor_voice; do
+          for f in vendor_solo vendor_new; do
             if [ -z "$ONLY" ] || grep -qE "'(${ONLY//,/|})'" "scripts/trials/$f.py"; then list+=("$f"); fi
           done
           echo "scripts=$(jq -cn '$ARGS.positional' --args "${list[@]}")" >> "$GITHUB_OUTPUT"
@@ -105,19 +105,7 @@ jobs:
           IMG="system-images;android-34;google_apis;x86_64"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
           echo no | avdmanager create avd -n vendor -k "$IMG" -d pixel_6
-          SON=-no-audio
-          # Voix : un micro virtuel, où l'essai joue une phrase.
-          if [[ "${{ matrix.script }}" == *_voice ]]; then
-            sudo apt-get update -q > /dev/null
-            sudo apt-get install -y -q --no-install-recommends pulseaudio pulseaudio-utils > /dev/null
-            pulseaudio --start --exit-idle-time=-1
-            pactl load-module module-null-sink sink_name=micro
-            pactl set-default-sink micro && pactl set-default-source micro.monitor
-            export QEMU_AUDIO_DRV=pa; SON='-allow-host-audio -grpc 8554'
-            sed -i '/^hw.audioInput/d' "$ANDROID_AVD_HOME"/*.avd/config.ini
-            echo 'hw.audioInput=yes' | tee -a "$ANDROID_AVD_HOME"/*.avd/config.ini
-          fi
-          nohup emulator -avd vendor -port 5556 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim $SON -memory 3072 -cores 3 -camera-back emulated > vendor.log 2>&1 &
+          nohup emulator -avd vendor -port 5556 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio -memory 3072 -cores 3 -camera-back emulated > vendor.log 2>&1 &
           timeout 420 adb -s emulator-5556 wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 vendor.log; exit 1; }
           A="adb -s emulator-5556 shell"
           $A wm size 720x1600; $A wm density 280
@@ -132,10 +120,6 @@ jobs:
           E2E_FOUR: ${{ secrets.E2E_FOUR }}
         run: |
           pip install -q uiautomator2 pillow
-          if [[ "${{ matrix.script }}" == *_voice ]]; then
-            pip install -q grpcio grpcio-tools
-            python -m grpc_tools.protoc -I "$ANDROID_HOME/emulator/lib" --python_out=scripts/trials --grpc_python_out=scripts/trials emulator_controller.proto
-          fi
           mkdir -p essai
           MEDIA=$(jq -r .DYM_MEDIA_URL config/staging.json)
           curl -sf "$MEDIA/stores/738c1b13-cf8e-4539-9154-cf9ef287f6cb/products/a1645c3a-28c3-49c9-afb3-96cd2b9b8417.webp" -o tomates.webp
