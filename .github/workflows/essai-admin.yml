@@ -1,0 +1,73 @@
+# Essai réel de l'admin (spec 122) dans Chromium, contre le staging. Poussé sur `trial/admin**`.
+# Un message qui contient [compiler] prépare seulement l'application.
+name: Essai admin
+
+on:
+  push:
+    branches: ["trial/admin**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    # Nom calculé une seule fois : la compilation crée des fichiers qui le changeraient.
+    outputs:
+      key: ${{ steps.web.outputs.cache-primary-key }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: web
+        uses: actions/cache@v4
+        with:
+          path: admin-web
+          key: web-admin-${{ hashFiles('apps/dym_admin/**', 'packages/**/*.dart', 'packages/**/*.arb', 'pubspec.lock', 'config/staging.json') }}
+      - if: steps.web.outputs.cache-hit != 'true'
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - if: steps.web.outputs.cache-hit != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+      - if: steps.web.outputs.cache-hit != 'true'
+        run: |
+          flutter pub get
+          cd apps/dym_admin
+          flutter build web --release --dart-define-from-file=../../config/staging.json
+          cp -r build/web ../../admin-web
+
+  admin:
+    needs: web
+    if: ${{ !contains(github.event.head_commit.message, '[compiler]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # La boutique d'essai est partagée : un seul essai la modifie à la fois.
+    concurrency:
+      group: essai-boutique
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: admin-web
+          key: ${{ needs.web.outputs.key }}
+          fail-on-cache-miss: true
+      - name: L'admin, critère par critère
+        env:
+          E2E_FOUR: ${{ secrets.E2E_FOUR }}
+        run: |
+          ONLY=$(git log -1 --format=%s | sed -n 's/.*\[only \([^]]*\)\].*/\1/p' | tr -d ' ')
+          export ONLY
+          pip install -q uiautomator2 playwright pillow
+          python -m playwright install --with-deps chromium > /dev/null
+          (cd admin-web && nohup python -m http.server 5558 > /dev/null 2>&1 &)
+          python scripts/trials/admin_solo.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-admin
+          path: essai/
+          retention-days: 3
