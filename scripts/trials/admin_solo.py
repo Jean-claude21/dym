@@ -124,7 +124,10 @@ def m3_order():
     a.tap('^Appliquer')
     until(lambda: status(run['order']) == 'accepted', "la cliente ne voit pas « acceptée »")
     assert vendor.rpc('my_store_order', p_id=run['order'])['status'] == 'accepted', 'la vendeuse non plus'
+    # La page se recharge après « Appliquer » et le bouton descend : on attend qu'elle soit posée.
+    a.wait('Livraison externe', 30)
     a.last('^Annuler la commande|^Annuler et rembourser')
+    a.wait(r'^Annuler (la commande|et rembourser).*\?', 10)
     a.write('Raison', f'essai {RUN}')
     a.last('^Annuler la commande$|^Annuler et rembourser$')
     until(lambda: status(run['order']) == 'cancelled', "l'annulation n'arrive pas chez la cliente")
