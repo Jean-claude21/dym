@@ -12718,19 +12718,19 @@ abstract class DymLocalizations {
   /// Ouvrir le fil de commande (cliente)
   ///
   /// In fr, this message translates to:
-  /// **'Discuter avec la boutique et le livreur'**
+  /// **'Discuter de la commande'**
   String get orderLiveChat;
 
   /// Ouvrir le fil de commande (vendeuse)
   ///
   /// In fr, this message translates to:
-  /// **'Discuter avec la cliente et le livreur'**
+  /// **'Discuter de la commande'**
   String get orderLiveChatVendor;
 
   /// Ouvrir le fil de commande (livreur)
   ///
   /// In fr, this message translates to:
-  /// **'Discuter avec la cliente et la boutique'**
+  /// **'Discuter de la commande'**
   String get orderLiveChatCourier;
 
   /// Phase : le livreur va chercher la commande

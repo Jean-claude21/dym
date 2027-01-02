@@ -7640,13 +7640,13 @@ class DymLocalizationsFr extends DymLocalizations {
       'Livraison terminée : cette conversation est fermée.';
 
   @override
-  String get orderLiveChat => 'Discuter avec la boutique et le livreur';
+  String get orderLiveChat => 'Discuter de la commande';
 
   @override
-  String get orderLiveChatVendor => 'Discuter avec la cliente et le livreur';
+  String get orderLiveChatVendor => 'Discuter de la commande';
 
   @override
-  String get orderLiveChatCourier => 'Discuter avec la cliente et la boutique';
+  String get orderLiveChatCourier => 'Discuter de la commande';
 
   @override
   String get orderLiveToStore => 'En route vers la boutique';

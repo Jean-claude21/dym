@@ -92,7 +92,7 @@ def d10_qr():
     d.d.screenshot(path)
     code, *_ = cv2.QRCodeDetector().detectAndDecode(cv2.imread(path))
     assert code, 'QR illisible sur la capture'
-    answer = vendor.rpc('store_confirm_pickup', p_order=run['order'], p_code=code)
+    answer = vendor.rpc('store_confirm_pickup', p_order=run['order'], p_code=code.removeprefix('dym-pickup:'))
     assert answer['ok'], 'code du QR refusé'
     until(lambda: status() == 'out_for_delivery', 'la commande ne part pas')
     d.d.press('back')

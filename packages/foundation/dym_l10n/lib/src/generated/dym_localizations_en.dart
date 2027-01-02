@@ -7595,13 +7595,13 @@ class DymLocalizationsEn extends DymLocalizations {
       'Delivery completed: this conversation is closed.';
 
   @override
-  String get orderLiveChat => 'Chat with the shop and the courier';
+  String get orderLiveChat => 'Chat about the order';
 
   @override
-  String get orderLiveChatVendor => 'Chat with the customer and the courier';
+  String get orderLiveChatVendor => 'Chat about the order';
 
   @override
-  String get orderLiveChatCourier => 'Chat with the customer and the shop';
+  String get orderLiveChatCourier => 'Chat about the order';
 
   @override
   String get orderLiveToStore => 'Heading to the shop';

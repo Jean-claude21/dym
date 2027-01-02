@@ -9076,15 +9076,15 @@
   "@chatThreadClosed": {
     "description": "Fil de commande fermé"
   },
-  "orderLiveChat": "Discuter avec la boutique et le livreur",
+  "orderLiveChat": "Discuter de la commande",
   "@orderLiveChat": {
     "description": "Ouvrir le fil de commande (cliente)"
   },
-  "orderLiveChatVendor": "Discuter avec la cliente et le livreur",
+  "orderLiveChatVendor": "Discuter de la commande",
   "@orderLiveChatVendor": {
     "description": "Ouvrir le fil de commande (vendeuse)"
   },
-  "orderLiveChatCourier": "Discuter avec la cliente et la boutique",
+  "orderLiveChatCourier": "Discuter de la commande",
   "@orderLiveChatCourier": {
     "description": "Ouvrir le fil de commande (livreur)"
   },
