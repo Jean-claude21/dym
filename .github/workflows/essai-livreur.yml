@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [delivery_solo]
+        script: [delivery_solo, delivery_new]
     steps:
       - uses: actions/checkout@v4
       # « [only L3,L7] » dans le message du commit : ces critères seulement, et pas de téléphone pour rien.

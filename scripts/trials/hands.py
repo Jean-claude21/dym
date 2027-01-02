@@ -15,6 +15,13 @@ class Hands(Phone):
         self.wait(rx, secs)
         self.click(max((n for n in self.nodes() if re.search(rx, n[0])), key=lambda n: n[2][1])[2])
 
+    def fresh_start(self):
+        """Relance l'app sans perdre la session."""
+        self.sh(f'am force-stop {self.pkg}')
+        self.launch()
+        self.wait('^(Boutique|Accueil|Missions)', 60)
+        time.sleep(3)
+
     def fields(self):
         return [n for n in self.nodes() if 'EditText' in n[1]]
 

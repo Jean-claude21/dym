@@ -10,6 +10,8 @@ import uiautomator2 as u2
 OUT = 'essai'
 os.makedirs(OUT, exist_ok=True)
 ACCOUNT = dict(l.split('=', 1) for l in (os.environ.get('E2E_FOUR') or os.environ.get('E2E_CALLS', '')).split() if '=' in l)
+# Les comptes permanents, même quand un essai en crée un neuf à leur place.
+SECRET = dict(ACCOUNT)
 for _value in ACCOUNT.values():
     print(f'::add-mask::{_value}')
 PKG = {w: f'africa.dym.dym_{w}' for w in ('client', 'vendor', 'delivery')}
@@ -21,7 +23,7 @@ RESULTS = []
 
 def hide(text):
     """Aucun identifiant d'essai dans les fichiers rendus."""
-    for value in ACCOUNT.values():
+    for value in (*ACCOUNT.values(), *SECRET.values()):
         text = text.replace(value, '***')
     return text
 

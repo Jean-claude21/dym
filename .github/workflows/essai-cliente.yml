@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [client_solo, client_duo]
+        script: [client_solo, client_duo, client_voice]
     steps:
       - uses: actions/checkout@v4
       # « [only L3,L7] » dans le message du commit : ces critères seulement, et pas de téléphone pour rien.
@@ -93,7 +93,16 @@ jobs:
           IMG="system-images;android-34;google_apis;x86_64"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
           echo no | avdmanager create avd -n client -k "$IMG" -d pixel_6
-          nohup emulator -avd client -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio -memory 3072 -cores 3 -camera-back emulated > client.log 2>&1 &
+          SON=-no-audio
+          # Voix : un micro virtuel, où l'essai joue une phrase.
+          if [[ "${{ matrix.script }}" == *_voice ]]; then
+            sudo apt-get install -y -q pulseaudio > /dev/null
+            pulseaudio --start --exit-idle-time=-1
+            pactl load-module module-null-sink sink_name=micro
+            pactl set-default-sink micro && pactl set-default-source micro.monitor
+            export QEMU_AUDIO_DRV=pa; SON=-allow-host-audio
+          fi
+          nohup emulator -avd client -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim $SON -memory 3072 -cores 3 -camera-back emulated > client.log 2>&1 &
           timeout 420 adb -s emulator-5554 wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 client.log; exit 1; }
           A="adb -s emulator-5554 shell"
           $A wm size 720x1600; $A wm density 280
