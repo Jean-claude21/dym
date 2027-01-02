@@ -20,7 +20,11 @@ class OrderLiveCard extends StackedView<OrderLiveViewModel> {
     this.actions = const [],
     this.height = 240,
     this.bare = false,
+    this.stage,
   });
+
+  /// Étape connue de la page ; quand elle change, la carte se relit aussitôt.
+  final Object? stage;
 
   /// La carte seule, sans cadre ni titre (la page dit déjà l'étape).
   final bool bare;
@@ -73,6 +77,7 @@ class OrderLiveCard extends StackedView<OrderLiveViewModel> {
 
   @override
   Widget builder(BuildContext context, OrderLiveViewModel vm, Widget? child) {
+    vm.follow(stage);
     final live = vm.tracking;
     if (live == null) return const SizedBox.shrink();
     final c = context.dym.colors;

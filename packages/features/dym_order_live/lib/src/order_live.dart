@@ -109,6 +109,16 @@ class OrderLiveViewModel extends BaseViewModel {
     }
   }
 
+  Object? _stage;
+
+  /// La page vient d'apprendre que la commande a changé d'étape : la carte la
+  /// suit tout de suite, sans attendre la prochaine relecture (spec 122).
+  void follow(Object? stage) {
+    final changed = _stage != null && stage != null && stage != _stage;
+    _stage = stage ?? _stage;
+    if (changed) unawaited(refresh());
+  }
+
   Future<void> refresh() async {
     switch (await service.tracking(orderId)) {
       case Ok(:final value):

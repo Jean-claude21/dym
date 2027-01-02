@@ -120,6 +120,7 @@ class TrackingBody extends StatelessWidget {
             key: const ValueKey('order-live'),
             service: service,
             orderId: order.id,
+            stage: order.status,
             bare: true,
           )
         else
