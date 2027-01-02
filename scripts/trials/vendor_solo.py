@@ -103,6 +103,8 @@ def v6_till():
 def v5_today():
     order = orders.place(client)
     orders.advance(owner, order, *orders.READY, ('ready', 'out_for_delivery'), ('out_for_delivery', 'delivered'))
+    # Une vente compte quand l'argent est reçu.
+    owner.api(f'/v1/orders/{order}/cash-collected')
     v.tab("Aujourd'hui")
     v.scroll_to('^Bonjour', up=True)
     v.d.swipe(360, 500, 360, 1200, 0.3)
@@ -322,6 +324,7 @@ def v18_pro():
 
 
 def v2_product():
+    known = {p['id'] for p in owner.rpc('my_products')}
     v.tab('Catalogue')
     v.tap('Ajouter un produit')
     # L'appareil photo s'ouvre d'abord ; en sortir laisse choisir dans la galerie.
@@ -348,7 +351,6 @@ def v2_product():
     price = [i for i, n in enumerate(v.fields()) if re.search('Prix|F CFA', n[0])]
     if price:
         v.write(price[0], 700, clear=True)
-    known = {p['id'] for p in owner.rpc('my_products')}
     v.scroll_to('^Publier le produit')
     v.last('^Publier le produit')
     new = until(lambda: [p for p in owner.rpc('my_products') if p['id'] not in known], 'produit absent', 40)

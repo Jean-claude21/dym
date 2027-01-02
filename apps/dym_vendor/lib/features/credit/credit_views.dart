@@ -55,6 +55,9 @@ class CreditView extends StackedView<CreditViewModel> {
                 backLabel: l10n.authBack,
               ),
         body: SafeArea(
+          // La barre change de hauteur entre la liste et une ardoise : une page
+          // neuve, lue au bon endroit par les lecteurs d'écran, et en haut.
+          key: ValueKey(open?.id),
           child: credits == null
               ? Center(
                   child: vm.failure == null
