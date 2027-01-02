@@ -23,8 +23,8 @@ def d1_join():
     d.write(next(i for i, n in enumerate(d.fields()) if 'Téléphone' in n[0]), '+22890000199')
     d.scroll_to('^Moto')
     d.tap('^Moto')
-    if not d.find('^Tokoin'):
-        d.scroll_to('^Tokoin$', 90)
+    d.scroll_to('^Tokoin$', 90)
+    d.tap('^Tokoin$')
     d.shot('zones')
     me = Partner(email, password)
     d.last('^Commencer à livrer$')

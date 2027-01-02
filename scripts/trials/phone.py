@@ -87,6 +87,10 @@ class Phone:
         # Certains champs sont annoncés plus hauts qu'ils ne sont : on touche le haut.
         self.d.click((f[0] + f[2]) // 2, f[1] + min((f[3] - f[1]) // 2, 48))
         time.sleep(1)
+        if 'mInputShown=true' not in self.sh('dumpsys input_method'):
+            # Le champ porte parfois sa question au-dessus de lui : la saisie est alors en bas.
+            self.d.click((f[0] + f[2]) // 2, f[3] - 40)
+            time.sleep(1)
         self.sh(f"input text '{value}'")
         time.sleep(1)
 

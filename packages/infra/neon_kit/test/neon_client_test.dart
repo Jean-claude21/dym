@@ -114,6 +114,35 @@ void main() {
       expect([created.isOk, asked.isOk, reset.isOk], [true, true, true]);
     });
 
+    test(
+      'compte neuf : son email se confirme sans connexion par code',
+      () async {
+        // Constaté sur Neon Auth : la connexion par code efface le mot de passe
+        // d'un compte pas encore confirmé (spec 122).
+        const sendPath = '/neondb/auth/email-otp/send-verification-otp';
+        Object? sent;
+        Object? confirmed;
+        server
+          ..on('POST', sendPath, (r) {
+            sent = r.body;
+            return const FakeResponse(200, {'success': true});
+          })
+          ..on('POST', '/neondb/auth/email-otp/verify-email', (r) {
+            confirmed = r.body;
+            return const FakeResponse(200, {'status': true});
+          });
+        final asked = await neon.auth.sendEmailConfirmation(' Awa@Example.com');
+        final done = await neon.auth.confirmEmail('awa@example.com', '123456 ');
+        expect([asked.isOk, done.isOk], [true, true]);
+        expect(sent, {
+          'email': 'awa@example.com',
+          'type': 'email-verification',
+        });
+        expect(confirmed, {'email': 'awa@example.com', 'otp': '123456'});
+        expect(server.count('POST', '/neondb/auth/sign-in/email-otp'), 0);
+      },
+    );
+
     test('Neon Auth réel : cookie de session rejoué, pas de bearer', () async {
       const cookie = '__Secure-neon-auth.session_token=abc.signature%3D';
       server

@@ -51,6 +51,25 @@ class NeonAuthClient {
     );
   });
 
+  /// Envoie le code qui confirme l'email d'un compte tout juste créé.
+  Future<Result<void>> sendEmailConfirmation(String email) => _guard(() async {
+    await _dio.post<Object?>(
+      _paths.sendEmailOtp,
+      data: {'email': email.trim().toLowerCase(), 'type': 'email-verification'},
+    );
+  });
+
+  /// Confirme l'email d'un compte neuf. À préférer à [verifyEmailOtp] juste
+  /// après une inscription : se connecter par code à un compte pas encore
+  /// confirmé efface son mot de passe côté serveur.
+  Future<Result<void>> confirmEmail(String email, String otp) =>
+      _guard(() async {
+        await _dio.post<Object?>(
+          _paths.verifyEmail,
+          data: {'email': email.trim().toLowerCase(), 'otp': otp.trim()},
+        );
+      });
+
   /// Vérifie le code reçu par email et ouvre une session.
   Future<Result<NeonSession>> verifyEmailOtp(String email, String otp) =>
       _signIn(_paths.signInEmailOtp, {
@@ -68,7 +87,7 @@ class NeonAuthClient {
   });
 
   /// Crée un compte avec un mot de passe. Aucune session n'est ouverte ici :
-  /// l'email se prouve ensuite par un code ([sendEmailOtp]).
+  /// l'email se prouve ensuite par un code ([sendEmailConfirmation]).
   /// Email déjà inscrit : [ConflictFailure].
   Future<Result<void>> signUpWithPassword(String email, String password) async {
     final address = email.trim().toLowerCase();
