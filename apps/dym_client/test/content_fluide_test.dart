@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dym_account/dym_account.dart';
 import 'package:dym_client/features/content/content_service.dart';
 import 'package:dym_client/features/content/feed_view.dart';
@@ -46,21 +48,42 @@ void main() {
       expect(v.lightVideoUrl, isNull);
     });
 
-    test('source : légère, sinon HLS, sinon originale', () {
+    test('sources : légère, puis HLS, puis originale chez nous', () {
       final service = MemoryContentService(discovery: memoryDiscovery());
       final converted = _video(stream: '$_cdn/playlist.m3u8');
-      expect(
-        videoSource(converted, service, dataSaver: true).toString(),
-        '$_cdn/play_240p.mp4',
-      );
-      expect(
-        videoSource(converted, service, dataSaver: false).toString(),
-        '$_cdn/playlist.m3u8',
-      );
-      expect(
-        videoSource(_video(), service, dataSaver: true).path,
-        endsWith('stores/s1/contents/v1.mp4'),
-      );
+      List<String> sources(ContentItem v, {required bool saver}) => [
+        for (final u in videoSources(v, service, dataSaver: saver))
+          u.pathSegments.last,
+      ];
+      expect(sources(converted, saver: true), [
+        'play_240p.mp4',
+        'playlist.m3u8',
+        'v1.mp4',
+      ]);
+      expect(sources(converted, saver: false), ['playlist.m3u8', 'v1.mp4']);
+      expect(sources(_video(), saver: true), ['v1.mp4']);
+    });
+
+    testWidgets('miniature illisible : la suivante, puis le fond', (
+      tester,
+    ) async {
+      Future<void> pump(List<ImageProvider> images) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: PosterImage(images: images, fallback: const Text('fond')),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      // Octets illisibles : même effet qu'un refus de l'hébergeur.
+      await pump([
+        MemoryImage(Uint8List.fromList([1])),
+        MemoryImage(Uint8List.fromList([2])),
+      ]);
+      expect(find.text('fond'), findsOneWidget);
+      await pump(const []);
+      expect(find.text('fond'), findsOneWidget);
     });
   });
 

@@ -58,20 +58,11 @@ class _ContentPage extends StatelessWidget {
       children: [
         if (content.isVideo) ...[
           // Miniature tout de suite, sous la vidéo qui se prépare (spec 103).
-          if (contentPoster(content, service) case final poster?)
-            Image(
-              image: poster,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+          PosterImage(images: contentPosters(content, service)),
           if (identical(videoBuilder, networkVideo))
             _NetworkVideo(
               key: ValueKey('video-${content.id}'),
-              url: videoSource(content, service, dataSaver: dataSaverOn()),
-              fallback: switch (content.streamUrl) {
-                final hls? => Uri.parse(hls),
-                _ => null,
-              },
+              sources: videoSources(content, service, dataSaver: dataSaverOn()),
               cacheFile: dataSaverOn(),
               active: active,
               onWatched: (ms, {required completed}) =>
@@ -80,7 +71,7 @@ class _ContentPage extends StatelessWidget {
           else
             videoBuilder(
               context,
-              videoSource(content, service, dataSaver: false),
+              videoSources(content, service, dataSaver: false).first,
               active: active,
             ),
         ] else

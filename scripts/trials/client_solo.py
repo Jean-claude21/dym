@@ -60,8 +60,10 @@ def tab(name):
 def me(rx):
     """Ouvre une ligne de « Moi »."""
     tab('Moi')
-    click(c.scroll_to(rx))
-    time.sleep(2)
+    c.scroll_to(rx)
+    # Une section porte parfois le même nom que sa ligne : la ligne est dessous.
+    last(rx)
+    time.sleep(1)
 
 
 def cart_count():
@@ -69,6 +71,13 @@ def cart_count():
     time.sleep(3)
     m = re.search(r'(\d+) (?:article|produit)', c.text())
     return int(m.group(1)) if m else 0
+
+
+def fresh_app():
+    """App vidée ; l'effacement retire aussi les autorisations d'Android."""
+    c.fresh()
+    for perm in ('POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO'):
+        c.sh(f'pm grant {c.pkg} android.permission.{perm}')
 
 
 def l1_signup():
@@ -125,7 +134,8 @@ def l3_photo():
     c.adb('push', 'essai/tomates.jpg', '/sdcard/Pictures/tomates.jpg')
     c.sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/tomates.jpg')
     tab('Accueil')
-    c.tap('Chercher en photo')
+    c.tap('^Cherche', 20)
+    c.tap('Chercher en photo', 15)
     c.tap('Choisir dans la galerie', 15)
     time.sleep(5)
     c.shot('galerie')
@@ -149,8 +159,8 @@ def l4_compose():
     tab('Cuisine')
     c.tap('^Composer')
     c.tap('Une sauce gombo pour 4 personnes', 20)
-    s = c.wait('Je te propose ce panier|Je n.ai rien trouvé|ne répond pas', 90)
-    assert c.find('Je te propose ce panier'), c.text()[:200]
+    s = c.wait('Tout ajouter au panier|Je n.ai rien trouvé|ne répond pas', 90)
+    assert c.find('Tout ajouter au panier'), c.text()[:200]
     c.shot('proposition')
     c.scroll_to('^Un de plus')
     c.tap('^Un de plus')
@@ -231,9 +241,10 @@ def l7_studio():
     last('^Publier$')
     c.wait(f'Tomates du jour {RUN}', 60)
     c.shot('mes_posts')
-    c.scroll_to('^Archiver')
+    c.tap('Afficher le menu')
     c.tap('^Archiver')
     time.sleep(4)
+    assert not c.find(f'Tomates du jour {RUN}'), 'le post archivé reste affiché'
 
 
 def l8_list():
@@ -260,7 +271,7 @@ def l8_list():
     c.wait('Prochain rappel', 10)
     c.shot('mes_listes')
     c.tap('^Composer')
-    c.wait('Je te propose ce panier', 60)
+    c.wait('Tout ajouter au panier', 90)
 
 
 def l9_basket():
@@ -367,7 +378,7 @@ def l23_reset():
     c.login()
     c.wait('Email ou mot de passe incorrect', 20)
     trial.ACCOUNT['CLIENT_PASSWORD'] = fresh
-    c.fresh()
+    fresh_app()
     c.login()
     c.wait('^Accueil', 40)
     return f'code reçu en {waited} s'
@@ -383,9 +394,7 @@ def l22_delete():
 
 
 c.sh('svc wifi enable; svc data enable')
-c.fresh()
-for perm in ('POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO'):
-    c.sh(f'pm grant {c.pkg} android.permission.{perm}')
+fresh_app()
 if step('L1', 'Créer un compte avec e-mail et mot de passe', l1_signup):
     step('L3', 'Chercher par photo', l3_photo)
     step('L4', 'Composer un panier', l4_compose)

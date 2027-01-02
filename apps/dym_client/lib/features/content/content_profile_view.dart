@@ -267,18 +267,38 @@ class _SavedRecipesViewState extends State<SavedRecipesView> {
   }
 }
 
-/// Image d'un contenu dans une grille : la photo ; pour une vidéo, la vignette
-/// de la vidéo adaptative (Bunny), sinon la photo du premier produit tagué.
-ImageProvider? contentPoster(ContentItem item, ContentService service) {
-  if (!item.isVideo) {
-    return item.mediaKey == null ? null : service.photo(item.mediaKey!);
-  }
-  // Miniature choisie par la propriétaire, sinon celle de la vidéo (Bunny).
-  if (item.posterUrl case final url?) return NetworkImage(url);
-  for (final p in item.products) {
-    if (p.photoKey != null) return service.photo(p.photoKey!);
-  }
-  return null;
+/// Images d'un contenu, de la préférée à la dernière : photo publiée ; pour
+/// une vidéo, miniature choisie ou par défaut, puis photo d'un produit tagué.
+List<ImageProvider> contentPosters(ContentItem item, ContentService service) =>
+    item.isVideo
+    ? [
+        if (item.posterUrl case final url?) NetworkImage(url),
+        if (item.products.map((p) => p.photoKey).nonNulls.firstOrNull
+            case final key?)
+          service.photo(key),
+      ]
+    : [if (item.mediaKey case final key?) service.photo(key)];
+
+/// Première image lisible de [images] ; sinon [fallback].
+class PosterImage extends StatelessWidget {
+  const new({
+    required this.images,
+    super.key,
+    this.fallback = const SizedBox.shrink(),
+  });
+
+  final List<ImageProvider> images;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => images.isEmpty
+      ? fallback
+      : Image(
+          image: images.first,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) =>
+              PosterImage(images: images.sublist(1), fallback: fallback),
+        );
 }
 
 /// Vignette d'un contenu dans une grille (spec 103) : miniature ; pour une
@@ -307,7 +327,6 @@ class _ContentThumbState extends State<ContentThumb> {
     final item = widget.item;
     final preview = item.previewUrl;
     final canPreview = preview != null && !dataSaverOn();
-    final poster = contentPoster(item, widget.service);
     return GestureDetector(
       onLongPressStart: canPreview ? (_) => _set(true) : null,
       onLongPressEnd: canPreview ? (_) => _set(false) : null,
@@ -322,14 +341,11 @@ class _ContentThumbState extends State<ContentThumb> {
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => ColoredBox(color: c.brandDeep),
             )
-          else if (poster != null)
-            Image(
-              image: poster,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => ColoredBox(color: c.brandDeep),
-            )
           else
-            ColoredBox(color: c.brandDeep),
+            PosterImage(
+              images: contentPosters(item, widget.service),
+              fallback: ColoredBox(color: c.brandDeep),
+            ),
           if (item.isVideo && !_preview)
             const Center(
               child: Icon(

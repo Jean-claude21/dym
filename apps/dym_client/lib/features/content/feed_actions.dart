@@ -179,23 +179,20 @@ class _MorePill extends StatelessWidget {
 /// Lecteur réseau (`video_player`) : en boucle, lecture quand la page est
 /// visible, pause d'un tap.
 Widget networkVideo(BuildContext context, Uri url, {required bool active}) =>
-    _NetworkVideo(url: url, active: active);
+    _NetworkVideo(sources: [url], active: active);
 
 class _NetworkVideo extends StatefulWidget {
   const new({
-    required this.url,
+    required this.sources,
     required this.active,
     super.key,
-    this.fallback,
     this.cacheFile = false,
     this.onWatched,
   });
 
-  final Uri url;
+  /// Adresses à essayer dans l'ordre : la suivante sert si l'une ne se lit pas.
+  final List<Uri> sources;
   final bool active;
-
-  /// Source de secours si [url] ne se lit pas (version légère absente…).
-  final Uri? fallback;
 
   /// Vidéo gardée sur le téléphone (économie de données) : revue sans data.
   final bool cacheFile;
@@ -217,10 +214,12 @@ class _NetworkVideoState extends State<_NetworkVideo> {
   @override
   void initState() {
     super.initState();
-    unawaited(_open(widget.url, allowFallback: true));
+    unawaited(_open(widget.sources));
   }
 
-  Future<void> _open(Uri url, {required bool allowFallback}) async {
+  Future<void> _open(List<Uri> sources) async {
+    if (sources.isEmpty) return;
+    final url = sources.first;
     VideoPlayerController controller;
     try {
       if (widget.cacheFile && !kIsWeb) {
@@ -232,11 +231,7 @@ class _NetworkVideoState extends State<_NetworkVideo> {
       if (!mounted) return;
       await controller.initialize();
     } on Object {
-      final fallback = widget.fallback;
-      if (allowFallback && fallback != null && mounted) {
-        await _open(fallback, allowFallback: false);
-        return;
-      }
+      if (mounted) await _open(sources.sublist(1));
       return;
     }
     if (!mounted) {
@@ -321,16 +316,17 @@ class _NetworkVideoState extends State<_NetworkVideo> {
   }
 }
 
-/// Source d'une vidéo (spec 103) : version légère en économie de données,
-/// sinon lecture adaptative (HLS) une fois convertie, sinon l'originale.
-Uri videoSource(
+/// Sources d'une vidéo (spec 103), de la préférée à la dernière : version
+/// légère en économie de données, lecture adaptative (HLS) une fois convertie,
+/// puis l'originale gardée chez nous, qui marche même si l'hébergeur vidéo ne
+/// répond plus (spec 122).
+List<Uri> videoSources(
   ContentItem content,
   ContentService service, {
   required bool dataSaver,
-}) {
-  if (dataSaver) {
-    if (content.lightVideoUrl case final light?) return Uri.parse(light);
-  }
-  if (content.streamUrl case final hls?) return Uri.parse(hls);
-  return service.mediaUrl(content.mediaKey!);
-}
+}) => [
+  if (dataSaver)
+    if (content.lightVideoUrl case final light?) Uri.parse(light),
+  if (content.streamUrl case final hls?) Uri.parse(hls),
+  if (content.mediaKey case final key?) service.mediaUrl(key),
+];

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dym_auth/src/auth_flow_steps.dart';
 import 'package:dym_auth/src/auth_service.dart';
 import 'package:dym_auth/src/place/place_finder.dart';
 import 'package:dym_auth/src/whatsapp_sign_in.dart';
@@ -8,47 +9,7 @@ import 'package:dym_models/dym_models.dart';
 import 'package:dym_platform/dym_platform.dart';
 import 'package:stacked/stacked.dart';
 
-/// Étapes du parcours de connexion.
-enum AuthStep {
-  welcome,
-  email,
-  phone,
-  code,
-
-  /// Mot de passe oublié.
-  reset,
-  profile,
-}
-
-/// Erreur affichable du parcours (traduite par la vue).
-enum AuthError {
-  offline,
-  generic,
-  codeWrong,
-  sessionExpired,
-  emailInvalid,
-  firstNameInvalid,
-  zoneRequired,
-  googleUnavailable,
-
-  /// Aucun compte Google sur le téléphone.
-  googleNoAccount,
-  passwordWrong,
-  passwordTooShort,
-  passwordsDiffer,
-
-  /// Un compte existe déjà avec cet email.
-  accountExists,
-
-  /// Numéro de téléphone incomplet (WhatsApp).
-  phoneInvalid,
-
-  /// Trop de codes demandés : réessayer plus tard.
-  tooManyCodes,
-
-  /// Conditions pas encore acceptées.
-  termsRequired,
-}
+export 'package:dym_auth/src/auth_flow_steps.dart' show AuthError, AuthStep;
 
 /// Parcours bienvenue → email → code → profil, ou Google. Toute la logique est
 /// ici ; les vues ne font qu'afficher et transmettre les gestes.
@@ -192,7 +153,7 @@ class AuthFlowViewModel extends BaseViewModel {
       case Ok(:final value?):
         await _handleState(value);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -277,7 +238,7 @@ class AuthFlowViewModel extends BaseViewModel {
         _startResendTimer();
         _goTo(AuthStep.code);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -305,7 +266,7 @@ class AuthFlowViewModel extends BaseViewModel {
         _startResendTimer();
         _goTo(AuthStep.code);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -371,7 +332,7 @@ class AuthFlowViewModel extends BaseViewModel {
       case Err(failure: ValidationFailure() || UnauthenticatedFailure()):
         _setError(AuthError.passwordWrong);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -397,7 +358,7 @@ class AuthFlowViewModel extends BaseViewModel {
         _passwordAgain = '';
         _setError(AuthError.accountExists);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -414,7 +375,7 @@ class AuthFlowViewModel extends BaseViewModel {
         _startResendTimer();
         _goTo(AuthStep.reset);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -433,7 +394,7 @@ class AuthFlowViewModel extends BaseViewModel {
       case Err(failure: ValidationFailure() || UnauthenticatedFailure()):
         _setError(AuthError.codeWrong);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -464,7 +425,7 @@ class AuthFlowViewModel extends BaseViewModel {
           _codeRejected = true;
           _setError(AuthError.codeWrong);
         } else {
-          _setError(_errorFor(failure));
+          _setError(authErrorFor(failure, _step));
         }
     }
   }
@@ -483,7 +444,7 @@ class AuthFlowViewModel extends BaseViewModel {
           _startResendTimer();
           notifyListeners();
         case Err(:final failure):
-          _setError(_errorFor(failure));
+          _setError(authErrorFor(failure, _step));
       }
       return;
     }
@@ -497,7 +458,7 @@ class AuthFlowViewModel extends BaseViewModel {
         _startResendTimer();
         notifyListeners();
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -529,7 +490,7 @@ class AuthFlowViewModel extends BaseViewModel {
     if (_countries.isNotEmpty) return;
     switch (await runBusyFuture(_service.countries())) {
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
       case Ok(:final value):
         _countries = value;
         notifyListeners();
@@ -578,7 +539,7 @@ class AuthFlowViewModel extends BaseViewModel {
         await placeStore?.save(place.ownedBy(value.me?.userId));
         await _handleState(value);
       case Err(:final failure):
-        _setError(_errorFor(failure));
+        _setError(authErrorFor(failure, _step));
     }
   }
 
@@ -642,20 +603,6 @@ class AuthFlowViewModel extends BaseViewModel {
     _error = null;
     if (notify) notifyListeners();
   }
-
-  AuthError _errorFor(Failure failure) => switch (failure) {
-    RateLimitedFailure() when _step == AuthStep.phone => AuthError.tooManyCodes,
-    NetworkFailure() || RateLimitedFailure() => AuthError.offline,
-    ValidationFailure() when _step == AuthStep.phone => AuthError.phoneInvalid,
-    NotFoundFailure(message: 'google_no_account') => AuthError.googleNoAccount,
-    UnauthenticatedFailure() => AuthError.sessionExpired,
-    // Un autre refus du serveur n'accuse pas l'adresse, déjà vérifiée ici.
-    ValidationFailure(:final message)
-        when _step == AuthStep.email &&
-            message.toLowerCase().contains('email') =>
-      AuthError.emailInvalid,
-    _ => AuthError.generic,
-  };
 
   @override
   void dispose() {
